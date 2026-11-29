@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback projections are based on data obtained from FantasyPros",
- "fetched": "2026-11-28T16:49:28+00:00",
+ "fetched": "2026-11-29T16:54:26+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -10,7 +10,7 @@
   },
   "ATL": {
    "name": "Michael Penix Jr.",
-   "points": 12.4
+   "points": 12.5
   },
   "BAL": {
    "name": "Jacoby Brissett",
@@ -30,7 +30,7 @@
   },
   "CIN": {
    "name": "Joe Burrow",
-   "points": 23.3
+   "points": 22.8
   },
   "CLE": {
    "name": "Deshaun Watson",
@@ -54,11 +54,11 @@
   },
   "HOU": {
    "name": "C.J. Stroud",
-   "points": 20.7
+   "points": 20.5
   },
   "IND": {
    "name": "Anthony Richardson Sr.",
-   "points": 15.3
+   "points": 15.4
   },
   "JAX": {
    "name": "Trevor Lawrence",
@@ -74,31 +74,31 @@
   },
   "LAC": {
    "name": "DJ Uiagalelei",
-   "points": 12.7
+   "points": 12.9
   },
   "LV": {
    "name": "Fernando Mendoza",
-   "points": 14.2
+   "points": 13.9
   },
   "MIA": {
    "name": "Kyle McCord",
-   "points": 13.5
+   "points": 13.4
   },
   "MIN": {
    "name": "Kirk Cousins",
-   "points": 16.2
+   "points": 16.3
   },
   "NE": {
    "name": "Tommy DeVito",
-   "points": 14.2
+   "points": 14.3
   },
   "NO": {
    "name": "Tyler Shough",
-   "points": 16.9
+   "points": 16.6
   },
   "NYG": {
    "name": "J.J. McCarthy",
-   "points": 16.9
+   "points": 16.6
   },
   "NYJ": {
    "name": "Geno Smith",
@@ -114,23 +114,23 @@
   },
   "SEA": {
    "name": "Sam Darnold",
-   "points": 14.2
+   "points": 14.3
   },
   "SF": {
    "name": "Mac Jones",
-   "points": 13.1
+   "points": 13.4
   },
   "TB": {
    "name": "Baker Mayfield",
-   "points": 15.1
+   "points": 15.2
   },
   "TEN": {
    "name": "Cam Ward",
-   "points": 13.8
+   "points": 13.7
   },
   "WAS": {
    "name": "Jayden Daniels",
-   "points": 20.8
+   "points": 20.9
   }
  },
  "week": 12
