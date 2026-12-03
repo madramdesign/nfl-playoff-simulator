@@ -204,6 +204,27 @@ ok(p0 > 0.5 && p0 < 1 && Math.abs(p0 - p1) < 1e-12, "with no feed chance, this p
   ok(!U.gameIsLive(og, Mo, liveMeta, now) && U.feedInputs(Mo, liveMeta, now).staleLive === 1, "a game its source stopped listing 10 minutes ago is out of date, however fresh the source");
   ok(U.gameDataAge(og, Mo, liveMeta, now) >= 600, "and its age says so");
 }
+// ---- live scores switched off: a game past kickoff says why it has no score ----
+{
+  const offNote = "Off: needs ODDS_API_KEY and LIVE_SCORES=odds-api on the hosted server";
+  const src = (o) => ({ v: 1, generatedAt: new Date().toISOString(), games: [], events: [], sources: o });
+  eq(U.liveScoresOff({ payload: null, origin: "none" }), { why: "none", note: null }, "no data loaded: no live scores");
+  eq(U.liveScoresOff({ payload: sample, origin: "snapshot" }), { why: "snapshot", note: null }, "a saved snapshot is never live, whatever its sources");
+  eq(U.liveScoresOff({ payload: pub, origin: "live" }), { why: "off", note: null }, "a server with neither live-score source has none");
+  eq(U.liveScoresOff({ payload: src({ "nflverse-games": { status: "ok" }, "odds-scores": { status: "disabled", note: offNote } }), origin: "live" }), { why: "off", note: offNote }, "the hosted server without its key: off, with the server's reason");
+  ok(U.liveScoresOff({ payload: sample, origin: "live" }) === null, "the ESPN scoreboard on the owner's computer: live scores are on");
+  ok(U.liveScoresOff({ payload: src({ "odds-scores": { status: "ok" } }), origin: "live" }) === null, "The Odds API's scores switched on: on");
+  ok(U.liveScoresOff({ payload: src({ "odds-scores": { status: "down" }, "espn-scoreboard": { status: "stale" } }), origin: "live" }) === null, "a live-score source that is on but failing is not off (its games show as out of date)");
+  ok(U.liveScoresOff({ payload: src({ "espn-scoreboard": { status: "disabled" }, "odds-scores": { status: "disabled" } }), origin: "live" }).why === "off", "both switched off: off");
+  const behind = U.kickoffTag(null);
+  ok(behind.text === "not updated" && behind.warn && /out of date/.test(behind.title), "with a live-score source on, a game past kickoff is out of date");
+  const offTag = U.kickoffTag({ why: "off", note: offNote });
+  ok(offTag.text === "no live scores" && !offTag.warn && /^Kickoff has passed\. This site has no live scores/.test(offTag.title) && !/out of date|ODDS_API_KEY/.test(offTag.title), "without one, it says this site has no live scores, in visitors' words");
+  ok(/saved snapshot/.test(U.kickoffTag({ why: "snapshot" }).title) && /No live data is loaded/.test(U.kickoffTag({ why: "none" }).title), "a snapshot and no data each say so");
+  ok(U.liveOffFoot(null, "Nov. 26") === "", "the Games footer says nothing about live scores when they are on");
+  ok(U.liveOffFoot({ why: "none" }, "Nov. 26") === "No live scores: schedule and lines as built Nov. 26. ", "no data: as before, the build date");
+  ok(/^No live scores on this site: /.test(U.liveOffFoot({ why: "off", note: offNote }, "x")) && /^No live scores: a saved snapshot/.test(U.liveOffFoot({ why: "snapshot" }, "x")), "the hosted server without live scores, and a snapshot, each say so");
+}
 eq(U.recordOf(idx("CHI"), M), { w: E.BW[idx("CHI")] + 1, l: E.BL[idx("CHI")], t: E.BT[idx("CHI")], feed: 1 }, "records count this week's feed finals for the winner");
 eq(U.recordOf(idx("NO"), M), { w: E.BW[idx("NO")], l: E.BL[idx("NO")] + 1, t: E.BT[idx("NO")], feed: 1 }, "and for the loser");
 

@@ -395,5 +395,23 @@ function gameIsLive(x, M, meta, now) {
   return age != null && age <= LIVE_GAME_MAX_AGE_SEC;
 }
 
+// ---- live scores switched off ----
+// This page's live-score sources: the ESPN scoreboard (the owner's computer only, DEC-006) and The Odds API's scores (the
+// hosted server once its key is set, DEC-027). Every other source gives a game's result only after it is over.
+var LIVE_SCORE_SOURCES = ["espn-scoreboard", "odds-scores"];
+// Pure: why the data on this page has no live scores, or null when a live-score source is switched on (one that is on
+// but failing is not "off": its games show as out of date instead). meta: {payload, origin}.
+// {why: "none" (no data loaded) | "snapshot" (a saved snapshot, never live) | "off" (no live-score source switched on
+// on this server), note: the server's own reason for the owner, or null}.
+function liveScoresOff(meta) {
+  var P = meta && meta.payload;
+  if (!P) return { why: "none", note: null };
+  if (meta.origin !== "live") return { why: "snapshot", note: null };
+  if (matchSources(P.sources, LIVE_SCORE_SOURCES).some(function (s) { return s.status !== "disabled"; })) return null;
+  var o = P.sources && P.sources["odds-scores"];
+  return { why: "off", note: o && typeof o.note === "string" && o.note ? o.note : null };
+}
+
 Object.assign(NFLU, { buildGames: buildGames, buildEvents: buildEvents, buildModel: buildModel, freshness: freshness, matchSources: matchSources,
-  looksLikeUniverse: looksLikeUniverse, TEAMS: TEAMS, BREAKING_MIN: BREAKING_MIN, pillState: pillState, gameIsLive: gameIsLive, gameDataAge: gameDataAge, TIDX: TIDX });
+  looksLikeUniverse: looksLikeUniverse, TEAMS: TEAMS, BREAKING_MIN: BREAKING_MIN, pillState: pillState, gameIsLive: gameIsLive, gameDataAge: gameDataAge, TIDX: TIDX,
+  liveScoresOff: liveScoresOff, LIVE_SCORE_SOURCES: LIVE_SCORE_SOURCES });

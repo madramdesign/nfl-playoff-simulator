@@ -8,7 +8,6 @@ function gameStateLabel(x) {
   if (x.state === "post") return "Final" + (x.period >= 5 ? "/OT" : "");
   return x.kickoff ? fmtKick(x.kickoff) : x.dateLabel || "Scheduled";
 }
-// A game still listed as not started more than 15 minutes after kickoff: the data is behind, and the card says so.
 // Pure: both teams' chances from the home team's (or null), the favorite and a short label: "CIN favored, 72%",
 // or "Even" when both round to 50%.
 function winSplit(hp, away, home) {
@@ -25,7 +24,25 @@ function noClockTitle(x) {
     ". It gives no quarter or game clock, so this page shows no in-game chance for the game: the win chance is the pregame one.";
 }
 NFLU.gameStateLabel = gameStateLabel; NFLU.noClockTitle = noClockTitle;
+// A game still listed as not started more than 15 minutes after kickoff, and the card says why: with a live-score source
+// switched on, the data is behind ("not updated"); with none (liveScoresOff), this page cannot know the score until
+// the final is listed ("no live scores").
 function kickoffPassed(x) { var t = Date.parse(x.kickoff || ""); return x.state === "pre" && isFinite(t) && Date.now() - t > 15 * 60e3; }
+// Pure: that game's tag {text, title, warn}. off: liveScoresOff(...) for the data on the page.
+function kickoffTag(off) {
+  if (!off) return { text: "not updated", warn: true, title: "Kickoff time has passed but this data still lists the game as not started: it is out of date." };
+  return { text: "no live scores", warn: false, title: "Kickoff has passed. " + (off.why === "off" ? "This site has no live scores, so the game shows as not started until the schedule data lists its final." :
+    off.why === "snapshot" ? "This page shows a saved snapshot, which has no live scores: the game shows as not started until a later snapshot lists its final." :
+    "No live data is loaded on this page, so the game shows as not started.") };
+}
+// Pure: the Games footer's words on live scores, or "" when a live-score source is switched on.
+function liveOffFoot(off, built) {
+  if (!off) return "";
+  if (off.why === "none") return "No live scores: schedule and lines as built " + (built || "") + ". ";
+  if (off.why === "snapshot") return "No live scores: a saved snapshot. ";
+  return "No live scores on this site: a game in play shows as not started until the schedule data lists its final. ";
+}
+NFLU.kickoffTag = kickoffTag; NFLU.liveOffFoot = liveOffFoot;
 function buildGamesPanel(host) {
   var gids = ["espn-scoreboard", "odds-scores", "nflverse-games", "open-meteo"];
   gamesPanel = Panel({ id: "games", title: "This week", sources: gids, badge: buildOrFeedBadge(gids), cls: "u-gamespanel" });
@@ -37,6 +54,7 @@ function renderGames() {
   if (!gamesPanel) return;
   var st = store.get(), M = st.model, q = (st.search || "").trim().toLowerCase(), tm = q ? searchTeams(q) : null;
   if (!M) return;
+  var off = liveScoresOff({ payload: st.payload, origin: st.origin });
   gamesPanel.setTitle("This week" + (M.week != null ? " · Week " + M.week : ""));
   var games = focusGames(M.games.filter(function (x) { return !tm || tm[x.away] || tm[x.home]; }), focusSet(st.focus));
   if (!games.length) { gamesPanel.empty(q ? "No games this week match “" + q + "”" + focusPhrase(st.focus) + "." : st.focus ? "No games this week" + focusPhrase(st.focus) + " (a bye week, or the games are not in this data)." : "No games found for this week."); return; }
@@ -54,10 +72,10 @@ function renderGames() {
           pct != null ? el("span", { class: "u-gpct", title: teamName(t) + " win chance", text: fmtPct(pct) }) : null]);
       };
       var awayWin = x.state === "post" && x.awayScore > x.homeScore, homeWin = x.state === "post" && x.homeScore > x.awayScore;
-      var live = x.state === "in" && isLiveGame(x);
-      list.appendChild(el("button", { type: "button", role: "listitem", class: "u-gcard is-" + (x.state === "in" && !live ? "stalein" : x.state) + (st.game === x.key ? " is-sel" : ""), "data-game": x.key, "aria-label": teamName(x.away) + " at " + teamName(x.home) + ", " + gameStateLabel(x) + (x.state === "in" && x.clockKnown === false ? ". " + noClockTitle(x) : "") }, [
-        el("div", { class: "u-gstate" }, [live ? el("span", { class: "u-livedot", "aria-hidden": "true" }) : null, gameStateLabel(x), x.neutral ? el("span", { class: "u-gtag", text: "neutral" }) : null,
-          kickoffPassed(x) ? el("span", { class: "u-gtag u-gwx", title: "Kickoff time has passed but this data still lists the game as not started: it is out of date.", text: "not updated" }) : null,
+      var live = x.state === "in" && isLiveGame(x), kt = kickoffPassed(x) ? kickoffTag(off) : null;
+      list.appendChild(el("button", { type: "button", role: "listitem", class: "u-gcard is-" + (x.state === "in" && !live ? "stalein" : x.state) + (st.game === x.key ? " is-sel" : ""), "data-game": x.key, "aria-label": teamName(x.away) + " at " + teamName(x.home) + ", " + gameStateLabel(x) + (kt ? ". " + kt.title : "") + (x.state === "in" && x.clockKnown === false ? ". " + noClockTitle(x) : "") }, [
+        el("div", { class: "u-gstate" + (kt ? " is-wrap" : "") }, [live ? el("span", { class: "u-livedot", "aria-hidden": "true" }) : null, gameStateLabel(x), x.neutral ? el("span", { class: "u-gtag", text: "neutral" }) : null,
+          kt ? el("span", { class: "u-gtag" + (kt.warn ? " u-gwx" : ""), title: kt.title, text: kt.text }) : null,
           x.state === "in" && x.clockKnown === false ? el("span", { class: "u-gtag", title: noClockTitle(x), text: "no clock" }) : null,
           w && w.flags && w.flags.length ? el("span", { class: "u-gtag u-gwx", title: weatherText(w) + ". Weather: " + sourceLabel(w.source) + ". Not part of the forecast.", text: w.flags.join(" ") }) : null]),
         row(x.away, x.awayScore, awayWin), row(x.home, x.homeScore, homeWin),
@@ -68,7 +86,8 @@ function renderGames() {
       ]));
     });
     body.appendChild(list);
-    var foot = el("p", { class: "u-gfoot" }, ["Win chance: " + ["Sportsbooks", "Results", "Blend"][MODE] + " mode, or the feed's live chance in play. " + (st.payload ? "" : "No live scores: schedule and lines as built " + (D.built || "") + ". ")]);
+    var foot = el("p", { class: "u-gfoot" }, ["Win chance: " + ["Sportsbooks", "Results", "Blend"][MODE] + " mode, or the feed's live chance in play. "]), offText = liveOffFoot(off, D.built);
+    if (offText) foot.appendChild(el("span", off.note ? { title: off.note, text: offText } : { text: offText }));
     if (games.some(function (x) { return x.source === "odds-scores"; })) foot.appendChild(el("span", { text: "Live scores: The Odds API, without a game clock, so a game in play keeps its pregame chance. " }));
     if (anyWx) foot.appendChild(weatherCredit(anyWx));
     if (M.fixture) foot.appendChild(el("span", { class: "u-warnline", text: " Fixture data (synthetic)." }));

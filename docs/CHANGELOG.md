@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-02 (games past kickoff without live scores)
+- On the hosted site, which has no live scores until its Odds API key is set (F57), and on a saved snapshot, a game still listed as not started after kickoff now says "no live scores", with why in its tooltip, its screen-reader label and the game panel, instead of "not updated", which suggested the data had broken. With a live-score source switched on, "not updated" stays.
+- The Games footer says when the site has no live scores; hovering it shows the server's reason.
+- The tag goes onto its own line, so it is no longer cut off on a narrow card.
+- The game panel no longer says "The game has not started" once kickoff has passed.
+- 14 new page checks (365); each new rule was shown to fail against deliberately broken code. Checked in the browser against a local server set up like Render (public sources, no key), with the page's clock moved to 25 minutes after a kickoff.
+
 ## 2026-11-29 (game view)
 - The game drawer now looks like a box-score page: both teams' records and points by quarter under the score, then three tabs. Summary has the win-probability chart, every scoring play, top performers, the two quarterbacks side by side, team stats with bars, every drive, the division standings and game information (stadium, attendance, TV, officials). Box score has each team's passing, rushing, receiving, defense, kicking, punting and return tables. Forecast and odds keeps everything the drawer showed before. On the owner's computer the game data comes from ESPN's game summary, which stays there; the hosted site and the published page say so for now (DEC-028).
 

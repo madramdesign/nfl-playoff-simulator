@@ -206,6 +206,8 @@ function renderGameDetail(key, body) {
   body.appendChild(lsHost);
   // a score with no clock (The Odds API, DEC-027): where it came from and when, in words (the card's tag is a tooltip)
   if (x.state === "in" && x.clockKnown === false) body.appendChild(el("p", { class: "u-note", text: noClockTitle(x) }));
+  // past kickoff and still listed as not started: why, in words (the card's tag is a tooltip)
+  if (kickoffPassed(x)) body.appendChild(el("p", { class: "u-note", text: kickoffTag(liveScoresOff({ payload: store.get("payload"), origin: store.get("origin") })).title }));
   if (x.situation && x.situation.text) body.appendChild(el("p", { class: "u-note", text: "Situation: " + x.situation.text + (x.situation.possession ? " · " + x.situation.possession + " ball" : "") + (x.situation.redZone ? " · red zone" : "") }));
   // both teams' chances, the favorite first
   if (hp != null) {
@@ -313,7 +315,8 @@ function loadGameDetail(x, hosts) {
     standingsSection(hosts.summary, x); infoSection(hosts.summary, x, null);
     hosts.box.appendChild(el("p", { class: "u-note", text: why }));
   };
-  var notYet = x.state === "pre" ? "The game has not started. Scoring plays, drives and the box score appear here once it does." : null;
+  // only before kickoff: once it has passed, a game still listed as not started may well be under way (kickoffPassed)
+  var notYet = x.state === "pre" && !kickoffPassed(x) ? "The game has not started. Scoring plays, drives and the box score appear here once it does." : null;
   if (!x.id || !canPoll() || !GAME_ID_RE.test(x.id)) { noDetail(notYet || gameNoDetailWhy()); return; }
   var cached = gameDetailCache[x.id];
   var draw = function (d) {
