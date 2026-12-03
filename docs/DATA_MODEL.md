@@ -81,13 +81,24 @@ Team index `i` in `shared/teams.json` equals the team's index in `D.teams`, so t
 
 ```
 { v: 1, id, generatedAt, source, scope,
-  header:   {away, home, state, period, clock, awayScore, homeScore},
+  header:   {away, home, state, period, clock, awayScore, homeScore, detail},
   winProb:  [{play, home}],                      home win chance after each play, in order
-  scoring:  [{period, clock, team, text, awayScore, homeScore}],
+  scoring:  [{period, clock, team, text, awayScore, homeScore, kind, label}],   kind: TD, FG, SF...; label: the feed's play type
   plays:    [{period, clock, team, text, type}], the most recent 40 plays
-  injuries: [{team, name, pos, status}] }
+  injuries: [{team, name, pos, status}],
+  // the game view's box score (DEC-028), each part optional
+  linescore:  {away: [points per period], home: [...]},          at most 8 periods
+  records:    {away: "W-L[-T]" | null, home: ...},
+  teamStats:  [{key, label, away, home}],                         values as the feed shows them ("24:59", "3-10"); at most 40
+  box:        {away: [group], home: [group]},                     group: {key, title, labels, rows: [{name, jersey, stats}], totals}
+                                                                  keys in order: passing, rushing, receiving, defensive, interceptions,
+                                                                  fumbles, kicking, punting, kickReturns, puntReturns; one cell per label;
+                                                                  at most 40 rows
+  leaders:    [{key, label, away: {name, value} | null, home: ...}],
+  drives:     [{team, result, plays, yards, time, period, score}],   at most 40, the drive in progress last ("In progress")
+  info:       {venue, city, attendance, broadcast, weather: {tempF, text} | null, officials: [{name, position}]} }
 ```
-Checked by `validateGameDetail`. Play and scoring text are factual descriptions from the local source and are never committed.
+Checked by `validateGameDetail`; the server serves it through `cleanGameDetail`, which leaves out any box-score part that fails its check. Play and scoring text are factual descriptions from the local source and are never committed.
 
 Fixtures: `node test/fixtures/make-fixtures.js` writes `universe.sample.json` (all sources), `universe.public.json` (public only) and `game.sample.json`. Matchups are real; every other value is invented.
 

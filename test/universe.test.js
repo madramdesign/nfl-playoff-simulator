@@ -438,6 +438,28 @@ ok(U.cleanBooks(undefined).length === 0, "no books");
   eq(WR.rows[2][2], A0 + " at " + H0 + ": " + H0 + " 50% → 55% (+0.4)", "a moved line named with the home team's chance");
   ok(U.whyRows(null) === null, "nothing to explain");
 }
+// ---- the game view (DEC-028) ----
+{
+  eq([U.gameTabFor({ state: "pre" }), U.gameTabFor({ state: "in" }), U.gameTabFor({ state: "post" }), U.gameTabFor({ state: "post" }, "box"), U.gameTabFor({ state: "pre" }, "nonsense")],
+    ["forecast", "summary", "summary", "box", "forecast"], "Forecast before kickoff, Summary once it starts, the viewer's choice kept");
+  const g = (key, labels, rows) => ({ key, title: key, labels, rows: rows.map((r) => ({ name: r[0], jersey: null, stats: r.slice(1) })), totals: null });
+  const box = { away: [g("passing", ["C/ATT", "YDS", "TD", "INT", "RTG"], [["Passer A", "21/31", "331", "3", "1", "121.8"]]), g("rushing", ["CAR", "YDS", "TD"], [["Runner A", "10", "46", "0"], ["Passer A", "3", "15", "1"]]),
+      g("receiving", ["REC", "YDS", "TD"], [["Catcher A", "11", "200", "2"]])],
+    home: [g("passing", ["C/ATT", "YDS", "TD", "INT", "RTG"], [["Passer B", "19/28", "291", "2", "1", "110.9"]]), g("rushing", ["CAR", "YDS", "TD"], [["Runner B", "29", "101", "2"]]),
+      g("receiving", ["REC", "YDS", "TD"], [["Runner B", "3", "22", "1"], ["Catcher B", "7", "1,134", "0"]])] };
+  eq(U.topPerformers(box).map((p) => [p.label, p.value, p.name, p.side]), [["Pass yds", 331, "Passer A", "away"], ["Rush yds", 101, "Runner B", "home"], ["Rec yds", 1134, "Catcher B", "home"], ["Scrimmage TD", 3, "Runner B", "home"]],
+    "the game's leaders across both teams; scrimmage touchdowns add rushing and receiving per player; thousands read");
+  eq(U.topPerformers(null), [], "no box score, no leaders");
+  eq(U.passerLine(box.away), { name: "Passer A", jersey: null, cmp: "21/31", yds: "331", td: "3", int: "1", rtg: "121.8" });
+  ok(U.passerLine([]) === null, "no passing table");
+  eq([U.statValue("possessionTime", "24:59"), U.statValue("thirdDownEff", "3-10"), U.statValue("redZoneAttempts", "4-4"), U.statValue("totalPenaltiesYards", "8-86"), U.statValue("totalYards", "369"), U.statValue("totalYards", "--")],
+    [1499, 0.3, 1, 8, 369, null], "possession in seconds, efficiencies as rates, penalties by count");
+  const ks = U.keyTeamStats([{ key: "turnovers", label: "Turnovers", away: "1", home: "1" }, { key: "totalYards", label: "Total Yards", away: "369", home: "416" }, { key: "possessionTime", label: "Possession", away: "24:59", home: "35:01" }, { key: "odd", label: "Odd", away: "1", home: "2" }]);
+  eq(ks.map((k) => [k.key, k.label, k.share == null ? null : +k.share.toFixed(3)]), [["totalYards", "Total yards", 0.47], ["possessionTime", "Possession", 0.416], ["turnovers", "Turnovers", 0.5]], "the compared stats in a fixed order, with the away side's share");
+  const div = U.divisionTable(0, null);
+  ok(div.length === 4 && div.every((r) => U.TEAMS[r.i].c === U.TEAMS[0].c && U.TEAMS[r.i].d === U.TEAMS[0].d) && div.every((r, k) => k === 0 || div[k - 1].pct >= r.pct), "a division's four teams, best record first");
+}
+
 // ---- NFL TV (DEC-022) ----
 {
   const A = "aaaaaaaaaa1", B = "aaaaaaaaaa2", Cc = "aaaaaaaaaa3";

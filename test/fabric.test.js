@@ -1503,6 +1503,57 @@ test("a quick answer leaves slow sources out as pending, always waits for the sc
   assert.ok(/buildFilter:\n\s+ignoredPaths:\n\s+- data\/fabric\/\*\*\n\s+- data\/fantasypros\/\*\*\n\s+- data\/snapshots\/\*\*/.test(ry) && !/- data\/news/.test(ry) && !/- public/.test(ry),
     "Render skips data-only commits, but not the curated news or the page, which the server reads");
 });
+test("the game view's box score: line score, team stats, player tables, leaders, drives and game info from a game summary (DEC-028)", () => {
+  // synthetic, ESPN-shaped (no ESPN data is ever committed, DEC-006): MIA at BUF, invented numbers
+  const team = (a) => ({ abbreviation: a });
+  const ath = (name, jersey, stats) => ({ athlete: { displayName: name, jersey }, stats });
+  const many = Array.from({ length: 50 }, (_, k) => ath("Defender " + k, String(k), ["1", "1", "0", "0", "0", "0", "0"]));
+  const S = { header: { competitions: [{ status: { period: 4, displayClock: "0:00", type: { state: "post", detail: "Final", shortDetail: "Final" } }, broadcasts: [{ media: { shortName: "CBS" } }],
+      competitors: [{ homeAway: "home", score: "24", team: team("BUF"), linescores: [{ displayValue: "7" }, { displayValue: "10" }, { displayValue: "0" }, { displayValue: "7" }], record: [{ summary: "9-3" }] },
+        { homeAway: "away", score: "21", team: team("MIA"), linescores: [{ displayValue: "0" }, { displayValue: "7" }, { displayValue: "7" }, { displayValue: "7" }], record: [{ summary: "x" }, { summary: "5-7" }] }] }] },
+    boxscore: {
+      teams: [{ team: team("MIA"), statistics: [{ name: "totalYards", label: "Total Yards", displayValue: "312" }, { name: "possessionTime", label: "Possession", displayValue: "27:30" }, { name: "turnovers", label: "Turnovers", displayValue: "2" }, { name: "turnovers", label: "Turnovers", displayValue: "9" }] },
+        { team: team("BUF"), statistics: [{ name: "totalYards", label: "Total Yards", displayValue: "401" }, { name: "possessionTime", label: "Possession", displayValue: "32:30" }] },
+        { team: team("NYJ"), statistics: [{ name: "totalYards", label: "Total Yards", displayValue: "999" }] }],
+      players: [{ team: team("MIA"), statistics: [
+          { name: "passing", text: "Miami Passing", labels: ["C/ATT", "YDS", "TD", "INT", "RTG"], athletes: [ath("Passer A", "1", ["20/30", "250", "2", "1", "95.0"])], totals: ["20/30", "240", "2", "1", "95.0"] },
+          { name: "rushing", labels: ["CAR", "YDS", "TD"], athletes: [ath("Runner A", "23", ["15", "70", "1"]), ath("Passer A", "1", ["3", "12", "0"])], totals: ["18", "82", "1"] },
+          { name: "receiving", labels: ["REC", "YDS", "TD"], athletes: [ath("Runner A", "23", ["2", "15", "1"]), ath("Catcher A", "10", ["6", "120", "1"])] },
+          { name: "defensive", labels: ["TOT", "SOLO", "SACKS", "TFL", "PD", "QB HTS", "TD"], athletes: many },
+          { name: "somethingNew", labels: ["X"], athletes: [ath("Nobody", "0", ["1"])] }] },
+        { team: team("BUF"), statistics: [{ name: "passing", labels: ["C/ATT", "YDS", "TD", "INT", "RTG"], athletes: [ath("Passer B", "17", ["25/35", "300", "3", "0", "120.1"])] },
+          { name: "rushing", labels: ["CAR", "YDS", "TD"], athletes: [ath("Runner B", "26", ["20", "90"])] }] }] },
+    leaders: [{ team: team("BUF"), leaders: [{ name: "passingYards", displayName: "Passing Yards", leaders: [{ displayValue: "25/35, 300 YDS", athlete: { displayName: "Passer B" } }] }] }],
+    drives: { previous: [{ team: team("MIA"), displayResult: "Punt", offensivePlays: 3, yards: 5, timeElapsed: { displayValue: "1:20" }, start: { period: { number: 1 } }, isScore: false },
+      { team: team("BUF"), displayResult: "Touchdown", offensivePlays: 8, yards: 75, timeElapsed: { displayValue: "4:02" }, start: { period: { number: 1 } }, isScore: true }, { team: team("ZZZ"), displayResult: "?" }] },
+    scoringPlays: [{ period: { number: 1 }, clock: { displayValue: "10:58" }, team: team("BUF"), text: "Runner B 3 Yd Rush (Kicker Kick)", awayScore: 0, homeScore: 7, type: { text: "Rushing Touchdown", abbreviation: "TD" }, scoringType: { abbreviation: "TD" } }],
+    gameInfo: { venue: { fullName: "Fixture Field", address: { city: "Orchard Park", state: "NY" } }, attendance: 70123, weather: { temperature: 31, displayValue: "Snow" },
+      officials: [{ displayName: "Line Judge", position: { displayName: "Line Judge" } }, { displayName: "Head Ref", position: { displayName: "Referee" } }] } };
+  const d = espn.normalizeSummary(S, "900000003", Date.parse("2026-11-29T21:00:00Z"));
+  assert.deepStrictEqual(C.validateGameDetail(d, T), [], "the full box score passes the contract");
+  assert.deepStrictEqual([d.linescore, d.records, d.header.detail], [{ away: [0, 7, 7, 7], home: [7, 10, 0, 7] }, { away: "5-7", home: "9-3" }, "Final"], "points by quarter, each side's record (the first that reads W-L), the status line");
+  assert.deepStrictEqual(d.teamStats.map((x) => [x.key, x.away, x.home]), [["totalYards", "312", "401"], ["possessionTime", "27:30", "32:30"], ["turnovers", "2", null]],
+    "team statistics side by side, a repeated key kept once, a third team ignored");
+  assert.deepStrictEqual(d.box.away.map((g) => g.key), ["passing", "rushing", "receiving", "defensive"], "groups in the view's order; an unknown group left out");
+  assert.strictEqual(d.box.away[0].title, "Passing", "our own titles, not the feed's");
+  assert.ok(d.box.away[3].rows.length === 40 && d.box.home[1].rows[0].stats.join() === "20,90,–", "at most 40 rows; a missing cell shown as –");
+  assert.ok(d.box.away[0].totals.length === 5 && d.box.away[2].totals === null, "team totals when the feed has them");
+  assert.deepStrictEqual(d.leaders, [{ key: "passingYards", label: "Passing Yards", away: null, home: { name: "Passer B", value: "25/35, 300 YDS" } }]);
+  assert.deepStrictEqual(d.drives, [{ team: "MIA", result: "Punt", plays: 3, yards: 5, time: "1:20", period: 1, score: false }, { team: "BUF", result: "Touchdown", plays: 8, yards: 75, time: "4:02", period: 1, score: true }], "drives of known teams");
+  assert.deepStrictEqual([d.scoring[0].kind, d.scoring[0].label], ["TD", "Rushing Touchdown"]);
+  assert.deepStrictEqual(d.info, { venue: "Fixture Field", city: "Orchard Park, NY", attendance: 70123, broadcast: "CBS", weather: { tempF: 31, text: "Snow" },
+    officials: [{ name: "Line Judge", position: "Line Judge" }, { name: "Head Ref", position: "Referee" }] });
+  // the boundary: a malformed part is refused by the contract and left out by the clean step, the rest kept
+  const bad = JSON.parse(JSON.stringify(d));
+  bad.box.away[0].rows[0].stats.push("extra"); bad.linescore.home = [7, -1]; bad.records.away = "five-seven"; bad.drives[0].team = "XYZ"; bad.info.officials = "Head Ref";
+  assert.deepStrictEqual(C.validateGameDetail(bad, T).map((e) => e.split(":")[0]).sort(), ["box.away[0].rows[0]", "drives[0]", "info.officials", "linescore.home", "records.away"]);
+  const kept = C.cleanGameDetail(bad, T);
+  assert.ok(!("box" in kept) && !("linescore" in kept) && !("records" in kept) && !("drives" in kept) && !("info" in kept) && kept.teamStats.length === 3 && kept.leaders.length === 1 && kept.scoring.length === 1,
+    "each failing part left out; the rest served");
+  assert.deepStrictEqual(C.validateGameDetail(kept, T), []);
+  const older = espn.normalizeSummary(SUMMARY, "900000002", Date.parse("2026-11-22T19:30:00Z"));
+  assert.ok(older.box.away.length === 0 && older.drives.length === 0 && older.info.officials.length === 0 && C.validateGameDetail(older, T).length === 0, "a summary without these parts still works (a drive with no team is left out)");
+});
 test("the page policy hashes scripts the way the browser does", () => {
   const { cspFor } = require(path.join(root, "server.js"));
   const lf = "<html><script>var a = 1;\nvar b = 2;</script><script src=\"x.js\"></script></html>";

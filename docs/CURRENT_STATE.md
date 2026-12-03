@@ -9,6 +9,11 @@
   - `worktree-nfl-universe` (worktree `.claude/worktrees/nfl-universe`): integration branch for the next milestones; kept in step with `main`.
 - Commit: see `git log -1` on each branch.
 
+## Nov. 29, 2026: box-score game view (on `main` since Dec. 2)
+- DEC-028, backlog F58: records and line score in the game drawer's header; Summary, Box score, and Forecast and odds tabs. Data on the owner's computer from ESPN's game summary (`normalizeSummary` now keeps the box score; `cleanGameDetail` at the server's boundary). Tests: fabric 95, page 351 checks, layout 147, all passing; ten deliberate breakages all caught. Checked in the browser on the real PHI at DAL game at 1440 px and 375 px.
+- Phase 2 (hosted site and published page from nflverse play-by-play) not started.
+- Note for checks: the preview pane now runs the server from the main folder. To see the integration branch, use a temporary launch entry that runs `cd <worktree> && exec node server.js`.
+
 ## What is left (Nov. 25, 2026)
 Checked against the repository, GitHub's run history and the live sources on Nov. 25, 2026, 16:45 UTC.
 

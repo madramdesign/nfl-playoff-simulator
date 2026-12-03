@@ -430,6 +430,40 @@ a.u-tk:hover{text-decoration:underline}
 .u-scorestate{font:600 12px var(--body);color:var(--muted);display:flex;gap:6px;align-items:center}
 .u-score.is-in .u-scorestate{color:var(--u-live)}
 .u-chiprow{margin-bottom:4px}
+/* game view (DEC-028): records, line score, tabs, scoring plays, performers, team stats, box score */
+.u-score .u-rec{display:block;font:500 11px var(--body);color:var(--muted);margin:-2px 0 2px}
+.u-lshost .u-lscore{max-width:360px;margin:-4px auto 10px}
+.u-lscore th,.u-lscore td{padding:2px 6px}
+.u-lscore .u-lstot{font-weight:700}
+.u-gtabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:12px 0 4px;overflow-x:auto}
+.u-gtab{font:600 12px var(--body);background:transparent;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:7px 10px;cursor:pointer;white-space:nowrap}
+.u-gtab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.u-gtab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.u-plays{list-style:none;margin:0;padding:0;font-size:12px}
+.u-plays li{display:grid;grid-template-columns:62px 48px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--line)}
+.u-plays .u-pwhen{color:var(--muted);font-variant-numeric:tabular-nums}
+.u-plays .u-pscore{font-weight:600;font-variant-numeric:tabular-nums}
+.u-plays .u-chip{margin:0}
+.u-perf{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.u-perf>div{background:var(--u-panel2);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:1px;font-size:12px}
+.u-perf b{font:700 22px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.u-qbm th:first-child,.u-qbm td:first-child{font-variant-numeric:tabular-nums}
+.u-qbm td:nth-child(2){text-align:center}
+.u-tstats{display:grid;gap:6px}
+.u-tstat{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:8px;align-items:center;font-size:12px;font-variant-numeric:tabular-nums}
+.u-tstat>div{text-align:center}
+.u-tbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:2px}
+.u-tbar i{display:block;height:100%;background:var(--accent)}
+.u-more{margin-top:8px}
+.u-more summary{cursor:pointer;font:600 12px var(--body);color:var(--muted)}
+.u-tblwrap{overflow-x:auto;max-width:100%}
+.u-box td:first-child{white-space:nowrap}
+.u-boxtot td{font-weight:600}
+.u-dstand{margin-bottom:6px}
+.u-ginfo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:12px}
+.u-ginfo dt{color:var(--muted)}
+.u-ginfo dd{margin:0}
+.u-gsrc{margin-top:12px}
 .u-modal{position:fixed;inset:0;background:rgba(4,7,13,.6);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px}
 .u-mbox{background:var(--u-panel);border:1px solid var(--line);border-radius:12px;max-width:780px;width:100%;max-height:88vh;overflow:auto;padding:16px 20px;box-shadow:var(--u-shadow)}
 .u-mhead{display:flex;align-items:center;justify-content:space-between;gap:8px}

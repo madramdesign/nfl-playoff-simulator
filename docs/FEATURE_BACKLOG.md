@@ -912,6 +912,21 @@ Risk: reading of the terms (no re-served feed); lag up to about 80 s; shared cre
 
 ---
 
+## FEATURE-F58 — Box-score game view (StatMuse-style layout)
+
+Status: Phase 1 built Nov. 29, 2026 on the integration branch (DEC-028): the owner's computer, from ESPN's game summary. Phase 2 (hosted site and published page, from nflverse play-by-play the day after a game) not started.
+Priority: P1 · Size M
+Category: Interface and data
+Tag: EXISTING—IMPROVE
+
+Problem: the game drawer showed the forecast but little of what happened in the game.
+
+Solution: records and the line score in the header; tabs for Summary (win probability, scoring plays, top performers, quarterbacks, team stats, drives, division standings, game info), Box score (each team's tables) and Forecast and odds (the previous content).
+
+Next: phase 2 with nflverse play-by-play (check the season file's size and the registry's conditions first); past games in the drawer (they leave the page's schedule once played).
+
+---
+
 ## Rejected or superseded entries
 
 | ID | Idea | Status | Reason (detail in `FEATURE_RESEARCH.md` §17) |

@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-29 (game view)
+- The game drawer now looks like a box-score page: both teams' records and points by quarter under the score, then three tabs. Summary has the win-probability chart, every scoring play, top performers, the two quarterbacks side by side, team stats with bars, every drive, the division standings and game information (stadium, attendance, TV, officials). Box score has each team's passing, rushing, receiving, defense, kicking, punting and return tables. Forecast and odds keeps everything the drawer showed before. On the owner's computer the game data comes from ESPN's game summary, which stays there; the hosted site and the published page say so for now (DEC-028).
+
 ## 2026-11-26 (live scores on the hosted site, F57)
 - The hosted site can now follow games as they are played, from The Odds API's scores (licensed for display on a website; DEC-027). It stays off until the owner buys the 20K plan and adds `ODDS_API_KEY` in Render's settings; until then the site looks as before.
 - The source calls only while a game is on: every 30 seconds with plenty of credits, slower as they fall, paused under a 500-credit reserve. One extra call collects each final.
