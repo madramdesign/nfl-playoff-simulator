@@ -2,6 +2,17 @@
   "_note": "League news that can change team strength. Maintained by the daily scheduled run; items older than 10 days are dropped. `headline` is a short ticker line and `summary` one or two sentences, both in our own words, with a link to the source. For kind qb_change, `to` becomes the team's current starter in the build. `lineBefore` is optional: the home team's win chance for a game as observed before the news, keyed by game id.",
   "items": [
     {
+      "date": "2026-12-02",
+      "team": "ARI",
+      "kind": "qb_change",
+      "from": "Josh Johnson",
+      "to": "Kedon Slovis",
+      "headline": "Cardinals set to start Kedon Slovis, their 5th QB in six games",
+      "summary": "Coach Mike LaFleur said Wednesday the Cardinals are preparing as if Kedon Slovis will start Sunday against the Eagles, with Carson Beck out with a back injury. Slovis relieved Josh Johnson late in the loss to Washington and would be making his first NFL start.",
+      "source": "Arizona Cardinals On SI (via Yahoo Sports)",
+      "url": "https://sports.yahoo.com/nfl/articles/cardinals-qb-chaos-only-gets-221926308.html"
+    },
+    {
       "date": "2026-12-01",
       "team": "NO",
       "kind": "qb_change",
