@@ -2197,6 +2197,19 @@ function qbStartView(board, i) {
     headline: "Likely to start" + (num(r.week) != null ? " in week " + r.week : "") + " (estimate): " + line + "." };
 }
 NFLU.qbStartView = qbStartView;
+// Pure: FantasyPros's own read on team i's quarterbacks (D.fpStatus), one line each, or []. A second opinion from
+// another source: "plays" means suits up, which is not the same as starts, and the text says so where it is shown.
+function fpStatusLines(board, i) {
+  var rows = board && board.teams && hasOwn(board.teams, String(i)) ? board.teams[String(i)] : null;
+  if (!Array.isArray(rows)) return [];
+  return rows.filter(function (r) { return r && typeof r.name === "string" && r.name; }).map(function (r) {
+    var pr = (Array.isArray(r.practice) ? r.practice : []).filter(function (p) { return typeof p === "string" && p; });
+    var bits = [typeof r.status === "string" && r.status ? r.status : "no game status", typeof r.injury === "string" && r.injury ? r.injury.toLowerCase() : null,
+      pr.length ? "practice " + pr.join(", ") : null].filter(Boolean);
+    return { name: r.name, chance: num(r.playChance), text: r.name + ": " + bits.join(", ") + (num(r.playChance) != null ? "; " + fmtPct(r.playChance) + " to play" : "") + "." };
+  });
+}
+NFLU.fpStatusLines = fpStatusLines;
 
 // Every remaining game with a posted line where the two ratings and the line differ by DISAGREE_MIN or more.
 function disagreementGames() {
@@ -3652,6 +3665,14 @@ function renderTeamCenter(i, body) {
     qKids.push(el("p", { class: "u-note", text: qsv.basis + " An estimate from how often each thing happened before, not a report, and not part of the forecast." }));
     if (qsv.scenarios.length) qKids.push(el("details", { class: "u-reserve" }, [el("summary", { text: "What the final injury report would change" }), el("ul", { class: "u-list" }, qsv.scenarios.map(function (x) { return el("li", { text: x.text + (x.n ? " (" + x.n + " past cases)" : "") + "." }); }))]));
   }
+  var fpl = fpStatusLines(D.fpStatus, i);
+  if (fpl.length) {
+    qKids.push(el("p", {}, [el("b", { text: "FantasyPros's read" + (D.fpStatus.week ? ", week " + D.fpStatus.week : "") + ":" })]));
+    qKids.push(el("ul", { class: "u-list" }, fpl.map(function (x) { return el("li", { text: x.text }); })));
+    var fpt = Date.parse(D.fpStatus.fetched || "");
+    qKids.push(el("p", { class: "u-note", text: "Their chance that he plays at all, which is not the same as starting. A second opinion from another source, not part of this page's estimate or forecast." + (isFinite(fpt) ? " As of " + new Date(fpt).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + "." : "") }));
+    qKids.push(el("p", { class: "u-credit", text: "Quarterback status and chance of playing are based on data obtained from FantasyPros." }));
+  }
   if (q) qKids.push(el("ul", { class: "u-list" }, q.reasons.map(function (x) { return el("li", { text: x.text }); })));
   if (qKids.length) body.appendChild(section("Quarterback", qKids));
   var inj = M && M.injuries[i];
@@ -4356,7 +4377,7 @@ function renderFooter(host) {
   clearNode(host);
   host.appendChild(el("p", {}, ["Schedule, results and betting lines: nflverse. ", D.qbCredit ? "Quarterback values: nfelo (nfeloapp.com). " : "", "Weather: ",
     el("a", { href: "https://open-meteo.com/", target: "_blank", rel: "noopener", text: "Open-Meteo" }), ", or the ", el("a", { href: "https://www.weather.gov/", target: "_blank", rel: "noopener", text: "National Weather Service" }), " when it has no forecast. Headlines link to their publishers and are shown as published. ",
-    "Injury burden, weather flags and news importance are descriptions, not part of the forecast. An independent fan project, not affiliated with the NFL, any team or any publisher."]));
+    D.fpStatus ? "Quarterback status and chance of playing are based on data obtained from FantasyPros. " : "", "Injury burden, weather flags and news importance are descriptions, not part of the forecast. An independent fan project, not affiliated with the NFL, any team or any publisher."]));
 }
 
 // ---- src/universe/16-media.js

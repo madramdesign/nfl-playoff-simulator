@@ -95,6 +95,19 @@ function qbStartView(board, i) {
     headline: "Likely to start" + (num(r.week) != null ? " in week " + r.week : "") + " (estimate): " + line + "." };
 }
 NFLU.qbStartView = qbStartView;
+// Pure: FantasyPros's own read on team i's quarterbacks (D.fpStatus), one line each, or []. A second opinion from
+// another source: "plays" means suits up, which is not the same as starts, and the text says so where it is shown.
+function fpStatusLines(board, i) {
+  var rows = board && board.teams && hasOwn(board.teams, String(i)) ? board.teams[String(i)] : null;
+  if (!Array.isArray(rows)) return [];
+  return rows.filter(function (r) { return r && typeof r.name === "string" && r.name; }).map(function (r) {
+    var pr = (Array.isArray(r.practice) ? r.practice : []).filter(function (p) { return typeof p === "string" && p; });
+    var bits = [typeof r.status === "string" && r.status ? r.status : "no game status", typeof r.injury === "string" && r.injury ? r.injury.toLowerCase() : null,
+      pr.length ? "practice " + pr.join(", ") : null].filter(Boolean);
+    return { name: r.name, chance: num(r.playChance), text: r.name + ": " + bits.join(", ") + (num(r.playChance) != null ? "; " + fmtPct(r.playChance) + " to play" : "") + "." };
+  });
+}
+NFLU.fpStatusLines = fpStatusLines;
 
 // Every remaining game with a posted line where the two ratings and the line differ by DISAGREE_MIN or more.
 function disagreementGames() {

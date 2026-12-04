@@ -2,6 +2,12 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Dec. 4, 2026 (branch `claude/kind-bohr-75erpe`, after pull request #4 merged): FantasyPros quarterback status
+- New (DEC-033): a second FantasyPros API call writes `data/fantasypros/qb_status.json`; `D.fpStatus`; shown in the team center under the starter estimate, credited.
+- Checked: `npm test` (eight `ok` lines; 18 new checks in `test/fantasypros_status.test.py`, 3 in the command-center suite); the derivation run on rows shaped like FantasyPros's own (taken from its public page for the check only, not committed) and viewed in the 49ers team center at phone width.
+- Not checked: the real API answer. The key is a GitHub secret, so the first run of "Fetch FantasyPros data" after this reaches `main` is the test; its log prints the answer's field names.
+- Also: a compiled Python cache file that had been committed by mistake in pull request #4 is removed.
+
 ## Last updated
 - Date: 2026-12-02
 - Branches:
