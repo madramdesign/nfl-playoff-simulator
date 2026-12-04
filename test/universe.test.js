@@ -328,7 +328,7 @@ ok(sum.po.every((v, i) => v === a.po[i] + b.po[i]) && sum.watch[0].nH === a.watc
 ok(sum.lev === null && sum.hist === null, "focus-team figures (lev, hist) are never carried in command-center results");
 const lo = U.leagueOnly(E.simulate(E.GAMES.map(() => 0), 0, 200, null, false, null, 3));
 ok(lo.lev === null && lo.hist === null && lo.po.length === E.TM.length && U.leagueOnly(null) === null, "leagueOnly drops them and keeps the league-wide counts");
-ok(U.nextPollDelay(false, 0, "closed") === 120e3 && U.nextPollDelay(true, 0, "closed") === 20e3 && U.nextPollDelay(true, 5, "closed") === 80e3 && U.nextPollDelay(false, 1, "open") === 300e3, "poll timing: 20 s live, 2 min idle, backoff capped at 4x, breaker cool-down");
+ok(U.nextPollDelay(false, 0, "closed") === 30e3 && U.nextPollDelay(true, 0, "closed") === 20e3 && U.nextPollDelay(true, 5, "closed") === 80e3 && U.nextPollDelay(false, 5, "closed") === 120e3 && U.nextPollDelay(false, 1, "open") === 300e3, "poll timing: 20 s live, 30 s idle, backoff capped at 4x, breaker cool-down");
 ok(U.nextPollDelay(false, 0, "closed", true) === 15e3 && U.nextPollDelay(false, 1, "closed", true) === 30e3 && U.nextPollDelay(true, 0, "closed", true) === 15e3 && U.nextPollDelay(false, 1, "open", true) === 300e3,
   "no live answer yet, or sources still loading: again within 15 s (doubling after a failure); the breaker still rules");
 ok(U.anyLoading({ sources: { a: { status: "ok" }, b: { status: "pending" } } }) && !U.anyLoading({ sources: { a: { status: "ok" }, b: { status: "disabled" } } }) && !U.anyLoading(null), "a payload with sources still loading");

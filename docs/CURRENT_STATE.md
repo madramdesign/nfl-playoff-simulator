@@ -2,6 +2,12 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Dec. 4, 2026 (branch `claude/kind-bohr-75erpe`): faster updates
+- New (DEC-036): `.github/workflows/rebuild.yml` rebuilds and tests the page every three hours and commits it; the page asks the server every 30 seconds when no game is live (was 2 minutes).
+- Hosted site on Dec. 4 (its own health report): every public source ok except Open-Meteo (429; the National Weather Service backup answering); `odds-scores` and `odds-api` disabled there (no key on Render; DEC-027's two gates are still open), so no live scores and one line series in the line chart.
+- Checked: `npm test` (102 fabric tests; a new test pins the workflow's rules); the workflow's two commands dry-run in the cloud session (full build with downloads, then all eight suites pass).
+- Not checked: the workflow on GitHub itself; its first scheduled or manual run is the test.
+
 ## Dec. 4, 2026 (branch `claude/kind-bohr-75erpe`): reports from a named reporter
 - New (DEC-035): feed items by or crediting Adam Schefter are marked as reports (`lib/fabric/reporters.js`), labelled in the feed, filterable ("Reports"), and listed in a team center when they speak to who is available. Reported claims only.
 - The owner asked for ESPN's contributor page to be followed. It is not read: ESPN's terms and its network's refusal (empty HTTP 202 from the cloud session on Dec. 4).

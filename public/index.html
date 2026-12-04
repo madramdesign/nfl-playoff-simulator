@@ -1867,10 +1867,11 @@ Object.assign(NFLU, { buildGames: buildGames, buildEvents: buildEvents, buildMod
 
 // ---- src/universe/02-poll.js
 // Polling /api/universe. Only when the page is served over http(s); a static copy (file: or a host with no server)
-// keeps the embedded snapshot and says so. Every 20 s while a game is live, otherwise every 2 minutes; paused while the
+// keeps the embedded snapshot and says so. Every 20 s while a game is live, otherwise every 30 s (the server answers from its own caches, so asking more
+// often costs the sources nothing); paused while the
 // tab is hidden; backs off (up to 4x) after a failure; a small circuit breaker stops trying for 5 minutes after three
 // failures in a row, then lets one request through. The last good data is kept and marked stale.
-var POLL_LIVE_MS = 20e3, POLL_IDLE_MS = 120e3, POLL_SOON_MS = 15e3, BREAKER_TRIP = 3, BREAKER_COOL_MS = 5 * 60e3, FETCH_TIMEOUT_MS = 10e3;
+var POLL_LIVE_MS = 20e3, POLL_IDLE_MS = 30e3, POLL_SOON_MS = 15e3, BREAKER_TRIP = 3, BREAKER_COOL_MS = 5 * 60e3, FETCH_TIMEOUT_MS = 10e3;
 var poll = { timer: 0, inflight: false, fails: 0, breaker: "closed", openedAt: 0, everOk: false, waitingVisible: false, lastTry: 0, lastLatency: null };
 
 function canPoll() { return HAS_DOM && typeof fetch === "function" && /^https?:$/.test(location.protocol); }

@@ -1978,6 +1978,19 @@ test("a named reporter's items are marked as reports, by byline or by credit, wi
   assert.strictEqual(a.title, "Giants quarterback to miss Sunday's game with ankle injury", "the headline is shown as published");
 });
 
+// ---- the forecast rebuild workflow (DEC-036): same build and tests as the refresh, the page only, main only ----
+test("the forecast rebuild publishes only a tested page, only from main, and never fights another job's push", () => {
+  const wf = require("fs").readFileSync(path.join(root, ".github/workflows/rebuild.yml"), "utf8");
+  assert.ok(/cron: "\d+ \*\/3 \* \* \*"/.test(wf) && /workflow_dispatch:/.test(wf), "every three hours, and by hand");
+  assert.ok(/github\.ref == 'refs\/heads\/main'/.test(wf), "runs only from main");
+  assert.ok(/group: data-refresh/.test(wf), "shares the data jobs' queue, so two never push at once");
+  const steps = wf.slice(wf.indexOf("steps:"));
+  assert.ok(steps.indexOf("python3 scripts/build.py") < steps.indexOf("npm test") && steps.indexOf("npm test") < steps.indexOf("git add public/index.html"), "builds, then tests, then commits");
+  assert.ok(/git add public\/index\.html\n/.test(wf) && !/git add (data|-A|\.)/.test(wf), "commits the page and nothing else");
+  assert.ok(!/snapshot\.js|fabric-snapshot|npm run refresh|ODDS_API_KEY|FANTASYPROS_API_KEY/.test(steps), "saves no dated forecast, fetches no data snapshot and uses no key");
+  assert.ok(/git rebase --abort/.test(wf) && !/push[^\n]*--force/.test(wf), "a page rebuilt by someone else meanwhile stands; nothing is forced");
+});
+
 // A test whose promise never settles must fail, not end the run quietly: the exit code is a failure until the last
 // test has finished, and each test gets 60 seconds.
 process.exitCode = 1;

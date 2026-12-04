@@ -1,0 +1,54 @@
+name: Forecast rebuild
+
+# Rebuilds the page's forecast several times a day (DEC-036), so playoff chances, ratings, the likely-starter estimate,
+# FantasyPros status and the line charts follow the day's results, lines and reports instead of waiting for the next
+# morning's refresh. It runs the same build and the same tests as the daily refresh and commits only public/index.html.
+# It does not fetch the data snapshot (data-fetch.yml does), does not save a dated forecast (the daily refresh keeps the
+# first one of the day), and does not republish the claude.ai page (the scheduled refresh does that). The build reads
+# nflverse and nfelo files on GitHub and the data already in this repository; it needs no key.
+on:
+  schedule:
+    - cron: "47 */3 * * *"   # every 3 hours, half an hour after the data fetch (often late: GitHub starts scheduled jobs when it can)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-refresh       # shared with the data fetch and the backup refresh, so they never push at once
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    # only from main: a manual run on another branch must never push that branch's code to main
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the page from fresh results and lines
+        run: python3 scripts/build.py
+      # A build that fails its tests is never published: the page on main stays as it was.
+      - name: Test the build
+        run: npm test
+      - name: Commit the rebuilt page
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/index.html
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -m "Forecast rebuild (GitHub Actions)"
+          git fetch origin main
+          # another job (or the daily refresh) may have rebuilt the page meanwhile: theirs stands, and the next run rebuilds
+          if ! git rebase origin/main; then
+            git rebase --abort
+            echo "::notice::main's page changed while this ran; keeping main as it is."
+            exit 0
+          fi
+          git push origin HEAD:main || echo "::warning::The rebuilt page could not be pushed to main; the next run will try again."
