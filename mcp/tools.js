@@ -22,7 +22,7 @@ const margin95 = (n) => r3(1.96 * 0.5 / Math.sqrt(n));   // worst case, at a 50%
 // Sources each kind of answer depends on (ids from lib/fabric/index.js). Sources actually referenced by the returned
 // items are added on top, so a new source still shows up.
 const GAME_SOURCES = ["nflverse-games", "espn-scoreboard", "open-meteo", "nws"];
-const LIVE_SOURCES = ["espn-scoreboard", "nflverse-games"];
+const LIVE_SOURCES = ["espn-scoreboard", "odds-scores", "nflverse-games"];
 const INJURY_SOURCES = ["nflverse-injuries", "espn-injuries"];
 const NEWS_SOURCES = ["rss-yahoo", "rss-espn", "espn-news", "curated-news"];
 const ODDS_SOURCES = ["nflverse-games", "espn-scoreboard"];
@@ -111,6 +111,8 @@ function engineFor(g, L) {
 function gameView(g, u, L) {
   const v = { id: g.id, gid: g.gid || null, week: g.week, kickoff: g.kickoff, away: g.away, home: g.home, state: g.state,
     score: g.state === "pre" ? null : { away: g.awayScore, home: g.homeScore }, period: g.state === "in" ? g.period : null, clock: g.state === "in" ? g.clock : null,
+    // a score source with no clock (The Odds API, DEC-027): said so, with when that source last listed the game
+    clockKnown: g.clockKnown !== false, checkedAt: g.checkedAt || null,
     source: g.source, sourceScope: scopeOf(u, g.source), venue: g.venue, broadcast: g.broadcast || null,
     line: g.odds ? lineView(g.odds, u) : null, weather: g.weather ? weatherView(g.weather, u) : null };
   if (!g.odds) v.lineNote = "No line from the in-scope sources.";
@@ -173,16 +175,18 @@ function teamInfo(a) {
 
 // The latest saved forecast made from a different build than the engine's (the page's what-changed view uses the
 // same rule: a snapshot of the very build being compared would show nothing).
+// NFLU_SNAPSHOT_DIR: tests only, to read saved forecasts from a temporary folder
+const snapDir = () => process.env.NFLU_SNAPSHOT_DIR || SNAP_DIR;
 function readSnapshot(L) {
   let files;
-  try { files = fs.readdirSync(SNAP_DIR).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().reverse(); }
+  try { files = fs.readdirSync(snapDir()).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().reverse(); }
   catch (err) { return { error: "data/snapshots/ could not be read: " + err.message, skipped: [] }; }
   if (!files.length) return { error: "data/snapshots/ holds no snapshot", skipped: [] };
   const skipped = [];
   let fallback = null;
   for (const f of files) {
     let snap;
-    try { snap = JSON.parse(fs.readFileSync(path.join(SNAP_DIR, f), "utf8")); }
+    try { snap = JSON.parse(fs.readFileSync(path.join(snapDir(), f), "utf8")); }
     catch (err) { skipped.push({ file: "data/snapshots/" + f, reason: "unreadable: " + err.message.slice(0, 120) }); continue; }
     if (!Array.isArray(snap.teams) || !Array.isArray(snap.playoffs)) { skipped.push({ file: "data/snapshots/" + f, reason: "missing teams or playoffs" }); continue; }
     if (!fallback) fallback = { file: f, snap };
@@ -220,11 +224,14 @@ const TOOLS = [
     async run(a, ctx) {
       const u = await ctx.universe(), L = engine.load();
       const live = u.games.filter((g) => g.state === "in");
-      const sb = statusOf(u, "espn-scoreboard");
+      // ESPN's scoreboard (local) or, on a hosted server, The Odds API's live scores (scores only, no clock)
+      const espnSb = statusOf(u, "espn-scoreboard"), oddsSb = statusOf(u, "odds-scores");
+      const sb = espnSb && espnSb.status !== "disabled" ? espnSb : oddsSb && oddsSb.status !== "disabled" ? oddsSb : null;
       const notes = [];
       if (!sb) notes.push("No live-score source is in scope (scopes: " + ctx.scopes.join(", ") + "). The public schedule source updates about once a day, so games in progress may not appear here.");
       else if (sb.status !== "ok") notes.push("The live scoreboard is " + sb.status + (sb.lastOk ? " (last good answer " + sb.lastOk + ")" : " and has not answered") + "; what follows may be out of date or missing.");
       else if (!live.length) notes.push("No game is in progress according to the scoreboard.");
+      if (live.some((g) => g.clockKnown === false)) notes.push("Some scores come from The Odds API, which gives no quarter or clock (clockKnown: false); checkedAt is when it last listed the game.");
       const counts = { pre: 0, in: 0, post: 0 };
       for (const g of u.games) counts[g.state] = (counts[g.state] || 0) + 1;
       return ctx.answer([...pick(u, LIVE_SOURCES), ...refsOf(u, live)], {
@@ -458,7 +465,7 @@ const TOOLS = [
   },
   {
     name: "get_what_changed", title: "What changed",
-    description: "Compares the current engine forecast with the latest saved daily forecast from an earlier build (data/snapshots/): teams whose playoff chance moved 3 points or more, sportsbook lines that moved 2 points of win chance or more, lines posted since, and results added. Names the snapshot date.",
+    description: "Compares the current engine forecast with the latest saved daily forecast from an earlier build (data/snapshots/): teams whose playoff chance moved 3 points or more, sportsbook lines that moved 2 points of win chance or more, lines posted since, and results added. Names the snapshot date. For forecasts saved from Nov. 24, 2026 (version 2), each mover's change is split into own results, other teams' results, betting lines, team ratings and a remainder (a first-order model estimate).",
     inputSchema: obj({}),
     openWorld: false,
     async run(a, ctx) {
@@ -480,6 +487,22 @@ const TOOLS = [
         if (Math.abs(m.change) >= 0.03) movers.push(m);
       });
       movers.sort((x, y) => Math.abs(y.change) - Math.abs(x.change));
+      // F04: the split, when the saved forecast carries the per-game figures (version 2) and the engine can compute it
+      let explanation = { available: false, reason: "The saved forecast predates the per-game figures needed to split the change (saved from Nov. 24, 2026 on)." };
+      if (snap.v >= 2 && E.changeWatch && E.explainChange) {
+        const w = E.changeWatch(snap), ex = w ? E.explainChange(snap, E.simulate(E.GAMES.map(() => 0), 0, sims, null, false, w)) : null;
+        if (ex) {
+          const byTeam = new Map(ex.teams.map((x) => [E.TM[x.team].a, x]));
+          for (const m of movers) {
+            const x = byTeam.get(m.team); if (!x) continue;
+            m.why = { ownResults: r3(x.own), otherResults: r3(x.others), lines: r3(x.lines), ratings: r3(x.ratings), rest: r3(x.rest),
+              results: x.results.slice(0, 4).map((g) => ({ gameId: g.id, away: E.TM[g.away].a, home: E.TM[g.home].a, awayScore: g.awayScore, homeScore: g.homeScore, homeChanceThen: g.was, effect: r3(g.effect) })),
+              lineAndRatingMoves: x.moves.slice(0, 4).map((v) => ({ gameId: v.id, kind: v.kind, homeChanceThen: r3(v.was), homeChanceNow: r3(v.now), effect: r3(v.effect) })) };
+          }
+          explanation = { available: true, resultsMatched: ex.results, resultsSince: ex.resultsSince,
+            method: "First order: each result's surprise (result minus the chance it had in the saved forecast) times what the game was worth to the team then, and each change in a remaining game's chance times what it is worth now. rest is what that leaves: effects between games, results without saved figures, and simulation noise." };
+        } else explanation = { available: false, reason: "The saved forecast's teams or figures do not match this engine's data." };
+      }
       const lineMoves = [], newLines = [], lines = snap.lines || {};
       E.GAMES.forEach((g) => {
         if (g[6] == null) return;
@@ -495,7 +518,7 @@ const TOOLS = [
       notes.push("Both forecasts use the engine's fixed seed and " + sims + " simulated seasons; playoff changes come from new results, lines and ratings. Line values are sportsbook home win chances (no-vig) from the build data.");
       return ctx.answer(used, { comparedWith: { file: info.file, date: snap.date || null, built: snap.built || null, sims: snap.sims || null }, skippedSnapshots: info.skipped,
         current: { built: E.D.built, sims: cur.sims, seed: cur.seed }, resultsAdded: Number.isInteger(snap.played) ? E.D.played.length - snap.played : null,
-        thresholds: { playoffs: 0.03, line: 0.02 }, playoffMovers: movers, lineMoves, newLines, largestPlayoffChange, largestLineChange, notes });
+        thresholds: { playoffs: 0.03, line: 0.02 }, playoffMovers: movers, explanation, lineMoves, newLines, largestPlayoffChange, largestLineChange, notes });
     },
   },
   {

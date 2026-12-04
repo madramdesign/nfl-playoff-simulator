@@ -33,7 +33,9 @@ eq(U.parseUrlState("?layers=none", allow), { layers: [] }, "layers=none means no
 ok(U.serializeUrlState({ view: "sim" }, defaults, [["utm", "x"], ["view", "old"]]) === "?utm=x&view=sim", "foreign parameters are kept, ours replaced");
 const st = U.initialState("?mode=div&timeRange=6h", { mode: "intel", timeRange: "30d", layers: ["teams", "bogus"] });
 ok(st.mode === "div" && st.timeRange === "6h", "the URL wins over saved preferences");
-eq(st.layers, ["teams"], "saved layers are allowlisted too");
+eq(st.layers, ["teams", "helmets"], "saved layers are allowlisted too; a save from before the helmets layer existed gains it (on by default)");
+eq(U.initialState("", { layers: ["teams"], layersKnown: U.LAYER_IDS }).layers, ["teams"], "a viewer who saved after the helmets layer existed, without it, keeps it off");
+eq(U.initialState("", { layers: [], layersKnown: ["teams"] }).layers.sort(), U.DEFAULT_LAYERS.filter((id) => id !== "teams").sort(), "every default layer unknown at the save is switched on");
 
 // ---- focus: league, conference, division, team ----
 eq(U.FOCUS.confs.map((c) => c.id), ["AFC", "NFC"], "two conferences, AFC first");
@@ -124,6 +126,17 @@ ok(U.freshness(["open-meteo"], meta(), now).label === "LIVE · 25m", "a healthy 
 eq(U.freshness(["rss-espn"], meta(), now).state, "stale", "a stale source reads STALE");
 eq(U.freshness(["espn-transactions"], meta(), now).label, "UNAVAILABLE", "a down source reads UNAVAILABLE");
 eq(U.freshness(["open-meteo"], meta({ fails: 2 }), now).state, "stale", "after a failed poll, live data is marked stale");
+{
+  const withOff = JSON.parse(JSON.stringify(live));
+  withOff.sources["odds-api"] = Object.assign({}, withOff.sources["open-meteo"], { id: "odds-api", label: "The Odds API", status: "disabled", lastOk: null, ageSec: null, note: "Off: set ODDS_API_KEY on the server to switch it on" });
+  const off = U.freshness(["open-meteo", "odds-api"], meta({ payload: withOff }), now);
+  ok(off.label === "LIVE · 25m" && !off.degraded, "a source switched off on purpose is not counted as degraded");
+  const st = U.freshness(["open-meteo", "rss-espn", "odds-api"], meta({ payload: withOff }), now);
+  ok(st.label === "LIVE · 25m · 1 degraded" && st.degraded === 1, "a stale source still is, beside one switched off");
+  withOff.sources["odds-api"].status = "pending";
+  const ld = U.freshness(["open-meteo", "rss-espn", "odds-api"], meta({ payload: withOff }), now);
+  ok(ld.label === "LIVE · 25m · 1 degraded · 1 loading" && ld.degraded === 1 && ld.loading === 1, "a source still loading after a start is counted as loading, not degraded");
+}
 eq(U.freshness(["open-meteo"], meta({ payload: pubLive, origin: "snapshot" }), now + 9 * H).label, "SNAPSHOT · 9h old", "a snapshot shows its age");
 eq(U.freshness(["open-meteo"], { payload: null, origin: "none" }, now).label, "UNAVAILABLE", "no payload at all reads UNAVAILABLE");
 eq(U.freshness([], meta(), now).state, "model", "model-only panels say so");
@@ -170,6 +183,48 @@ const Mn = U.buildModel(noWp), p0 = U.feedInputs(Mn, liveMeta, now).liveP[bufGam
 const tw = []; tw[idx("BUF")] = 7; E.setTweak(tw);
 const p1 = U.feedInputs(Mn, liveMeta, now).liveP[bufGame.gi]; E.setTweak([]);
 ok(p0 > 0.5 && p0 < 1 && Math.abs(p0 - p1) < 1e-12, "with no feed chance, this page's in-game model is used, never with the simulator's what-if");
+// a live score with no game clock (The Odds API on the hosted server, DEC-027): shown, never given a made-up time
+{
+  const nc = JSON.parse(JSON.stringify(live)), g1 = nc.games.find((g) => g.id === "fx-1"), gen = Date.parse(nc.generatedAt);
+  nc.sources["odds-scores"] = Object.assign({}, nc.sources["espn-scoreboard"], { id: "odds-scores", label: "The Odds API live scores (no game clock)", scope: "public" });
+  Object.assign(g1, { source: "odds-scores", winProb: null, situation: null, period: null, clock: null, clockKnown: false, checkedAt: new Date(gen - 20e3).toISOString(), scoreAt: new Date(gen - 40e3).toISOString() });
+  const Mc = U.buildModel(nc), cg = Mc.games.find((g) => g.id === "fx-1"), inp = U.feedInputs(Mc, liveMeta, now);
+  ok(cg.clockKnown === false && cg.period === null && cg.checkedAt === g1.checkedAt && cg.scoreAt === g1.scoreAt, "the game keeps clockKnown, a null period, checkedAt and scoreAt");
+  ok(bufGame.clockKnown === true && bufGame.checkedAt === null, "an ESPN game's clock is known");
+  ok(U.gameIsLive(cg, Mc, liveMeta, now), "it is live: recent, from an ok source");
+  ok(inp.noClock === 1 && inp.lives === 0 && inp.liveP === null && inp.picks[chiGame.gi] === 2, "no in-game chance is made, so the simulation keeps the pregame chance; finals still count");
+  ok(Math.abs(U.gameHomeProb(cg, true) - U.modeProb(cg.gi)) < 1e-12, "the card shows the pregame chance");
+  ok(/before kickoff; the live score comes without a game clock, so no in-game chance is made$/.test(U.gameProbSource(cg, true)), "and says why: " + U.gameProbSource(cg, true));
+  ok(/^(Live|In progress)/.test(U.gameStateLabel(cg)) && !/Q[\d?]/.test(U.gameStateLabel(cg)), "the card never shows a made-up quarter");
+  ok(/^In progress · not live/.test(U.gameStateLabel(cg)), "with no live data on this page (no store here), it reads In progress with why, not Live");
+  ok(/^Score from The Odds API, last checked .*no quarter or game clock/.test(U.noClockTitle(cg)), "its tag says where the score came from, when, and what is missing");
+  ok(/1 live game simulated from the pregame chance: the live score comes without a game clock/.test(U.simSummary({ mode: 2, noClock: 1 }, 2)), "the simulation note says so");
+  const old = JSON.parse(JSON.stringify(nc)); old.games.find((g) => g.id === "fx-1").checkedAt = new Date(gen - 10 * 60e3).toISOString();
+  const Mo = U.buildModel(old), og = Mo.games.find((g) => g.id === "fx-1");
+  ok(!U.gameIsLive(og, Mo, liveMeta, now) && U.feedInputs(Mo, liveMeta, now).staleLive === 1, "a game its source stopped listing 10 minutes ago is out of date, however fresh the source");
+  ok(U.gameDataAge(og, Mo, liveMeta, now) >= 600, "and its age says so");
+}
+// ---- live scores switched off: a game past kickoff says why it has no score ----
+{
+  const offNote = "Off: needs ODDS_API_KEY and LIVE_SCORES=odds-api on the hosted server";
+  const src = (o) => ({ v: 1, generatedAt: new Date().toISOString(), games: [], events: [], sources: o });
+  eq(U.liveScoresOff({ payload: null, origin: "none" }), { why: "none", note: null }, "no data loaded: no live scores");
+  eq(U.liveScoresOff({ payload: sample, origin: "snapshot" }), { why: "snapshot", note: null }, "a saved snapshot is never live, whatever its sources");
+  eq(U.liveScoresOff({ payload: pub, origin: "live" }), { why: "off", note: null }, "a server with neither live-score source has none");
+  eq(U.liveScoresOff({ payload: src({ "nflverse-games": { status: "ok" }, "odds-scores": { status: "disabled", note: offNote } }), origin: "live" }), { why: "off", note: offNote }, "the hosted server without its key: off, with the server's reason");
+  ok(U.liveScoresOff({ payload: sample, origin: "live" }) === null, "the ESPN scoreboard on the owner's computer: live scores are on");
+  ok(U.liveScoresOff({ payload: src({ "odds-scores": { status: "ok" } }), origin: "live" }) === null, "The Odds API's scores switched on: on");
+  ok(U.liveScoresOff({ payload: src({ "odds-scores": { status: "down" }, "espn-scoreboard": { status: "stale" } }), origin: "live" }) === null, "a live-score source that is on but failing is not off (its games show as out of date)");
+  ok(U.liveScoresOff({ payload: src({ "espn-scoreboard": { status: "disabled" }, "odds-scores": { status: "disabled" } }), origin: "live" }).why === "off", "both switched off: off");
+  const behind = U.kickoffTag(null);
+  ok(behind.text === "not updated" && behind.warn && /out of date/.test(behind.title), "with a live-score source on, a game past kickoff is out of date");
+  const offTag = U.kickoffTag({ why: "off", note: offNote });
+  ok(offTag.text === "no live scores" && !offTag.warn && /^Kickoff has passed\. This site has no live scores/.test(offTag.title) && !/out of date|ODDS_API_KEY/.test(offTag.title), "without one, it says this site has no live scores, in visitors' words");
+  ok(/saved snapshot/.test(U.kickoffTag({ why: "snapshot" }).title) && /No live data is loaded/.test(U.kickoffTag({ why: "none" }).title), "a snapshot and no data each say so");
+  ok(U.liveOffFoot(null, "Nov. 26") === "", "the Games footer says nothing about live scores when they are on");
+  ok(U.liveOffFoot({ why: "none" }, "Nov. 26") === "No live scores: schedule and lines as built Nov. 26. ", "no data: as before, the build date");
+  ok(/^No live scores on this site: /.test(U.liveOffFoot({ why: "off", note: offNote }, "x")) && /^No live scores: a saved snapshot/.test(U.liveOffFoot({ why: "snapshot" }, "x")), "the hosted server without live scores, and a snapshot, each say so");
+}
 eq(U.recordOf(idx("CHI"), M), { w: E.BW[idx("CHI")] + 1, l: E.BL[idx("CHI")], t: E.BT[idx("CHI")], feed: 1 }, "records count this week's feed finals for the winner");
 eq(U.recordOf(idx("NO"), M), { w: E.BW[idx("NO")], l: E.BL[idx("NO")] + 1, t: E.BT[idx("NO")], feed: 1 }, "and for the loser");
 
@@ -247,7 +302,13 @@ const a = E.simulate(E.GAMES.map(() => 0), 0, 500, null, false, [0], 1), b = E.s
 const sum = U.addSimCounts(U.addSimCounts(null, a), b);
 ok(sum.n === 1000 && Math.abs(Array.from(sum.po).reduce((x, y) => x + y, 0) - 14 * 1000) < 1e-6, "summed batches keep 14 playoff teams per season");
 ok(sum.po.every((v, i) => v === a.po[i] + b.po[i]) && sum.watch[0].nH === a.watch[0].nH + b.watch[0].nH, "counts add batch by batch");
+ok(sum.lev === null && sum.hist === null, "focus-team figures (lev, hist) are never carried in command-center results");
+const lo = U.leagueOnly(E.simulate(E.GAMES.map(() => 0), 0, 200, null, false, null, 3));
+ok(lo.lev === null && lo.hist === null && lo.po.length === E.TM.length && U.leagueOnly(null) === null, "leagueOnly drops them and keeps the league-wide counts");
 ok(U.nextPollDelay(false, 0, "closed") === 120e3 && U.nextPollDelay(true, 0, "closed") === 20e3 && U.nextPollDelay(true, 5, "closed") === 80e3 && U.nextPollDelay(false, 1, "open") === 300e3, "poll timing: 20 s live, 2 min idle, backoff capped at 4x, breaker cool-down");
+ok(U.nextPollDelay(false, 0, "closed", true) === 15e3 && U.nextPollDelay(false, 1, "closed", true) === 30e3 && U.nextPollDelay(true, 0, "closed", true) === 15e3 && U.nextPollDelay(false, 1, "open", true) === 300e3,
+  "no live answer yet, or sources still loading: again within 15 s (doubling after a failure); the breaker still rules");
+ok(U.anyLoading({ sources: { a: { status: "ok" }, b: { status: "pending" } } }) && !U.anyLoading({ sources: { a: { status: "ok" }, b: { status: "disabled" } } }) && !U.anyLoading(null), "a payload with sources still loading");
 
 // ---- feed filter and ticker (expected counts computed from the fixture, not from the code under test) ----
 const inRange = (e, span) => Date.parse(e.ts) >= now - span && Date.parse(e.ts) <= now + 5 * 60e3;
@@ -334,6 +395,257 @@ ok(NM.present === false && NM.channels.length === 0 && NM.videos.length === 0 &&
 eq(U.filterVideos(NM.videos, "all", true, "season", now, ""), [], "and no videos");
 eq(U.freshness(["youtube-official", "podcasts-nfl"], meta({ payload: noMedia }), now).label, "UNAVAILABLE", "the Media badge reads UNAVAILABLE without its sources");
 ok(U.freshness(["youtube-official", "podcasts-nfl"], meta(), now).label.startsWith("LIVE · 15m"), "and reflects them when present");
+
+// ---- items already there when the server started watching (data.beforeWatch): time unknown, so listed last and
+// left out of the ticker and the brief, however important ----
+const bw = JSON.parse(JSON.stringify(live)), bwStart = new Date(now - 30 * 60e3).toISOString();
+bw.events.forEach((e, k) => { if (k % 2 === 0) Object.assign(e, { ts: bwStart, importance: 100, data: Object.assign({}, e.data, { beforeWatch: bwStart }) }); });
+bw.events[1].data = Object.assign({}, bw.events[1].data, { beforeWatch: "not a time" });
+const MB = U.buildModel(bw), kb = MB.events.findIndex((e) => e.before != null), nb = bw.events.filter((e, k) => k % 2 === 0).length;
+ok(nb >= 2 && MB.events.filter((e) => e.before != null).length === nb, "each marked item carries its start-of-watching time; a malformed mark is ignored");
+ok(kb > 0 && MB.events.slice(kb).every((e) => e.before === Date.parse(bwStart)), "items with an unknown time are listed after every item with a real time");
+const tkB = U.tickerEvents(MB.events, "7d", now);
+ok(tkB.length > 0 && tkB.every((e) => e.before == null), "the ticker leaves them out, even at importance 100");
+ok(U.topEvent(MB.events) && U.topEvent(MB.events).before == null, "the brief's biggest development is never one of them");
+ok(U.filterFeed(MB.events, [], "7d", now, "").some((e) => e.before != null), "the feed still lists them");
+
+// ---- helmets: where teams play today (our own drawing in team colours) ----
+const loc = (y, mo, d, h, mi) => new Date(y, mo, d, h, mi).getTime();   // local time, as the viewer sees it
+const gm = (key, away, home, state, kick) => ({ key, away: idx(away), home: idx(home), state, kickoff: new Date(kick).toISOString() });
+const MON = loc(2026, 10, 23, 18, 0);
+const day = [gm("a", "CIN", "WAS", "pre", loc(2026, 10, 23, 20, 15)), gm("b", "MIN", "SF", "post", loc(2026, 10, 22, 20, 20)), gm("c", "NYJ", "LAC", "pre", loc(2026, 10, 24, 0, 30)),
+  gm("d", "KC", "DEN", "in", loc(2026, 10, 22, 23, 50)), gm("e", "BUF", "MIA", "pre", loc(2026, 10, 23, 13, 0)), { key: "f", away: null, home: idx("NE"), state: "pre", kickoff: new Date(MON).toISOString() }];
+eq(U.todaysGames(day, MON).map((x) => x.key), ["d", "e", "a"], "today: games kicking off on the viewer's calendar day, plus any still in progress, in kickoff order; tomorrow's, yesterday's finals and incomplete rows left out");
+eq(U.todaysGames([], MON), [], "no games today");
+eq(U.todaysGames(null, MON), [], "no data");
+const UTJ = require(path.join(__dirname, "..", "shared", "teams.json")).teams;
+eq(U.helmetColors(U.TEAMS[idx("WAS")]), { shell: UTJ[idx("WAS")].color, trim: UTJ[idx("WAS")].alt }, "the page's team entries carry both colours (Washington: maroon with gold trim)");
+eq(U.helmetColors(U.TEAMS[idx("CIN")]).trim, UTJ[idx("CIN")].alt, "Cincinnati: orange with black trim");
+eq(U.helmetColors({ color: "#101820", alt: "#0b1620" }).trim, "#ffffff", "a trim too close to the shell colour becomes white");
+eq(U.helmetColors({ color: "#f5f5f5", alt: "#ffffff" }).trim, "#1b1f27", "and dark on a light shell");
+eq(U.helmetColors({ color: "red", alt: "javascript:x" }), { shell: "#8b95a7", trim: "#ffffff" }, "anything but a #rrggbb colour falls back to neutral");
+ok(U.helmetScale(false, 1) === 0.95 && U.helmetScale(true, 1) === 1.15, "normal size on a full-size map; a little larger zoomed in");
+ok(Math.abs(U.helmetScale(false, 0.37) * 24 * 0.37 - 18) < 1e-9, "on a phone-size map a helmet is still 18 px wide");
+ok(U.helmetScale(false, 0.05) === 2.4 && U.helmetScale(false, NaN) === 0.95 && U.helmetScale(false, 0) === 0.95, "capped, and safe with no measurement");
+ok(U.LAYERS.some((l) => l.id === "helmets" && l.defaultOn && l.modes.join() === "geo" && l.group === "Teams"), "the Helmets layer is registered, on by default, geographic map only");
+
+// ---- Sleeper fantasy trends and depth-chart starters ----
+const fanPayload = { fantasy: { source: "sleeper-trending", lookbackHours: 24, week: 11, unmatched: { adds: 1, drops: 0 },
+  adds: [{ name: "Fixture Passer", team: "NYG", pos: "QB", count: 500 }, { name: "Nobody", team: "XXX", pos: "QB", count: 9 }, { name: "", team: "NYG", count: 1 }, { name: "Denver Broncos defense", team: "DEN", pos: "DEF", count: 40 }],
+  drops: [{ name: "Fixture Wideout", team: "BUF", pos: "WR", count: 300 }, { name: "NaN count", team: "NYG", count: "x" }] } };
+const FN = U.normFantasy(fanPayload);
+ok(FN.present && FN.week === 11 && FN.lookbackHours === 24 && FN.unmatched.adds === 1, "the fantasy block is read");
+eq(FN.adds.map((x) => [x.name, x.rank]), [["Fixture Passer", 1], ["Denver Broncos defense", 2]], "unknown teams, empty names and bad counts are dropped; ranks count what is kept");
+eq(U.teamFantasy(FN, idx("NYG")).adds.map((x) => x.name), ["Fixture Passer"], "one team's entries");
+eq(U.teamFantasy(FN, idx("BUF")).drops.map((x) => x.count), [300], "and its drops");
+ok(U.normFantasy(null).present === false && U.normFantasy({}).adds.length === 0 && U.buildModel(live).fantasy.present === false, "no block: marked absent");
+eq([U.starterNote({ starter: true, starterSource: "depth chart" }), U.starterNote({ starter: false, starterSource: "depth chart" }), U.starterNote({ starter: true, starterSource: "last start" }), U.starterNote({ starter: null }), U.starterNote({ starter: true }), U.starterNote(null)],
+  [" · starter (depth chart)", " · backup (depth chart)", " · starter (started last game)", "", " · starter", ""], "starter labels say where they come from");
+// ---- availability history (F56, DEC-026) ----
+eq(U.availabilitySummary({ weeks: "QL-OR", missed: 1, teamGames: 3, throughWeek: 4, lastReport: { week: 4, practice: "DNP", bodyPart: "Knee" } }),
+  "Listed out or on a reserve list in 1 of the team's 3 games through week 4 (official reports); latest listing on the weekly report: week 4, Knee, practice DNP.", "availability counts games and names its source");
+eq(U.availabilitySummary({ weeks: "..", missed: 0, teamGames: 2, throughWeek: null, lastReport: null }), "Listed out or on a reserve list in 0 of the team's 2 games (official reports).", "no report: counts only");
+ok(["", ""].every((x, k) => U.availabilitySummary([null, { weeks: 5 }][k]) === x), "no history, no sentence");
+ok(!/prone|risk|fragile|healthy/i.test(U.availabilitySummary({ weeks: "OOOO", missed: 4, teamGames: 4, throughWeek: 4, lastReport: null })), "no person-level labels (DEC-026)");
+
+// ---- NWS alerts (F29) ----
+const CA = U.cleanAlerts([{ event: "Wind Advisory", severity: "Moderate", headline: "Wind Advisory until 7 PM", onset: "2026-11-22T15:00:00Z", ends: "2026-11-23T00:00:00Z", url: "https://forecast.weather.gov/MapClick.php?lat=42.7&lon=-78.7" },
+  { event: "Blizzard Warning", severity: "Apocalyptic", url: "javascript:alert(1)" }, { severity: "Severe" }, null]);
+ok(CA.length === 2 && CA[0].ends === Date.parse("2026-11-23T00:00:00Z") && CA[0].url && CA[1].severity === "Unknown" && CA[1].url === null, "alerts checked: unknown severity named Unknown, unsafe links dropped, nameless alerts left out");
+ok(U.cleanAlerts(undefined).length === 0, "no alerts");
+
+// ---- The Odds API consensus and books ----
+const MK = U.cleanMarket({ source: "odds-api", provider: "The Odds API", at: "2026-11-21T16:00:00Z", books: 3, spread: -14.5, total: 44.5, homeProb: 0.852 });
+eq(U.marketText(MK, "BUF"), "Median of 3 US sportsbooks: BUF −14.5, total 44.5, BUF 85% to win (margin removed).", "the consensus in words");
+eq(U.marketText(U.cleanMarket({ at: "2026-11-21T16:00:00Z", books: 1, spread: 3, homeProb: 7 }), "SF"), "Median of 1 US sportsbook: SF +3.", "one book; an impossible chance dropped");
+ok(U.cleanMarket({ at: "2026-11-21T16:00:00Z", books: 0, spread: 3 }) === null && U.cleanMarket({ at: "x", books: 2, spread: 3 }) === null && U.cleanMarket({ at: "2026-11-21T16:00:00Z", books: 2 }) === null && U.cleanMarket(null) === null && U.marketText(null, "SF") === null,
+  "no books, no time or no number: nothing shown");
+const BK = U.cleanBooks([{ title: "FanDuel", spread: -14, total: 45, homePrice: -900, awayPrice: 600, homeProb: 0.863 }, { title: "", spread: 1 }, { spread: 2 }, null, { title: "X", spread: "7", homeProb: 3 }]);
+ok(BK.length === 2 && BK[0].homePrice === -900 && BK[1].spread === null && BK[1].homeProb === null, "books checked: nameless left out, non-numbers dropped");
+ok(U.cleanBooks(undefined).length === 0, "no books");
+
+// ---- why the playoff chance moved (F04) ----
+{
+  const g0 = E.GAMES[0], A0 = E.TM[g0[2]].a, H0 = E.TM[g0[3]].a;
+  const WX = { team: idx("BUF"), was: 0.6, now: 0.68, total: 0.08, own: 0.09, others: -0.01, lines: 0.004, ratings: -0.0003, rest: -0.0037,
+    results: [{ away: idx("MIA"), home: idx("BUF"), awayScore: 10, homeScore: 31, effect: 0.09 }, { away: idx("BUF"), home: idx("KC"), awayScore: 20, homeScore: 20, effect: 0 }],
+    moves: [{ gi: 0, kind: "lines", was: 0.5, now: 0.55, effect: 0.004 }] };
+  const WR = U.whyRows(WX, "2026-11-24");
+  eq(WR.head, "Since the forecast saved on Nov 24: 60% → 68% (+8.0 points).", "the change in one line");
+  eq(WR.rows.map((r) => r[1]), ["+9.0", "−1.0", "+0.4", "0", "−0.4"], "each part in points; under 0.05 shown as 0");
+  eq(WR.rows[0][2], "W 31–10 vs MIA (+9.0); T 20–20 at KC (0)", "own results from the team's side");
+  eq(WR.rows[2][2], A0 + " at " + H0 + ": " + H0 + " 50% → 55% (+0.4)", "a moved line named with the home team's chance");
+  ok(U.whyRows(null) === null, "nothing to explain");
+}
+// ---- the game view (DEC-028) ----
+{
+  eq([U.gameTabFor({ state: "pre" }), U.gameTabFor({ state: "in" }), U.gameTabFor({ state: "post" }), U.gameTabFor({ state: "post" }, "box"), U.gameTabFor({ state: "pre" }, "nonsense")],
+    ["forecast", "summary", "summary", "box", "forecast"], "Forecast before kickoff, Summary once it starts, the viewer's choice kept");
+  const g = (key, labels, rows) => ({ key, title: key, labels, rows: rows.map((r) => ({ name: r[0], jersey: null, stats: r.slice(1) })), totals: null });
+  const box = { away: [g("passing", ["C/ATT", "YDS", "TD", "INT", "RTG"], [["Passer A", "21/31", "331", "3", "1", "121.8"]]), g("rushing", ["CAR", "YDS", "TD"], [["Runner A", "10", "46", "0"], ["Passer A", "3", "15", "1"]]),
+      g("receiving", ["REC", "YDS", "TD"], [["Catcher A", "11", "200", "2"]])],
+    home: [g("passing", ["C/ATT", "YDS", "TD", "INT", "RTG"], [["Passer B", "19/28", "291", "2", "1", "110.9"]]), g("rushing", ["CAR", "YDS", "TD"], [["Runner B", "29", "101", "2"]]),
+      g("receiving", ["REC", "YDS", "TD"], [["Runner B", "3", "22", "1"], ["Catcher B", "7", "1,134", "0"]])] };
+  eq(U.topPerformers(box).map((p) => [p.label, p.value, p.name, p.side]), [["Pass yds", 331, "Passer A", "away"], ["Rush yds", 101, "Runner B", "home"], ["Rec yds", 1134, "Catcher B", "home"], ["Scrimmage TD", 3, "Runner B", "home"]],
+    "the game's leaders across both teams; scrimmage touchdowns add rushing and receiving per player; thousands read");
+  eq(U.topPerformers(null), [], "no box score, no leaders");
+  eq(U.passerLine(box.away), { name: "Passer A", jersey: null, cmp: "21/31", yds: "331", td: "3", int: "1", rtg: "121.8" });
+  ok(U.passerLine([]) === null, "no passing table");
+  eq([U.statValue("possessionTime", "24:59"), U.statValue("thirdDownEff", "3-10"), U.statValue("redZoneAttempts", "4-4"), U.statValue("totalPenaltiesYards", "8-86"), U.statValue("totalYards", "369"), U.statValue("totalYards", "--")],
+    [1499, 0.3, 1, 8, 369, null], "possession in seconds, efficiencies as rates, penalties by count");
+  const ks = U.keyTeamStats([{ key: "turnovers", label: "Turnovers", away: "1", home: "1" }, { key: "totalYards", label: "Total Yards", away: "369", home: "416" }, { key: "possessionTime", label: "Possession", away: "24:59", home: "35:01" }, { key: "odd", label: "Odd", away: "1", home: "2" }]);
+  eq(ks.map((k) => [k.key, k.label, k.share == null ? null : +k.share.toFixed(3)]), [["totalYards", "Total yards", 0.47], ["possessionTime", "Possession", 0.416], ["turnovers", "Turnovers", 0.5]], "the compared stats in a fixed order, with the away side's share");
+  const div = U.divisionTable(0, null);
+  ok(div.length === 4 && div.every((r) => U.TEAMS[r.i].c === U.TEAMS[0].c && U.TEAMS[r.i].d === U.TEAMS[0].d) && div.every((r, k) => k === 0 || div[k - 1].pct >= r.pct), "a division's four teams, best record first");
+}
+
+// ---- NFL TV (DEC-022) ----
+{
+  const A = "aaaaaaaaaa1", B = "aaaaaaaaaa2", Cc = "aaaaaaaaaa3";
+  eq(U.tvQueue([A, "bad id", B, A, "x\"><script>", 42, Cc], { [B]: 1 }), [A, Cc], "well-formed ids, each once, minus those known not to play here");
+  ok(U.tvQueue(null).length === 0 && U.tvQueue("nope").length === 0, "nothing to play from a malformed reel");
+  eq(U.tvStep([A, B, Cc], -1, {}), 0, "the first video first");
+  eq(U.tvStep([A, B, Cc], 0, { [B]: 1 }), 2, "a video that will not play here is skipped");
+  eq(U.tvStep([A, B, Cc], 2, {}), 0, "after the last, round to the first");
+  eq(U.tvStep([A, B, Cc], 1, { [Cc]: 1, [A]: 1 }), 1, "the only one left plays again");
+  eq(U.tvStep([A, B, Cc], 0, { [A]: 1, [B]: 1, [Cc]: 1 }), -1, "none left: -1, and the panel shows links");
+  eq(U.tvStep([], -1, {}), -1, "an empty reel has no next video");
+  eq(U.tvVars(false, true), { autoplay: 1, mute: 1, playsinline: 1, rel: 0 }, "by itself: muted");
+  eq(U.tvVars(true, true).mute, 0, "started by a tap: with sound");
+  eq(U.tvVars(false, false).autoplay, 0, "out of view: loaded, not started");
+  ok(U.tvInView(0.51, 360, 203, false) && U.tvInView(1, 200, 200, false), "more than half on screen, at least 200 by 200: may start by itself");
+  ok(!U.tvInView(0.5, 360, 203, false) && !U.tvInView(1, 360, 199, false) && !U.tvInView(1, 199, 300, false) && !U.tvInView(1, 360, 203, true),
+    "not at exactly half, not under 200 pixels either way, not while the page is hidden (YouTube's Required Minimum Functionality)");
+  ok(U.tvNotYetLive(-1, true) && U.tvNotYetLive(5, true), "a live stream that has not begun (shown as \"Live in 4 hours\")");
+  ok(!U.tvNotYetLive(-1, false) && !U.tvNotYetLive(1, true) && !U.tvNotYetLive(3, true) && !U.tvNotYetLive(2, true) && !U.tvNotYetLive(-1, undefined),
+    "not a video waiting for a tap, nor a live stream playing, loading or paused by the viewer");
+  ok([100, 101, 150].every(U.tvLasting) && ![2, 5, 153, undefined, "150"].some(U.tvLasting), "remembered only when the owner refuses this site or the video is gone");
+  eq(U.tvRemember([A, "junk", B], [A, Cc]), [B, A, Cc], "each once, newest last, junk dropped");
+  const many = Array.from({ length: 70 }, (_, k) => ("v" + String(k).padStart(10, "0")).slice(0, 11));
+  eq(U.tvRemember(many, [A]).length, 60, "at most 60 remembered");
+  eq(U.tvRemember(many, [A]).slice(-1)[0], A, "the oldest go first");
+  const env = { wide: true, reducedMotion: false, saveData: false, off: false, blocked: false, closed: false, count: 3 };
+  ok(U.tvAutoplay(env), "a wide screen with nothing against it starts by itself");
+  for (const k of ["reducedMotion", "saveData", "off", "blocked", "closed"]) ok(!U.tvAutoplay(Object.assign({}, env, { [k]: true })), "never by itself when " + k);
+  ok(!U.tvAutoplay(Object.assign({}, env, { wide: false })) && !U.tvAutoplay(Object.assign({}, env, { count: 0 })) && !U.tvAutoplay(null), "not on phones, not with nothing to play");
+  const tvPayload = JSON.parse(JSON.stringify(live));
+  const vids = (tvPayload.media && tvPayload.media.videos) || [];
+  if (vids.length >= 2) {
+    tvPayload.media.reel = [vids[1].videoId, vids[0].videoId, vids[1].videoId, "zzzzzzzzzzz"];
+    if (vids.length >= 3) { tvPayload.media.videos[2].embedUrl = "https://evil.example/embed/x"; tvPayload.media.reel.push(vids[2].videoId); }
+    const mm = U.buildModel(tvPayload).media;
+    ok(vids.length < 3 || !mm.reel.some((v) => v.videoId === vids[2].videoId), "a reel video without an allowed player address is left out");
+    eq(mm.reel.map((v) => v.videoId), [vids[1].videoId, vids[0].videoId].filter((id) => mm.videos.some((v) => v.videoId === id && v.embed)), "the reel keeps the payload's order, once each, only known videos with an embed address");
+  }
+  ok(U.buildModel(Object.assign({}, live, { media: Object.assign({}, live.media || {}, { reel: "nope" }) })).media.reel.length === 0, "a malformed reel is empty");
+}
+
+// ---- recent finals: a result the build does not have yet still counts after the week moves on ----
+{
+  const g0 = E.GAMES[0], A0 = E.TM[g0[2]].a, H0 = E.TM[g0[3]].a;
+  const pay = { v: 1, generatedAt: "2026-11-24T05:00:00Z", season: 2026, week: g0[1] + 1, sources: {}, games: [], events: [],
+    recentFinals: [{ id: "x1", gid: g0[0], week: g0[1], kickoff: "2026-11-24T01:15:00Z", away: A0, home: H0, awayScore: 20, homeScore: 22, source: "espn-scoreboard" },
+      { id: "x2", gid: "2025_01_A_B", week: 1, kickoff: "2026-09-10T00:00:00Z", away: "NYG", home: "DAL", awayScore: 7, homeScore: 3, source: "nflverse-games" },
+      { id: "x3", away: "XXX", home: H0, awayScore: 1, homeScore: 2 }, { id: "x4", away: A0, home: H0, awayScore: -1, homeScore: 2 }] };
+  const RM = U.buildModel(pay);
+  ok(RM.recentFinals.length === 1 && RM.recentFinals[0].gi === 0 && RM.recentFinals[0].state === "post" && RM.recentFinals[0].homeScore === 22, "only a final the engine still simulates, checked again");
+  ok(U.resultGames(RM).length === RM.games.length + 1 && RM.gameByKey[g0[0]] === RM.recentFinals[0], "counted with this week's games and findable by its id");
+  const inp = U.feedInputs(RM, { origin: "live", fetchedAt: Date.now(), fails: 0 }, Date.now());
+  ok(inp.picks[0] === 2 && inp.finals === 1, "the simulation takes the home win as a result");
+  const rec = U.recordOf(g0[3], RM), base = U.recordOf(g0[3], U.buildModel(Object.assign({}, pay, { recentFinals: [] })));
+  ok(rec.w === base.w + 1 && rec.feed === 1, "the team's record includes it");
+  const both = U.buildModel(Object.assign({}, pay, { games: [{ id: "g1", gid: g0[0], week: g0[1], kickoff: "2026-11-24T01:15:00Z", away: A0, home: H0, state: "post", awayScore: 20, homeScore: 22, period: 4, clock: "0:00", source: "espn-scoreboard", venue: {} }] }));
+  ok(both.recentFinals.length === 0 && U.feedInputs(both, {}, Date.now()).finals === 1, "never counted twice when this week's games already have it");
+  // the page showing the final's own week from its schedule: a placeholder for the game must not hide the final
+  const same = U.buildModel(Object.assign({}, pay, { week: g0[1] }));
+  ok(same.games.some((x) => x.gi === 0 && !x.fromFeed) && same.recentFinals.length === 1 && same.gameByKey[g0[0]] === same.recentFinals[0] && U.feedInputs(same, {}, Date.now()).picks[0] === 2,
+    "a schedule placeholder does not hide the final, and the lookup finds the final");
+}
+
+// ---- who is favored, by how much (game cards) ----
+{
+  const cin = idx("CIN"), was = idx("WAS");
+  const a = U.winSplit(0.28, cin, was);
+  ok(Math.abs(a.away - 0.72) < 1e-9 && a.home === 0.28 && a.fav === cin && a.text === "CIN favored, 72%", "the away team favored");
+  const b = U.winSplit(0.85, cin, was);
+  ok(b.fav === was && b.text === "WAS favored, 85%", "the home team favored");
+  const c = U.winSplit(0.504, cin, was);
+  ok(c.fav === null && c.text === "Even: 50% each", "a game both round to 50% has no favorite");
+  ok(U.winSplit(0.996, cin, was).text === "WAS favored, >99%" && U.winSplit(0.506, cin, was).text === "WAS favored, 51%", "the page's percent rules");
+  ok([null, undefined, NaN, -0.1, 1.2].every((v) => U.winSplit(v, cin, was) === null), "no chance (a final, or bad data): nothing shown");
+}
+
+// ---- model events (F22) ----
+{
+  eq([U.builtDay("Nov. 23, 2026"), U.builtDay("Sept. 3, 2026"), U.builtDay("May 1, 2026"), U.builtDay("yesterday"), U.builtDay(null)],
+    [Date.UTC(2026, 10, 23), Date.UTC(2026, 8, 3), Date.UTC(2026, 4, 1), null, null], "the build's date as a day");
+  const DAY = Date.UTC(2026, 10, 25), buf = idx("BUF"), nyg = idx("NYG"), mia = idx("MIA");
+  const PV = { date: "2026-11-24", sims: 20000, teams: E.TM.map((t) => t.a), playoffs: E.TM.map(() => 0.5) };
+  const now = E.TM.map(() => 0.5); now[buf] = 0.57; now[nyg] = 0.52; now[mia] = 0.465;
+  // an old forecast: chances only, no split
+  const old = U.playoffMoveEvents(PV, { unavailable: "old", now, n: 20000 }, DAY);
+  eq(old.map((e) => e.teams[0]), [buf, mia], "moves of 3 points or more beyond noise; 2 points is left out");
+  const eb = old[0];
+  eq(eb.title, "Bills playoff chance 50% → 57% (+7 points) since the forecast saved on Nov 24", "the move in words, no split without one");
+  ok(eb.type === "playoff_move" && eb.subtype === "up" && eb.origin === "model" && eb.dateOnly === true && eb.ts === DAY && eb.url === null && eb.publisher === "This page's simulation" && eb.importance <= 65 && eb.importance >= 40,
+    "a dated model estimate, never breaking");
+  eq(U.playoffMoveEvents(Object.assign({}, PV, { sims: 1000 }), { unavailable: "old", now, n: 1000 }, DAY).map((e) => e.teams[0]), [buf], "small runs: a 3.5-point move is inside the noise");
+  // a version-2 comparison: the split names the two biggest parts
+  const split = { teams: E.TM.map((t, i) => ({ team: i, was: 0.5, now: now[i], total: now[i] - 0.5, own: i === buf ? 0.02 : 0, others: i === buf ? 0.04 : now[i] - 0.5, lines: i === buf ? 0.012 : 0, ratings: i === buf ? -0.004 : 0, rest: i === buf ? 0.002 : 0 })), n: 20000 };
+  eq(U.playoffMoveEvents(PV, split, DAY)[0].title, "Bills playoff chance 50% → 57% (+7 points) since the forecast saved on Nov 24: other teams' results +4, own results +2", "the two biggest parts named, biggest first");
+  eq(U.playoffMoves(PV, null), [], "no comparison run: nothing");
+  // model and market
+  const mg = U.marketGapEvents(DAY, null), dg = U.disagreementGames();
+  ok(mg.length === dg.length && mg.every((e) => e.type === "model" && e.origin === "model" && e.gameId && e.teams.length === 2 && e.importance <= 65 && /^Model and market disagree on [A-Z]{2,3} at [A-Z]{2,3}: the ratings give the /.test(e.title)),
+    "one event per game where the ratings and the line differ by 8 points or more (" + mg.length + " now)");
+  if (dg.length) {
+    const g0 = E.GAMES[dg[0].gi], fakeM = { gameByKey: { [g0[0]]: { state: "post" } } };
+    ok(U.marketGapEvents(DAY, fakeM).length === dg.length - 1, "a game the feed shows as started or over is left out");
+  }
+  // in the model: replaced, never duplicated, in feed order, and never the top story
+  const M0 = U.buildModel(live), base = M0.events.length;
+  const M1 = U.withModelEvents(M0, { unavailable: "old", now, n: 20000 }), M2 = U.withModelEvents(M1, { unavailable: "old", now, n: 20000 });
+  const nModel = (M) => M.events.filter((e) => e.origin === "model").length;
+  ok(nModel(M1) >= mg.length && M2.events.length === M1.events.length && M1.events.length - base === nModel(M1), "added once; a second pass replaces them");
+  ok(M1.events.every((e, k, a) => k === 0 || (a[k - 1].before != null ? 1 : 0) <= (e.before != null ? 1 : 0)), "items with unknown times stay last");
+  ok(U.withModelEvents(M0, { unavailable: "error" }).events.filter((e) => e.type === "playoff_move").length === 0, "a failed run gives no moves");
+  const top = U.topEvent(M1.events);
+  ok(!top || top.origin !== "model", "a model estimate is never the biggest development");
+  ok(U.topEvent([Object.assign({}, eb, { importance: 99 })]) === null, "even with a high score");
+}
+
+// ---- what the feed had between two looks at a line ----
+{
+  const T0 = Date.parse("2026-11-23T12:00:00Z"), H = 3600000, mia = idx("MIA"), buf = idx("BUF"), nyg = idx("NYG");
+  const LL = [{ at: null, open: true, source: "espn-scoreboard", spread: -11.5, total: 47.5 }, { at: T0, source: "espn-scoreboard", spread: -14.5, total: 47.5 },
+    { at: T0 + 2 * H, source: "espn-scoreboard", spread: -15, total: 47.5 }, { at: T0 + 6 * H, source: "espn-scoreboard", spread: -15, total: 44.5 }, { at: T0 + 7 * H, source: "nflverse-games", spread: -9, total: 40 }];
+  const ev = (id, type, ts, teams, importance, extra) => Object.assign({ id, type, ts, teams, importance, title: id, url: null, publisher: "x", before: null, dateOnly: false }, extra || {});
+  const EVS = [ev("qb-out", "injury", T0 - 5 * H, [mia], 70), ev("old", "news", T0 - 8 * 86400000, [mia], 90), ev("other-team", "news", T0 - H, [nyg], 99),
+    ev("unknown-time", "news", T0 - H, [buf], 99, { before: T0 - 2 * H }), ev("a-score", "game", T0 - H, [buf], 99), ev("wind", "weather", T0 + 4 * H, [buf], 50), ev("day-only", "news", T0 + 3 * H, [buf], 60, { dateOnly: true })];
+  const BL = U.betweenLooks(LL, EVS, [mia, buf]);
+  eq(BL.map((m) => [m.dSpread, m.dTotal, m.openWindow]), [[0, -3, false], [-3, 0, true]], "big moves only, from the main source, newest first");
+  eq(BL[1].events.map((e) => e.id), ["qb-out"], "the opening-line window is the 7 days before: older items, other teams, unknown times and game events left out");
+  eq(BL[0].events.map((e) => e.id), ["wind"], "the later move gets what came between its own two looks; a date-only item is left out");
+  eq(U.betweenLooks(LL.slice(0, 1), EVS, [mia, buf]), [], "one look: nothing to compare");
+  eq(U.betweenLooks([{ at: T0, source: "s", spread: -3 }, { at: T0 + H, source: "s", spread: -3.5 }], EVS, [mia, buf]), [], "a small move is not listed");
+}
+
+// ---- line history (F23) ----
+const LH = U.normLines({ lines: {
+  g1: [{ at: null, open: true, source: "espn-scoreboard", provider: "DraftKings", spread: -11.5, total: 47.5 }, { at: "2026-11-20T12:00:00Z", source: "espn-scoreboard", provider: "DraftKings", spread: -14.5, total: 45.5 },
+    { at: "2026-11-21T12:00:00Z", source: "espn-scoreboard", provider: "DraftKings", spread: -15, total: 45.5 }, { at: "2026-11-21T12:00:00Z", source: "nflverse-games", spread: -14 },
+    { at: "not a time", source: "x", spread: 1 }, { at: null, source: "x", spread: 2 }, { at: "2026-11-21T12:00:00Z", source: "y" }],
+  g2: "nonsense" } });
+ok(LH.g1.length === 4 && !LH.g2, "bad entries dropped: no time without being an opening line, no line at all, not a list");
+const lhText = U.lineHistoryText(LH.g1, "BUF");
+ok(/^Line history, BUF spread \(DraftKings\): open −11\.5 → .+ −14\.5 ▲ → .+ −15\. Net move −3\.5 points, toward BUF\. ▲ marks a move of 1\.5 points or more/.test(lhText), "the main source's series in words, big moves marked: " + lhText);
+ok(U.lineHistoryText(LH.g1.slice(0, 1), "BUF") === null && U.lineHistoryText(null, "BUF") === null, "nothing to say with fewer than two points");
+
+// ---- estimated event times (data.tsEstimated): flagged, with the gap when the feed gives one ----
+ok(U.estimateNote({ data: {} }) === null && U.estimateNote({}) === null && U.estimateNote(null) === null && U.estimateNote({ data: { tsEstimated: "yes" } }) === null, "only a real estimate flag counts");
+ok(U.estimateNote({ data: { tsEstimated: true } }) === "Estimated time.", "an estimate without a gap");
+ok(/^Estimated time: this happened between .+ and .+, when the server next checked\.$/.test(U.estimateNote({ data: { tsEstimated: true, between: ["2026-11-22T17:50:00Z", "2026-11-22T18:12:00Z"] } })), "an estimate with the gap it fell in");
+ok(U.estimateNote({ data: { tsEstimated: true, between: ["x", "y"] } }) === "Estimated time.", "a malformed gap is ignored");
 
 // ---- hosts that refuse outside media (claude.ai's artifact viewer): refusals switch videos and episodes to links ----
 const cspv = (d, uri) => ({ effectiveDirective: d, blockedURI: uri });

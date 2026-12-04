@@ -6,14 +6,15 @@ var LINK_MODES = ["geo", "div"], ALL_MODES = ["geo", "div", "intel"];
 var LAYERS = [
   { id: "divisions", label: "Divisions", group: "Teams", defaultOn: true, modes: LINK_MODES, sourceIds: [], render: renderDivisions },
   { id: "rivalries", label: "Rivalries and division games left", group: "Games", defaultOn: false, modes: LINK_MODES, sourceIds: [], render: renderRivalries },
-  { id: "final", label: "Final games", group: "Games", defaultOn: true, modes: LINK_MODES, sourceIds: ["espn-scoreboard", "nflverse-games"], render: function (c, g) { renderGameLinks(c, g, "post"); } },
-  { id: "upcoming", label: "Upcoming games", group: "Games", defaultOn: true, modes: LINK_MODES, sourceIds: ["espn-scoreboard", "nflverse-games"], render: function (c, g) { renderGameLinks(c, g, "pre"); } },
-  { id: "live", label: "Live games", group: "Games", defaultOn: true, modes: LINK_MODES, sourceIds: ["espn-scoreboard"], render: function (c, g) { renderGameLinks(c, g, "in"); } },
+  { id: "final", label: "Final games", group: "Games", defaultOn: true, modes: LINK_MODES, sourceIds: ["espn-scoreboard", "odds-scores", "nflverse-games"], render: function (c, g) { renderGameLinks(c, g, "post"); } },
+  { id: "upcoming", label: "Upcoming games", group: "Games", defaultOn: true, modes: LINK_MODES, sourceIds: ["espn-scoreboard", "odds-scores", "nflverse-games"], render: function (c, g) { renderGameLinks(c, g, "pre"); } },
+  { id: "live", label: "Live games", group: "Games", defaultOn: true, modes: LINK_MODES, sourceIds: ["espn-scoreboard", "odds-scores"], render: function (c, g) { renderGameLinks(c, g, "in"); } },
   { id: "odds", label: "Line movement", group: "Games", defaultOn: false, modes: LINK_MODES, sourceIds: ["espn-scoreboard", "nflverse-games"], render: renderOdds },
   { id: "disagree", label: "Model disagreement", group: "Model", defaultOn: false, modes: LINK_MODES, sourceIds: [], render: renderDisagree },
   { id: "weather", label: "Weather flags", group: "Games", defaultOn: true, modes: LINK_MODES, sourceIds: ["open-meteo", "nws"], render: renderWeather },
   { id: "playoff", label: "Playoff odds (ring)", group: "Model", defaultOn: true, modes: ["geo", "div"], sourceIds: [], render: renderPlayoffRing },
   { id: "teams", label: "Teams (colored by power)", group: "Teams", defaultOn: true, modes: ALL_MODES, sourceIds: [], render: renderTeams },
+  { id: "helmets", label: "Helmets: where teams play today", group: "Teams", defaultOn: true, modes: ["geo"], sourceIds: ["espn-scoreboard", "odds-scores", "nflverse-games"], render: renderHelmets },
   { id: "superbowl", label: "Super Bowl odds", group: "Model", defaultOn: false, modes: ALL_MODES, sourceIds: [], render: renderSuperBowl },
   { id: "momentum", label: "Momentum (week over week)", group: "Model", defaultOn: false, modes: ALL_MODES, sourceIds: [], render: renderMomentum },
   { id: "injuries", label: "Injuries (burden)", group: "Intelligence", defaultOn: true, modes: ALL_MODES, sourceIds: ["espn-injuries", "nflverse-injuries"], render: renderInjuries },
@@ -25,6 +26,16 @@ var LAYERS = [
 ];
 var LAYER_IDS = LAYERS.map(function (l) { return l.id; });
 var DEFAULT_LAYERS = LAYERS.filter(function (l) { return l.defaultOn; }).map(function (l) { return l.id; });
+// A viewer's saved layer list predates any layer added since, so a new layer that is on by default is switched on.
+// known: the layer ids that existed when the list was saved (saved with it); saves from before that was recorded
+// knew every layer except the ones listed here.
+var LAYERS_ADDED_LATER = ["helmets"];   // Nov. 23, 2026
+function withNewDefaults(saved, known) {
+  var k = Array.isArray(known) ? known : LAYER_IDS.filter(function (id) { return LAYERS_ADDED_LATER.indexOf(id) < 0; }), out = saved.slice();
+  DEFAULT_LAYERS.forEach(function (id) { if (k.indexOf(id) < 0 && out.indexOf(id) < 0) out.push(id); });
+  return out;
+}
+NFLU.withNewDefaults = withNewDefaults;
 function layerById(id) { for (var i = 0; i < LAYERS.length; i++) if (LAYERS[i].id === id) return LAYERS[i]; return null; }
 // Pure: problems with the registry (empty when it is sound). Checked by test/universe.test.js.
 function validateLayerRegistry(layers, defaults) {
@@ -206,7 +217,7 @@ function renderQB(c, g) {
 }
 function renderBreaking(c, g) {
   var hit = {};
-  c.events.forEach(function (e) { if (e.importance != null && e.importance >= BREAKING_MIN) e.teams.forEach(function (t) { if (!hit[t] || e.importance > hit[t].importance) hit[t] = e; }); });
+  c.events.forEach(function (e) { if (e.importance != null && e.importance >= BREAKING_MIN && e.origin !== "model") e.teams.forEach(function (t) { if (!hit[t] || e.importance > hit[t].importance) hit[t] = e; }); });
   for (var k in hit) { var p = c.pos[+k]; g.appendChild(svgEl("circle", { cx: p[0], cy: p[1], r: c.r + 8, class: "u-pulse", "data-tip": "Breaking: " + hit[k].title + " (" + hit[k].publisher + ")" })); }
 }
 Object.assign(NFLU, { LAYERS: LAYERS, LAYER_IDS: LAYER_IDS, DEFAULT_LAYERS: DEFAULT_LAYERS, validateLayerRegistry: validateLayerRegistry, LAYER_GROUPS: LAYER_GROUPS });

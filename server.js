@@ -6,10 +6,15 @@ const path = require("path");
 const PORT = process.env.PORT || 3000;
 // ESPN's public scoreboard JSON. It is unofficial and undocumented, so it can change without notice.
 const LIVE_URL = process.env.LIVE_URL || "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard";
-const CACHE_MS = Number(process.env.CACHE_MS || 15000);
+const cacheMs = () => Number(process.env.CACHE_MS || 15000);
 const ABBR = { WSH: "WAS", LA: "LAR", JAC: "JAX" }; // feed abbreviation -> the page's abbreviation
 
-let cache = { at: 0, games: [] };
+// A stalled feed must not hang the request, and a failing one must not be asked again on every poll: each request has a
+// timeout, a failure waits LIVE_RETRY_MS before the next try, and concurrent callers share one request.
+const liveTimeoutMs = () => Number(process.env.LIVE_TIMEOUT_MS || 8000);
+const liveRetryMs = () => Number(process.env.LIVE_RETRY_MS || 30000);
+let liveFetch = (...a) => fetch(...a);
+let cache = { at: 0, games: [], failedAt: 0, inflight: null };
 
 function normalize(board) {
   return (board.events || []).map((ev) => {
@@ -32,16 +37,26 @@ function normalize(board) {
 }
 
 async function liveGames() {
-  if (Date.now() - cache.at < CACHE_MS) return { games: cache.games, stale: false };
-  try {
-    const res = await fetch(LIVE_URL, { headers: { "user-agent": "nfl-playoff-simulator" } });
-    if (!res.ok) throw new Error("feed answered " + res.status);
-    cache = { at: Date.now(), games: normalize(await res.json()) };
-    return { games: cache.games, stale: false };
-  } catch (err) {
-    console.error("live feed:", err.message);
-    return { games: cache.games, stale: true };
-  }
+  const now = Date.now();
+  if (now - cache.at < cacheMs()) return { games: cache.games, stale: false };
+  if (now - cache.failedAt < liveRetryMs()) return { games: cache.games, stale: true };   // failed recently: don't ask again yet
+  if (cache.inflight) return cache.inflight;
+  cache.inflight = (async () => {
+    await null;   // so even a fetch that throws at once settles after cache.inflight is set, never before
+    const ctl = new AbortController(), wait = liveTimeoutMs(), timer = setTimeout(() => ctl.abort(), wait);
+    try {
+      const res = await liveFetch(LIVE_URL, { headers: { "user-agent": "nfl-playoff-simulator" }, signal: ctl.signal });
+      if (!res.ok) throw new Error("feed answered " + res.status);
+      const games = normalize(await res.json());   // the body is read inside the timeout too
+      cache.at = Date.now(); cache.games = games; cache.failedAt = 0;
+      return { games, stale: false };
+    } catch (err) {
+      cache.failedAt = Date.now();
+      console.error("live feed:", err && err.name === "AbortError" ? "no answer within " + wait + " ms" : err && err.message);
+      return { games: cache.games, stale: true };
+    } finally { clearTimeout(timer); cache.inflight = null; }
+  })();
+  return cache.inflight;
 }
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".css": "text/css" };
@@ -54,15 +69,37 @@ function getFabric() {
   if (!fabric) fabric = require("./lib/fabric").createFabric({ scopes: scopes() });
   return fabric;
 }
+// /api/live on a public server, in /api/live's shape: games in progress from The Odds API's live scores, with no
+// quarter, minutes or clock (the source has none; clockKnown: false tells the page not to make one up), and every final
+// this server knows (this week's and the last week's, from any of its public sources), so a final is not lost when the
+// schedule records it or the week moves on. A game in progress that the source last listed over 3 minutes ago is left
+// out: its score is not current. Null when that source is off here. stale: the source's data is not current.
+const LIVE_MAX_AGE_MS = 180000;
+async function licensedLive() {
+  const f = getFabric(), src = f.sources && f.sources["odds-scores"];
+  if (!src || !src._state.enabled) return null;
+  const u = await f.universe({ waitMs: apiWaitMs() }), st = u.sources && u.sources["odds-scores"], gen = Date.parse(u.generatedAt);
+  const row = (g, state) => ({ away: g.away, home: g.home, awayScore: g.awayScore, homeScore: g.homeScore, state, period: null, minutes: null, clock: null, clockKnown: false,
+    checkedAt: g.checkedAt || null });
+  const games = [];
+  for (const g of u.games || []) {
+    if (g.state === "post" && Number.isFinite(g.awayScore) && Number.isFinite(g.homeScore)) games.push(row(g, "post"));
+    else if (g.state === "in" && g.source === "odds-scores" && gen - Date.parse(g.checkedAt) <= LIVE_MAX_AGE_MS) games.push(row(g, "in"));
+  }
+  for (const g of u.recentFinals || []) if (!games.some((x) => x.away === g.away && x.home === g.home && x.state === "post")) games.push(row(g, "post"));
+  return { games, stale: !st || st.status !== "ok", source: "odds-scores" };
+}
 function sendJson(res, status, obj) {
   res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" });
   res.end(JSON.stringify(obj));
 }
+// How long /api/universe waits for slow sources before answering without them (DEC-025). API_WAIT_MS=0 waits for all.
+function apiWaitMs() { const v = Number(process.env.API_WAIT_MS); return process.env.API_WAIT_MS != null && Number.isFinite(v) && v >= 0 ? v : 6000; }
 async function fabricRoute(url, res) {
   const f = getFabric(), p = url.pathname;
   try {
     if (p === "/api/universe") {
-      const u = await f.universe(), since = Date.parse(url.searchParams.get("since") || "");
+      const u = await f.universe({ waitMs: apiWaitMs() }), since = Date.parse(url.searchParams.get("since") || "");
       return sendJson(res, 200, Number.isFinite(since) ? Object.assign({}, u, { events: u.events.filter((e) => Date.parse(e.seenAt) > since) }) : u);
     }
     if (p === "/api/health") return sendJson(res, 200, f.health());
@@ -109,8 +146,12 @@ const server = http.createServer(async (req, res) => {
     try { url = new URL(req.url, "http://localhost"); } catch (_) { res.writeHead(400); return res.end("Bad request"); }
     if (url.pathname.startsWith("/api/") && !hostAllowed(req)) return sendJson(res, 403, { error: "host not allowed" });
     if (url.pathname.startsWith("/api/") && rateLimited(req)) { res.writeHead(429, { "content-type": "application/json; charset=utf-8", "retry-after": "60" }); return res.end('{"error":"too many requests"}'); }
-    // /api/live reads ESPN's scoreboard, which is for local use only (DEC-006): off unless the local scope is on.
-    if (url.pathname === "/api/live" && !scopes().includes("local")) return sendJson(res, 404, { error: "live scores are not available on this server" });
+    // /api/live reads ESPN's scoreboard, which is for local use only (DEC-006). Without the local scope it answers only
+    // when The Odds API's licensed live scores are switched on (DEC-027), and then from those, without a clock.
+    if (url.pathname === "/api/live" && !scopes().includes("local")) {
+      const live = await licensedLive();
+      return live ? sendJson(res, 200, live) : sendJson(res, 404, { error: "live scores are not available on this server" });
+    }
     if (url.pathname === "/api/live") {
       const body = JSON.stringify(await liveGames());
       res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
@@ -124,18 +165,50 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+// The file a request path names inside public/, or null when it would land outside it. The prefix check includes the
+// separator, so a sibling such as public-old/ never counts as inside.
+const PUBLIC_DIR = path.join(__dirname, "public");
+function publicFile(pathname) {
+  const rel = pathname === "/" ? "index.html" : pathname.slice(1);
+  const file = path.join(PUBLIC_DIR, path.normalize(rel));
+  return file.startsWith(PUBLIC_DIR + path.sep) ? file : null;
+}
+// Content-Security-Policy for a page: only its own inline scripts run (each allowed by its SHA-256 hash, computed from
+// the file being served, so a rebuild needs no restart), the simulation worker runs from a blob, and outside content is
+// limited to what the page uses: Google Fonts, YouTube thumbnails and the privacy-enhanced player, and podcast audio
+// (https, since the NFL's feeds go through several measurement redirects before the audio file).
+function cspFor(html) {
+  const hashes = [], re = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
+  let m;
+  // the browser hashes the script as its HTML parser sees it, with every line break turned into a plain \n
+  while ((m = re.exec(html))) hashes.push("'sha256-" + require("crypto").createHash("sha256").update(m[1].replace(/\r\n?/g, "\n"), "utf8").digest("base64") + "'");
+  // https://www.youtube.com: YouTube's IFrame Player API, which NFL TV loads when it plays (DEC-022)
+  return ["default-src 'self'", "script-src 'self' https://www.youtube.com " + hashes.join(" "), "worker-src 'self' blob:", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com", "img-src 'self' data: blob: https://i.ytimg.com", "frame-src https://www.youtube-nocookie.com https://www.youtube.com",
+    "media-src 'self' https:", "connect-src 'self'", "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'self'"].join("; ");
+}
 function serveStatic(url, res) {
-  const rel = url.pathname === "/" ? "index.html" : url.pathname.slice(1);
-  const file = path.join(__dirname, "public", path.normalize(rel));
-  if (!file.startsWith(path.join(__dirname, "public"))) { res.writeHead(403); return res.end(); }
+  const file = publicFile(url.pathname);
+  if (!file) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404); return res.end("Not found"); }
-    res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream", "x-content-type-options": "nosniff", "cache-control": "no-cache" });
+    const headers = { "content-type": TYPES[path.extname(file)] || "application/octet-stream", "x-content-type-options": "nosniff", "cache-control": "no-cache" };
+    if (path.extname(file) === ".html") { headers["content-security-policy"] = cspFor(data.toString("utf8")); headers["referrer-policy"] = "strict-origin-when-cross-origin"; }
+    res.writeHead(200, headers);
     res.end(data);
   });
 }
 
 // Listens on this machine only by default: ESPN data is for the owner's local use (DEC-006). HOST=0.0.0.0 opens it to the network.
 const HOST = process.env.HOST || "127.0.0.1";
-if (require.main === module) server.listen(PORT, HOST, () => console.log("NFL Universe running at http://" + (HOST === "127.0.0.1" ? "localhost" : HOST) + ":" + PORT));
-module.exports = { normalize, server, setFabric: (f) => { fabric = f; } };   // setFabric: tests only
+if (require.main === module) server.listen(PORT, HOST, () => {
+  console.log("NFL Universe running at http://" + (HOST === "127.0.0.1" ? "localhost" : HOST) + ":" + PORT);
+  // Keep live scores and game events current with no page open: only where the live scoreboard is read (local
+  // scope); FABRIC_WATCH=0 turns it off. Hosted public servers have no live scoreboard, so they don't poll.
+  if (scopes().includes("local") && process.env.FABRIC_WATCH !== "0") getFabric().startWatch();
+  // otherwise start reading every source at once, so the first visitor after a start finds most of it loaded (DEC-025)
+  else getFabric().universe().catch((err) => console.error("fabric warm-up:", err && err.message));
+});
+// setFabric, setLiveFetch, resetLive: tests only
+module.exports = { normalize, server, liveGames, publicFile, cspFor, apiWaitMs, setFabric: (f) => { fabric = f; },
+  setLiveFetch: (f) => { liveFetch = f; }, resetLive: () => { cache = { at: 0, games: [], failedAt: 0, inflight: null }; } };

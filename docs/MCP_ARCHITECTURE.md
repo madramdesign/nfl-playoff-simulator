@@ -78,7 +78,7 @@ Team arguments take the page's abbreviations (`BUF`, `NYG`, `LAR`, `WAS`, `JAX`,
 | Tool | Arguments | Returns |
 |---|---|---|
 | `get_games` | `team?`, `state?` (pre, in, post) | This week's games: state, score (null before kickoff), period, clock, venue, line (`spreadHome`, `total`, `homeWinProbNoVig`, moneylines, each open/current/move, with source and provider), kickoff-hour weather with source, live situation and the source's win estimate, and `engine` (engine game id, the model's home chance, and a note when the feed shows a final the engine still simulates) |
-| `get_live_games` | none | Games in progress, the live source's status, counts by state; says when no live source is in scope or it is stale or down |
+| `get_live_games` | none | Games in progress, the live source's status (ESPN's scoreboard locally, The Odds API's scores on a hosted server), counts by state; says when no live source is in scope or it is stale or down, and when a score comes without a clock (`clockKnown: false`, with `checkedAt`) |
 | `get_injuries` | `team?` | Per team: descriptive burden, counts, players with status, injury, source, and the other source's report where two disagree |
 | `get_news` | `team?`, `hours?` 1-720, `limit?` 1-100 (default 20) | Headlines and curated quarterback changes, newest first, with publisher, link, corroboration and rule-based importance and confidence |
 | `get_events` | `type?` (contract event types), `team?`, `hours?`, `minImportance?` 0-100, `limit?` | The unified event feed |
@@ -88,7 +88,7 @@ Team arguments take the page's abbreviations (`BUF`, `NYG`, `LAR`, `WAS`, `JAX`,
 | `get_standings` | `conference?` (AFC, NFC) | Records from the engine's finished games (wins, losses, ties, percentage, points, division and conference records) by division, and the seeds if the season ended today |
 | `get_playoff_odds` | `team?`, `sims?` 1000-100000 (default 20000) | Playoffs, division, top seed, reach and win the Super Bowl, projected wins; with `team`, the chance of each seed; `monteCarloMargin95` |
 | `run_simulation` | `picks` {engine game id: winner}, `sims?`, `seed?` | The same chances with the picks applied, the chances without them (same sims and seed), and the change, for all 32 teams |
-| `get_what_changed` | none | Snapshot compared (file, date, build), playoff movers of 3 points or more, line moves of 2 points of win chance or more, new lines, results added, and the largest moves even when under the thresholds |
+| `get_what_changed` | none | Snapshot compared (file, date, build), playoff movers of 3 points or more (each with `why`: own results, other results, lines, ratings and the rest, when the snapshot is version 2; `explanation` says whether and how), line moves of 2 points of win chance or more, new lines, results added, and the largest moves even when under the thresholds |
 | `get_source_health` | none | Every source: status, scope, tier, breaker, age, last success, last error, failures, latency, records; plus `engine` and `forecast-snapshots` |
 | `search` | `query` (1-200 characters) | Case-insensitive matches grouped as teams (names, nicknames, aliases, cities), events (titles), injured players and engine game ids |
 

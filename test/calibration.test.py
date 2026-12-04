@@ -125,5 +125,7 @@ near(mr["brier"], 0.25, "and scored by hand: two 50% forecasts")
 ok(per2[0]["model"]["model: results"]["excluded"]["notAfterSnapshot"] == 1, "the leakage rule applies to them too")
 near(modes2["blend"]["latestPerGame"]["brier"], by["2026-09-10"]["scores"]["brier"], "the sportsbook-line series is unchanged by their presence")
 ok(cal.evaluate(snaps, games)[1].keys() == modes.keys(), "snapshots without `probs` score exactly as before")
+ok(cal.probs_of({"2026_02_G2": 0.5, "2026_02_G3": 0.5}) == {"blend": {"2026_02_G2": 0.5, "2026_02_G3": 0.5}}, "a version-2 snapshot's flat map is read as the blend series")
+ok(cal.probs_of({"results": {"a": 0.5}}) == {"results": {"a": 0.5}} and cal.probs_of(None) == {} and cal.probs_of({"a": 0.5, "b": {}}) == {} and cal.probs_of({"a": True}) == {}, "a map of maps is kept; anything mixed or malformed is ignored")
 
 print(f"ok: calibration tracking passes ({checks} checks)")

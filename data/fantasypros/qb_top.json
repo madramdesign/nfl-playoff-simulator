@@ -1,0 +1,137 @@
+{
+ "credit": "Quarterback projections are based on data obtained from FantasyPros",
+ "fetched": "2026-12-03T10:10:23+00:00",
+ "season": 2026,
+ "source": "FantasyPros API",
+ "teams": {
+  "ARI": {
+   "name": "Kedon Slovis",
+   "points": 13.5
+  },
+  "ATL": {
+   "name": "Michael Penix Jr.",
+   "points": 15.6
+  },
+  "BAL": {
+   "name": "Jacoby Brissett",
+   "points": 0.0
+  },
+  "BUF": {
+   "name": "Josh Allen",
+   "points": 20.9
+  },
+  "CAR": {
+   "name": "Bryce Young",
+   "points": 14.6
+  },
+  "CHI": {
+   "name": "Caleb Williams",
+   "points": 17.7
+  },
+  "CIN": {
+   "name": "Joe Burrow",
+   "points": 20.4
+  },
+  "CLE": {
+   "name": "Shedeur Sanders",
+   "points": 14.3
+  },
+  "DAL": {
+   "name": "Dak Prescott",
+   "points": 16.9
+  },
+  "DEN": {
+   "name": "Bo Nix",
+   "points": 16.1
+  },
+  "DET": {
+   "name": "Jared Goff",
+   "points": 19.1
+  },
+  "GB": {
+   "name": "Jordan Love",
+   "points": 18.3
+  },
+  "HOU": {
+   "name": "C.J. Stroud",
+   "points": 16.8
+  },
+  "IND": {
+   "name": "Riley Leonard",
+   "points": 0.0
+  },
+  "JAX": {
+   "name": "Trevor Lawrence",
+   "points": 17.9
+  },
+  "KC": {
+   "name": "Patrick Mahomes II",
+   "points": 17.0
+  },
+  "LA": {
+   "name": "Matthew Stafford",
+   "points": 13.8
+  },
+  "LAC": {
+   "name": "Justin Herbert",
+   "points": 13.1
+  },
+  "LV": {
+   "name": "Fernando Mendoza",
+   "points": 0.0
+  },
+  "MIA": {
+   "name": "Kyle McCord",
+   "points": 9.4
+  },
+  "MIN": {
+   "name": "Kirk Cousins",
+   "points": 16.5
+  },
+  "NE": {
+   "name": "Tommy DeVito",
+   "points": 13.1
+  },
+  "NO": {
+   "name": "Spencer Rattler",
+   "points": 13.5
+  },
+  "NYG": {
+   "name": "J.J. McCarthy",
+   "points": 15.2
+  },
+  "NYJ": {
+   "name": "Geno Smith",
+   "points": 0.0
+  },
+  "PHI": {
+   "name": "Joe Milton III",
+   "points": 16.2
+  },
+  "PIT": {
+   "name": "Mason Rudolph",
+   "points": 13.6
+  },
+  "SEA": {
+   "name": "Sam Darnold",
+   "points": 19.0
+  },
+  "SF": {
+   "name": "Brock Purdy",
+   "points": 18.8
+  },
+  "TB": {
+   "name": "Baker Mayfield",
+   "points": 15.5
+  },
+  "TEN": {
+   "name": "Cam Ward",
+   "points": 15.3
+  },
+  "WAS": {
+   "name": "Jayden Daniels",
+   "points": 20.3
+  }
+ },
+ "week": 13
+}

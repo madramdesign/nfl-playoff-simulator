@@ -27,7 +27,7 @@ function getWorker() {
       sim.ok = true;
       if (!p) return;
       delete sim.pending[m.id]; clearTimeout(p.watchdog);
-      if (m.ok) p.cb(null, m.r, "worker"); else p.cb(new Error(m.error), null, "worker");
+      if (m.ok) p.cb(null, leagueOnly(m.r), "worker"); else p.cb(new Error(m.error), null, "worker");
     };
     w.onerror = function (e) { if (e && e.preventDefault) e.preventDefault(); workerFailed(); };
     sim.worker = w;
@@ -42,7 +42,7 @@ function runOnMain(job, cb) {
       r = withoutTweak(function () { return simulate(job.picks, 0, Math.min(job.n, job.mainN || SIM_FALLBACK_N), job.liveP || null, false, job.watch || null, job.seed == null ? undefined : job.seed); });
     } catch (e) { err = e; }
     if (MODE !== keepMode) setMode(keepMode);
-    cb(err, r, "main");
+    cb(err, r ? leagueOnly(r) : r, "main");
   }, 30);
 }
 // job: {picks, liveP, watch, n, seed, mode}; cb(err, result, where)
@@ -57,19 +57,20 @@ function runSim(job, cb) {
   catch (e) { delete sim.pending[id]; workerFailed(); runOnMain(job, cb); }
 }
 
+// simulate() also counts figures for the simulator's chosen team: lev (each game's swing for that team) and hist (its
+// win totals). The command center runs league-wide with focus 0, so those would quietly describe team 0. They are
+// dropped here, so a result can never be read as if they meant something.
+function leagueOnly(r) { if (r) { r.lev = null; r.hist = null; } return r; }
 // Pure: adds simulation b's counts into a (same games, same teams). Used to sum independent deep-run batches.
 function addSimCounts(a, b) {
   if (!a) {
-    a = { n: 0, open: b.open, first: b.first, hist: {}, watch: {} };
+    a = { n: 0, open: b.open, first: b.first, lev: null, hist: null, watch: {} };
     ["po", "dv", "sw", "rDiv", "rConf", "rSB", "wSB", "draftSum", "draftN", "pick1", "top5"].forEach(function (k) { a[k] = new Float64Array(b[k].length); });
     a.seedC = b.seedC.map(function (r) { return r.map(function () { return 0; }); });
-    a.lev = b.lev.map(function () { return [0, 0, 0, 0]; });
   }
   a.n += b.n;
   ["po", "dv", "sw", "rDiv", "rConf", "rSB", "wSB", "draftSum", "draftN", "pick1", "top5"].forEach(function (k) { for (var i = 0; i < b[k].length; i++) a[k][i] += b[k][i]; });
   b.seedC.forEach(function (r, i) { r.forEach(function (v, j) { a.seedC[i][j] += v; }); });
-  b.lev.forEach(function (r, i) { for (var j = 0; j < 4; j++) a.lev[i][j] += r[j]; });
-  for (var hk in b.hist) a.hist[hk] = (a.hist[hk] || 0) + b.hist[hk];
   for (var wk in (b.watch || {})) {
     var s = b.watch[wk], t = a.watch[wk] || (a.watch[wk] = { nH: 0, nA: 0, H: new Float64Array(s.H.length), A: new Float64Array(s.A.length) });
     t.nH += s.nH; t.nA += s.nA; for (var i2 = 0; i2 < s.H.length; i2++) { t.H[i2] += s.H[i2]; t.A[i2] += s.A[i2]; }
@@ -91,13 +92,14 @@ function pageLiveProb(g) {
 }
 // What the feed says has already happened. A decisive final becomes a pick for the winner; a tied final is left to the
 // simulation (the engine cannot pick ties). A game counts as live only by gameIsLive (live data, source ok and recent):
-// it then uses the feed's in-game chance where the feed gives one, else this page's in-game model.
+// it then uses the feed's in-game chance where the feed gives one, else this page's in-game model. A live game from a
+// source with no game clock (clockKnown false, DEC-027) gets neither: it keeps its pregame chance and is counted as noClock.
 // meta: {origin, fetchedAt, fails}; now: ms.
 function feedInputs(M, meta, now) {
   meta = meta || {}; now = now == null ? Date.now() : now;
   var picks = GAMES.map(function () { return 0; }), liveP = GAMES.map(function () { return null; });
-  var out = { finals: 0, ties: 0, lives: 0, feedLive: 0, staleLive: 0 };
-  (M ? M.games : []).forEach(function (g) {
+  var out = { finals: 0, ties: 0, lives: 0, feedLive: 0, staleLive: 0, noClock: 0 };
+  resultGames(M).forEach(function (g) {
     if (g.gi < 0) return;
     if (g.state === "post" && num(g.awayScore) != null && num(g.homeScore) != null) {
       if (g.awayScore === g.homeScore) out.ties++;
@@ -105,6 +107,7 @@ function feedInputs(M, meta, now) {
     } else if (g.state === "in") {
       if (!gameIsLive(g, M, meta, now) || num(g.awayScore) == null || num(g.homeScore) == null) { out.staleLive++; return; }
       var fp = g.winProb && num(g.winProb.home) != null ? g.winProb.home : null;
+      if (fp == null && g.clockKnown === false) { out.noClock++; return; }
       liveP[g.gi] = clamp(fp != null ? fp : pageLiveProb(g), 0.001, 0.999); out.lives++; if (fp != null) out.feedLive++;
     }
   });
@@ -126,13 +129,36 @@ function simInputs() {
   return inp;
 }
 function simRecord(r, where, t0, inp, mode, deep) {
-  return { r: r, n: r.n, where: where, ms: Date.now() - t0, finals: inp.finals, ties: inp.ties, lives: inp.lives, feedLive: inp.feedLive, staleLive: inp.staleLive,
+  return { r: r, n: r.n, where: where, ms: Date.now() - t0, finals: inp.finals, ties: inp.ties, lives: inp.lives, feedLive: inp.feedLive, staleLive: inp.staleLive, noClock: inp.noClock,
     watch: inp.watch, at: Date.now(), mode: mode, deep: deep, key: inp.key };
+}
+// The comparison with the saved forecast (F04 "Why it moved", F22 playoff-move events): one run in the blend, from the
+// build's data with no picks, live games or what-ifs, watching the games whose chance has moved. Once per page load,
+// after the first simulation or when a team panel first asks. The split needs a version-2 forecast; an older one still
+// gives each team's chance now ({unavailable: "old", now, n}).
+var whyAsked = false;
+function requestWhySim() {
+  if (whyAsked) return;
+  whyAsked = true;
+  // later, never inside the render that asked (a store change re-renders the drawer)
+  if (!D.prev) { setTimeout(function () { store.set({ why: { unavailable: "none", date: null } }); }, 0); return; }
+  var w = changeWatch(D.prev);
+  runSim({ picks: GAMES.map(function () { return 0; }), watch: w || [], n: SIM_BASE_N, mode: 2 }, function (err, r) {
+    if (err || !r) { store.set({ why: { unavailable: "error", date: D.prev.date, error: String((err && err.message) || err || "no result") } }); return; }
+    var e = w ? explainChange(D.prev, r) : null;
+    store.set({ why: e ? Object.assign(e, { n: r.n }) : { unavailable: "old", date: D.prev.date, now: Array.prototype.map.call(r.po, function (v) { return v / r.n; }), n: r.n } });
+  });
 }
 var simTimer = 0, simKey = "", simSeq = 0;
 function requestBaseSim(force) {
   var inp = simInputs();
-  if (!force && inp.key === simKey) return;
+  if (!force && inp.key === simKey) {
+    // the same inputs give the same numbers, but how the feed's games are described can still change (a game whose data
+    // went out of date, a live score without a clock): the description is brought up to date without a rerun
+    var cur = store.get("sim");
+    if (cur && cur.key === inp.key && (cur.staleLive !== inp.staleLive || cur.noClock !== inp.noClock)) store.set({ sim: Object.assign({}, cur, { staleLive: inp.staleLive, noClock: inp.noClock }) });
+    return;
+  }
   simKey = inp.key;
   clearTimeout(simTimer);
   simTimer = setTimeout(function () {
@@ -164,5 +190,6 @@ function runDeep() {
   })();
 }
 NFLU.addSimCounts = addSimCounts;
+NFLU.leagueOnly = leagueOnly;
 NFLU.feedInputs = feedInputs;
 NFLU.withoutTweak = withoutTweak;

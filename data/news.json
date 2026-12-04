@@ -2,47 +2,57 @@
   "_note": "League news that can change team strength. Maintained by the daily scheduled run; items older than 10 days are dropped. `headline` is a short ticker line and `summary` one or two sentences, both in our own words, with a link to the source. For kind qb_change, `to` becomes the team's current starter in the build. `lineBefore` is optional: the home team's win chance for a game as observed before the news, keyed by game id.",
   "items": [
     {
-      "date": "2026-11-20",
-      "team": "IND",
+      "date": "2026-12-02",
+      "team": "ARI",
       "kind": "qb_change",
-      "from": "Daniel Jones",
-      "to": "Anthony Richardson",
-      "summary": "The Colts released starting quarterback Daniel Jones a day after benching him in a 26-3 loss to Houston. Anthony Richardson starts in Week 12 against the Giants.",
-      "source": "NBC Sports",
-      "url": "https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/colts-release-qb-daniel-jones",
-      "headline": "Colts release QB Daniel Jones; Anthony Richardson to start",
-      "lineBefore": {
-        "2026_12_NYG_IND": 0.313
-      }
+      "from": "Josh Johnson",
+      "to": "Kedon Slovis",
+      "headline": "Cardinals set to start Kedon Slovis, their 5th QB in six games",
+      "summary": "Coach Mike LaFleur said Wednesday the Cardinals are preparing as if Kedon Slovis will start Sunday against the Eagles, with Carson Beck out with a back injury. Slovis relieved Josh Johnson late in the loss to Washington and would be making his first NFL start.",
+      "source": "Arizona Cardinals On SI (via Yahoo Sports)",
+      "url": "https://sports.yahoo.com/nfl/articles/cardinals-qb-chaos-only-gets-221926308.html"
     },
     {
-      "date": "2026-11-20",
-      "team": "NE",
+      "date": "2026-12-01",
+      "team": "NO",
       "kind": "qb_change",
-      "from": "Drake Maye",
-      "to": "Tommy DeVito",
-      "headline": "Patriots QB Drake Maye has a fractured fibula; Tommy DeVito expected to start",
-      "summary": "Tests showed Patriots quarterback Drake Maye fractured his right fibula in the loss to Detroit. He is expected to miss most or all of the remaining games, with Tommy DeVito expected to start.",
-      "source": "Heavy",
-      "url": "https://heavy.com/sports/nfl/new-england-patriots/patriots-drake-maye-gets-official-injury-surgery-call-insider/"
+      "from": "Tyler Shough",
+      "to": "Spencer Rattler",
+      "headline": "Saints QB Tyler Shough out indefinitely; Spencer Rattler to start",
+      "summary": "ESPN's sources say Tyler Shough separated his throwing shoulder in Sunday's loss to the Bengals and is out indefinitely, with doctors viewing it as roughly a six-week injury. Spencer Rattler takes over as the Saints' starter while he is sidelined.",
+      "source": "ESPN",
+      "url": "https://www.espn.com/nfl/story/_/id/50656167/saints-shough-expected-miss-weeks-least"
     },
     {
-      "date": "2026-11-20",
-      "team": "LA",
+      "date": "2026-11-30",
+      "team": "MIA",
       "kind": "injury",
-      "headline": "Rams WR Puka Nacua likely out for the season after knee surgery",
-      "summary": "Rams receiver Puka Nacua had surgery on his knee and is expected to miss a couple of months, which likely ends his season, coach Sean McVay said.",
-      "source": "NFL.com",
-      "url": "https://www.nfl.com/news/rams-wr-puka-nacua-likely-out-for-season-knee-surgery"
+      "headline": "Dolphins WR Malik Washington tears ACL, out for the season",
+      "summary": "Malik Washington tore his ACL in the first quarter against the Jets and will miss the rest of the season. The Dolphins placed him on injured reserve on Tuesday.",
+      "source": "Sportswire Miami (via Yahoo Sports)",
+      "url": "https://sports.yahoo.com/nfl/articles/malik-washington-season-acl-tear-020000464.html"
     },
     {
-      "date": "2026-11-18",
-      "team": "DET",
-      "kind": "injury",
-      "headline": "Lions DE Aidan Hutchinson out for the season with a torn ACL",
-      "summary": "Lions defensive end Aidan Hutchinson tore his right ACL and was placed on injured reserve, ending his season.",
-      "source": "DraftKings Network",
-      "url": "https://dknetwork.draftkings.com/2026/11/17/nfl-injury-report-week-11/"
+      "date": "2026-11-30",
+      "team": "CLE",
+      "kind": "qb_change",
+      "from": "Deshaun Watson",
+      "to": "Shedeur Sanders",
+      "headline": "Browns QB Deshaun Watson out for season; Shedeur Sanders to start",
+      "summary": "Deshaun Watson broke his left leg and damaged knee ligaments late in Sunday's loss to the Raiders and had surgery Monday; he will miss the rest of the season. Shedeur Sanders starts this weekend against the Bengals.",
+      "source": "Associated Press (via Yahoo Sports)",
+      "url": "https://sports.yahoo.com/nfl/articles/browns-quarterback-deshaun-watson-undergo-191347556.html"
+    },
+    {
+      "date": "2026-11-24",
+      "team": "PIT",
+      "kind": "qb_change",
+      "from": "Aaron Rodgers",
+      "to": "Mason Rudolph",
+      "headline": "Steelers bench Aaron Rodgers; Mason Rudolph to start vs. Broncos",
+      "summary": "The Steelers will start Mason Rudolph on Friday against Denver and said Aaron Rodgers will be inactive. ESPN's sources called it a coaches' decision after two straight losses.",
+      "source": "ESPN",
+      "url": "https://www.espn.com/nfl/story/_/id/50589757/steelers-bench-struggling-qb-aaron-rodgers-start-mason-rudolph"
     }
   ]
 }

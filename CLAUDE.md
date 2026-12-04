@@ -3,7 +3,7 @@
 ## Mission
 Build NFL Universe as an intelligence command center by extending this repository's working NFL playoff simulator rather than replacing it. The product combines reliable NFL data, live game intelligence, news, rosters, injuries, analytics, forecasting, simulations, media analysis, and an AI assistant in a World Monitor-inspired interface.
 
-This repository has no Sleeper integration today (only a FantasyPros fetch; see `docs/NFL_UNIVERSE_AUDIT.md`). Sleeper work starts from the source registry, not from existing code.
+This repository reads only Sleeper's public trending adds and drops (`sleeper-trending`); it has no league access (see `docs/NFL_UNIVERSE_AUDIT.md`). Further Sleeper work starts from the source registry, not from existing code.
 
 ## Mandatory startup procedure
 At the start of every substantial task:
@@ -79,6 +79,7 @@ These predate NFL Universe and remain binding.
 - The engine lives in `<script id="engine">` and must stay free of DOM access so `test/run.js` can load it. Run `npm test` after any engine or server change.
 - Game rows in the data are `[id, week, awayIdx, homeIdx, neutral, dateLabel, homeWinProbOrNull, totalLineOrNull]`. Picks are 0 simulate, 1 away, 2 home.
 - The page must keep working with no `/api/live` (it is also published as a static page), so live-feed code fails silently.
+- `/api/universe` answers within `API_WAIT_MS` (6 s): sources still loading are reported "pending" and filled in on later requests; the schedule and the live scoreboard are always waited for (DEC-025). Render ignores data-only commits (`buildFilter` in `render.yaml`): if the server ever reads another file under `data/`, take its folder out of that list.
 - The live feed has not been verified against the real ESPN endpoint from the sandbox this was built in. First thing to check on a machine with open internet: `npm start`, then open `/api/live` during a game window. (Nov. 21, 2026: the scoreboard endpoint answered from this machine with the expected shape; still unverified during a live game window.)
 - Tiebreakers follow the NFL order through net points in all games (`divBreak`, `wildBreak`); net points in common games (division) and conference games (wild card) use real scores plus the engine's simulated margins (`net` in `ensureScores`).
 - Known gaps: one rarely reached tiebreaker step is skipped (net touchdowns: no touchdown data in `D` and no touchdown model for simulated games); ties cannot be picked; in-game model ignores possession and timeouts.
@@ -88,10 +89,10 @@ These predate NFL Universe and remain binding.
 - Sportsbook futures are not used: no dependable current source for all eight divisions was found.
 - Read `docs/PLAYOFF_PREDICTOR_AUDIT.md` and `docs/ROADMAP.md` before adding features. House rule from the brief: no factor goes into the model without a backtest showing an out-of-sample gain; record rejections in `scripts/evaluate.py`'s `rejected` list.
 - The reasoning panel (`whyPanel`) must only state things computed from `D` or a `simulate` result.
-- `npm run refresh` rebuilds from fresh data, runs the tests and saves a dated snapshot in `data/snapshots/`. A scheduled task runs it daily, republishes the page and commits the result; do not hand-edit snapshots.
+- `npm run refresh` rebuilds from fresh data, runs the tests and saves a dated snapshot in `data/snapshots/`. It first runs `scripts/request-fetch.js --if-stale 8` (DEC-023): when `main`'s data snapshot is over 8 hours old it pushes `data/fabric/fetch-request.json` to `main`, which starts the GitHub data fetch, and waits for it; never on GitHub Actions, with `NFLU_FETCH_REQUEST=0`, or from a checkout with commits not on GitHub's `main`. A scheduled task runs it daily, republishes the page and commits the result; do not hand-edit snapshots.
 - **Where the keys are (owner, Nov. 25, 2026):** the FantasyPros and The Odds API keys are GitHub repository secrets (Settings > Secrets and variables > Actions), named `FANTASYPROS_API_KEY` and `ODDS_API_KEY`. Keyed data is therefore fetched by GitHub Actions on `main` (`data-fetch.yml` for the fabric snapshot including The Odds API, `fantasypros.yml`), which commit the results under `data/`; the build and the page read those files. Do not ask the owner for these keys again, and do not build a second fetch path for either source.
 - **Check `origin/main` before saying what exists.** The owner also pushes to `main` from other sessions, so a cloud checkout can be days behind. `git fetch origin main` first; if GitHub cannot be reached, say the answer is from a checkout of a given date.
-- API keys never go in the repository. FantasyPros data is fetched by `.github/workflows/fantasypros.yml` using the secret `FANTASYPROS_API_KEY` (limits: 1 call a second, 100 a day, non-commercial, attribution required). The fetch script was written from the docs and has not yet run against the real API: check the first run's saved files before relying on field names.
+- API keys never go in the repository. FantasyPros data is fetched by `.github/workflows/fantasypros.yml` using the secret `FANTASYPROS_API_KEY` (limits: 1 call a second, 500 a day on the owner's plan, personal and non-commercial, attribution required). It first ran against the real API on Nov. 25, 2026; only each team's top-projected quarterback (`data/fantasypros/qb_top.json`) is committed, never the raw answer.
 - `data/news.json` holds league news (own-words summary, source link, team). A `qb_change` item makes `to` the team's current starter in `qb_shift`. Never invent an item: each needs a real source URL.
 - Build inputs can be passed as files (`--csv --team-stats --injuries --qb`) or left to download.
 - News effects are computed, never typed in: `newsEffect` multiplies the line move since before the news by each team's conditional playoff gap for that game (`simulate(..., watch)`). No pre-news line means no estimate is shown.

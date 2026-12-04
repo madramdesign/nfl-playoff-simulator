@@ -38,7 +38,7 @@ function momentumOf(i, H) {
 // in GAMES), so it matches what the simulation counts. feed: how many of those finals were added.
 function recordOf(i, M) {
   var r = { w: BW[i], l: BL[i], t: BT[i], feed: 0 };
-  (M ? M.games : []).forEach(function (g) {
+  resultGames(M).forEach(function (g) {
     if (g.gi < 0 || g.state !== "post" || (g.away !== i && g.home !== i) || num(g.awayScore) == null || num(g.homeScore) == null) return;
     var mine = g.home === i ? g.homeScore : g.awayScore, theirs = g.home === i ? g.awayScore : g.homeScore;
     if (mine > theirs) r.w++; else if (mine < theirs) r.l++; else r.t++;
@@ -46,7 +46,7 @@ function recordOf(i, M) {
   });
   return r;
 }
-function feedFinalsCount(M) { return (M ? M.games : []).filter(function (g) { return g.gi >= 0 && g.state === "post"; }).length; }
+function feedFinalsCount(M) { return resultGames(M).filter(function (g) { return g.gi >= 0 && g.state === "post"; }).length; }
 function recStr(r) { return r.w + "-" + r.l + (r.t ? "-" + r.t : ""); }
 var CLOSE = (function () {
   var o = TM.map(function () { return [0, 0, 0]; });
@@ -120,7 +120,7 @@ function proveWrong(i, M) {
 function inFocus(set, i) { return !set || !!set[i]; }
 function topEvent(events) {
   var best = null;
-  (events || []).forEach(function (e) { if (e.importance == null) return; if (!best || e.importance > best.importance || (e.importance === best.importance && e.ts > best.ts)) best = e; });
+  (events || []).forEach(function (e) { if (e.importance == null || e.before != null || e.origin === "model") return; if (!best || e.importance > best.importance || (e.importance === best.importance && e.ts > best.ts)) best = e; });
   return best;
 }
 function biggestInjury(injuries, set) {
@@ -192,7 +192,7 @@ function overlookedFactor(set) {
   for (var t = 0; t < NT; t++) { var o = CLOSE[t], n = o[0] + o[1] + o[2]; if (inFocus(set, t) && n >= 4 && (o[0] / n >= 0.75 || o[1] / n >= 0.75)) return { team: t, kind: "close", rec: o }; }
   return null;
 }
-var KEY_SOURCE_KINDS = [["scores", ["espn-scoreboard", "nflverse-games"]], ["injuries", ["espn-injuries", "nflverse-injuries"]], ["news", ["rss-*", "espn-news", "curated-news"]], ["weather", ["open-meteo", "nws"]], ["transactions", ["espn-transactions"]]];
+var KEY_SOURCE_KINDS = [["scores", ["espn-scoreboard", "odds-scores", "nflverse-games"]], ["injuries", ["espn-injuries", "nflverse-injuries"]], ["news", ["rss-*", "espn-news", "curated-news"]], ["weather", ["open-meteo", "nws"]], ["transactions", ["espn-transactions"]]];
 // Which kinds of information are missing right now. A kind with no source in the payload counts as a gap too.
 function intelligenceGaps(payload) {
   var gaps = [];

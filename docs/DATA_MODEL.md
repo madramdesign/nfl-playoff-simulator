@@ -55,26 +55,61 @@ Team index `i` in `shared/teams.json` equals the team's index in `D.teams`, so t
 **Event**: `{id, type, subtype, ts, seenAt, teams[], players[], title, url, source, publisher, importance 0-100, confidence 0-1, sourceCount, sources[{publisher,url}], gameId, data}`.
 - Types: `news`, `injury`, `transaction`, `odds_move`, `weather`, `game`, `qb_change`, `model`, `playoff_move`.
 - `ts` is when it happened (publication, report or line time); `seenAt` is when the fabric first saw it. Time-range filters use `ts`; point-in-time replay must use `seenAt`.
+- `data.tsEstimated` (true, optional) and `data.between` ([ISO, ISO], optional): `ts` is an estimate. For kickoff and score events, `between` is the gap the change fell in: not in the data fetched at the first time, in the data fetched at the second. Kickoffs take the scheduled kickoff when it falls in the gap; gaps of two minutes or less are not marked. Final events are always estimates (kickoff plus a typical game length) and carry no gap.
+- `data.beforeWatch` (ISO time, optional): the item has no time of its own and was already in its source when this cache folder started watching that source, so its `ts` is only the start of watching and its real time is unknown and earlier. The fabric and the page list such items after every item with a real time, and the ticker and the brief leave them out. Game events (kickoffs, scores) are never marked.
 - `title` is a source headline or a sentence the fabric writes from structured fields. No article text is stored.
 - `importance` and `confidence` are rules, not judgments. Planned formula (adapted from World Monitor's published weighting): importance = 0.55 headline severity + 0.20 source tier + 0.15 corroboration (distinct publishers, capped at 5) + 0.10 recency (linear decay over 24 hours); confidence = the best source's tier value plus 0.04 per further independent publisher. The final rules and their tests arrive with milestone M1.
 
-**TeamInjuries**: `{burden, out, doubtful, questionable, ir, qbOut, players[{name, pos, status, type, returnDate, date, espnId}]}`. Each player also carries `source` (the report the listed status came from). When a second source lists the same player, `also` holds its report as `{source, status, practice, week}`, and `disagree: true` marks the two statuses differing (injured reserve against out does not count). An `injury` event repeats this as `data.disagree` and `data.other`. The second report has only a week number, no time or link, so the two cannot be dated against each other; the page shows both side by side and picks no winner. `burden` is a descriptive index (status weight times position weight, summed). It is not a model input: no injury factor has passed a backtest here yet.
+**TeamInjuries**: `{burden, out, doubtful, questionable, ir, qbOut, reportWeek, depthAsOf, players[{name, pos, status, type, returnDate, date, espnId, gsisId, idMatch, starter, starterSource, depthRank, history}], reserve[{name, pos, status, since, gsisId, source, history}], rosterWeek}`. `burden` is a descriptive index (status weight times position weight times a starter factor, summed). It is not a model input: no injury factor has passed a backtest here yet.
+- `history` (F56, DEC-026, optional): official designations only, built by `lib/fabric/availability.js` from nflverse's weekly injury report and weekly rosters and joined by nflverse id: `{weeks, missed, teamGames, throughWeek, lastReport{week, practice, bodyPart}}`.
+  - `weeks` has one letter per week, week 1 first:
+    - `O` out, `D` doubtful, `Q` questionable;
+    - `L` on the report for practice only;
+    - `R` reserve list, `U` PUP list, `N` non-football injury list (roster status RES, PUP, RSN);
+    - `.` on the roster and not listed, `-` the team did not play, `?` not on any roster we have that week.
+  - `missed` counts weeks with O, R, U or N among the `teamGames` regular-season games the player's current team has played.
+  - Body parts are as listed; reasons that are not injuries read "not injury related".
+  - `idMatch` says how a player without an nflverse id on his own source was joined: "ESPN id", or "name on the team's roster" (only when exactly one player on that team has the full name). A player with no join gets no history.
+- `reserve` lists the newest roster week's players on a reserve list (nflverse roster status RES, PUP, RSN) who are not already in `players`, with the first week of the current stint (`since`; weeks with no roster row do not break it). Checked by `validateUniverse`; local sources are refused in the public snapshot.
+- `starter`: true, false or null (unknown). Decided first by the team's current depth chart (`starterSource: "depth chart"`, `depthRank` the player's best rank at an offensive or defensive slot, or kicker, punter or long snapper; matched by nflverse or ESPN player id, else full name on the same team); otherwise by who started the last game (quarterbacks, `"last start"`) or ESPN's own flag (`"ESPN"`). `depthAsOf` is the depth chart snapshot's time (nflverse `dt`), null without one.
+- Two reports on one player: each player carries `source` (the report the listed status came from). When a second source lists the same player, `also` holds its report as `{source, status, practice, week}`, and `disagree: true` marks the two statuses differing (injured reserve against out does not count). An `injury` event repeats this as `data.disagree` and `data.other`. The second report has only a week number, no time or link, so the two cannot be dated against each other; the page shows both side by side and picks no winner.
 
-**Media** (optional): `{channels, videos, podcasts}` from official channels and podcasts; field list and rules in [MEDIA_ARCHITECTURE.md](MEDIA_ARCHITECTURE.md).
+**Lines** (optional): `{<gameId>: [{at, open, source, provider, spread, total, homeProb}]}`, each game's line history (backlog F23) for this payload's games. A new entry is added only when a source's line changes; `at` is when that source's data was fetched; an opening line whose time the source does not give has `at: null` and `open: true`. Kept up to 60 entries per game, dropped 10 days after kickoff; the local server keeps it in its state file, and the daily snapshot merges yesterday's published history with today's. Public snapshots carry lines from public sources only.
 
-**Public snapshot**: the same shape with only `public` sources, no `situation` or `winProb`, and odds and weather only from public sources. `validatePublicSnapshot` enforces it; the snapshot script refuses to write a file that fails.
+**Recent finals** (optional): `[{id, gid, week, kickoff, away, home, awayScore, homeScore, source}]`, the last week's final scores, kept after the payload moves on to the next week: the week just rolled past (the local server rolls as soon as the live feed shows every game final, or ESPN's scoreboard is on the next week), else the schedule's previous week. The page counts one only when the simulation's data still lists that game as unplayed (matched by `gid`) and this week's games do not already have it. Public snapshots carry finals from public sources only.
+
+**Games** (licensed live scores, DEC-027): on the hosted server a game's state and score can come from The Odds API (`source: "odds-scores"`), which gives no quarter or clock. Such a game has `period: null`, `clock: null` and `clockKnown: false` (the contract allows a null `period` only then), `checkedAt` (ISO, when that source last listed the game; the page counts the game's age from it) and `scoreAt` (ISO or null, the provider's own update time). ESPN's scoreboard overrides it where both run, and it never replaces a final the schedule already has. `/api/live` on a public server answers with these games (`{games: [{away, home, awayScore, homeScore, state, period: null, minutes: null, clock: null, clockKnown: false, checkedAt}], stale, source}`), or 404 when the source is off. Public snapshots refuse any game, recent final or event from `odds-scores`, and any game with `checkedAt` or `clockKnown: false`.
+
+**Games** (additions): `market` (optional) `{source, provider, books, spread, total, homeProb, at, lastUpdate}`, the median line across sportsbooks (The Odds API, DEC-019); `books` (optional, local server only; refused in public snapshots), each sportsbook's `{key, title, spread, total, homePrice, awayPrice, homeProb, lastUpdate}`; `alerts` (optional), National Weather Service alerts in force around kickoff.
+
+**Fantasy** (optional): `{source, lookbackHours, week, adds[], drops[], unmatched {adds, drops}, crosswalk}`, each entry `{name, team, pos, count, sleeperId, gsisId}`. Sleeper's most added and dropped players across its fantasy leagues over `lookbackHours`, in Sleeper's order, named and placed on a team through nflverse's weekly-roster crosswalk (`sleeper_id`); a team defence's id is its abbreviation. A player the crosswalk lacks is counted in `unmatched`, never guessed at. Fan activity, not news or a forecast; credit "Trending data: Sleeper" wherever shown.
+
+**Media** (optional): `{channels, videos, podcasts, reel}` from official channels and podcasts; `reel` (NFL TV, DEC-022) lists at most 12 video ids, each once and each among `videos`, in playing order; a video may carry `upcoming: true` when YouTube's feed shows it with no views (a live stream scheduled for later); field list and rules in [MEDIA_ARCHITECTURE.md](MEDIA_ARCHITECTURE.md).
+
+**Public snapshot**: the same shape with only `public` sources, no `situation` or `winProb`, no licensed live scores (`odds-scores`), and odds and weather only from public sources. `validatePublicSnapshot` enforces it; the snapshot script refuses to write a file that fails.
 
 ## `/api/game/<espnId>` (version 1, local scope)
 
 ```
 { v: 1, id, generatedAt, source, scope,
-  header:   {away, home, state, period, clock, awayScore, homeScore},
+  header:   {away, home, state, period, clock, awayScore, homeScore, detail},
   winProb:  [{play, home}],                      home win chance after each play, in order
-  scoring:  [{period, clock, team, text, awayScore, homeScore}],
+  scoring:  [{period, clock, team, text, awayScore, homeScore, kind, label}],   kind: TD, FG, SF...; label: the feed's play type
   plays:    [{period, clock, team, text, type}], the most recent 40 plays
-  injuries: [{team, name, pos, status}] }
+  injuries: [{team, name, pos, status}],
+  // the game view's box score (DEC-028), each part optional
+  linescore:  {away: [points per period], home: [...]},          at most 8 periods
+  records:    {away: "W-L[-T]" | null, home: ...},
+  teamStats:  [{key, label, away, home}],                         values as the feed shows them ("24:59", "3-10"); at most 40
+  box:        {away: [group], home: [group]},                     group: {key, title, labels, rows: [{name, jersey, stats}], totals}
+                                                                  keys in order: passing, rushing, receiving, defensive, interceptions,
+                                                                  fumbles, kicking, punting, kickReturns, puntReturns; one cell per label;
+                                                                  at most 40 rows
+  leaders:    [{key, label, away: {name, value} | null, home: ...}],
+  drives:     [{team, result, plays, yards, time, period, score}],   at most 40, the drive in progress last ("In progress")
+  info:       {venue, city, attendance, broadcast, weather: {tempF, text} | null, officials: [{name, position}]} }
 ```
-Checked by `validateGameDetail`. Play and scoring text are factual descriptions from the local source and are never committed.
+Checked by `validateGameDetail`; the server serves it through `cleanGameDetail`, which leaves out any box-score part that fails its check. Play and scoring text are factual descriptions from the local source and are never committed.
 
 Fixtures: `node test/fixtures/make-fixtures.js` writes `universe.sample.json` (all sources), `universe.public.json` (public only) and `game.sample.json`. Matchups are real; every other value is invented.
 

@@ -17,7 +17,7 @@ function gameHomeProb(x, live) {
   if (x.state === "post") return null;
   if (x.state === "in" && (live == null ? isLiveGame(x) : live)) {
     if (x.winProb && num(x.winProb.home) != null) return x.winProb.home;
-    if (x.gi >= 0 && x.awayScore != null) return pageLiveProb(x);
+    if (x.gi >= 0 && x.awayScore != null && x.clockKnown !== false) return pageLiveProb(x);
   }
   if (x.gi >= 0) return modeProb(x.gi);
   var hp = x.odds && x.odds.homeProb; return hp && hp.current != null ? hp.current : null;
@@ -25,8 +25,8 @@ function gameHomeProb(x, live) {
 function gameProbSource(x, live) {
   live = live == null ? x.state === "in" && isLiveGame(x) : live;
   if (live && x.winProb && num(x.winProb.home) != null) return "live, " + sourceLabel(x.winProb.source) + "; the simulation uses this number";
-  if (live && x.gi >= 0) return "live, this page's in-game model; the simulation uses this number";
-  var pre = x.state === "in" ? "before kickoff; the in-game data is not live, so it is not used" : "";
+  if (live && x.gi >= 0 && x.clockKnown !== false) return "live, this page's in-game model; the simulation uses this number";
+  var pre = x.state !== "in" ? "" : live ? "before kickoff; the live score comes without a game clock, so no in-game chance is made" : "before kickoff; the in-game data is not live, so it is not used";
   if (x.gi >= 0) return MODE_NAMES[MODE] + (LINE[x.gi] != null && MODE !== 1 ? " (posted line)" : " (ratings)") + (pre ? ", " + pre : "");
   return x.odds ? "market, " + sourceLabel(x.odds.source) : "";
 }
@@ -348,6 +348,8 @@ function drawMap() {
   var now = refNow(), ctx = {
     mode: mode, k: mode === "geo" ? view.k : 1, detail: mode !== "geo" || view.k >= DETAIL_K, pos: positions(mode, po), po: po, r0: simr || null,
     r: mode === "div" ? 9 : mode === "intel" ? 7.5 : 6.5, M: st.model, now: now, range: st.timeRange,
+    // screen pixels per map unit (under 1 on a phone, where the 960-unit map is drawn about 350 px wide)
+    px: (function () { var m = map.svg.getScreenCTM && map.svg.getScreenCTM(); return m && m.a > 0 ? m.a : 1; })(),
     // [S-C time machine] event badges follow the replay (18-history.js); ctx.now stays the real now for games and lines
     events: focusEvents(searchEvents(filterByTime(feedSource(st), st.timeRange, feedNow(st)), q), fset), phrase: rangePhrase(st), query: q, sel: { team: selTeam, game: st.game },
     dim: function (i) { return (!!match && !match[i]) || (!!fset && !fset[i]); }
@@ -375,6 +377,9 @@ function drawLegend(mode, st) {
   var grad = function (a, b, c) { return el("span", { class: "u-lgrad", style: { background: "linear-gradient(90deg," + a + "," + b + "," + c + ")" } }); };
   if (on("teams")) L.appendChild(mode === "intel" ? row(grad("#d93f3f", "#8b95a7", "#1fa463"), "Node color: playoff chance last week, down to up (momentum)") : row(grad("#e2711d", "#8b95a7", "#2f7fe8"), "Node color: power, weaker to stronger"));
   if (on("playoff")) L.appendChild(row(el("span", { class: "u-lsw u-lsw-ring" }), "Ring: playoff chance"));
+  if (on("helmets")) L.appendChild(row(helmetIcon(), todaysGames(st.model ? st.model.games : [], refNow()).length
+    ? "Helmets: teams playing today, at the stadium; a pulse means live. Our own drawing in team colours, not the clubs' logos."
+    : "Helmets: no games today, so every team is at home."));
   if (on("live") || on("upcoming") || on("final")) L.appendChild(row(el("span", { class: "u-lsw u-lsw-link" }), "Line: away to home this week; red is live"));
   if (on("injuries") || on("news") || on("qb") || on("transactions")) L.appendChild(row(el("span", { class: "u-lsw u-lsw-badges" }), "Badges: injuries, news, transactions, QB (descriptive)"));
   if (on("weather")) L.appendChild(el("div", { class: "u-lgrow" }, [el("span", { class: "u-lsw u-lsw-wx" }), weatherCredit((st.model && st.model.games.map(function (x) { return x.weather && x.weather.source; }).filter(Boolean)[0]) || "open-meteo")]));
@@ -404,4 +409,4 @@ function refNow() {
   if (P) { var g = Date.parse(P.generatedAt); if (isFinite(g) && g > t) return g; }
   return t;
 }
-NFLU.powerColor = powerColor; NFLU.lineText = lineText; NFLU.gameLineMove = gameLineMove; NFLU.gameHomeProb = gameHomeProb;
+NFLU.powerColor = powerColor; NFLU.lineText = lineText; NFLU.gameLineMove = gameLineMove; NFLU.gameHomeProb = gameHomeProb; NFLU.gameProbSource = gameProbSource;

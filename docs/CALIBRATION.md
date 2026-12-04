@@ -56,6 +56,5 @@ Python 3 standard library only. The intended home of the JSON is `data/calibrati
 - Forecast horizon (days before the game) is not broken out.
 
 
-## The model's own probabilities (from Nov. 23, 2026)
-Snapshots saved before Nov. 24, 2026 hold only `lines`, the sportsbook probability, so for those days the scores describe the market input and not the ratings. From then on `scripts/snapshot.js` also saves `probs`: the home-win chance of every remaining game in each win-chance mode (`sportsbooks`, `results`, `blend`). `scripts/calibration.py` scores each as its own series, named `model: <mode>`, under the same leakage rule and with the same sample-size warning. Comparing the series is only meaningful on the games they share and only once there are enough of them.
-\n
+## The model's own probabilities
+Snapshots written before Nov. 24, 2026 hold only `lines`, the sportsbook probability. Version-2 snapshots (`scripts/snapshot.js` on `main`) also save `probs`: the blend-mode home-win chance of every remaining game. `scripts/calibration.py` scores it as its own series, `model: blend`, under the same leakage rule and with the same sample-size warning. For a game with a posted line the blend is the line, so the two series differ only on games that had no line when the snapshot was saved. A map of maps (one per mode) is also accepted, should the snapshot ever save the other modes.

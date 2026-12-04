@@ -157,26 +157,35 @@ footer p{margin:0 0 8px}
     <button type="button" class="u-ask" id="uAsk">What is happening in the NFL?</button>
     <input type="search" id="uSearch" class="u-search" placeholder="Search teams and events" aria-label="Search teams and events" autocomplete="off">
     <div class="u-viewsw" role="group" aria-label="View"><button type="button" data-view="universe" aria-pressed="true">Command center</button><button type="button" data-view="sim" aria-pressed="false">Simulator</button></div>
+    <div class="u-pmenu"><button type="button" class="u-theme" id="uPanels" aria-expanded="false" aria-controls="uPanelsMenu">Panels</button><div class="u-menu" id="uPanelsMenu" role="group" aria-label="Show, hide and order panels" hidden></div></div>
     <button type="button" class="u-theme" id="uTheme">Theme</button>
   </header>
   <nav class="u-focus" id="uFocus" aria-label="Focus: league, conference, division or team"></nav>
   <div class="u-body" id="uBody" data-tab="feed">
+    <!-- Panels sit in three zones (left column, panel column, bottom row) that the viewer can rearrange: src/universe/17-layout.js -->
     <div class="u-col u-left">
       <section class="u-rail" id="uRail" aria-label="Map controls"></section>
-      <div class="u-host" id="uTeamsHost"></div>
+      <div class="u-zone" id="uZoneLeft" data-zone="left">
+        <div class="u-host" id="uTeamsHost" data-slot="teams"></div>
+      </div>
     </div>
     <section class="u-mapbox" id="uMap" aria-label="League map"></section>
+    <div class="u-split" id="uSplit" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="uZoneRight" aria-label="Map width" aria-valuemin="30" aria-valuemax="90" title="Drag to change the map's width · arrow keys · double-click to reset"></div>
     <nav class="u-tabs" id="uTabs" aria-label="Panels"></nav>
-    <div class="u-col u-right">
-      <div class="u-host" id="uFeedHost"></div>
-      <div class="u-host" id="uHealthHost"></div>
+    <div class="u-zone u-right" id="uZoneRight" data-zone="right">
+      <div class="u-host" id="uFeedHost" data-slot="feed"></div>
+      <div class="u-host" id="uHealthHost" data-slot="health"></div>
     </div>
-    <div class="u-host u-striphost" id="uGamesHost"></div>
+    <div class="u-zone u-dock" id="uZoneBottom" data-zone="bottom">
+      <div class="u-host u-striphost" id="uGamesHost" data-slot="games"></div>
+    </div>
     <div class="u-ticker" id="uTicker" aria-label="Top events"></div>
     <footer class="u-foot" id="uFoot"></footer>
   </div>
   <aside class="u-drawer" id="uDrawer" role="dialog" aria-labelledby="u-drawer-title" hidden><button type="button" class="u-x" aria-label="Close">&times;</button><div class="u-dbody"></div></aside>
   <div class="u-modal" id="uBrief" role="dialog" aria-modal="true" aria-labelledby="u-brief-title" hidden><div class="u-mbox"></div></div>
+  <p class="u-sr" id="uMoveHint">Arrow keys move this panel one place. On wide screens you can also drag the panel by its header.</p>
+  <p class="u-sr" id="uLayoutLive" role="status" aria-live="polite"></p>
 </div>
 <main id="simView" hidden>
   <header>
@@ -325,7 +334,7 @@ footer p{margin:0 0 8px}
     <p><strong>Live scores.</strong> When the live score feed is connected, a game in progress uses an in-game win chance built from the current margin, the time left and the pregame line, and a finished game counts in the standings.</p>
     <p>Unpicked games are simulated 8,000 times using those percentages with some random variation in team strength. These are estimates, not betting advice.</p>
     <p>Ties in the standings follow the NFL's procedure: head-to-head, division record, common games, conference record, strength of victory and strength of schedule. If teams are still level, scores are simulated for the remaining games and the points steps are applied: combined ranking in points scored and allowed within the conference, then league-wide, then net points in common games (division ties) or conference games (wild-card ties), then net points in all games. One rarely reached step is skipped (net touchdowns, for which there is no data) before the final coin flip. Injuries and quarterback changes are not modeled beyond what the betting lines reflect, and picks cannot be ties.</p>
-    <p id="fpCredit" hidden>Quarterback projections from FantasyPros.</p>
+    <p id="fpCredit" hidden>Quarterback projections are based on data obtained from FantasyPros.</p>
     <p id="qbCredit" hidden>Quarterback values from nfelo (nfeloapp.com). A team whose current starter rates better or worse than the quarterbacks behind its results so far has its results rating moved by the difference.</p>
     <p>An independent fan project. Not affiliated with the NFL, any team or any publisher.</p>
   </footer>
@@ -370,6 +379,38 @@ var DIVT=[],CONFT=[[],[]],DM=[],CM=[];
 (function(){var t,o;for(t=0;t<NT;t++){(DIVT[TM[t].d]=DIVT[TM[t].d]||[]).push(t);CONFT[TM[t].c].push(t)}
   for(t=0;t<NT;t++){DM[t]=DIVT[TM[t].d].filter(function(o){return o!==t});CM[t]=CONFT[TM[t].c].filter(function(o){return o!==t})}})();
 function baseProb(i){return 1/(1+Math.pow(10,-GD[i]/400))}
+// Home chance in game i in the blend, with no what-if: the mode saved forecasts are made in.
+function blendProb(i){var d=LINE[i]!=null?LINE[i]:(GDM[i]+GDR[i])/2;return 1/(1+Math.pow(10,-d/400))}
+// ---- why the playoff chances moved since a saved forecast (backlog F04) ----
+// P: a saved forecast (scripts/snapshot.js) of version 2 or later: probs (each remaining game's home chance then),
+// gaps (for the games due within two weeks then: each team's playoff chance if the home team wins minus if it loses)
+// and games (those games' away and home abbreviations). changeWatch(P): the games still to play whose chance has moved,
+// to be watched in the current run. Null when P cannot be explained (older format).
+function changeWatch(P){if(!P||!(P.v>=2)||!P.probs)return null;var w=[];
+  for(var i=0;i<GAMES.length;i++){var was=P.probs[GAMES[i][0]];if(was!=null&&Math.abs(blendProb(i)-was)>=.002)w.push(i)}return w}
+// explainChange(P,r): r is simulate() in the blend with no picks or what-ifs, watching changeWatch(P). Each team's
+// change in playoff chance, split to first order: own results and other teams' results since P (each result's surprise,
+// result minus P's chance, times what the game was worth to the team in P's simulation); betting lines posted or moved,
+// and rating changes, in the games still to play (change in chance times what the game is worth now). rest is what is
+// left: effects between games, results P had no figures for, and both simulations' own noise. All in probability units.
+function explainChange(P,r){
+  if(!P||!(P.v>=2)||!P.probs||!P.gaps||!P.games||!Array.isArray(P.teams)||!Array.isArray(P.playoffs)||!r||!r.watch)return null;
+  var map=TM.map(function(t){return P.teams.indexOf(t.a)}),ix={};if(map.some(function(j){return j<0}))return null;
+  TM.forEach(function(t,i){ix[t.a]=i});
+  var out=TM.map(function(t,i){return{team:i,was:P.playoffs[map[i]],now:r.po[i]/r.n,own:0,others:0,lines:0,ratings:0,results:[],moves:[]}});
+  var left={},byPair={},matched=0,k;GAMES.forEach(function(g){left[g[0]]=1});D.played.forEach(function(g){byPair[g[0]+"-"+g[1]]=g});
+  Object.keys(P.gaps).forEach(function(id){
+    var pr=P.games[id],gp=P.gaps[id],was=P.probs[id];if(left[id]||!pr||!Array.isArray(gp)||was==null)return;
+    var a=ix[pr[0]],h=ix[pr[1]],row=a!=null&&h!=null?byPair[a+"-"+h]:null;if(!row)return;
+    matched++;var o=row[3]>row[2]?1:row[3]<row[2]?0:.5,d=o-was;
+    for(k=0;k<NT;k++){var c=d*(gp[map[k]]||0);if(k===a||k===h){out[k].own+=c;out[k].results.push({id:id,away:a,home:h,awayScore:row[2],homeScore:row[3],was:was,effect:c})}else out[k].others+=c}});
+  Object.keys(r.watch).forEach(function(s){
+    var i=+s,w=r.watch[s],g=GAMES[i],was=g?P.probs[g[0]]:null;if(!g||was==null||!w.nH||!w.nA)return;
+    var dp=blendProb(i)-was,part=LINE[i]!=null?"lines":"ratings";
+    for(k=0;k<NT;k++){var c=dp*(w.H[k]/w.nH-w.A[k]/w.nA);out[k][part]+=c;if(Math.abs(c)>=.001)out[k].moves.push({gi:i,id:g[0],kind:part,was:was,now:blendProb(i),effect:c})}});
+  out.forEach(function(x){x.total=x.now-x.was;x.rest=x.total-x.own-x.others-x.lines-x.ratings;
+    x.results.sort(function(a,b){return Math.abs(b.effect)-Math.abs(a.effect)});x.moves.sort(function(a,b){return Math.abs(b.effect)-Math.abs(a.effect)});x.moves=x.moves.slice(0,5)});
+  return{date:P.date||null,built:P.built||null,teams:out,results:matched,resultsSince:Number.isInteger(P.played)?D.played.length-P.played:null}}
 function phi(z){var x=Math.abs(z)/Math.SQRT2,k=1/(1+.3275911*x),e=1-(((((1.061405429*k-1.453152027)*k)+1.421413741)*k-.284496736)*k+.254829592)*k*Math.exp(-x*x);return z>=0?.5*(1+e):.5*(1-e)}
 // In-game home win chance: current margin plus the share of the pregame spread still to be played, over the scoring spread left in the game.
 function liveProbFor(i,L){var fr=L.q>=5?.04:((4-L.q)*15+Math.min(15,Math.max(0,L.m)))/60,sp=GD[i]/25,mg=L.h-L.a;
@@ -496,6 +537,25 @@ function simulate(picks,focus,nOverride,liveP,now,watch,seed){
   }
   return{n:N,open:open,po:po,dv:dv,sw:sw,seedC:seedC,hist:hist,lev:lev,first:first,rDiv:rDiv,rConf:rConf,rSB:rSB,wSB:wSB,draftSum:draftSum,draftN:draftN,pick1:pick1,top5:top5,watch:WT};
 }
+// One game from /api/live, checked before the simulator uses it: known teams, whole non-negative scores, a known state,
+// period 0-6, minutes 0-15 and a short clock. Anything else gives null and the game is ignored. A game from a score
+// source with no clock (clockKnown false: The Odds API on the hosted server, DEC-027) is flagged noClock, so an
+// in-progress score is never given a made-up quarter and time.
+function cleanLiveGame(e){
+  if(!e||typeof e!=="object")return null;
+  var ok=function(a){return typeof a==="string"&&TM.some(function(t){return t.a===a})};
+  var sc=function(v){return typeof v==="number"&&isFinite(v)&&v>=0&&v<200&&Math.floor(v)===v};
+  if(!ok(e.away)||!ok(e.home)||!sc(e.awayScore)||!sc(e.homeScore)||["pre","in","post"].indexOf(e.state)<0)return null;
+  var period=typeof e.period==="number"&&isFinite(e.period)?Math.max(0,Math.min(6,Math.round(e.period))):0;
+  var minutes=typeof e.minutes==="number"&&isFinite(e.minutes)?Math.max(0,Math.min(15,e.minutes)):0;
+  var g={away:e.away,home:e.home,awayScore:e.awayScore,homeScore:e.homeScore,state:e.state,period:period,minutes:minutes,
+    clock:typeof e.clock==="string"&&/^\d{1,2}:\d{2}$/.test(e.clock)?e.clock:""};
+  if(e.clockKnown===false||e.noClock===true){g.noClock=true;g.period=0;g.minutes=0;g.clock=""}
+  return g}
+// A link the page may open: https only, no credentials, no spaces. Anything else gives null.
+function safeHttpsUrl(u){
+  if(typeof u!=="string"||u.length>2000||/[\s"<>]/.test(u))return null;
+  try{var p=new URL(u);return p.protocol==="https:"&&!p.username&&!p.password&&p.hostname?u:null}catch(err){return null}}
 </script>
 <script id="universe">
 // NFL Universe command center. Modules live in src/universe/*.js and are inlined here, in file-name order, inside one
@@ -510,7 +570,7 @@ var UT=/*TEAMS*/null;
 // its simulation and live-score polling do not run behind the command center.
 var nflSimStart=(function(){var started=false;return function(){if(started)return;started=true;
 (function(){
-  var KEY="nfl-picks-2026",picks=GAMES.map(function(){return 0}),focus=17,week=0,conf=1,last=null,live={},openLive=null;
+  var KEY="nfl-picks-2026",picks=GAMES.map(function(){return 0}),focus=17,week=0,conf=1,last=null,live={};
   function dispProb(i){var L=live[GAMES[i][0]];return L&&!L.f?liveProbFor(i,L):baseProb(i)}
   function liveArr(){return GAMES.map(function(g,i){var L=live[g[0]];return L&&!L.f?liveProbFor(i,L):null})}
   for(var t=0;t<NT;t++)if(TM[t].a==="NYG")focus=t;
@@ -676,7 +736,7 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     (function(){var P=D.prev,news=D.news||[];if(!P&&!news.length){$("chgCard").hidden=true;return}
       var nb=$("chgNews");nb.textContent="";
       NEWS.forEach(function(n){var d=el("div","news");d.appendChild(el("strong","",TM[n.team].n+", "+n.date+". "));d.appendChild(document.createTextNode(n.summary+" "));
-        if(n.url){var a=el("a","",n.source||"Source");a.href=n.url;a.rel="noopener";d.appendChild(a)}
+        if(safeHttpsUrl(n.url)){var a=el("a","",n.source||"Source");a.href=n.url;a.rel="noopener";d.appendChild(a)}
         var gi=-1;GAMES.forEach(function(g,i){if(gi<0&&(g[2]===n.team||g[3]===n.team))gi=i});
         if(gi>=0){var g=GAMES[gi],home=g[3]===n.team,now=home?dispProb(gi):1-dispProb(gi),was=P&&P.lines&&P.lines[g[0]]!=null?(home?P.lines[g[0]]:1-P.lines[g[0]]):null;
           d.appendChild(el("p","","Next game: "+TM[g[2]].a+" at "+TM[g[3]].a+", Week "+g[1]+". The "+TM[n.team].n+" are "+p100(now)+" to win"+(n.before&&n.before[g[0]]!=null?", from "+p100(home?n.before[g[0]]:1-n.before[g[0]])+" before the news.":was!=null&&Math.abs(was-now)>=.005?", from "+p100(was)+" in the "+P.date+" forecast.":(g[6]!=null?".":"; no betting line is posted yet."))))}
@@ -787,21 +847,28 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
 
   // Live feed: only present when the page is served by server.js, which exposes /api/live.
   function applyFeed(list){var changed=false;
-    list.forEach(function(e){var i=-1;GAMES.forEach(function(g,k){if(i<0&&TM[g[2]].a===e.away&&TM[g[3]].a===e.home)i=k});if(i<0)return;
+    list.map(cleanLiveGame).filter(Boolean).forEach(function(e){var i=-1;GAMES.forEach(function(g,k){if(i<0&&TM[g[2]].a===e.away&&TM[g[3]].a===e.home)i=k});if(i<0)return;
       var id=GAMES[i][0],cur=live[id];
+      if(e.state==="in"&&e.noClock)return;   // a score without a clock: the game keeps its pregame chance until final
       if(e.state==="in"){var nv={a:e.awayScore,h:e.homeScore,q:Math.min(5,Math.max(1,e.period)),m:Math.round(e.minutes*100)/100,c:e.clock,auto:1};
         if(JSON.stringify(cur)!==JSON.stringify(nv)){live[id]=nv;picks[i]=0;changed=true}}
       else if(e.state==="post"&&e.awayScore!==e.homeScore&&!(cur&&cur.f&&cur.auto)){live[id]={a:e.awayScore,h:e.homeScore,q:4,m:0,f:1,auto:1};picks[i]=e.homeScore>e.awayScore?2:1;changed=true}});
     if(changed){save();rerun()}}
+  // Every 20 s; a request that takes over 10 s is abandoned, and after a failure the next try waits longer (up to
+  // 80 s). After three failures before any success there is no server, so the page stops asking.
   function poll(){
-    if(openLive!==null)return;
-    fetch("api/live",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
-      applyFeed(d.games||[]);var n=(d.games||[]).filter(function(e){return e.state==="in"}).length;
-      $("feed").hidden=false;$("feed").textContent="Live scores on. "+(n?n+" game"+(n>1?"s":"")+" in progress. ":"No games in progress. ")+"Checked "+new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+"."+(d.stale?" The score feed did not answer; showing the last scores received.":"");
-      everOk=true;
-    }).catch(function(){if(!everOk&&++fails>=3)clearInterval(timerId)})}
+    var ctl=typeof AbortController==="function"?new AbortController():null,kill=setTimeout(function(){if(ctl)ctl.abort()},10000);
+    fetch("api/live",{cache:"no-store",signal:ctl?ctl.signal:undefined}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
+      clearTimeout(kill);fails=0;
+      var games=(d&&Array.isArray(d.games)?d.games:[]).map(cleanLiveGame).filter(Boolean);
+      applyFeed(games);var n=games.filter(function(e){return e.state==="in"}).length;
+      var nc=games.some(function(e){return e.noClock});
+      $("feed").hidden=false;$("feed").textContent="Live scores on"+(nc?" (The Odds API: scores only, no game clock, so games in progress keep their pregame chances until final)":"")+". "+(n?n+" game"+(n>1?"s":"")+" in progress. ":"No games in progress. ")+"Checked "+new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+"."+(d.stale?" The score feed did not answer; showing the last scores received.":"");
+      everOk=true;schedule();
+    }).catch(function(){clearTimeout(kill);fails++;if(!everOk&&fails>=3)return;schedule()})}
+  function schedule(){clearTimeout(timerId);timerId=setTimeout(poll,20000*Math.min(4,Math.pow(2,fails)))}
   var everOk=false,fails=0,timerId=0;
-  if(typeof fetch==="function"&&location.protocol!=="file:"){poll();timerId=setInterval(poll,20000)}
+  if(typeof fetch==="function"&&location.protocol!=="file:")poll();
 })();
 }})();
 // Safety net: if the command center did not start (an old browser or a script error), show the simulator as before.

@@ -55,6 +55,14 @@ def load_games(text):
         games[gid] = {"day": day(r.get("gameday")), "result": res, "season": (r.get("season") or "").strip(), "reg": r.get("game_type") == "REG"}
     return games
 
+def probs_of(raw):
+    """A snapshot's own game probabilities as {series: {game id: probability}}. Version-2 snapshots (scripts/snapshot.js)
+    hold one flat map of blend-mode chances; a map of maps, one per mode, is read as it stands."""
+    if not isinstance(raw, dict) or not raw: return {}
+    if all(isinstance(v, dict) for v in raw.values()): return dict(raw)
+    if all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in raw.values()): return {"blend": raw}
+    return {}
+
 def load_snapshots(directory):
     """Every YYYY-MM-DD.json in the directory, oldest first. Unreadable or malformed files are reported, not fatal."""
     snaps, skipped = [], []
@@ -67,7 +75,7 @@ def load_snapshots(directory):
             if fd is None: raise ValueError("file name is not a date")
             # the later of the file's name and its own `date` field, so a mislabelled file cannot be scored early
             snaps.append({"file": n, "day": max(fd, sd) if sd else fd, "dateMismatch": sd != fd, "mode": str(s.get("mode") or "unspecified"),
-                          "lines": s["lines"], "probs": {k: v for k, v in (s.get("probs") or {}).items() if isinstance(v, dict)} if isinstance(s.get("probs"), dict) else {}, "played": s.get("played") if isinstance(s.get("played"), int) else None})
+                          "lines": s["lines"], "probs": probs_of(s.get("probs")), "played": s.get("played") if isinstance(s.get("played"), int) else None})
         except (OSError, ValueError) as err: skipped.append({"file": n, "why": str(err)})
     return snaps, skipped
 
