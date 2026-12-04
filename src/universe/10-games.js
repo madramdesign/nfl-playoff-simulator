@@ -44,7 +44,7 @@ function liveOffFoot(off, built) {
 }
 NFLU.kickoffTag = kickoffTag; NFLU.liveOffFoot = liveOffFoot;
 function buildGamesPanel(host) {
-  var gids = ["espn-scoreboard", "odds-scores", "nflverse-games", "open-meteo"];
+  var gids = ["espn-scoreboard", "odds-scores", "nflverse-games", "open-meteo", "nws"];
   gamesPanel = Panel({ id: "games", title: "This week", sources: gids, badge: buildOrFeedBadge(gids), cls: "u-gamespanel" });
   gamesPanel.loading("Loading games…");
   host.appendChild(gamesPanel.root);

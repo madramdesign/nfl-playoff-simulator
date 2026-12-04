@@ -24,7 +24,7 @@ function renderTeamsPanel() {
     ids.forEach(function (i) {
       var t = TEAMS[i], qb = qbStatusOf(i, st.model);
       tb.appendChild(el("tr", { class: (st.team === t.a ? "is-sel" : "") + (fi.team === i ? " is-focus" : "") }, [
-        el("td", {}, [el("button", { type: "button", class: "u-tlink", "data-team": i, text: t.a }), el("span", { class: "u-tname", text: " " + t.nick }), qb && qb.level >= 3 ? el("span", { class: "u-qbflag", title: qb.reasons[0].text, text: "QB" }) : null]),
+        el("td", {}, [watchStar(i), /* S-D: watchlist star (17-watch.js) */ el("button", { type: "button", class: "u-tlink", "data-team": i, text: t.a }), el("span", { class: "u-tname", text: " " + t.nick }), qb && qb.level >= 3 ? el("span", { class: "u-qbflag", title: qb.reasons[0].text, text: "QB" }) : null]),
         el("td", { text: recStr(recordOf(i, st.model)) }),
         el("td", { text: fmtSigned(teamPower(i)) }),
         el("td", { class: "u-num", text: r ? fmtPct(simPo(r, i)) : "…" }),
@@ -116,6 +116,7 @@ function renderTeamCenter(i, body) {
   body.appendChild(el("div", { class: "u-actions" }, [
     el("button", { type: "button", class: "u-btn u-primary", "data-fk": "open-sim", text: "Open in simulator", onclick: function () { openSimulator(i); } }),
     el("button", { type: "button", class: "u-btn", "data-fk": "focus-team", "aria-pressed": st.focus === T.a ? "true" : "false", text: st.focus === T.a ? "Focused on this team" : "Focus on this team", title: "Narrow the map, feed, games and media to the " + T.nick, onclick: function () { store.set({ focus: st.focus === T.a ? null : T.a }); } }),
+    watchButton(i),   // S-D: watchlist (17-watch.js)
     el("button", { type: "button", class: "u-btn", "data-fk": "prove", text: "Prove this wrong", onclick: function () { var s = byId("u-prove"); if (s) { s.scrollIntoView({ behavior: prefersReduced() ? "auto" : "smooth", block: "start" }); s.classList.add("is-flash"); var f = s.querySelector("li"); if (f) f.classList.add("is-strong"); setTimeout(function () { s.classList.remove("is-flash"); }, 1600); } } })]));
   if (r) {
     var w = r.sw[i] / r.n - 0.5 * BT[i];
@@ -139,7 +140,14 @@ function renderTeamCenter(i, body) {
   if (r) pts.push(["Now", r.po[i] / r.n]);
   if (pts.length) body.appendChild(section("Playoff chance by week", [sparkline(pts, T.name + " playoff chance by week"), el("p", { class: "u-note", text: "After each completed week, rebuilt from what was known then (Blend). Now: this page's simulation." })]));
   var q = qbStatusOf(i, M);
-  if (q) body.appendChild(section("Quarterback", el("ul", { class: "u-list" }, q.reasons.map(function (x) { return el("li", { text: x.text }); }))));
+  var qsv = qbStartView(D.qbStart, i), qKids = [];
+  if (qsv) {
+    qKids.push(el("p", {}, [el("b", { text: qsv.headline })]));
+    qKids.push(el("p", { class: "u-note", text: qsv.basis + " An estimate from how often each thing happened before, not a report, and not part of the forecast." }));
+    if (qsv.scenarios.length) qKids.push(el("details", { class: "u-reserve" }, [el("summary", { text: "What the final injury report would change" }), el("ul", { class: "u-list" }, qsv.scenarios.map(function (x) { return el("li", { text: x.text + (x.n ? " (" + x.n + " past cases)" : "") + "." }); }))]));
+  }
+  if (q) qKids.push(el("ul", { class: "u-list" }, q.reasons.map(function (x) { return el("li", { text: x.text }); })));
+  if (qKids.length) body.appendChild(section("Quarterback", qKids));
   var inj = M && M.injuries[i];
   var injKids = [];
   if (inj) {
@@ -151,6 +159,9 @@ function renderTeamCenter(i, body) {
         r.history ? el("div", { class: "u-avrow" }, [availabilityStrip(r.history), el("span", { class: "u-note", text: availabilitySummary(r.history) })]) : null]); }))]));
     if ((inj.players || []).some(function (p) { return p.history; }) || (inj.reserve || []).length) injKids.push(el("p", { class: "u-note", text: "Week by week, from the league's official injury reports and roster lists (nflverse): O out, D doubtful, Q questionable, L practice report only, R reserve list, U PUP list, N non-football injury list, – bye, blank not listed. Official designations only: no diagnoses, and not part of the forecast." }));
     if (inj.depthAsOf && isFinite(Date.parse(inj.depthAsOf))) injKids.push(el("p", { class: "u-note", text: "Starter or backup: from the team's depth chart (nflverse), as of " + new Date(Date.parse(inj.depthAsOf)).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + "." }));
+    // S-D: where two sources list a player differently, both reports side by side, no winner chosen (17-watch.js)
+    var cmpS = st.payload && st.payload.sources;
+    (inj.players || []).forEach(function (p) { var v = injuryReports(p, cmpS); if (v && !v.agree) injKids.push(el("div", { class: "u-ev-cmp" }, [el("b", { text: p.name + " " }), el("span", { class: "u-chip is-warn", text: "Sources disagree" }), reportsNode(v)])); });
   } else injKids.push(el("p", { class: "u-note", text: st.payload ? "No injury report for this team in the current data. That is not the same as no injuries." : "No injury feed: no server and no embedded snapshot." }));
   body.appendChild(section("Injuries", injKids));
   var fan = M && M.fantasy;

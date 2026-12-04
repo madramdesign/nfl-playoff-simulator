@@ -1,0 +1,486 @@
+{
+ "kind": "estimate from past frequencies",
+ "built": "2026-12-04",
+ "seasons": [
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "examples": 3518,
+ "sources": [
+  "nflverse games (starting quarterbacks)",
+  "nflverse injuries (official weekly reports)"
+ ],
+ "prior": 4.0,
+ "tables": {
+  "final": {
+   "A": {
+    "none": {
+     "n": 2331,
+     "p": {
+      "last": 0.9591732231775801,
+      "primary": 2.8310396603884824e-07,
+      "other": 0.040826493718453816
+     }
+    },
+    "limited": {
+     "n": 54,
+     "p": {
+      "last": 0.8218875193043043,
+      "primary": 1.1397375184495011e-05,
+      "other": 0.17810108332051128
+     }
+    },
+    "full": {
+     "n": 440,
+     "p": {
+      "last": 0.9654717930622739,
+      "primary": 1.4888463078844834e-06,
+      "other": 0.03452671809141814
+     }
+    },
+    "out": {
+     "n": 75,
+     "p": {
+      "last": 0.0844237483499955,
+      "primary": 8.367693173426717e-06,
+      "other": 0.9155678839568311
+     }
+    },
+    "questionable": {
+     "n": 105,
+     "p": {
+      "last": 0.6299951937582536,
+      "primary": 6.064658355052391e-06,
+      "other": 0.3699987415833913
+     }
+    },
+    "doubtful": {
+     "n": 19,
+     "p": {
+      "last": 0.24649896172389757,
+      "primary": 2.874120698698742e-05,
+      "other": 0.7534722970691154
+     }
+    }
+   },
+   "B": {
+    "none|was-absent": {
+     "n": 273,
+     "p": {
+      "last": 0.8189080788468054,
+      "primary": 0.07483962157613468,
+      "other": 0.10625229957705996
+     }
+    },
+    "out|was-out": {
+     "n": 64,
+     "p": {
+      "last": 0.7770226153024277,
+      "primary": 0.0254496349498427,
+      "other": 0.19752774974772955
+     }
+    },
+    "questionable|was-out": {
+     "n": 21,
+     "p": {
+      "last": 0.4735015136226034,
+      "primary": 0.4692230070635721,
+      "other": 0.057275479313824415
+     }
+    },
+    "listed|was-listed": {
+     "n": 27,
+     "p": {
+      "last": 0.3173399303408092,
+      "primary": 0.6687282315028809,
+      "other": 0.013931838156310015
+     }
+    },
+    "none|was-out": {
+     "n": 18,
+     "p": {
+      "last": 0.7198880836620494,
+      "primary": 0.16957159893587745,
+      "other": 0.11054031740207321
+     }
+    },
+    "out|was-listed": {
+     "n": 7,
+     "p": {
+      "last": 0.7125034400513713,
+      "primary": 0.15732501605357305,
+      "other": 0.1301715438950555
+     }
+    },
+    "listed|was-out": {
+     "n": 28,
+     "p": {
+      "last": 0.21367305751765892,
+      "primary": 0.7415804742684158,
+      "other": 0.044746468213925326
+     }
+    },
+    "none|was-listed": {
+     "n": 27,
+     "p": {
+      "last": 0.7044367045343577,
+      "primary": 0.24937339279320336,
+      "other": 0.04618990267243905
+     }
+    },
+    "questionable|was-listed": {
+     "n": 19,
+     "p": {
+      "last": 0.6016320800245689,
+      "primary": 0.16219892072127406,
+      "other": 0.236168999254157
+     }
+    },
+    "listed|was-absent": {
+     "n": 5,
+     "p": {
+      "last": 0.7597264267294539,
+      "primary": 0.19228613073214484,
+      "other": 0.04798744253840117
+     }
+    },
+    "out|was-absent": {
+     "n": 2,
+     "p": {
+      "last": 0.8062563067608476,
+      "primary": 0.12176252943155062,
+      "other": 0.07198116380760175
+     }
+    },
+    "questionable|was-absent": {
+     "n": 3,
+     "p": {
+      "last": 0.8339339772235836,
+      "primary": 0.10436788236990054,
+      "other": 0.061698140406515785
+     }
+    }
+   },
+   "base": {
+    "A": {
+     "n": 3024,
+     "p": {
+      "last": 0.9173690299124112,
+      "primary": 0.00016526194017517766,
+      "other": 0.08246570814741365
+     }
+    },
+    "B": {
+     "n": 494,
+     "p": {
+      "last": 0.7093844601412714,
+      "primary": 0.18264379414732593,
+      "other": 0.10797174571140263
+     }
+    }
+   }
+  },
+  "early": {
+   "A": {
+    "none": {
+     "n": 2429,
+     "p": {
+      "last": 0.9275254731276816,
+      "primary": 2.717006825732473e-07,
+      "other": 0.07247425517163571
+     }
+    },
+    "listed": {
+     "n": 517,
+     "p": {
+      "last": 0.8842024493659302,
+      "primary": 1.2688056827268918e-06,
+      "other": 0.11579628182838705
+     }
+    },
+    "out": {
+     "n": 7,
+     "p": {
+      "last": 0.6972251017863313,
+      "primary": 6.009525097279188e-05,
+      "other": 0.3027148029626959
+     }
+    },
+    "questionable": {
+     "n": 71,
+     "p": {
+      "last": 0.8622596815953286,
+      "primary": 8.813970142676142e-06,
+      "other": 0.13773150443452872
+     }
+    }
+   },
+   "B": {
+    "was-absent|fill-in 1": {
+     "n": 99,
+     "p": {
+      "last": 0.7459955130151951,
+      "primary": 0.08476286579212916,
+      "other": 0.16924162119267583
+     }
+    },
+    "was-out|fill-in 1": {
+     "n": 82,
+     "p": {
+      "last": 0.6260178818670359,
+      "primary": 0.2759369206580152,
+      "other": 0.09804519747494896
+     }
+    },
+    "was-absent|fill-in 2-3": {
+     "n": 122,
+     "p": {
+      "last": 0.8558534749251198,
+      "primary": 0.07722678711578812,
+      "other": 0.06691973795909215
+     }
+    },
+    "was-absent|fill-in 4+": {
+     "n": 62,
+     "p": {
+      "last": 0.8611748157661376,
+      "primary": 0.0716753814634743,
+      "other": 0.06714980277038804
+     }
+    },
+    "was-listed|fill-in 2-3": {
+     "n": 25,
+     "p": {
+      "last": 0.6150875117436236,
+      "primary": 0.3010543164341139,
+      "other": 0.08385817182226243
+     }
+    },
+    "was-listed|fill-in 1": {
+     "n": 51,
+     "p": {
+      "last": 0.4697734152830016,
+      "primary": 0.4314650032107146,
+      "other": 0.09876158150628384
+     }
+    },
+    "was-out|fill-in 2-3": {
+     "n": 43,
+     "p": {
+      "last": 0.5497348476715976,
+      "primary": 0.31341649311892134,
+      "other": 0.13684865920948108
+     }
+    },
+    "was-out|fill-in 4+": {
+     "n": 6,
+     "p": {
+      "last": 0.48375378405650854,
+      "primary": 0.17305751765893035,
+      "other": 0.34318869828456106
+     }
+    },
+    "was-listed|fill-in 4+": {
+     "n": 4,
+     "p": {
+      "last": 0.8546922300706357,
+      "primary": 0.09132189707366296,
+      "other": 0.05398587285570131
+     }
+    }
+   },
+   "base": {
+    "A": {
+     "n": 3024,
+     "p": {
+      "last": 0.9173690299124112,
+      "primary": 0.00016526194017517766,
+      "other": 0.08246570814741365
+     }
+    },
+    "B": {
+     "n": 494,
+     "p": {
+      "last": 0.7093844601412714,
+      "primary": 0.18264379414732593,
+      "other": 0.10797174571140263
+     }
+    }
+   }
+  }
+ },
+ "evaluation": {
+  "final": {
+   "n": 3518,
+   "logLoss": 0.26131908715294727,
+   "logLossNoSituation": 0.35682066837024273,
+   "brier": 0.13480641217825318,
+   "brierNoSituation": 0.19371896330172997,
+   "pickRight": 0.9206935758953951,
+   "lastStarterRight": 0.8885730528709495,
+   "byCase": {
+    "regular starter started last": {
+     "n": 3024,
+     "logLoss": 0.19406951324026728,
+     "logLossNoSituation": 0.28454078883088163,
+     "pickRight": 0.9454365079365079,
+     "lastStarterRight": 0.9176587301587301
+    },
+    "a fill-in started last": {
+     "n": 494,
+     "logLoss": 0.67298449507183,
+     "logLossNoSituation": 0.7992788783440223,
+     "pickRight": 0.7692307692307693,
+     "lastStarterRight": 0.7105263157894737
+    }
+   },
+   "bySeason": [
+    {
+     "season": 2019,
+     "n": 480,
+     "logLoss": 0.2401,
+     "logLossNoSituation": 0.3142,
+     "pickRight": 0.9354,
+     "lastStarterRight": 0.9083
+    },
+    {
+     "season": 2020,
+     "n": 480,
+     "logLoss": 0.2522,
+     "logLossNoSituation": 0.3349,
+     "pickRight": 0.9271,
+     "lastStarterRight": 0.8958
+    },
+    {
+     "season": 2021,
+     "n": 512,
+     "logLoss": 0.2757,
+     "logLossNoSituation": 0.3766,
+     "pickRight": 0.9043,
+     "lastStarterRight": 0.873
+    },
+    {
+     "season": 2022,
+     "n": 510,
+     "logLoss": 0.2883,
+     "logLossNoSituation": 0.3948,
+     "pickRight": 0.9098,
+     "lastStarterRight": 0.8725
+    },
+    {
+     "season": 2023,
+     "n": 512,
+     "logLoss": 0.2557,
+     "logLossNoSituation": 0.3752,
+     "pickRight": 0.9219,
+     "lastStarterRight": 0.8809
+    },
+    {
+     "season": 2024,
+     "n": 512,
+     "logLoss": 0.2807,
+     "logLossNoSituation": 0.3433,
+     "pickRight": 0.9121,
+     "lastStarterRight": 0.8984
+    },
+    {
+     "season": 2025,
+     "n": 512,
+     "logLoss": 0.2347,
+     "logLossNoSituation": 0.3548,
+     "pickRight": 0.9355,
+     "lastStarterRight": 0.8926
+    }
+   ]
+  },
+  "early": {
+   "n": 3518,
+   "logLoss": 0.34922777948177747,
+   "logLossNoSituation": 0.35682066837024273,
+   "brier": 0.18860696081561729,
+   "brierNoSituation": 0.19371896330172997,
+   "pickRight": 0.8877202956225128,
+   "lastStarterRight": 0.8885730528709495,
+   "byCase": {
+    "regular starter started last": {
+     "n": 3024,
+     "logLoss": 0.2824965760965451,
+     "logLossNoSituation": 0.28454078883088163,
+     "pickRight": 0.9176587301587301,
+     "lastStarterRight": 0.9176587301587301
+    },
+    "a fill-in started last": {
+     "n": 494,
+     "logLoss": 0.757720004252879,
+     "logLossNoSituation": 0.7992788783440223,
+     "pickRight": 0.7044534412955465,
+     "lastStarterRight": 0.7105263157894737
+    }
+   },
+   "bySeason": [
+    {
+     "season": 2019,
+     "n": 480,
+     "logLoss": 0.3074,
+     "logLossNoSituation": 0.3142,
+     "pickRight": 0.9083,
+     "lastStarterRight": 0.9083
+    },
+    {
+     "season": 2020,
+     "n": 480,
+     "logLoss": 0.3348,
+     "logLossNoSituation": 0.3349,
+     "pickRight": 0.8958,
+     "lastStarterRight": 0.8958
+    },
+    {
+     "season": 2021,
+     "n": 512,
+     "logLoss": 0.3747,
+     "logLossNoSituation": 0.3766,
+     "pickRight": 0.873,
+     "lastStarterRight": 0.873
+    },
+    {
+     "season": 2022,
+     "n": 510,
+     "logLoss": 0.3851,
+     "logLossNoSituation": 0.3948,
+     "pickRight": 0.8725,
+     "lastStarterRight": 0.8725
+    },
+    {
+     "season": 2023,
+     "n": 512,
+     "logLoss": 0.3654,
+     "logLossNoSituation": 0.3752,
+     "pickRight": 0.8809,
+     "lastStarterRight": 0.8809
+    },
+    {
+     "season": 2024,
+     "n": 512,
+     "logLoss": 0.3342,
+     "logLossNoSituation": 0.3433,
+     "pickRight": 0.8926,
+     "lastStarterRight": 0.8984
+    },
+    {
+     "season": 2025,
+     "n": 512,
+     "logLoss": 0.3397,
+     "logLossNoSituation": 0.3548,
+     "pickRight": 0.8926,
+     "lastStarterRight": 0.8926
+    }
+   ]
+  }
+ },
+ "note": "Rates of what happened in the same situation in other seasons. 'early' uses nothing from the current week."
+}

@@ -9,7 +9,7 @@ Three ratings come out of this, all in the same units:
   rate2  results rating: opponent-adjusted scoring margin (80%) and opponent-adjusted EPA margin (20%)
 The weights, the ridge strengths and SHRINK come from scripts/backtest.py on the 2021-2025 seasons.
 """
-import argparse, csv, datetime, io, json, math, os, subprocess, tempfile, urllib.request
+import argparse, csv, datetime, io, json, math, os, subprocess, tempfile, urllib.request, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"
@@ -127,6 +127,24 @@ def fantasypros_qb(text, season, path=None, today=None):
         if team not in last or team not in order: continue
         if pts >= 5 and _plain(name) != _plain(last[team]): out[str(order.index(team))] = {"proj": name, "last": last[team], "points": round(pts, 1)}
     return {"week": week, "fetched": raw["fetched"][:10], "teams": out}
+
+def qb_start(text, season, inj_text, today=None):
+    """Who is likely to start each team's next game (scripts/qb_starter.py: rates from past seasons' official injury
+    reports and actual starters, in data/qb_starter_model.json). An estimate shown on the page; it is not used in the
+    ratings or the win chances. None when the tables or this season's injury report are missing."""
+    path = os.path.join(ROOT, "data", "qb_starter_model.json")
+    if not os.path.exists(path) or not inj_text: return None
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import qb_starter
+        model = json.load(open(path)); cur = qb_starter.current(model, text, inj_text, season, today or datetime.date.today())
+    except Exception as err:
+        print("quarterback starter estimate skipped:", err); return None
+    order = [t for ts in DIV.values() for t in ts]; ev = model.get("evaluation", {})
+    acc = {ph: {"n": e.get("n"), "pickRight": round(e.get("pickRight", 0), 3), "lastStarterRight": round(e.get("lastStarterRight", 0), 3)} for ph, e in ev.items()}
+    print(f"quarterback starter estimate: {len(cur)} teams, {sum(1 for v in cur.values() if v['phase'] == 'final')} with the final report in")
+    return {"asOf": (today or datetime.date.today()).isoformat(), "seasons": [model["seasons"][0], model["seasons"][-1]], "accuracy": acc,
+            "teams": {str(order.index(t)): v for t, v in cur.items() if t in order}}
 
 def qb_shift(text, season, qb_text, asof=None, news=None):
     """Rating shift for each team's results rating when its current quarterback differs in quality from the ones who
@@ -270,6 +288,27 @@ def fabric_bootstrap():
     try: return json.load(open(path))
     except Exception as err: print("fabric snapshot unreadable, skipped:", err); return None
 
+EVENT_ARCHIVE_MAX_BYTES = 200000   # keep equal to ARCHIVE_MAX_BYTES in scripts/event-archive.js
+
+def event_archive():
+    """[S-C time machine] The last days of the point-in-time event record (data/fabric/events/), compacted by
+    scripts/event-archive.js (public sources only, at most 7 days and 200,000 bytes), embedded as D.eventArchive so the
+    static page can replay the feed as it stood earlier. Checked again here; anything wrong means no archive, and the
+    page then says replay is limited to the events in its snapshot."""
+    try:
+        out = subprocess.run(["node", os.path.join(ROOT, "scripts", "event-archive.js")], capture_output=True, text=True, timeout=120)
+        if out.stderr.strip(): print(out.stderr.strip())
+        if out.returncode != 0: return None
+        arc = json.loads(out.stdout)
+        size = len(json.dumps(arc, separators=(",", ":")).encode())
+        ok = (isinstance(arc, dict) and arc.get("v") == 1 and isinstance(arc.get("events"), list) and size <= EVENT_ARCHIVE_MAX_BYTES
+              and all(isinstance(e, dict) and isinstance(e.get("id"), str) and isinstance(e.get("seenAt"), str) for e in arc["events"]))
+        if not ok: print("event archive failed the build check, not embedded"); return None
+        print(f"event archive embedded: {len(arc['events'])} events, {size} bytes of page")
+        return arc
+    except Exception as err:
+        print("event archive skipped (needs Node):", err); return None
+
 def assemble(page, data):
     """Fills the template: the data blob, the team entity file and the command-center modules in src/universe/
     (all .css files, then all .js files, each in file-name order). Output stays one self-contained HTML file."""
@@ -296,7 +335,7 @@ def reuse():
     built = open(os.path.join(ROOT, "public", "index.html")).read()
     m = re.search(r"^var D=(\{.*\});$", built, re.M)
     if not m: raise SystemExit("public/index.html has no data line to reuse; run a full build")
-    data = json.loads(m.group(1)); data["fabric"] = fabric_bootstrap()
+    data = json.loads(m.group(1)); data["fabric"] = fabric_bootstrap(); data["eventArchive"] = event_archive()   # [S-C time machine]
     page = open(os.path.join(ROOT, "src", "template.html")).read()
     open(os.path.join(ROOT, "public", "index.html"), "w").write(assemble(page, data))
     print("rebuilt public/index.html from the template, keeping data built", data.get("built"))
@@ -330,6 +369,7 @@ def main():
         try: inj = urllib.request.urlopen(INJURIES.format(season=a.season), timeout=120).read().decode()
         except Exception as err: print("injury report unavailable, quarterback flags skipped:", err); inj = None
     data["qb"], data["qbWeek"] = qb_flags(text, a.season, inj)
+    data["qbStart"] = qb_start(text, a.season, inj)
     data["fp"] = fantasypros_qb(text, a.season)
     report_path = os.path.join(ROOT, "data", "model_report.json")
     if os.path.exists(report_path): data["report"] = json.load(open(report_path))
@@ -342,6 +382,7 @@ def main():
         data["owners"] = [order.index(raw[t]) if t in raw else None for t in order]
         data["ownersAsOf"] = datetime.date.fromtimestamp(os.path.getmtime(owners_path)).strftime("%b. ") + str(datetime.date.fromtimestamp(os.path.getmtime(owners_path)).day)
     data["fabric"] = fabric_bootstrap()
+    data["eventArchive"] = event_archive()   # [S-C time machine]
     os.makedirs(os.path.join(ROOT, "public"), exist_ok=True)
     open(os.path.join(ROOT, "public", "index.html"), "w").write(assemble(page, data))
     print(f"built public/index.html: {len(data['played'])} games played, {len(data['games'])} remaining, {sum(1 for g in data['games'] if g[6] is not None)} with sportsbook lines, EPA from {data['epaGames']} games")

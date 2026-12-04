@@ -106,6 +106,52 @@ Checked against the repository, GitHub's run history and the live sources on Nov
 - Not narrowed by focus: the "What is happening in the NFL?" brief, system health and the simulator view.
 - Checked: `npm test` (217 command-center checks, 20 of them new) and a browser run at desktop and phone widths against the local server.
 
+## Dec. 4, 2026 (branch `claude/kind-bohr-75erpe`, pull request #4): merged with `main`; likely starting quarterback
+- `main` was merged into the branch (21 conflict regions; `main`'s version kept wherever the two overlapped). The branch's decisions are now DEC-029 to DEC-031.
+- New: who is likely to start at quarterback (DEC-032): `scripts/qb_starter.py`, `data/qb_starter_model.json`, `D.qbStart`, shown in the team center and the simulator's reasoning panel. Not a model input.
+- `test/run.js`: the line-move check on `main` picked the first game with a mid-range line; once that game's home team was locked in or out the check failed (it did on Dec. 4 data). It now picks a game whose home team's playoff chance is open.
+- Checked: `npm test`, seven `ok` lines, on a full build of Dec. 4 data; the merged page and the 49ers team center in a browser at 1440 and 390 px, no page errors or overflow.
+- Not checked: the estimate in its `final` phase on live data (no team's final report was in at build time); whether weighting the quarterback adjustment by it would help (no backtest yet).
+
+## Work from branch `claude/kind-bohr-75erpe`, merged with `main` on Dec. 4, 2026 (entries as written on the branch; decision numbers updated)
+
+### Nov. 23, 2026: weather and the cloud refresh fixed (branch `claude/kind-bohr-75erpe`)
+- Cause and fix in DEC-029: hosts allowed on the cloud environment, the refresh now goes through the proxy, and `nws` (National Weather Service) backs up Open-Meteo.
+- Checked: `npm test` (39 fabric tests, 3 new); `npm run refresh` in the cloud container: nflverse, both RSS feeds, curated news, YouTube (127 videos), podcasts (18) and `nws` all ok; Open-Meteo down with "answered 429"; the one unfinished outdoor game carries a National Weather Service forecast.
+- Not checked: the backup with several games at once (only one outdoor game was left this week), an international game, and the scheduled task's own next run.
+- Where the daily refresh runs is now known: the cloud scheduled task "NFL simulator daily refresh", 4:35 a.m. Eastern, in the Default cloud environment.
+
+### Nov. 23, 2026: focus follow-ups (branch `claude/kind-bohr-75erpe`)
+- The brief ("What is happening...") now answers for the focus: every ranked line is looked for inside it, and the button and title name the scope.
+- Map labels no longer sit on each other or on count badges (`placeLabels` in `07-layers.js`); a focused division is always zoomed far enough to be labelled.
+- Checked: `npm test` (227 command-center checks) and a browser look at the NFC East.
+- Four streams dispatched to agents in worktrees: see `docs/AGENT_COORDINATION.md`.
+
+### Nov. 23, 2026: tiebreakers and calibration merged (branch `claude/kind-bohr-75erpe`)
+- S-A: net points in common games (division ties) and in conference games (wild-card ties) are now applied in their official positions. Net touchdowns stays skipped. Same-seed results on the real season were identical before and after over 600,000 seasons; not checked against nflseedR.
+- S-B: `scripts/calibration.py` (`npm run calibration`, test in `npm test`) scores saved forecasts against results with a date-level leakage rule. Real run: 11 games, too few to read anything from.
+- Follow-up done by the orchestrator: `scripts/snapshot.js` now saves every remaining game's home-win chance in each mode (`probs`), and the calibration script scores those as `model: <mode>` series. Before this, snapshots held only the sportsbook probability.
+- `npm test` now has six `ok` lines (late tiebreakers and calibration added).
+
+### Nov. 23, 2026: time machine merged (branch `claude/kind-bohr-75erpe`)
+- S-C: "Replay the feed as of" control in the left rail and `?asOf=` in the URL (DEC-030). New `src/universe/18-history.js` and `scripts/event-archive.js`; the build embeds `D.eventArchive`.
+- Checked after merge: `npm test` (42 fabric tests, 296 command-center checks) and a browser look at a replay combined with a focus. Not tested: Safari and Firefox date inputs.
+- The brief and the team drawer still list current events during a replay; the banner says so.
+
+### Nov. 23, 2026: intelligence depth merged; all four streams integrated (branch `claude/kind-bohr-75erpe`)
+- S-D: watchlist stars, a bell with in-page alerts, a "What changed" panel and conflicting injury reports side by side (DEC-031). New `src/universe/17-watch.js`.
+- Merge conflicts were the two expected appends (CSS and tests); both blocks kept.
+- Teams table on wide screens now shows abbreviations only so every column fits.
+- Checked after the last merge: `npm test`, six `ok` lines (42 fabric tests, 365 command-center checks, 65 calibration checks); the page at 1440 and 390 px with a focus, a starred team and the simulator view: no page errors, no horizontal overflow.
+- Not exercised: an alert raised by a real poll (alerts were driven through the store), a real two-source injury conflict, screen readers, Safari and Firefox.
+- Open: add a disagreeing injury to `test/fixtures/make-fixtures.js`; a replay marker in the brief and team drawer; compare tiebreakers with nflseedR; the hosted Render site is unverified.
+
+### Repository reality
+- Stack: plain JavaScript page built into one HTML file, dependency-free Node server, standard-library Python build, numpy only for offline evaluation.
+- What runs: `npm start` serves the page and the APIs on http://localhost:3000 (this machine only). The page opens on the command center; `?view=sim` is the original simulator.
+- No Sleeper code. The FantasyPros fetch has never run.
+- Tests: `npm test` runs four suites: engine and feed parser, 37 data-fabric tests, 4 MCP tests, 197 command-center checks. All pass on the integration branch, and the fabric and interface suites were each checked to fail against deliberately broken code.
+
 ## Repository reality (Nov. 25, 2026)
 - Stack: plain JavaScript page built into one HTML file (about 710 KB with the embedded data), dependency-free Node server, standard-library Python build, numpy only for offline evaluation.
 - What runs: `npm start` serves the page and the APIs on http://localhost:3000 (this machine only; the preview pane uses 3001 when 3000 is taken). The page opens on the command center; `?view=sim` is the original simulator. Public copies: the hosted server on Render (https://nfl-universe.onrender.com, public sources only, DEC-018) and the static page on claude.ai, rebuilt by the daily refresh.
@@ -195,7 +241,7 @@ Checked against the repository, GitHub's run history and the live sources on Nov
 ## Open items
 - Team labels collide in the Northeast; Network and Schedule map modes and History are placeholders.
 - The page is about 710 KB (no minification; the snapshot is embedded).
-- Not built yet: depth charts in injury weights beyond the quarterback; player canonical ids (candidate crosswalk is GPL data, owner decision); tiebreaker steps from nflseedR; time-machine replay from `seenAt`; sportsbook futures.
+- Not built yet: depth charts in injury weights beyond the quarterback; player canonical ids (candidate crosswalk is GPL data, owner decision); net touchdowns as a tiebreaker (no touchdown model for unplayed games); sportsbook futures.
 - Not verified: a full game from kickoff to final (only the first quarter, Nov. 22); touch dragging of panels on a real tablet; the claude.ai copy inside the real viewer.
 - Verified since: the project's agents and rules load in a session opened in this worktree (Nov. 25: the 12 agents are offered and the rules are read); the daily refresh runs as a claude.ai routine and the data fetch on GitHub Actions (DEC-021).
 
