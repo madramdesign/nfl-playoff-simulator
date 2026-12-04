@@ -128,6 +128,32 @@ def fantasypros_qb(text, season, path=None, today=None):
         if pts >= 5 and _plain(name) != _plain(last[team]): out[str(order.index(team))] = {"proj": name, "last": last[team], "points": round(pts, 1)}
     return {"week": week, "fetched": raw["fetched"][:10], "teams": out}
 
+def fantasypros_status(path=None, today=None, week=None):
+    """Quarterbacks' game status, practice lines and FantasyPros's chance of playing, per team index, from
+    data/fantasypros/qb_status.json (scripts/fetch_fantasypros.py). A second opinion shown beside the starter estimate;
+    not a model input. Dropped when more than two days old or for another week, so an old status is never shown as current."""
+    path = path or os.path.join(ROOT, "data", "fantasypros", "qb_status.json")
+    if not os.path.exists(path): return None
+    try:
+        raw = json.load(open(path)); fetched = datetime.datetime.fromisoformat(raw["fetched"]); teams = raw["teams"]; wk = int(raw.get("week") or 0)
+    except Exception as err:
+        print("FantasyPros status file could not be read:", err); return None
+    if ((today or datetime.date.today()) - fetched.date()).days > 2: print("FantasyPros quarterback status is more than two days old; skipped"); return None
+    if week is not None and wk and wk != week: print(f"FantasyPros quarterback status is for week {wk}, not week {week}; skipped"); return None
+    order = [t for ts in DIV.values() for t in ts]; out = {}
+    for team, rows in teams.items() if isinstance(teams, dict) else []:
+        if team not in order or not isinstance(rows, list): continue
+        keep = []
+        for r in rows[:6]:
+            if not isinstance(r, dict) or not isinstance(r.get("name"), str): continue
+            c = r.get("playChance"); c = round(float(c), 2) if isinstance(c, (int, float)) and not isinstance(c, bool) and 0 <= c <= 1 else None
+            pr = [p if p in ("DNP", "Limited", "Full") else None for p in (r.get("practice") or [])[:3]] if isinstance(r.get("practice"), list) else []
+            keep.append({"name": r["name"][:60], "status": r["status"][:20] if isinstance(r.get("status"), str) else None, "injury": r["injury"][:40] if isinstance(r.get("injury"), str) else None, "practice": pr, "playChance": c})
+        if keep: out[str(order.index(team))] = keep
+    if not out: return None
+    print(f"FantasyPros quarterback status: {sum(len(v) for v in out.values())} quarterbacks on {len(out)} teams, week {wk}")
+    return {"fetched": raw["fetched"], "week": wk, "credit": "Based on data obtained from FantasyPros", "teams": out}
+
 def qb_start(text, season, inj_text, today=None):
     """Who is likely to start each team's next game (scripts/qb_starter.py: rates from past seasons' official injury
     reports and actual starters, in data/qb_starter_model.json). An estimate shown on the page; it is not used in the
@@ -370,6 +396,7 @@ def main():
         except Exception as err: print("injury report unavailable, quarterback flags skipped:", err); inj = None
     data["qb"], data["qbWeek"] = qb_flags(text, a.season, inj)
     data["qbStart"] = qb_start(text, a.season, inj)
+    data["fpStatus"] = fantasypros_status(week=min((g[1] for g in data["games"]), default=None))
     data["fp"] = fantasypros_qb(text, a.season)
     report_path = os.path.join(ROOT, "data", "model_report.json")
     if os.path.exists(report_path): data["report"] = json.load(open(report_path))

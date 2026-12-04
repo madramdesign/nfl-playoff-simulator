@@ -146,6 +146,14 @@ function renderTeamCenter(i, body) {
     qKids.push(el("p", { class: "u-note", text: qsv.basis + " An estimate from how often each thing happened before, not a report, and not part of the forecast." }));
     if (qsv.scenarios.length) qKids.push(el("details", { class: "u-reserve" }, [el("summary", { text: "What the final injury report would change" }), el("ul", { class: "u-list" }, qsv.scenarios.map(function (x) { return el("li", { text: x.text + (x.n ? " (" + x.n + " past cases)" : "") + "." }); }))]));
   }
+  var fpl = fpStatusLines(D.fpStatus, i);
+  if (fpl.length) {
+    qKids.push(el("p", {}, [el("b", { text: "FantasyPros's read" + (D.fpStatus.week ? ", week " + D.fpStatus.week : "") + ":" })]));
+    qKids.push(el("ul", { class: "u-list" }, fpl.map(function (x) { return el("li", { text: x.text }); })));
+    var fpt = Date.parse(D.fpStatus.fetched || "");
+    qKids.push(el("p", { class: "u-note", text: "Their chance that he plays at all, which is not the same as starting. A second opinion from another source, not part of this page's estimate or forecast." + (isFinite(fpt) ? " As of " + new Date(fpt).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + "." : "") }));
+    qKids.push(el("p", { class: "u-credit", text: "Quarterback status and chance of playing are based on data obtained from FantasyPros." }));
+  }
   if (q) qKids.push(el("ul", { class: "u-list" }, q.reasons.map(function (x) { return el("li", { text: x.text }); })));
   if (qKids.length) body.appendChild(section("Quarterback", qKids));
   var inj = M && M.injuries[i];

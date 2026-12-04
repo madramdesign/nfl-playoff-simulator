@@ -285,6 +285,15 @@ eq(U.disagreementGames().map((d) => d.gi).sort((a, b) => a - b), expDis, "model 
   ok(s6.settled === true && s6.final === true && s6.scenarios.length === 0 && /Sure Thing 97%, someone else 4%/.test(s6.headline) && /Uses this week.s official injury report/.test(s6.basis), "a settled case after the final report has no scenarios");
   ok(U.qbStartView(null, 5) === null && U.qbStartView(board, 7) === null && U.qbStartView({ teams: { 5: { last: { name: "X", p: "0.5" } } } }, 5) === null && U.qbStartView({ teams: { constructor: {} } }, "constructor") === null, "no board, no team, malformed numbers and built-in names give nothing");
 }
+// FantasyPros's read on a team's quarterbacks (D.fpStatus): a second opinion, one line each
+{
+  const board = { week: 13, fetched: "2026-12-04T10:00:00+00:00", teams: { 5: [{ name: "Fill In", status: "Questionable", injury: "Ankle", practice: ["Limited", "Limited", null], playChance: 0.69 },
+    { name: "No Report", status: null, injury: null, practice: [], playChance: null }, { name: "" }, null] } };
+  const ls = U.fpStatusLines(board, 5);
+  eq(ls.map((x) => x.text), ["Fill In: Questionable, ankle, practice Limited, Limited; 69% to play.", "No Report: no game status."], "status, injury, practice days and their chance to play; rows with no name are dropped");
+  ok(ls[0].chance === 0.69 && ls[1].chance === null, "a missing chance stays missing, never shown as 0%");
+  eq([U.fpStatusLines(null, 5), U.fpStatusLines(board, 6), U.fpStatusLines({ teams: { 5: "x" } }, 5), U.fpStatusLines({ teams: { constructor: [] } }, "constructor")], [[], [], [], []], "no board, no team or a malformed entry gives nothing");
+}
 const brief = U.buildBrief({ M, payload: live, sim: r, events: M.events });
 eq(brief.map((l) => l.id), ["development", "injury", "team", "playoff", "market", "disagree", "game", "uncertain", "overlooked", "redteam"].filter((id) => id !== "team" || E.D.history).filter((id) => id !== "playoff" || E.D.prev).filter((id) => id !== "overlooked" || U.overlookedFactor()), "the brief has its lines in order");
 ok(/Intelligence gaps: .*transactions \(down\)/.test(brief.find((l) => l.id === "redteam").text), "the red-team line names the down transactions feed");
