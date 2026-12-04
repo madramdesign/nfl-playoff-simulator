@@ -171,6 +171,15 @@ function renderTeamCenter(i, body) {
     var cmpS = st.payload && st.payload.sources;
     (inj.players || []).forEach(function (p) { var v = injuryReports(p, cmpS); if (v && !v.agree) injKids.push(el("div", { class: "u-ev-cmp" }, [el("b", { text: p.name + " " }), el("span", { class: "u-chip is-warn", text: "Sources disagree" }), reportsNode(v)])); });
   } else injKids.push(el("p", { class: "u-note", text: st.payload ? "No injury report for this team in the current data. That is not the same as no injuries." : "No injury feed: no server and no embedded snapshot." }));
+  // reports from the named reporters that speak to who is available: reported claims, kept apart from the official list
+  var reps = teamReports(M ? M.events : [], i, refNow(), 7);
+  if (reps.length) {
+    injKids.push(el("p", {}, [el("b", { text: "Reported, not from the official injury report:" })]));
+    injKids.push(el("ul", { class: "u-list" }, reps.map(function (e) { var l = reportLabel(e);
+      return el("li", {}, [el("span", { class: "u-chip is-report", title: l.title, text: l.reporter + " \u00b7 " + l.claim }), " ", e.url ? el("a", { href: e.url, target: "_blank", rel: "noopener", text: e.title }) : e.title,
+        el("span", { class: "u-note", text: " " + fmtRel(e.ts, refNow(), e.dateOnly) + (e.publisher ? " \u00b7 " + e.publisher : "") })]); })));
+    injKids.push(el("p", { class: "u-note", text: "Headlines as published. What each one claims is read from its wording, so check the story. These do not change the burden index, the list above or the forecast." }));
+  }
   body.appendChild(section("Injuries", injKids));
   var fan = M && M.fantasy;
   if (fan && fan.present) {

@@ -1,23 +1,40 @@
 // Intelligence feed (right column) and the scrolling ticker. Headlines are shown exactly as the source gives them,
 // with the publisher and a link (DEC-012); long ones are cut only by CSS.
 var FEED_CHIPS = [
-  ["breaking", "Breaking", null], ["news", "News", ["news", "qb_change"]], ["injury", "Injury", ["injury"]], ["transaction", "Transaction", ["transaction"]],
+  ["breaking", "Breaking", null], ["report", "Reports", null], ["news", "News", ["news", "qb_change"]], ["injury", "Injury", ["injury"]], ["transaction", "Transaction", ["transaction"]],
   ["odds", "Odds", ["odds_move"]], ["weather", "Weather", ["weather"]], ["game", "Game", ["game"]], ["model", "Model", ["model", "playoff_move"]]
 ];
 var FEED_PAGE = 150;
 var feedShown = FEED_PAGE, feedPanel = null;
+// Pure: how a named reporter's item is labelled, or null. A report is a reported claim, and the label says so.
+var REPORT_CLAIM = { out: "player out", doubtful: "status in doubt", returning: "returning or starting", move: "roster or staff move" };
+function reportLabel(e) {
+  var r = e && e.data && e.data.report;
+  if (!r || typeof r !== "object" || typeof r.reporter !== "string" || !r.reporter) return null;
+  var claim = hasOwn(REPORT_CLAIM, r.claim) ? REPORT_CLAIM[r.claim] : null, outlet = typeof r.outlet === "string" && r.outlet ? " (" + r.outlet + ")" : "";
+  return { reporter: r.reporter, claim: claim, text: "Report: " + r.reporter + (claim ? " \u00b7 " + claim : ""),
+    title: (r.how === "byline" ? "Written by " : "The headline credits ") + r.reporter + outlet + ". A reported claim, not an official designation" + (claim ? "; \u201c" + claim + "\u201d is read from the headline's words." : ".") };
+}
+// Pure: a team's recent reports that speak to who is available, newest first. events: model events; i: team index.
+function teamReports(events, i, now, days) {
+  var lo = now - (days || 7) * 86400e3;
+  return (events || []).filter(function (e) { var l = reportLabel(e); return l && l.claim && l.claim !== "roster or staff move" && isFinite(e.ts) && e.ts >= lo && e.ts <= now + 300e3 && (e.teams || []).indexOf(i) >= 0; })
+    .sort(function (a, b) { return b.ts - a.ts; }).slice(0, 6);
+}
+NFLU.reportLabel = reportLabel; NFLU.teamReports = teamReports;
 // Pure: the feed's filter. chips: selected chip ids ([] = all types); "breaking" narrows to importance >= BREAKING_MIN.
 function filterFeed(events, chips, range, now, query) {
-  var types = [], breaking = chips.indexOf("breaking") >= 0;
+  var types = [], breaking = chips.indexOf("breaking") >= 0, reports = chips.indexOf("report") >= 0;
   FEED_CHIPS.forEach(function (c) { if (c[2] && chips.indexOf(c[0]) >= 0) types = types.concat(c[2]); });
   var out = filterByTime(events, range, now).filter(function (e) {
     if (types.length && types.indexOf(e.type) < 0) return false;
     if (breaking && !(e.importance != null && e.importance >= BREAKING_MIN)) return false;
+    if (reports && !reportLabel(e)) return false;
     return true;
   });
   return query ? searchEvents(out, query) : out;
 }
-var FEED_PLURAL = { breaking: "breaking items", news: "news", injury: "injuries", transaction: "transactions", odds: "odds moves", weather: "weather flags", game: "game updates", model: "model events" };
+var FEED_PLURAL = { report: "reports from the named reporters", breaking: "breaking items", news: "news", injury: "injuries", transaction: "transactions", odds: "odds moves", weather: "weather flags", game: "game updates", model: "model events" };
 function feedEmptyText(chips, range, query, phrase) {   // phrase: [S-C time machine] the range worded for a replay
   var names = chips.length ? FEED_CHIPS.filter(function (c) { return chips.indexOf(c[0]) >= 0; }).map(function (c) { return FEED_PLURAL[c[0]]; }) : ["events"];
   return "No " + names.join(" or ") + " " + (phrase || RANGE_PHRASE[range]) + (query ? " matching \u201c" + query + "\u201d" : "") + ".";
@@ -54,6 +71,8 @@ function eventRow(e, now) {
   var meta = [el("span", { class: "u-ev-pub", text: e.publisher || "" })];
   if (e.confidence != null) meta.push(el("span", { text: "confidence " + Math.round(e.confidence * 100) + "%" }));
   if (srcs) meta.push(el("span", { class: "u-ev-srcs", text: srcs, title: e.sources.map(function (s) { return s.publisher; }).join(", ") }));
+  var rep = reportLabel(e);
+  if (rep) meta.unshift(el("span", { class: "u-chip is-report", title: rep.title, text: rep.text }));
   if (e.type === "weather") meta.push(weatherCredit(e.source));
   if (e.origin === "page") meta.push(el("span", { text: "curated news file" }));
   if (e.origin === "model") meta.push(el("span", { class: "u-ev-basis", text: "model estimate", title: "Worked out by this page from its own data, not reported by a source" }));

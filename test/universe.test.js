@@ -693,6 +693,18 @@ ok(U.lineHistoryText(LH.g1.slice(0, 1), "BUF") === null && U.lineHistoryText(nul
   ok(pick.events.some((e) => /starter at quarterback/.test(e.title)) && pick.events.some((e) => e.type === "injury"), "injury reports and quarterback headlines are kept ahead of routine items of slightly higher importance");
 }
 
+// ---- reports from named reporters (DEC-035): labelled as reported claims ----
+{
+  const nowR = Date.parse("2026-12-04T15:00:00Z"), rev = (over, rep) => Object.assign({ type: "news", ts: nowR - 3600e3, teams: [3], title: "t", importance: 80, data: rep === null ? {} : { report: Object.assign({ reporter: "Adam Schefter", outlet: "ESPN", how: "byline", claim: "out" }, rep || {}) } }, over || {});
+  const l = U.reportLabel(rev());
+  ok(l.text === "Report: Adam Schefter \u00b7 player out" && /^Written by Adam Schefter \(ESPN\)\. A reported claim, not an official designation/.test(l.title), "the label names the reporter and says it is a claim");
+  ok(U.reportLabel(rev({}, { how: "credited", claim: null })).text === "Report: Adam Schefter" && /^The headline credits/.test(U.reportLabel(rev({}, { how: "credited" })).title), "a credit is worded as a credit; no claim, no claim words");
+  ok(U.reportLabel(rev({}, null)) === null && U.reportLabel({ data: { report: { reporter: 5 } } }) === null && U.reportLabel(null) === null && U.reportLabel(rev({}, { claim: "constructor" })).claim === null, "no report, a malformed one or an unknown claim word is not labelled as a claim");
+  const list = [rev({ title: "old", ts: nowR - 9 * 86400e3 }), rev({ title: "move" }, { claim: "move" }), rev({ title: "other team", teams: [9] }), rev({ title: "plain" }, null), rev({ title: "newer", ts: nowR - 60e3 }, { claim: "returning" }), rev({ title: "out" })];
+  eq(U.teamReports(list, 3, nowR, 7).map((e) => e.title), ["newer", "out"], "a team's reports about availability from the last week, newest first; roster moves, other teams, old and unlabelled items left out");
+  eq(U.filterFeed(list, ["report"], "season", nowR, "").map((e) => e.title).sort(), ["move", "newer", "old", "other team", "out"], "the Reports filter keeps every labelled report and nothing else");
+}
+
 // ---- estimated event times (data.tsEstimated): flagged, with the gap when the feed gives one ----
 ok(U.estimateNote({ data: {} }) === null && U.estimateNote({}) === null && U.estimateNote(null) === null && U.estimateNote({ data: { tsEstimated: "yes" } }) === null, "only a real estimate flag counts");
 ok(U.estimateNote({ data: { tsEstimated: true } }) === "Estimated time.", "an estimate without a gap");

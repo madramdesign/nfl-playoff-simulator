@@ -2,6 +2,12 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Dec. 4, 2026 (branch `claude/kind-bohr-75erpe`): reports from a named reporter
+- New (DEC-035): feed items by or crediting Adam Schefter are marked as reports (`lib/fabric/reporters.js`), labelled in the feed, filterable ("Reports"), and listed in a team center when they speak to who is available. Reported claims only.
+- The owner asked for ESPN's contributor page to be followed. It is not read: ESPN's terms and its network's refusal (empty HTTP 202 from the cloud session on Dec. 4).
+- Checked: `npm test` (101 fabric tests, 538 command-center checks); the live ESPN and Yahoo feeds through the local server (both answered; no item by or crediting him at that moment); the labels and filter in a browser at phone width using two demo items marked as not real.
+- Not checked: a real report arriving through a feed.
+
 ## Dec. 4, 2026 (branch `claude/kind-bohr-75erpe`): line movement chart
 - New (DEC-034): "Line movement" in the game detail: the home team's win chance from the line over time, two sources, with numbered markers for items about either team. `src/universe/19-linechart.js`, `D.lineTrail` from `scripts/build.py`, `homeProb` kept by `normLines`.
 - Checked: `npm test` (533 command-center checks, 12 new); the 49ers at Giants game at 1440 px and phone width, from the local server and from the static page (which has both line sources): no page errors, no overflow; pointer readout tried.
