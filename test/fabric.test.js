@@ -1944,6 +1944,40 @@ test("event archive: the committed event files build a valid archive within the 
   assert.ok(localIds.length > 0 && a.events.every((e) => !localIds.includes(e.source)), "no local-scope source in the real record");
 });
 
+// ---- named reporters (DEC-035): bylines and credits become labelled reports; synthetic headlines only ----
+test("a named reporter's items are marked as reports, by byline or by credit, with what the headline claims", async () => {
+  const R = require(path.join(root, "lib/fabric/reporters.js"));
+  assert.deepStrictEqual(R.reportBy({ title: "Fixture Passer to miss Sunday's game", author: "Adam Schefter" }), { id: "schefter", reporter: "Adam Schefter", outlet: "ESPN", how: "byline" });
+  assert.strictEqual(R.reportBy({ title: "Giants passer ruled out, per Schefter", author: "Staff" }).how, "credited");
+  assert.strictEqual(R.reportBy({ title: "Adam Schefter and Jeremy Fowler mailbag", author: "Jeremy Fowler and Adam Schefter" }).how, "byline", "a shared byline still counts");
+  assert.strictEqual(R.reportBy({ title: "Giants passer ruled out", author: "Someone Else" }), null); assert.strictEqual(R.reportBy(null), null); assert.strictEqual(R.reportBy({ title: 5 }), null);
+  assert.deepStrictEqual(["Passer ruled out for Sunday", "Tackle placed on injured reserve", "Receiver expected to play Sunday", "Corner questionable with a hamstring", "Giants sign veteran guard", "Giants beat Colts 34-30", "Passer ruled out despite return to practice"].map(R.claimOf),
+    ["out", "out", "returning", "doubtful", "move", null, "out"]);
+  const rep = R.reportOf([{ title: "Giants passer to miss Sunday's game", author: null, url: "https://example.test/y", publisher: "Other" }, { title: "Source: Giants passer to miss Sunday's game", author: "Adam Schefter", url: "https://example.test/e", publisher: "ESPN" }]);
+  assert.deepStrictEqual(rep, { reporter: "Adam Schefter", outlet: "ESPN", how: "byline", claim: "out", claimWords: "player out", basis: "reported claim" });
+  assert.strictEqual(R.reportOf([{ title: "Nothing here", author: "Staff" }]), null); assert.strictEqual(R.reportBoost(null), 0); assert.ok(R.reportBoost(rep) > R.reportBoost({ claim: null }));
+  // the feed parser keeps the byline, and the fabric marks and raises the event
+  const { parseRss } = require(path.join(root, "lib/fabric/util.js"));
+  const item = (title, author, n) => "<item><title><![CDATA[" + title + "]]></title><link><![CDATA[https://example.test/" + n + "]]></link><pubDate>Sat, 21 Nov 2026 15:00:00 GMT</pubDate>" + (author ? "<dc:creator><![CDATA[" + author + "]]></dc:creator>" : "") + "</item>";
+  const feed = (items) => "<rss><channel>" + items.join("") + "</channel></rss>";
+  assert.deepStrictEqual(parseRss(feed([item("A", "Adam Schefter", 1), item("B", null, 2)])).map((x) => x.author), ["Adam Schefter", null]);
+  const espnFeed = feed([item("Giants quarterback to miss Sunday's game with ankle injury", "Adam Schefter", "r1"), item("Bills receiver signs extension through 2029", "Staff Writer", "r2")]);
+  const yahooFeed = feed([item("Cowboys tackle ruled out for Sunday, per Schefter", null, "r3"), item("Bears tight end makes practice-squad move", null, "r4")]);
+  const base = fakeFetch();
+  const f = createFabric({ scopes: ["public"], cacheDir: null, season: 2026, now: NOW, fetchImpl: async (url, o) => {
+    const body = (text) => ({ ok: true, status: 200, json: async () => ({}), text: async () => text });
+    if (url.includes("espn.com/espn/rss")) return body(espnFeed); if (url.includes("sports.yahoo.com")) return body(yahooFeed); return base(url, o); } });
+  const u = await f.universe();
+  assert.deepStrictEqual(C.validatePublicSnapshot(u, T), []);
+  const by = (rx) => u.events.find((e) => rx.test(e.title));
+  const a = by(/Giants quarterback to miss/), b = by(/Cowboys tackle ruled out/), c = by(/Bills receiver signs/), d = by(/Bears tight end/);
+  assert.ok(a && a.subtype === "report" && a.data.report.reporter === "Adam Schefter" && a.data.report.how === "byline" && a.data.report.claim === "out" && a.teams.includes("NYG"), "his byline in the feed");
+  assert.ok(b && b.subtype === "report" && b.data.report.how === "credited" && b.data.report.claim === "out" && b.teams.includes("DAL"), "a headline crediting him");
+  assert.ok(c && c.subtype === null && !c.data.report && d && !d.data.report, "other writers' items are left as they were");
+  assert.ok(a.importance >= 70 && a.importance > c.importance, "a report is raised: " + a.importance + " against " + c.importance);
+  assert.strictEqual(a.title, "Giants quarterback to miss Sunday's game with ankle injury", "the headline is shown as published");
+});
+
 // A test whose promise never settles must fail, not end the run quietly: the exit code is a failure until the last
 // test has finished, and each test gets 60 seconds.
 process.exitCode = 1;

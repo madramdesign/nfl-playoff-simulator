@@ -672,3 +672,8 @@ html.u-view-sim .u-wcbtn{display:none}
 .u-lm-legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
 .u-lm-read{min-height:1.4em}
 .u-lm-evlist{margin-top:4px}
+
+/* a named reporter's item (DEC-035): a reported claim, marked as such */
+.u-chip.is-report{color:var(--u-tx);border-color:var(--u-tx);white-space:normal}
+.u-chipbtn[data-chip="report"]{color:var(--u-tx);border-color:var(--u-tx)}
+.u-chipbtn[data-chip="report"][aria-pressed="true"]{background:var(--u-tx);color:var(--u-panel)}
