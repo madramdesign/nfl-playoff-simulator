@@ -664,6 +664,35 @@ const lhText = U.lineHistoryText(LH.g1, "BUF");
 ok(/^Line history, BUF spread \(DraftKings\): open −11\.5 → .+ −14\.5 ▲ → .+ −15\. Net move −3\.5 points, toward BUF\. ▲ marks a move of 1\.5 points or more/.test(lhText), "the main source's series in words, big moves marked: " + lhText);
 ok(U.lineHistoryText(LH.g1.slice(0, 1), "BUF") === null && U.lineHistoryText(null, "BUF") === null, "nothing to say with fewer than two points");
 
+// ---- line movement (19-linechart.js): the home team's win chance over time, with what the feed carried ----
+{
+  ok(LH.g1.every((o) => "homeProb" in o && o.homeProb === null), "a line look with no win chance keeps a blank, not a zero");
+  const withP = U.normLines({ lines: { g: [{ at: "2026-12-01T05:00:00Z", source: "odds-api", spread: 6, homeProb: 0.297 }, { at: "2026-12-02T05:00:00Z", source: "odds-api", spread: 6.5, homeProb: 1.4 }] } }).g;
+  ok(withP[0].homeProb === 0.297 && withP[1].homeProb === null, "the win chance is kept when it is a real probability");
+  const T = (s) => Date.parse(s), nowL = T("2026-12-04T15:00:00Z");
+  const trail = [["2026-11-25", 0.283], ["2026-11-27", 0.282], ["2026-11-30", 0.307], ["2026-12-03", 0.281], ["2026-12-09", 0.5], ["bad", 0.3], ["2026-12-01", 7]];
+  const hist = [{ at: T("2026-12-01T05:51:00Z"), source: "odds-api", homeProb: 0.297 }, { at: T("2026-12-04T04:27:00Z"), source: "odds-api", homeProb: 0.276 },
+    { at: T("2026-12-02T02:49:00Z"), source: "nflverse-games", homeProb: 0.286 }, { at: T("2026-12-04T14:57:00Z"), source: "nflverse-games", homeProb: 0.273 }, { at: null, open: true, source: "nflverse-games", homeProb: 0.3 }, { at: T("2026-12-03T00:00:00Z"), source: "odds-api", homeProb: null }];
+  const ev = (ts, over) => Object.assign({ type: "news", ts: T(ts), teams: [3], title: "t " + ts, publisher: "P", url: "https://example.test/x", importance: 40 }, over || {});
+  const evs = [ev("2026-11-27T22:45:00Z", { importance: 67, title: "Starter ruled out" }), ev("2026-11-30T00:40:00Z", { type: "game", importance: 45 }), ev("2026-11-20T00:00:00Z", { importance: 99 }), ev("2026-12-02T00:00:00Z", { teams: [9] }),
+    ev("2026-12-01T00:00:00Z", { type: "weather", importance: 90 }), ev("2026-12-01T12:00:00Z", { dateOnly: true, importance: 90 }), ev("2026-12-03T12:00:00Z", { url: "javascript:alert(1)", importance: 50 })];
+  const m = U.lineMovement(trail, hist, evs, [3, 4], nowL);
+  eq(m.series.map((s) => [s.id, s.points.length]), [["one", 5], ["many", 2]], "daily points, then only the timed one-book looks after the last daily point; the median series beside it");
+  ok(m.series[0].points.every((p, k, a) => k === 0 || a[k - 1].t < p.t) && m.series[0].points[4].v === 0.273, "points are in time order and a future-dated or malformed daily point is dropped");
+  eq(m.events.map((e) => [e.n, e.title]), [[1, "Starter ruled out"], [2, "t 2026-11-30T00:40:00Z"], [3, "t 2026-12-03T12:00:00Z"]], "items about either team inside the period, numbered in time order; other teams, other periods, weather and undated items left out");
+  ok(m.events[2].url === null && m.events[0].url === "https://example.test/x", "only https links are kept");
+  ok(Math.abs(m.change - (0.273 - 0.283)) < 1e-9 && m.top.v === 0.307 && m.low.v === 0.273, "net change, high and low come from the one-book series");
+  const txt = U.lineMovementText(m, "Giants");
+  ok(/a 28% chance to win on Nov 25 and 27% at the latest look \(Dec 4\), 1 point away from the Giants\./.test(txt) && /ranged from 27% \(Dec 4\) to 31% \(Nov 30\)/.test(txt), "the movement in words: " + txt);
+  ok(U.lineMovement([["2026-12-03", 0.28]], [], evs, [3, 4], nowL) === null && U.lineMovement(null, null, null, [3, 4], nowL) === null, "fewer than two looks: nothing to draw");
+  const flat = U.lineMovement([["2026-12-01", 0.5], ["2026-12-03", 0.5]], [], [], [3, 4], nowL);
+  ok(/so little net change\.$/.test(U.lineMovementText(flat, "Giants")) && flat.events.length === 0 && flat.series.length === 1, "a flat line says so; no items is an empty list, not an error");
+  const many = U.lineMovement(trail, hist, Array.from({ length: 20 }, (_, k) => ev("2026-12-0" + (1 + k % 3) + "T0" + (k % 9) + ":00:00Z", { importance: k })), [3, 4], nowL);
+  ok(many.events.length === 8 && many.events.every((e) => e.importance >= 12), "at most eight items, the most prominent ones");
+  const pick = U.lineMovement(trail, hist, Array.from({ length: 9 }, (_, k) => ev("2026-12-02T0" + k + ":00:00Z", { importance: 60, title: "Roster note " + k })).concat([ev("2026-12-01T10:00:00Z", { importance: 50, title: "Team names its starter at quarterback" }), ev("2026-12-01T11:00:00Z", { type: "injury", importance: 35, title: "Passer listed" })]), [3, 4], nowL);
+  ok(pick.events.some((e) => /starter at quarterback/.test(e.title)) && pick.events.some((e) => e.type === "injury"), "injury reports and quarterback headlines are kept ahead of routine items of slightly higher importance");
+}
+
 // ---- estimated event times (data.tsEstimated): flagged, with the gap when the feed gives one ----
 ok(U.estimateNote({ data: {} }) === null && U.estimateNote({}) === null && U.estimateNote(null) === null && U.estimateNote({ data: { tsEstimated: "yes" } }) === null, "only a real estimate flag counts");
 ok(U.estimateNote({ data: { tsEstimated: true } }) === "Estimated time.", "an estimate without a gap");

@@ -2,6 +2,11 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Dec. 4, 2026 (branch `claude/kind-bohr-75erpe`): line movement chart
+- New (DEC-034): "Line movement" in the game detail: the home team's win chance from the line over time, two sources, with numbered markers for items about either team. `src/universe/19-linechart.js`, `D.lineTrail` from `scripts/build.py`, `homeProb` kept by `normLines`.
+- Checked: `npm test` (533 command-center checks, 12 new); the 49ers at Giants game at 1440 px and phone width, from the local server and from the static page (which has both line sources): no page errors, no overflow; pointer readout tried.
+- Limits: news markers reach back only as far as the event record (about a week); two snapshot days (Nov. 28 and 29) are missing, so the chart shows a gap there; keyboard readout and Safari and Firefox not tried.
+
 ## Dec. 4, 2026 (branch `claude/kind-bohr-75erpe`, after pull request #4 merged): FantasyPros quarterback status
 - New (DEC-033): a second FantasyPros API call writes `data/fantasypros/qb_status.json`; `D.fpStatus`; shown in the team center under the starter estimate, credited.
 - Checked: `npm test` (eight `ok` lines; 18 new checks in `test/fantasypros_status.test.py`, 3 in the command-center suite); the derivation run on rows shaped like FantasyPros's own (taken from its public page for the check only, not committed) and viewed in the 49ers team center at phone width.

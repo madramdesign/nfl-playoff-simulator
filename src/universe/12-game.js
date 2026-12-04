@@ -272,6 +272,8 @@ function forecastPane(host, x, live) {
     }))));
   }
   host.appendChild(section("Line", kids));
+  // the line over time, with what the feed carried about either team (19-linechart.js)
+  try { var lmSec = lineMovementSection(x); if (lmSec) host.appendChild(lmSec); } catch (e) { uReport("line movement", e); }
   // official warnings first: the National Weather Service's own words, linked to its forecast page
   var alerts = (x.alerts || []).map(function (a) {
     var until = a.ends != null ? " until " + new Date(a.ends).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : "";

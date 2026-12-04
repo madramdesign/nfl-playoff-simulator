@@ -216,6 +216,24 @@ def lines_before(item):
     out.update(item.get("lineBefore") or {})
     return {k: v for k, v in out.items() if ("_" + item["team"] + "_") in (k + "_") or k.endswith("_" + item["team"])}
 
+def line_trail(data, days=28, today=None):
+    """Each remaining game's home-win chance from the line, as saved in the daily forecasts (data/snapshots/), oldest
+    first: {game id: [[YYYY-MM-DD, chance], ...]}. For the line-movement chart. Only dates on or before today, only
+    games still to play, at most `days` days back. These are records of what the line was, not model inputs."""
+    d = os.path.join(ROOT, "data", "snapshots"); out = {}
+    if not os.path.isdir(d): return out
+    end = today or datetime.date.today(); ids = {g[0] for g in data["games"]}
+    for name in sorted(os.listdir(d)):
+        if not (name.endswith(".json") and len(name) == 15): continue
+        try: day = datetime.date.fromisoformat(name[:10])
+        except ValueError: continue
+        if day > end or (end - day).days > days: continue
+        try: lines = json.load(open(os.path.join(d, name))).get("lines") or {}
+        except Exception: continue
+        for gid, p in lines.items() if isinstance(lines, dict) else []:
+            if gid in ids and isinstance(p, (int, float)) and not isinstance(p, bool) and 0 < p < 1: out.setdefault(gid, []).append([name[:10], round(p, 4)])
+    return {g: v for g, v in out.items() if len(v) >= 2}
+
 def previous_snapshot():
     """The latest saved forecast from an earlier day (or today's first one if that is all there is), for the what-changed view."""
     d = os.path.join(ROOT, "data", "snapshots")
@@ -361,7 +379,7 @@ def reuse():
     built = open(os.path.join(ROOT, "public", "index.html")).read()
     m = re.search(r"^var D=(\{.*\});$", built, re.M)
     if not m: raise SystemExit("public/index.html has no data line to reuse; run a full build")
-    data = json.loads(m.group(1)); data["fabric"] = fabric_bootstrap(); data["eventArchive"] = event_archive()   # [S-C time machine]
+    data = json.loads(m.group(1)); data["lineTrail"] = line_trail(data); data["fabric"] = fabric_bootstrap(); data["eventArchive"] = event_archive()   # [S-C time machine]
     page = open(os.path.join(ROOT, "src", "template.html")).read()
     open(os.path.join(ROOT, "public", "index.html"), "w").write(assemble(page, data))
     print("rebuilt public/index.html from the template, keeping data built", data.get("built"))
@@ -390,6 +408,7 @@ def main():
     order = [t for ts in DIV.values() for t in ts]
     data["news"] = [dict(n, team=order.index(n["team"]), before=lines_before(n)) for n in news if n.get("team") in order]
     data["prev"] = previous_snapshot()
+    data["lineTrail"] = line_trail(data)
     if a.injuries: inj = open(a.injuries, newline="").read()
     else:
         try: inj = urllib.request.urlopen(INJURIES.format(season=a.season), timeout=120).read().decode()

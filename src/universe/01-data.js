@@ -253,7 +253,8 @@ function normLines(payload) {
   Object.keys(l).forEach(function (id) {
     if (!Array.isArray(l[id])) return;
     var list = l[id].filter(function (o) { return o && typeof o === "object" && (o.at === null ? o.open === true : isFinite(Date.parse(o.at))) && (num(o.spread) != null || num(o.total) != null); })
-      .map(function (o) { return { at: o.at === null ? null : Date.parse(o.at), open: o.open === true, source: String(o.source || ""), provider: o.provider ? String(o.provider) : "", spread: num(o.spread), total: num(o.total) }; });
+      .map(function (o) { return { at: o.at === null ? null : Date.parse(o.at), open: o.open === true, source: String(o.source || ""), provider: o.provider ? String(o.provider) : "", spread: num(o.spread), total: num(o.total),
+        homeProb: num(o.homeProb) != null && o.homeProb > 0 && o.homeProb < 1 ? o.homeProb : null }; });
     if (list.length) out[id] = list;
   });
   return out;
