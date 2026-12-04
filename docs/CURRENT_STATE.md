@@ -106,6 +106,13 @@ Checked against the repository, GitHub's run history and the live sources on Nov
 - Not narrowed by focus: the "What is happening in the NFL?" brief, system health and the simulator view.
 - Checked: `npm test` (217 command-center checks, 20 of them new) and a browser run at desktop and phone widths against the local server.
 
+## Dec. 4, 2026 (branch `claude/kind-bohr-75erpe`, pull request #4): merged with `main`; likely starting quarterback
+- `main` was merged into the branch (21 conflict regions; `main`'s version kept wherever the two overlapped). The branch's decisions are now DEC-029 to DEC-031.
+- New: who is likely to start at quarterback (DEC-032): `scripts/qb_starter.py`, `data/qb_starter_model.json`, `D.qbStart`, shown in the team center and the simulator's reasoning panel. Not a model input.
+- `test/run.js`: the line-move check on `main` picked the first game with a mid-range line; once that game's home team was locked in or out the check failed (it did on Dec. 4 data). It now picks a game whose home team's playoff chance is open.
+- Checked: `npm test`, seven `ok` lines, on a full build of Dec. 4 data; the merged page and the 49ers team center in a browser at 1440 and 390 px, no page errors or overflow.
+- Not checked: the estimate in its `final` phase on live data (no team's final report was in at build time); whether weighting the quarterback adjustment by it would help (no backtest yet).
+
 ## Work from branch `claude/kind-bohr-75erpe`, merged with `main` on Dec. 4, 2026 (entries as written on the branch; decision numbers updated)
 
 ### Nov. 23, 2026: weather and the cloud refresh fixed (branch `claude/kind-bohr-75erpe`)

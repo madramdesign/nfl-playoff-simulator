@@ -271,6 +271,20 @@ ok(Math.abs(maxSwing - ig.swing) < 1e-12, "no watched game swings more than the 
 const rb = (g) => 1 / (1 + Math.pow(10, -(E.SHRINK * ((E.RATE[g[3]] + E.RATE2[g[3]]) / 2 - (E.RATE[g[2]] + E.RATE2[g[2]]) / 2) + (g[4] ? 0 : E.HFA)) / 400));
 const expDis = E.GAMES.map((g, i) => [i, g]).filter(([, g]) => g[6] != null && Math.abs(rb(g) - g[6]) >= 0.08).map(([i]) => i).sort((a, b) => a - b);
 eq(U.disagreementGames().map((d) => d.gi).sort((a, b) => a - b), expDis, "model disagreement lists exactly the games 8+ points apart");
+// who is likely to start at quarterback (D.qbStart): an estimate, worded as one
+{
+  const board = { asOf: "2026-12-04", seasons: [2019, 2025], teams: { 5: { gameId: "g", week: 13, phase: "early", n: 82, situation: "a fill-in has started the last game; the regular starter was out or doubtful last week",
+    last: { name: "Fill In", p: 0.626 }, primary: { name: "Regular Starter", p: 0.276 }, other: 0.098,
+    scenarios: { about: "Regular Starter", rows: [{ if: "no game status", last: 0.214, primary: 0.742, other: 0.045, n: 28 }, { if: "out or doubtful", last: 0.777, primary: 0.025, other: 0.198, n: 64 }, { if: "not on the report", last: 0.72, primary: 0.17, n: 18 }, { bad: 1 }] } },
+    6: { week: 13, phase: "final", n: 440, last: { name: "Sure Thing", p: 0.965 }, primary: null, other: 0.035 } } };
+  const v = U.qbStartView(board, 5);
+  ok(v && v.headline === "Likely to start in week 13 (estimate): Fill In 63%, Regular Starter 28%, someone else 10%." && v.settled === false && v.final === false, "the likeliest starter comes first and the headline says it is an estimate");
+  ok(/Before this week.s injury report is final/.test(v.basis) && /82 team games like it, 2019 to 2025/.test(v.basis), "the basis says what was and was not used, and how many past cases");
+  eq(v.scenarios.map((x) => x.text), ["If Regular Starter is listed with no game status: Regular Starter 74%, Fill In 21%", "If Regular Starter is out or doubtful: Fill In 78%, Regular Starter 3%", "If Regular Starter is not on the report: Fill In 72%, Regular Starter 17%"], "each possible report is spelled out; a malformed row is dropped");
+  const s6 = U.qbStartView(board, 6);
+  ok(s6.settled === true && s6.final === true && s6.scenarios.length === 0 && /Sure Thing 97%, someone else 4%/.test(s6.headline) && /Uses this week.s official injury report/.test(s6.basis), "a settled case after the final report has no scenarios");
+  ok(U.qbStartView(null, 5) === null && U.qbStartView(board, 7) === null && U.qbStartView({ teams: { 5: { last: { name: "X", p: "0.5" } } } }, 5) === null && U.qbStartView({ teams: { constructor: {} } }, "constructor") === null, "no board, no team, malformed numbers and built-in names give nothing");
+}
 const brief = U.buildBrief({ M, payload: live, sim: r, events: M.events });
 eq(brief.map((l) => l.id), ["development", "injury", "team", "playoff", "market", "disagree", "game", "uncertain", "overlooked", "redteam"].filter((id) => id !== "team" || E.D.history).filter((id) => id !== "playoff" || E.D.prev).filter((id) => id !== "overlooked" || U.overlookedFactor()), "the brief has its lines in order");
 ok(/Intelligence gaps: .*transactions \(down\)/.test(brief.find((l) => l.id === "redteam").text), "the red-team line names the down transactions feed");

@@ -140,7 +140,14 @@ function renderTeamCenter(i, body) {
   if (r) pts.push(["Now", r.po[i] / r.n]);
   if (pts.length) body.appendChild(section("Playoff chance by week", [sparkline(pts, T.name + " playoff chance by week"), el("p", { class: "u-note", text: "After each completed week, rebuilt from what was known then (Blend). Now: this page's simulation." })]));
   var q = qbStatusOf(i, M);
-  if (q) body.appendChild(section("Quarterback", el("ul", { class: "u-list" }, q.reasons.map(function (x) { return el("li", { text: x.text }); }))));
+  var qsv = qbStartView(D.qbStart, i), qKids = [];
+  if (qsv) {
+    qKids.push(el("p", {}, [el("b", { text: qsv.headline })]));
+    qKids.push(el("p", { class: "u-note", text: qsv.basis + " An estimate from how often each thing happened before, not a report, and not part of the forecast." }));
+    if (qsv.scenarios.length) qKids.push(el("details", { class: "u-reserve" }, [el("summary", { text: "What the final injury report would change" }), el("ul", { class: "u-list" }, qsv.scenarios.map(function (x) { return el("li", { text: x.text + (x.n ? " (" + x.n + " past cases)" : "") + "." }); }))]));
+  }
+  if (q) qKids.push(el("ul", { class: "u-list" }, q.reasons.map(function (x) { return el("li", { text: x.text }); })));
+  if (qKids.length) body.appendChild(section("Quarterback", qKids));
   var inj = M && M.injuries[i];
   var injKids = [];
   if (inj) {

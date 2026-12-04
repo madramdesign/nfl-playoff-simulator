@@ -102,6 +102,7 @@ Start with `docs/PLAYOFF_PREDICTOR_AUDIT.md` and `docs/ROADMAP.md` for what exis
 | `scripts/history.js` | Runs the engine on past weeks for the odds-by-week chart. |
 | `scripts/backtest.py`, `scripts/backtest_adjustments.py` | Replays 2021-2025 to choose rating weights (need numpy). |
 | `scripts/evaluate.py` | Backtest, calibration, analogs and narrative tests; writes `data/model_report.json`. |
+| `scripts/qb_starter.py` | Who is likely to start at quarterback: rates from past seasons' injury reports and starters (`npm run qb-starter` rebuilds `data/qb_starter_model.json`). Shown on the page, not used in the win chances. |
 | `scripts/calibration.py` | Scores this season's saved forecasts (`data/snapshots/`) against results: `npm run calibration`. See `docs/CALIBRATION.md`. |
 | `docs/` | Audit, research, models, backtesting, red team, roadmap, changelog. |
 | `test/run.js` | Checks for the engine and the feed parser (`npm test`); also runs `test/fabric.test.js`. |

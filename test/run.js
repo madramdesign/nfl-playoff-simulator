@@ -138,7 +138,10 @@ assert.strictEqual(Math.round(Array.from(s2.po).reduce((x, y) => x + y, 0) / s2.
   assert.ok(Math.max(Math.abs(w1.teams[g[2]].total), Math.abs(w1.teams[g[3]].total)) >= 0.05, "the chosen game moves one of its teams by 5 points or more");
   assert.ok(w1.teams.filter((x, t) => t !== g[2] && t !== g[3]).every((x) => x.own === 0 && Math.abs(x.others - x.total) < 0.03), "other teams' moves come from other results");
   // one line moved by 10 points of win chance in a game still to play
-  const kl = D0.games.findIndex((x, j) => j !== k && x[6] != null && x[6] > 0.2 && x[6] < 0.7);
+  // in a game whose home team's playoff chance is still open: a team already in or out cannot rise, whatever its line does
+  const open = (t) => P.playoffs[t] > 0.1 && P.playoffs[t] < 0.9;
+  const kl = D0.games.findIndex((x, j) => j !== k && x[6] != null && x[6] > 0.2 && x[6] < 0.7 && open(x[3]) && x[1] <= Math.min(...D0.games.map((y) => y[1])) + 1);
+  assert.ok(kl >= 0, "the data has a game with a line whose home team's playoff chance is open");
   const D2 = JSON.parse(JSON.stringify(D0)); D2.games[kl][6] = Math.round((D0.games[kl][6] + 0.1) * 1e4) / 1e4;
   const E2 = engineOf(D2), cw = E2.changeWatch(P), w2 = E2.explainChange(P, E2.simulate(E2.GAMES.map(() => 0), 0, 20000, null, false, cw));
   assert.deepStrictEqual(cw, [kl], "only the moved game is watched");
