@@ -1944,6 +1944,16 @@ test("event archive: the committed event files build a valid archive within the 
   assert.ok(localIds.length > 0 && a.events.every((e) => !localIds.includes(e.source)), "no local-scope source in the real record");
 });
 
+test("a publisher's follow-up headline is its own story, not folded into its earlier one", () => {
+  const S = require(path.join(root, "lib/fabric/score.js"));
+  const it = (title, ts, publisher, n) => ({ title, ts, url: "https://example.test/f" + n, publisher, source: "rss-x", tier: 2, teams: ["SF"] });
+  const first = it("Fixture Passer to start at QB for the 49ers", "2026-12-04T21:19:00Z", "Outlet A", 1), later = it("Fixture Passer announcement puts 49ers plans on hold", "2026-12-05T00:23:00Z", "Outlet A", 2);
+  const same = it("Fixture Passer to start at quarterback for 49ers", "2026-12-04T21:40:00Z", "Outlet B", 3);
+  const cl = S.clusterNews([first, later, same]);
+  assert.deepStrictEqual(cl.map((c) => c.members.map((m) => m.url.slice(-2)).sort()).sort(), [["f1", "f3"], ["f2"]], "the same story from two outlets is one item; the first outlet's later headline stands alone");
+  assert.strictEqual(S.clusterNews([first, later]).length, 2, "two headlines from one outlet are never one item, however alike they read");
+});
+
 // ---- named reporters (DEC-035): bylines and credits become labelled reports; synthetic headlines only ----
 test("a named reporter's items are marked as reports, by byline or by credit, with what the headline claims", async () => {
   const R = require(path.join(root, "lib/fabric/reporters.js"));
@@ -1976,6 +1986,19 @@ test("a named reporter's items are marked as reports, by byline or by credit, wi
   assert.ok(c && c.subtype === null && !c.data.report && d && !d.data.report, "other writers' items are left as they were");
   assert.ok(a.importance >= 70 && a.importance > c.importance, "a report is raised: " + a.importance + " against " + c.importance);
   assert.strictEqual(a.title, "Giants quarterback to miss Sunday's game with ankle injury", "the headline is shown as published");
+});
+
+// ---- the forecast rebuild workflow (DEC-036): same build and tests as the refresh, the page only, main only ----
+test("the forecast rebuild publishes only a tested page, only from main, and never fights another job's push", () => {
+  const wf = require("fs").readFileSync(path.join(root, ".github/workflows/rebuild.yml"), "utf8");
+  assert.ok(/cron: "\d+ \*\/3 \* \* \*"/.test(wf) && /workflow_dispatch:/.test(wf), "every three hours, and by hand");
+  assert.ok(/github\.ref == 'refs\/heads\/main'/.test(wf), "runs only from main");
+  assert.ok(/group: data-refresh/.test(wf), "shares the data jobs' queue, so two never push at once");
+  const steps = wf.slice(wf.indexOf("steps:"));
+  assert.ok(steps.indexOf("python3 scripts/build.py") < steps.indexOf("npm test") && steps.indexOf("npm test") < steps.indexOf("git add public/index.html"), "builds, then tests, then commits");
+  assert.ok(/git add public\/index\.html\n/.test(wf) && !/git add (data|-A|\.)/.test(wf), "commits the page and nothing else");
+  assert.ok(!/snapshot\.js|fabric-snapshot|npm run refresh|ODDS_API_KEY|FANTASYPROS_API_KEY/.test(steps), "saves no dated forecast, fetches no data snapshot and uses no key");
+  assert.ok(/git rebase --abort/.test(wf) && !/push[^\n]*--force/.test(wf), "a page rebuilt by someone else meanwhile stands; nothing is forced");
 });
 
 // A test whose promise never settles must fail, not end the run quietly: the exit code is a failure until the last
