@@ -2,6 +2,12 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Dec. 5, 2026 (branch `claude/kind-bohr-75erpe`, pull request #10): a follow-up headline was being hidden
+- Found from the owner's question about Brock Purdy: Yahoo's later headline ("...announcement puts 49ers plans on hold", Dec. 5 00:23 UTC) was folded by `clusterNews` into its earlier one ("...to start at QB for the 49ers"), so the feed showed only the outdated headline. Fix: two headlines from the same publisher are never grouped (`lib/fabric/score.js`), with a test.
+- Checked: `npm test` (103 fabric tests); the local server against the live feeds now lists the later headline.
+- Still true: the report itself (not traveling, questionable for personal reasons) was a reporter's social post. Neither feed carried it by or crediting him; ESPN's feed at the time still had "good to go". The official injury file had no 49ers quarterback line yet.
+- Seen in passing, not fixed: a headline naming only a player ("Brock Purdy gets good news ahead of pivotal Giants game") is tagged with the opponent only, because headlines are matched to teams by team words, not by player names.
+
 ## Dec. 4, 2026 (branch `claude/kind-bohr-75erpe`): faster updates
 - New (DEC-036): `.github/workflows/rebuild.yml` rebuilds and tests the page every three hours and commits it; the page asks the server every 30 seconds when no game is live (was 2 minutes).
 - Hosted site on Dec. 4 (its own health report): every public source ok except Open-Meteo (429; the National Weather Service backup answering); `odds-scores` and `odds-api` disabled there (no key on Render; DEC-027's two gates are still open), so no live scores and one line series in the line chart.

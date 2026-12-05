@@ -1944,6 +1944,16 @@ test("event archive: the committed event files build a valid archive within the 
   assert.ok(localIds.length > 0 && a.events.every((e) => !localIds.includes(e.source)), "no local-scope source in the real record");
 });
 
+test("a publisher's follow-up headline is its own story, not folded into its earlier one", () => {
+  const S = require(path.join(root, "lib/fabric/score.js"));
+  const it = (title, ts, publisher, n) => ({ title, ts, url: "https://example.test/f" + n, publisher, source: "rss-x", tier: 2, teams: ["SF"] });
+  const first = it("Fixture Passer to start at QB for the 49ers", "2026-12-04T21:19:00Z", "Outlet A", 1), later = it("Fixture Passer announcement puts 49ers plans on hold", "2026-12-05T00:23:00Z", "Outlet A", 2);
+  const same = it("Fixture Passer to start at quarterback for 49ers", "2026-12-04T21:40:00Z", "Outlet B", 3);
+  const cl = S.clusterNews([first, later, same]);
+  assert.deepStrictEqual(cl.map((c) => c.members.map((m) => m.url.slice(-2)).sort()).sort(), [["f1", "f3"], ["f2"]], "the same story from two outlets is one item; the first outlet's later headline stands alone");
+  assert.strictEqual(S.clusterNews([first, later]).length, 2, "two headlines from one outlet are never one item, however alike they read");
+});
+
 // ---- named reporters (DEC-035): bylines and credits become labelled reports; synthetic headlines only ----
 test("a named reporter's items are marked as reports, by byline or by credit, with what the headline claims", async () => {
   const R = require(path.join(root, "lib/fabric/reporters.js"));
