@@ -2,6 +2,17 @@
   "_note": "League news that can change team strength. Maintained by the daily scheduled run; items older than 10 days are dropped. `headline` is a short ticker line and `summary` one or two sentences, both in our own words, with a link to the source. For kind qb_change, `to` becomes the team's current starter in the build. `lineBefore` is optional: the home team's win chance for a game as observed before the news, keyed by game id.",
   "items": [
     {
+      "date": "2026-12-05",
+      "team": "LAC",
+      "kind": "qb_change",
+      "from": "DJ Uiagalelei",
+      "to": "Justin Herbert",
+      "headline": "Chargers QB Justin Herbert clears concussion protocol, to start at Bucs",
+      "summary": "NFL Network and ESPN reported Saturday that Justin Herbert has cleared the concussion protocol and will start Sunday at Tampa Bay. He missed one game, a loss to the Patriots in which DJ Uiagalelei started.",
+      "source": "NFL.com",
+      "url": "https://www.nfl.com/news/justin-herbert-clears-concussion-protocol-will-start-for-chargers-vs-buccaneers"
+    },
+    {
       "date": "2026-12-04",
       "team": "SF",
       "kind": "qb_change",
