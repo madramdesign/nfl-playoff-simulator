@@ -2,6 +2,15 @@
   "_note": "League news that can change team strength. Maintained by the daily scheduled run; items older than 10 days are dropped. `headline` is a short ticker line and `summary` one or two sentences, both in our own words, with a link to the source. For kind qb_change, `to` becomes the team's current starter in the build. `lineBefore` is optional: the home team's win chance for a game as observed before the news, keyed by game id.",
   "items": [
     {
+      "date": "2026-12-06",
+      "team": "CLE",
+      "kind": "injury",
+      "headline": "Browns LB Carson Schwesinger breaks leg, out for the season",
+      "summary": "Linebacker Carson Schwesinger broke the tibia and fibula in his leg in Sunday's game and will miss the rest of the season. Coach Todd Monken said he would have surgery Sunday night.",
+      "source": "KNBR (The Sports Leader)",
+      "url": "https://www.thesportsleader.com/2026/12/06/nfl-injury-roundup-qbs-jayden-daniels-michael-penix-jr-hurt-again/"
+    },
+    {
       "date": "2026-12-05",
       "team": "LAC",
       "kind": "qb_change",
