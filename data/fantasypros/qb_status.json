@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback status and chance of playing are based on data obtained from FantasyPros",
- "fetched": "2026-12-06T17:02:04+00:00",
+ "fetched": "2026-12-07T09:36:55+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -27,6 +27,18 @@
      null
     ],
     "status": "IR",
+    "updated": null
+   },
+   {
+    "injury": null,
+    "name": "Joey Aguilar",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
     "updated": null
    }
   ],
@@ -106,6 +118,18 @@
     ],
     "status": null,
     "updated": "2026-12-04 17:52:24"
+   },
+   {
+    "injury": null,
+    "name": "Haynes King",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
    }
   ],
   "CHI": [
@@ -164,6 +188,20 @@
    {
     "injury": null,
     "name": "Taylen Green",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   }
+  ],
+  "DEN": [
+   {
+    "injury": null,
+    "name": "Sam Ehlinger",
     "playChance": null,
     "practice": [
      null,
@@ -316,6 +354,32 @@
     "updated": null
    }
   ],
+  "MIN": [
+   {
+    "injury": null,
+    "name": "Carson Wentz",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   },
+   {
+    "injury": null,
+    "name": "Max Brosmer",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   }
+  ],
   "NE": [
    {
     "injury": "other leg",
@@ -373,6 +437,18 @@
   "PHI": [
    {
     "injury": null,
+    "name": "Cole Payton",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   },
+   {
+    "injury": null,
     "name": "Jalen Hurts",
     "playChance": null,
     "practice": [
@@ -394,6 +470,20 @@
     ],
     "status": null,
     "updated": "2026-12-04 22:23:55"
+   }
+  ],
+  "PIT": [
+   {
+    "injury": null,
+    "name": "Drew Allar",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
    }
   ],
   "SEA": [
