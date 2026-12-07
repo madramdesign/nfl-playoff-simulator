@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback projections are based on data obtained from FantasyPros",
- "fetched": "2026-12-07T09:36:55+00:00",
+ "fetched": "2026-12-07T21:48:18+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -10,10 +10,10 @@
   },
   "ATL": {
    "name": "Michael Penix Jr.",
-   "points": 15.6
+   "points": 15.4
   },
   "BAL": {
-   "name": "Joe Fagnano",
+   "name": "Tyler Huntley",
    "points": 0.0
   },
   "BUF": {
@@ -77,7 +77,7 @@
    "points": 13.5
   },
   "LV": {
-   "name": "Aidan O'Connell",
+   "name": "Fernando Mendoza",
    "points": 0.0
   },
   "MIA": {
