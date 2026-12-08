@@ -1,32 +1,32 @@
 {
  "credit": "Quarterback projections are based on data obtained from FantasyPros",
- "fetched": "2026-12-07T21:48:18+00:00",
+ "fetched": "2026-12-08T20:19:40+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
   "ARI": {
-   "name": "Kedon Slovis",
-   "points": 13.4
+   "name": "Carson Beck",
+   "points": 0.0
   },
   "ATL": {
-   "name": "Michael Penix Jr.",
-   "points": 15.4
+   "name": "Andy Dalton",
+   "points": 11.1
   },
   "BAL": {
-   "name": "Tyler Huntley",
-   "points": 0.0
+   "name": "Jacoby Brissett",
+   "points": 13.8
   },
   "BUF": {
    "name": "Josh Allen",
-   "points": 21.0
+   "points": 20.6
   },
   "CAR": {
    "name": "Bryce Young",
-   "points": 14.8
+   "points": 18.9
   },
   "CHI": {
    "name": "Caleb Williams",
-   "points": 16.9
+   "points": 20.9
   },
   "CIN": {
    "name": "Joe Burrow",
@@ -34,59 +34,59 @@
   },
   "CLE": {
    "name": "Shedeur Sanders",
-   "points": 13.3
+   "points": 15.4
   },
   "DAL": {
-   "name": "Dak Prescott",
-   "points": 17.1
+   "name": "Sam Howell",
+   "points": 0.0
   },
   "DEN": {
    "name": "Bo Nix",
-   "points": 16.3
+   "points": 15.9
   },
   "DET": {
    "name": "Jared Goff",
-   "points": 19.2
+   "points": 20.4
   },
   "GB": {
    "name": "Jordan Love",
-   "points": 18.6
+   "points": 17.1
   },
   "HOU": {
    "name": "C.J. Stroud",
-   "points": 15.9
+   "points": 19.0
   },
   "IND": {
-   "name": "Riley Leonard",
-   "points": 0.0
+   "name": "Anthony Richardson Sr.",
+   "points": 15.6
   },
   "JAX": {
    "name": "Trevor Lawrence",
-   "points": 16.8
+   "points": 17.8
   },
   "KC": {
    "name": "Patrick Mahomes II",
-   "points": 16.9
+   "points": 19.3
   },
   "LA": {
    "name": "Matthew Stafford",
-   "points": 14.0
+   "points": 14.4
   },
   "LAC": {
    "name": "Justin Herbert",
-   "points": 13.5
+   "points": 16.5
   },
   "LV": {
    "name": "Fernando Mendoza",
-   "points": 0.0
+   "points": 17.9
   },
   "MIA": {
    "name": "Kyle McCord",
-   "points": 9.4
+   "points": 9.2
   },
   "MIN": {
    "name": "Kirk Cousins",
-   "points": 16.4
+   "points": 15.8
   },
   "NE": {
    "name": "Tommy DeVito",
@@ -94,31 +94,31 @@
   },
   "NO": {
    "name": "Spencer Rattler",
-   "points": 14.2
+   "points": 14.3
   },
   "NYG": {
    "name": "J.J. McCarthy",
-   "points": 15.3
+   "points": 13.1
   },
   "NYJ": {
-   "name": "Cade Klubnik",
-   "points": 0.0
+   "name": "Geno Smith",
+   "points": 14.9
   },
   "PHI": {
    "name": "Joe Milton III",
-   "points": 16.4
+   "points": 16.6
   },
   "PIT": {
    "name": "Mason Rudolph",
-   "points": 12.9
+   "points": 13.1
   },
   "SEA": {
    "name": "Sam Darnold",
-   "points": 18.7
+   "points": 15.2
   },
   "SF": {
    "name": "Brock Purdy",
-   "points": 20.5
+   "points": 20.1
   },
   "TB": {
    "name": "Baker Mayfield",
@@ -126,12 +126,12 @@
   },
   "TEN": {
    "name": "Cam Ward",
-   "points": 14.7
+   "points": 17.0
   },
   "WAS": {
    "name": "Jayden Daniels",
-   "points": 19.4
+   "points": 17.5
   }
  },
- "week": 13
+ "week": 14
 }

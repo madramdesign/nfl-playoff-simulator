@@ -1,22 +1,10 @@
 {
  "credit": "Quarterback status and chance of playing are based on data obtained from FantasyPros",
- "fetched": "2026-12-07T21:48:18+00:00",
+ "fetched": "2026-12-08T20:19:40+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
   "ARI": [
-   {
-    "injury": "back",
-    "name": "Carson Beck",
-    "playChance": 0.0,
-    "practice": [
-     "DNP",
-     "DNP",
-     "Limited"
-    ],
-    "status": "OUT",
-    "updated": "2026-12-04 21:45:16"
-   },
    {
     "injury": null,
     "name": "Gardner Minshew II",
@@ -28,44 +16,20 @@
     ],
     "status": "IR",
     "updated": null
-   },
-   {
-    "injury": null,
-    "name": "Joey Aguilar",
-    "playChance": null,
-    "practice": [
-     null,
-     null,
-     null
-    ],
-    "status": "OUT",
-    "updated": null
    }
   ],
   "ATL": [
    {
-    "injury": null,
-    "name": "Jack Strand",
-    "playChance": null,
+    "injury": "back",
+    "name": "Michael Penix Jr.",
+    "playChance": 0.31,
     "practice": [
      null,
      null,
      null
     ],
     "status": "OUT",
-    "updated": null
-   },
-   {
-    "injury": "back",
-    "name": "Michael Penix Jr.",
-    "playChance": 0.95,
-    "practice": [
-     null,
-     null,
-     "DNP"
-    ],
-    "status": "Questionable",
-    "updated": "2026-12-06 13:02:52"
+    "updated": "2026-12-08 11:53:07"
    }
   ],
   "BAL": [
@@ -106,75 +70,9 @@
     "updated": null
    }
   ],
-  "CAR": [
-   {
-    "injury": "foot",
-    "name": "Bryce Young",
-    "playChance": 1.0,
-    "practice": [
-     "Full",
-     "Full",
-     "Full"
-    ],
-    "status": null,
-    "updated": "2026-12-04 17:52:24"
-   },
-   {
-    "injury": null,
-    "name": "Haynes King",
-    "playChance": null,
-    "practice": [
-     null,
-     null,
-     null
-    ],
-    "status": "OUT",
-    "updated": null
-   }
-  ],
-  "CHI": [
-   {
-    "injury": "finger",
-    "name": "Caleb Williams",
-    "playChance": 1.0,
-    "practice": [
-     "Full",
-     "Full",
-     "Full"
-    ],
-    "status": null,
-    "updated": "2026-12-04 19:43:45"
-   },
-   {
-    "injury": null,
-    "name": "Case Keenum",
-    "playChance": null,
-    "practice": [
-     null,
-     null,
-     null
-    ],
-    "status": "OUT",
-    "updated": null
-   }
-  ],
-  "CIN": [
-   {
-    "injury": "ankle",
-    "name": "Joe Burrow",
-    "playChance": 0.95,
-    "practice": [
-     "Limited",
-     "Full",
-     "Limited"
-    ],
-    "status": "Questionable",
-    "updated": "2026-12-05 13:32:49"
-   }
-  ],
   "CLE": [
    {
-    "injury": "knee",
+    "injury": null,
     "name": "Deshaun Watson",
     "playChance": null,
     "practice": [
@@ -183,48 +81,10 @@
      null
     ],
     "status": "IR",
-    "updated": "2026-12-04 20:23:58"
-   },
-   {
-    "injury": null,
-    "name": "Taylen Green",
-    "playChance": null,
-    "practice": [
-     null,
-     null,
-     null
-    ],
-    "status": "OUT",
-    "updated": null
-   }
-  ],
-  "DEN": [
-   {
-    "injury": null,
-    "name": "Sam Ehlinger",
-    "playChance": null,
-    "practice": [
-     null,
-     null,
-     null
-    ],
-    "status": "OUT",
     "updated": null
    }
   ],
   "HOU": [
-   {
-    "injury": "ankle",
-    "name": "C.J. Stroud",
-    "playChance": 1.0,
-    "practice": [
-     "Full",
-     "Full",
-     "Full"
-    ],
-    "status": null,
-    "updated": "2026-12-04 21:33:38"
-   },
    {
     "injury": null,
     "name": "Graham Mertz",
@@ -236,32 +96,6 @@
     ],
     "status": "IR",
     "updated": null
-   }
-  ],
-  "KC": [
-   {
-    "injury": null,
-    "name": "Garrett Nussmeier",
-    "playChance": null,
-    "practice": [
-     null,
-     null,
-     null
-    ],
-    "status": "OUT",
-    "updated": null
-   },
-   {
-    "injury": "knee",
-    "name": "Patrick Mahomes II",
-    "playChance": 1.0,
-    "practice": [
-     "Full",
-     "Full",
-     "Full"
-    ],
-    "status": null,
-    "updated": "2026-12-02 18:42:00"
    }
   ],
   "LA": [
@@ -280,53 +114,17 @@
    {
     "injury": "elbow",
     "name": "Matthew Stafford",
-    "playChance": 1.0,
-    "practice": [
-     "Full",
-     "Full",
-     "Full"
-    ],
-    "status": null,
-    "updated": "2026-12-02 22:13:01"
-   },
-   {
-    "injury": null,
-    "name": "Ty Simpson",
-    "playChance": null,
+    "playChance": 0.87,
     "practice": [
      null,
      null,
      null
     ],
-    "status": "OUT",
-    "updated": null
+    "status": null,
+    "updated": "2026-12-08 11:53:08"
    }
   ],
   "LAC": [
-   {
-    "injury": null,
-    "name": "Jake Browning",
-    "playChance": null,
-    "practice": [
-     null,
-     null,
-     null
-    ],
-    "status": "OUT",
-    "updated": null
-   },
-   {
-    "injury": "concussion",
-    "name": "Justin Herbert",
-    "playChance": 1.0,
-    "practice": [
-     "Limited",
-     "Full",
-     "Full"
-    ],
-    "status": "Questionable",
-    "updated": "2026-12-05 18:31:02"
-   },
    {
     "injury": null,
     "name": "Trey Lance",
@@ -340,87 +138,35 @@
     "updated": null
    }
   ],
-  "MIA": [
-   {
-    "injury": null,
-    "name": "Malik Willis",
-    "playChance": null,
-    "practice": [
-     null,
-     null,
-     null
-    ],
-    "status": "OUT",
-    "updated": null
-   }
-  ],
-  "MIN": [
-   {
-    "injury": null,
-    "name": "Carson Wentz",
-    "playChance": null,
-    "practice": [
-     null,
-     null,
-     null
-    ],
-    "status": "OUT",
-    "updated": null
-   },
-   {
-    "injury": null,
-    "name": "Max Brosmer",
-    "playChance": null,
-    "practice": [
-     null,
-     null,
-     null
-    ],
-    "status": "OUT",
-    "updated": null
-   }
-  ],
   "NE": [
    {
     "injury": "other leg",
     "name": "Drake Maye",
-    "playChance": 0.0,
+    "playChance": 0.08,
     "practice": [
      "DNP",
-     "DNP",
-     "DNP"
+     null,
+     null
     ],
-    "status": "OUT",
-    "updated": "2026-12-04 20:23:58"
+    "status": "Questionable",
+    "updated": "2026-12-08 11:53:07"
    }
   ],
   "NO": [
    {
     "injury": "shoulder",
     "name": "Tyler Shough",
-    "playChance": 0.0,
+    "playChance": 0.22,
     "practice": [
-     "DNP",
-     "DNP",
-     "DNP"
+     null,
+     null,
+     null
     ],
-    "status": "OUT",
-    "updated": "2026-12-04 21:45:16"
+    "status": null,
+    "updated": "2026-12-07 00:07:11"
    }
   ],
   "NYG": [
-   {
-    "injury": "hamstring",
-    "name": "Jameis Winston",
-    "playChance": 1.0,
-    "practice": [
-     "Limited",
-     "Limited",
-     "Full"
-    ],
-    "status": null,
-    "updated": "2026-12-04 21:22:54"
-   },
    {
     "injury": null,
     "name": "Jaxson Dart",
@@ -437,18 +183,6 @@
   "PHI": [
    {
     "injury": null,
-    "name": "Cole Payton",
-    "playChance": null,
-    "practice": [
-     null,
-     null,
-     null
-    ],
-    "status": "OUT",
-    "updated": null
-   },
-   {
-    "injury": null,
     "name": "Jalen Hurts",
     "playChance": null,
     "practice": [
@@ -462,123 +196,59 @@
    {
     "injury": "rib",
     "name": "Tanner McKee",
-    "playChance": 1.0,
-    "practice": [
-     "Full",
-     "Full",
-     "Full"
-    ],
-    "status": null,
-    "updated": "2026-12-04 22:23:55"
-   }
-  ],
-  "PIT": [
-   {
-    "injury": null,
-    "name": "Drew Allar",
-    "playChance": null,
+    "playChance": 0.58,
     "practice": [
      null,
      null,
      null
     ],
-    "status": "OUT",
-    "updated": null
+    "status": null,
+    "updated": "2026-12-07 01:43:51"
    }
   ],
   "SEA": [
    {
     "injury": "elbow",
     "name": "Drew Lock",
-    "playChance": null,
+    "playChance": 0.27,
     "practice": [
      null,
      null,
      null
     ],
     "status": "IR",
-    "updated": "2026-12-05 22:32:44"
+    "updated": "2026-12-06 06:05:17"
    }
   ],
   "SF": [
    {
     "injury": "ankle",
-    "name": "Brock Purdy",
-    "playChance": 1.0,
-    "practice": [
-     "Limited",
-     "Limited",
-     "Full"
-    ],
-    "status": "Questionable",
-    "updated": "2026-12-04 23:03:09"
-   },
-   {
-    "injury": null,
-    "name": "Kurtis Rourke",
-    "playChance": null,
-    "practice": [
-     null,
-     null,
-     null
-    ],
-    "status": "OUT",
-    "updated": null
-   },
-   {
-    "injury": "ankle",
     "name": "Mac Jones",
-    "playChance": 0.66,
-    "practice": [
-     "Limited",
-     "Limited",
-     "Limited"
-    ],
-    "status": "Questionable",
-    "updated": "2026-12-04 23:03:09"
-   }
-  ],
-  "TB": [
-   {
-    "injury": null,
-    "name": "Easton Stick",
-    "playChance": null,
+    "playChance": 0.56,
     "practice": [
      null,
      null,
      null
     ],
-    "status": "OUT",
-    "updated": null
+    "status": null,
+    "updated": "2026-12-07 00:07:11"
    }
   ],
   "WAS": [
    {
-    "injury": null,
-    "name": "Athan Kaliakmanis",
-    "playChance": null,
+    "injury": "elbow",
+    "name": "Jayden Daniels",
+    "playChance": 0.59,
     "practice": [
      null,
      null,
      null
     ],
-    "status": "OUT",
-    "updated": null
-   },
-   {
-    "injury": "elbow",
-    "name": "Jayden Daniels",
-    "playChance": 1.0,
-    "practice": [
-     "Full",
-     "Full",
-     "Full"
-    ],
     "status": null,
-    "updated": "2026-12-06 12:53:21"
+    "updated": "2026-12-08 11:53:08"
    }
   ]
  },
  "unplaced": 3,
- "week": 13
+ "week": 14
 }
