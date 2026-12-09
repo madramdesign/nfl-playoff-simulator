@@ -2,6 +2,15 @@
   "_note": "League news that can change team strength. Maintained by the daily scheduled run; items older than 10 days are dropped. `headline` is a short ticker line and `summary` one or two sentences, both in our own words, with a link to the source. For kind qb_change, `to` becomes the team's current starter in the build. `lineBefore` is optional: the home team's win chance for a game as observed before the news, keyed by game id.",
   "items": [
     {
+      "date": "2026-12-08",
+      "team": "MIN",
+      "kind": "injury",
+      "headline": "Vikings LB Andrew Van Ginkel to have season-ending shoulder surgery",
+      "summary": "Coach Kevin O'Connell confirmed that linebacker Andrew Van Ginkel, hurt in Sunday's win over the Panthers, will have shoulder surgery and miss the rest of the season. He leads the Vikings with 10 sacks.",
+      "source": "NFL.com",
+      "url": "https://www.nfl.com/news/nfl-news-roundup-latest-league-updates-from-tuesday-dec-8"
+    },
+    {
       "date": "2026-12-07",
       "team": "ATL",
       "kind": "qb_change",
