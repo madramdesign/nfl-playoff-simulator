@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback status and chance of playing are based on data obtained from FantasyPros",
- "fetched": "2026-12-09T23:24:02+00:00",
+ "fetched": "2026-12-10T09:41:54+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -94,7 +94,7 @@
      null,
      null
     ],
-    "status": null,
+    "status": "Questionable",
     "updated": "2026-12-09 22:08:45"
    }
   ],
@@ -156,14 +156,14 @@
    {
     "injury": "elbow",
     "name": "Matthew Stafford",
-    "playChance": 0.87,
+    "playChance": 0.99,
     "practice": [
-     null,
+     "Full",
      null,
      null
     ],
     "status": null,
-    "updated": "2026-12-08 11:53:08"
+    "updated": "2026-12-10 01:34:50"
    }
   ],
   "LAC": [
@@ -178,6 +178,20 @@
     ],
     "status": "IR",
     "updated": null
+   }
+  ],
+  "MIA": [
+   {
+    "injury": "groin",
+    "name": "Malik Willis",
+    "playChance": 0.37,
+    "practice": [
+     "Limited",
+     null,
+     null
+    ],
+    "status": "Questionable",
+    "updated": "2026-12-10 00:04:29"
    }
   ],
   "NE": [
@@ -276,28 +290,28 @@
    {
     "injury": "elbow",
     "name": "Drew Lock",
-    "playChance": 0.27,
+    "playChance": null,
     "practice": [
      null,
      null,
      null
     ],
     "status": "IR",
-    "updated": "2026-12-06 06:05:17"
+    "updated": "2026-12-10 02:14:57"
    }
   ],
   "SF": [
    {
     "injury": "ankle",
     "name": "Mac Jones",
-    "playChance": 0.56,
+    "playChance": 0.43,
     "practice": [
-     null,
+     "Limited",
      null,
      null
     ],
     "status": "Questionable",
-    "updated": "2026-12-07 00:07:11"
+    "updated": "2026-12-10 00:46:38"
    }
   ],
   "WAS": [
