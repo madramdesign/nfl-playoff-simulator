@@ -16,6 +16,10 @@ const media = require(path.join(root, "lib/fabric/adapters/media.js"));
 const T = ent.ABBRS;
 // a key in the shell that runs the tests must never switch on The Odds API against the real service
 delete process.env.ODDS_API_KEY;
+// nor may a switch-off set for the shell (the GitHub workflows set FABRIC_OFF=rss-espn, DEC-024) change what these
+// tests expect: a source it names would report "disabled" where a test expects "down". The tests that check FABRIC_OFF
+// set it themselves.
+delete process.env.FABRIC_OFF;
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
 
