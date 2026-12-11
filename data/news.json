@@ -3,6 +3,15 @@
   "items": [
     {
       "date": "2026-12-09",
+      "team": "ATL",
+      "kind": "injury",
+      "headline": "Falcons put QB Michael Penix Jr. on IR; season all but over",
+      "summary": "The Falcons placed Michael Penix Jr. on injured reserve Wednesday with the left shoulder injury he suffered against Detroit. He is not expected to need surgery and could return for Week 18 at the earliest, but that is considered unlikely; Andy Dalton starts Sunday at Cleveland.",
+      "source": "NFL.com",
+      "url": "https://www.nfl.com/news/falcons-michael-penix-jr-shoulder-injured-reserve"
+    },
+    {
+      "date": "2026-12-09",
       "team": "SEA",
       "kind": "injury",
       "headline": "Seahawks rookie RB Jadarian Price tears ACL, out for the season",
@@ -100,26 +109,6 @@
       "summary": "ESPN's sources say Tyler Shough separated his throwing shoulder in Sunday's loss to the Bengals and is out indefinitely, with doctors viewing it as roughly a six-week injury. Spencer Rattler takes over as the Saints' starter while he is sidelined.",
       "source": "ESPN",
       "url": "https://www.espn.com/nfl/story/_/id/50656167/saints-shough-expected-miss-weeks-least"
-    },
-    {
-      "date": "2026-11-30",
-      "team": "MIA",
-      "kind": "injury",
-      "headline": "Dolphins WR Malik Washington tears ACL, out for the season",
-      "summary": "Malik Washington tore his ACL in the first quarter against the Jets and will miss the rest of the season. The Dolphins placed him on injured reserve on Tuesday.",
-      "source": "Sportswire Miami (via Yahoo Sports)",
-      "url": "https://sports.yahoo.com/nfl/articles/malik-washington-season-acl-tear-020000464.html"
-    },
-    {
-      "date": "2026-11-30",
-      "team": "CLE",
-      "kind": "qb_change",
-      "from": "Deshaun Watson",
-      "to": "Shedeur Sanders",
-      "headline": "Browns QB Deshaun Watson out for season; Shedeur Sanders to start",
-      "summary": "Deshaun Watson broke his left leg and damaged knee ligaments late in Sunday's loss to the Raiders and had surgery Monday; he will miss the rest of the season. Shedeur Sanders starts this weekend against the Bengals.",
-      "source": "Associated Press (via Yahoo Sports)",
-      "url": "https://sports.yahoo.com/nfl/articles/browns-quarterback-deshaun-watson-undergo-191347556.html"
     }
   ]
 }
