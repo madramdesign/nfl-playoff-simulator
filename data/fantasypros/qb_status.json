@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback status and chance of playing are based on data obtained from FantasyPros",
- "fetched": "2026-12-10T09:41:54+00:00",
+ "fetched": "2026-12-11T01:28:50+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -29,7 +29,7 @@
      null
     ],
     "status": "IR",
-    "updated": "2026-12-09 21:20:11"
+    "updated": "2026-12-10 20:46:10"
    }
   ],
   "BAL": [
@@ -77,25 +77,25 @@
     "playChance": 0.99,
     "practice": [
      "Full",
-     null,
+     "Full",
      null
     ],
     "status": null,
-    "updated": "2026-12-09 20:34:11"
+    "updated": "2026-12-10 21:24:11"
    }
   ],
   "CIN": [
    {
     "injury": "ankle",
     "name": "Joe Burrow",
-    "playChance": 0.87,
+    "playChance": 0.99,
     "practice": [
      "Limited",
-     null,
+     "Full",
      null
     ],
-    "status": "Questionable",
-    "updated": "2026-12-09 22:08:45"
+    "status": null,
+    "updated": "2026-12-10 22:05:03"
    }
   ],
   "CLE": [
@@ -133,11 +133,11 @@
     "playChance": 0.99,
     "practice": [
      "Full",
-     null,
+     "Full",
      null
     ],
     "status": null,
-    "updated": "2026-12-09 22:34:14"
+    "updated": "2026-12-10 21:54:30"
    }
   ],
   "LA": [
@@ -159,11 +159,11 @@
     "playChance": 0.99,
     "practice": [
      "Full",
-     null,
+     "Full",
      null
     ],
     "status": null,
-    "updated": "2026-12-10 01:34:50"
+    "updated": "2026-12-11 00:14:47"
    }
   ],
   "LAC": [
@@ -184,14 +184,40 @@
    {
     "injury": "groin",
     "name": "Malik Willis",
-    "playChance": 0.37,
+    "playChance": 0.34,
     "practice": [
      "Limited",
-     null,
+     "Limited",
      null
     ],
     "status": "Questionable",
-    "updated": "2026-12-10 00:04:29"
+    "updated": "2026-12-10 21:54:30"
+   }
+  ],
+  "MIN": [
+   {
+    "injury": null,
+    "name": "Carson Wentz",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   },
+   {
+    "injury": null,
+    "name": "Max Brosmer",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
    }
   ],
   "NE": [
@@ -224,14 +250,14 @@
    {
     "injury": "shoulder",
     "name": "Tyler Shough",
-    "playChance": 0.06,
+    "playChance": 0.02,
     "practice": [
      "DNP",
-     null,
+     "DNP",
      null
     ],
     "status": "Questionable",
-    "updated": "2026-12-09 23:15:49"
+    "updated": "2026-12-10 21:54:30"
    }
   ],
   "NYG": [
@@ -264,26 +290,26 @@
    {
     "injury": "quadricep",
     "name": "Joe Milton III",
-    "playChance": 0.96,
+    "playChance": 0.97,
     "practice": [
      "Full",
-     null,
+     "Full",
      null
     ],
     "status": null,
-    "updated": "2026-12-09 22:08:45"
+    "updated": "2026-12-10 22:45:11"
    },
    {
     "injury": "rib",
     "name": "Tanner McKee",
-    "playChance": 0.66,
+    "playChance": 0.73,
     "practice": [
      "Full",
-     null,
+     "Full",
      null
     ],
     "status": null,
-    "updated": "2026-12-09 21:55:16"
+    "updated": "2026-12-10 22:45:11"
    }
   ],
   "SEA": [
@@ -297,7 +323,7 @@
      null
     ],
     "status": "IR",
-    "updated": "2026-12-10 02:14:57"
+    "updated": "2026-12-11 00:32:09"
    }
   ],
   "SF": [
@@ -307,11 +333,11 @@
     "playChance": 0.43,
     "practice": [
      "Limited",
-     null,
+     "Limited",
      null
     ],
     "status": "Questionable",
-    "updated": "2026-12-10 00:46:38"
+    "updated": "2026-12-10 23:34:07"
    }
   ],
   "WAS": [
@@ -324,7 +350,7 @@
      null,
      null
     ],
-    "status": "Questionable",
+    "status": null,
     "updated": "2026-12-08 20:20:01"
    }
   ]

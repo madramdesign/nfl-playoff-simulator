@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback projections are based on data obtained from FantasyPros",
- "fetched": "2026-12-10T09:41:54+00:00",
+ "fetched": "2026-12-11T01:28:50+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -10,7 +10,7 @@
   },
   "ATL": {
    "name": "Andy Dalton",
-   "points": 10.9
+   "points": 11.0
   },
   "BAL": {
    "name": "Jacoby Brissett",
@@ -18,7 +18,7 @@
   },
   "BUF": {
    "name": "Josh Allen",
-   "points": 20.2
+   "points": 20.6
   },
   "CAR": {
    "name": "Bryce Young",
@@ -26,7 +26,7 @@
   },
   "CHI": {
    "name": "Caleb Williams",
-   "points": 19.9
+   "points": 19.8
   },
   "CIN": {
    "name": "Joe Burrow",
@@ -34,7 +34,7 @@
   },
   "CLE": {
    "name": "Shedeur Sanders",
-   "points": 15.1
+   "points": 15.2
   },
   "DAL": {
    "name": "Sam Howell",
@@ -42,7 +42,7 @@
   },
   "DEN": {
    "name": "Bo Nix",
-   "points": 15.6
+   "points": 15.7
   },
   "DET": {
    "name": "Jared Goff",
@@ -50,7 +50,7 @@
   },
   "GB": {
    "name": "Jordan Love",
-   "points": 17.3
+   "points": 17.4
   },
   "HOU": {
    "name": "C.J. Stroud",
@@ -58,7 +58,7 @@
   },
   "IND": {
    "name": "Anthony Richardson Sr.",
-   "points": 16.3
+   "points": 16.4
   },
   "JAX": {
    "name": "Trevor Lawrence",
@@ -66,11 +66,11 @@
   },
   "KC": {
    "name": "Patrick Mahomes II",
-   "points": 19.4
+   "points": 19.3
   },
   "LA": {
    "name": "Matthew Stafford",
-   "points": 14.5
+   "points": 14.3
   },
   "LAC": {
    "name": "Justin Herbert",
@@ -90,11 +90,11 @@
   },
   "NE": {
    "name": "Tommy DeVito",
-   "points": 13.5
+   "points": 13.3
   },
   "NO": {
    "name": "Spencer Rattler",
-   "points": 14.2
+   "points": 14.1
   },
   "NYG": {
    "name": "J.J. McCarthy",
@@ -102,7 +102,7 @@
   },
   "NYJ": {
    "name": "Geno Smith",
-   "points": 14.7
+   "points": 14.8
   },
   "PHI": {
    "name": "Joe Milton III",
@@ -126,7 +126,7 @@
   },
   "TEN": {
    "name": "Cam Ward",
-   "points": 16.7
+   "points": 16.8
   },
   "WAS": {
    "name": "Jayden Daniels",
