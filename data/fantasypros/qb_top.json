@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback projections are based on data obtained from FantasyPros",
- "fetched": "2026-12-12T09:38:20+00:00",
+ "fetched": "2026-12-12T23:59:10+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -26,7 +26,7 @@
   },
   "CHI": {
    "name": "Caleb Williams",
-   "points": 19.8
+   "points": 19.9
   },
   "CIN": {
    "name": "Joe Burrow",
@@ -54,7 +54,7 @@
   },
   "HOU": {
    "name": "C.J. Stroud",
-   "points": 19.0
+   "points": 19.1
   },
   "IND": {
    "name": "Anthony Richardson Sr.",
@@ -62,15 +62,15 @@
   },
   "JAX": {
    "name": "Trevor Lawrence",
-   "points": 16.5
+   "points": 16.3
   },
   "KC": {
    "name": "Patrick Mahomes II",
-   "points": 19.3
+   "points": 19.2
   },
   "LA": {
    "name": "Matthew Stafford",
-   "points": 14.4
+   "points": 14.5
   },
   "LAC": {
    "name": "Justin Herbert",
@@ -81,7 +81,7 @@
    "points": 17.8
   },
   "MIA": {
-   "name": "Malik Willis",
+   "name": "Kyle McCord",
    "points": 9.4
   },
   "MIN": {
@@ -98,11 +98,11 @@
   },
   "NYG": {
    "name": "J.J. McCarthy",
-   "points": 12.9
+   "points": 12.8
   },
   "NYJ": {
    "name": "Geno Smith",
-   "points": 14.9
+   "points": 15.1
   },
   "PHI": {
    "name": "Joe Milton III",
@@ -110,11 +110,11 @@
   },
   "PIT": {
    "name": "Mason Rudolph",
-   "points": 12.3
+   "points": 12.2
   },
   "SEA": {
    "name": "Sam Darnold",
-   "points": 14.9
+   "points": 14.8
   },
   "SF": {
    "name": "Brock Purdy",

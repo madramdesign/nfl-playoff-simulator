@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback status and chance of playing are based on data obtained from FantasyPros",
- "fetched": "2026-12-12T09:38:20+00:00",
+ "fetched": "2026-12-12T23:59:10+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -184,14 +184,14 @@
    {
     "injury": "groin",
     "name": "Malik Willis",
-    "playChance": 0.45,
+    "playChance": 0.0,
     "practice": [
      "Limited",
      "Limited",
      "Limited"
     ],
     "status": "Questionable",
-    "updated": "2026-12-11 20:47:31"
+    "updated": "2026-12-12 21:46:19"
    }
   ],
   "MIN": [
