@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback projections are based on data obtained from FantasyPros",
- "fetched": "2026-12-12T01:27:11+00:00",
+ "fetched": "2026-12-12T09:38:20+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -10,7 +10,7 @@
   },
   "ATL": {
    "name": "Andy Dalton",
-   "points": 10.8
+   "points": 10.9
   },
   "BAL": {
    "name": "Jacoby Brissett",
@@ -26,15 +26,15 @@
   },
   "CHI": {
    "name": "Caleb Williams",
-   "points": 19.5
+   "points": 19.8
   },
   "CIN": {
    "name": "Joe Burrow",
-   "points": 19.0
+   "points": 19.1
   },
   "CLE": {
    "name": "Shedeur Sanders",
-   "points": 15.1
+   "points": 15.2
   },
   "DAL": {
    "name": "Sam Howell",
@@ -62,11 +62,11 @@
   },
   "JAX": {
    "name": "Trevor Lawrence",
-   "points": 16.0
+   "points": 16.5
   },
   "KC": {
    "name": "Patrick Mahomes II",
-   "points": 19.1
+   "points": 19.3
   },
   "LA": {
    "name": "Matthew Stafford",
@@ -86,7 +86,7 @@
   },
   "MIN": {
    "name": "Kirk Cousins",
-   "points": 15.7
+   "points": 15.8
   },
   "NE": {
    "name": "Tommy DeVito",
@@ -110,7 +110,7 @@
   },
   "PIT": {
    "name": "Mason Rudolph",
-   "points": 11.9
+   "points": 12.3
   },
   "SEA": {
    "name": "Sam Darnold",
@@ -122,7 +122,7 @@
   },
   "TB": {
    "name": "Baker Mayfield",
-   "points": 15.7
+   "points": 15.8
   },
   "TEN": {
    "name": "Cam Ward",
