@@ -2,6 +2,15 @@
   "_note": "League news that can change team strength. Maintained by the daily scheduled run; items older than 10 days are dropped. `headline` is a short ticker line and `summary` one or two sentences, both in our own words, with a link to the source. For kind qb_change, `to` becomes the team's current starter in the build. `lineBefore` is optional: the home team's win chance for a game as observed before the news, keyed by game id.",
   "items": [
     {
+      "date": "2026-12-12",
+      "team": "DET",
+      "kind": "injury",
+      "headline": "Lions put All-Pro OT Penei Sewell on IR; regular season likely over",
+      "summary": "The Lions placed tackle Penei Sewell on injured reserve Saturday with the knee injury he suffered Dec. 6 at Atlanta. He must miss at least four games and the reported recovery time is about six weeks, so a return before the playoffs is unlikely.",
+      "source": "NBC Sports (ProFootballTalk)",
+      "url": "https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/lions-place-lt-penei-sewell-lb-joe-bachie-on-injured-reserve"
+    },
+    {
       "date": "2026-12-09",
       "team": "ATL",
       "kind": "injury",
@@ -87,17 +96,6 @@
       "summary": "Coach Robert Saleh said Friday that receiver and returner Chimere Dike will have shoulder surgery and miss the rest of the season.",
       "source": "NFL.com",
       "url": "https://www.nfl.com/news/nfl-news-roundup-latest-league-updates-from-friday-dec-4"
-    },
-    {
-      "date": "2026-12-02",
-      "team": "ARI",
-      "kind": "qb_change",
-      "from": "Josh Johnson",
-      "to": "Kedon Slovis",
-      "headline": "Cardinals set to start Kedon Slovis, their 5th QB in six games",
-      "summary": "Coach Mike LaFleur said Wednesday the Cardinals are preparing as if Kedon Slovis will start Sunday against the Eagles, with Carson Beck out with a back injury. Slovis relieved Josh Johnson late in the loss to Washington and would be making his first NFL start.",
-      "source": "Arizona Cardinals On SI (via Yahoo Sports)",
-      "url": "https://sports.yahoo.com/nfl/articles/cardinals-qb-chaos-only-gets-221926308.html"
     }
   ]
 }
