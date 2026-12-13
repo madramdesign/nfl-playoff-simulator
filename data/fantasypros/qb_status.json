@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback status and chance of playing are based on data obtained from FantasyPros",
- "fetched": "2026-12-12T23:59:10+00:00",
+ "fetched": "2026-12-13T23:43:33+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -20,6 +20,18 @@
   ],
   "ATL": [
    {
+    "injury": null,
+    "name": "Jack Strand",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   },
+   {
     "injury": "back",
     "name": "Michael Penix Jr.",
     "playChance": null,
@@ -29,7 +41,7 @@
      null
     ],
     "status": "IR",
-    "updated": "2026-12-10 20:46:10"
+    "updated": "2026-12-13 15:55:14"
    }
   ],
   "BAL": [
@@ -82,6 +94,32 @@
     ],
     "status": null,
     "updated": "2026-12-11 17:54:53"
+   },
+   {
+    "injury": null,
+    "name": "Haynes King",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   }
+  ],
+  "CHI": [
+   {
+    "injury": null,
+    "name": "Case Keenum",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
    }
   ],
   "CIN": [
@@ -110,6 +148,32 @@
     ],
     "status": "IR",
     "updated": null
+   },
+   {
+    "injury": null,
+    "name": "Taylen Green",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   }
+  ],
+  "DEN": [
+   {
+    "injury": null,
+    "name": "Sam Ehlinger",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
    }
   ],
   "HOU": [
@@ -126,7 +190,33 @@
     "updated": null
    }
   ],
+  "IND": [
+   {
+    "injury": null,
+    "name": "Shane Buechele",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   }
+  ],
   "KC": [
+   {
+    "injury": null,
+    "name": "Garrett Nussmeier",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   },
    {
     "injury": "knee",
     "name": "Patrick Mahomes II",
@@ -164,9 +254,33 @@
     ],
     "status": null,
     "updated": "2026-12-11 22:47:43"
+   },
+   {
+    "injury": null,
+    "name": "Ty Simpson",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
    }
   ],
   "LAC": [
+   {
+    "injury": null,
+    "name": "Jake Browning",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   },
    {
     "injury": null,
     "name": "Trey Lance",
@@ -190,7 +304,7 @@
      "Limited",
      "Limited"
     ],
-    "status": "Questionable",
+    "status": "OUT",
     "updated": "2026-12-12 21:46:19"
    }
   ],
@@ -324,9 +438,33 @@
     ],
     "status": "IR",
     "updated": "2026-12-11 22:08:47"
+   },
+   {
+    "injury": null,
+    "name": "Nick Mullens",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
    }
   ],
   "SF": [
+   {
+    "injury": null,
+    "name": "Kurtis Rourke",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   },
    {
     "injury": "ankle",
     "name": "Mac Jones",
@@ -340,7 +478,33 @@
     "updated": "2026-12-11 23:34:53"
    }
   ],
+  "TB": [
+   {
+    "injury": null,
+    "name": "Easton Stick",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   }
+  ],
   "WAS": [
+   {
+    "injury": null,
+    "name": "Athan Kaliakmanis",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   },
    {
     "injury": "ankle",
     "name": "Jayden Daniels",
