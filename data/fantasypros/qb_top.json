@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback projections are based on data obtained from FantasyPros",
- "fetched": "2026-12-13T23:43:33+00:00",
+ "fetched": "2026-12-15T04:58:58+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -18,7 +18,7 @@
   },
   "BUF": {
    "name": "Josh Allen",
-   "points": 20.5
+   "points": 20.6
   },
   "CAR": {
    "name": "Bryce Young",
@@ -42,7 +42,7 @@
   },
   "DEN": {
    "name": "Bo Nix",
-   "points": 15.8
+   "points": 15.9
   },
   "DET": {
    "name": "Jared Goff",
@@ -62,7 +62,7 @@
   },
   "JAX": {
    "name": "Trevor Lawrence",
-   "points": 16.2
+   "points": 17.3
   },
   "KC": {
    "name": "Patrick Mahomes II",
@@ -86,7 +86,7 @@
   },
   "MIN": {
    "name": "Kirk Cousins",
-   "points": 15.8
+   "points": 15.7
   },
   "NE": {
    "name": "Tommy DeVito",
@@ -110,7 +110,7 @@
   },
   "PIT": {
    "name": "Mason Rudolph",
-   "points": 12.0
+   "points": 12.2
   },
   "SEA": {
    "name": "Sam Darnold",
