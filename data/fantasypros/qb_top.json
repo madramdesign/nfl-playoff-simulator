@@ -1,12 +1,12 @@
 {
  "credit": "Quarterback projections are based on data obtained from FantasyPros",
- "fetched": "2026-12-16T03:41:00+00:00",
+ "fetched": "2026-12-16T18:53:27+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
   "ARI": {
    "name": "Carson Beck",
-   "points": 11.8
+   "points": 11.7
   },
   "ATL": {
    "name": "Andy Dalton",
@@ -14,7 +14,7 @@
   },
   "BAL": {
    "name": "Jacoby Brissett",
-   "points": 12.5
+   "points": 12.6
   },
   "BUF": {
    "name": "Josh Allen",
@@ -26,11 +26,11 @@
   },
   "CHI": {
    "name": "Caleb Williams",
-   "points": 18.7
+   "points": 18.6
   },
   "CIN": {
    "name": "Joe Burrow",
-   "points": 22.8
+   "points": 22.9
   },
   "CLE": {
    "name": "Shedeur Sanders",
@@ -42,7 +42,7 @@
   },
   "DEN": {
    "name": "Bo Nix",
-   "points": 18.3
+   "points": 18.2
   },
   "DET": {
    "name": "Jared Goff",
@@ -54,7 +54,7 @@
   },
   "HOU": {
    "name": "C.J. Stroud",
-   "points": 17.8
+   "points": 18.0
   },
   "IND": {
    "name": "Anthony Richardson Sr.",
@@ -62,15 +62,15 @@
   },
   "JAX": {
    "name": "Trevor Lawrence",
-   "points": 16.6
+   "points": 12.8
   },
   "KC": {
    "name": "Patrick Mahomes II",
-   "points": 18.6
+   "points": 18.0
   },
   "LA": {
    "name": "Matthew Stafford",
-   "points": 18.1
+   "points": 18.4
   },
   "LAC": {
    "name": "Justin Herbert",
@@ -90,7 +90,7 @@
   },
   "NE": {
    "name": "Tommy DeVito",
-   "points": 11.5
+   "points": 11.1
   },
   "NO": {
    "name": "Spencer Rattler",
@@ -106,11 +106,11 @@
   },
   "PHI": {
    "name": "Joe Milton III",
-   "points": 11.5
+   "points": 11.4
   },
   "PIT": {
    "name": "Mason Rudolph",
-   "points": 15.1
+   "points": 15.2
   },
   "SEA": {
    "name": "Sam Darnold",
@@ -118,7 +118,7 @@
   },
   "SF": {
    "name": "Brock Purdy",
-   "points": 22.4
+   "points": 22.3
   },
   "TB": {
    "name": "Baker Mayfield",
