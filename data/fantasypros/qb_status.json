@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback status and chance of playing are based on data obtained from FantasyPros",
- "fetched": "2026-12-15T09:37:03+00:00",
+ "fetched": "2026-12-16T03:41:00+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -102,28 +102,28 @@
    {
     "injury": "concussion",
     "name": "Trevor Lawrence",
-    "playChance": 0.53,
+    "playChance": 0.45,
     "practice": [
      null,
      null,
      null
     ],
     "status": null,
-    "updated": "2026-12-15 05:44:24"
+    "updated": "2026-12-15 13:09:37"
    }
   ],
   "KC": [
    {
     "injury": "knee",
     "name": "Patrick Mahomes II",
-    "playChance": 0.91,
+    "playChance": 0.96,
     "practice": [
      null,
      null,
      null
     ],
     "status": null,
-    "updated": "2026-12-14 17:45:41"
+    "updated": "2026-12-15 11:36:29"
    }
   ],
   "LA": [
@@ -158,14 +158,14 @@
    {
     "injury": "groin",
     "name": "Malik Willis",
-    "playChance": 0.31,
+    "playChance": 0.3,
     "practice": [
      null,
      null,
      null
     ],
     "status": null,
-    "updated": "2026-12-13 22:10:50"
+    "updated": "2026-12-15 11:36:29"
    }
   ],
   "NE": [
@@ -184,14 +184,14 @@
    {
     "injury": "chest",
     "name": "Tommy DeVito",
-    "playChance": 0.65,
+    "playChance": 0.61,
     "practice": [
      null,
      null,
      null
     ],
     "status": null,
-    "updated": "2026-12-13 20:10:00"
+    "updated": "2026-12-15 17:45:26"
    }
   ],
   "NO": [
@@ -205,7 +205,7 @@
      null
     ],
     "status": null,
-    "updated": "2026-12-15 00:09:54"
+    "updated": "2026-12-15 19:45:13"
    }
   ],
   "NYG": [
@@ -254,14 +254,14 @@
    {
     "injury": "ankle",
     "name": "Mac Jones",
-    "playChance": 0.54,
+    "playChance": 0.41,
     "practice": [
      "Limited",
-     null,
+     "Limited",
      null
     ],
     "status": "Questionable",
-    "updated": "2026-12-15 05:35:45"
+    "updated": "2026-12-16 03:25:40"
    }
   ]
  },
