@@ -140,7 +140,11 @@ assert.strictEqual(Math.round(Array.from(s2.po).reduce((x, y) => x + y, 0) / s2.
   // one line moved by 10 points of win chance in a game still to play
   // in a game whose home team's playoff chance is still open: a team already in or out cannot rise, whatever its line does
   const open = (t) => P.playoffs[t] > 0.1 && P.playoffs[t] < 0.9;
-  const kl = D0.games.findIndex((x, j) => j !== k && x[6] != null && x[6] > 0.2 && x[6] < 0.7 && open(x[3]) && x[1] <= Math.min(...D0.games.map((y) => y[1])) + 1);
+  // of those, the game that matters most to its home team (largest playoff gap), so a 10-point move lifts it by more than
+  // a point: the first such game can be one its home team barely needs (Dec. 16: Carolina at 89%, a 0.9-point rise)
+  const homeStake = (x) => Math.abs(((P.gaps[x[0]] || [])[x[3]]) || 0), wk0 = Math.min(...D0.games.map((y) => y[1]));
+  const kl = D0.games.reduce((best, x, j) => (j !== k && x[6] != null && x[6] > 0.2 && x[6] < 0.7 && open(x[3]) && x[1] <= wk0 + 1
+    && (best < 0 || homeStake(x) > homeStake(D0.games[best]))) ? j : best, -1);
   assert.ok(kl >= 0, "the data has a game with a line whose home team's playoff chance is open");
   const D2 = JSON.parse(JSON.stringify(D0)); D2.games[kl][6] = Math.round((D0.games[kl][6] + 0.1) * 1e4) / 1e4;
   const E2 = engineOf(D2), cw = E2.changeWatch(P), w2 = E2.explainChange(P, E2.simulate(E2.GAMES.map(() => 0), 0, 20000, null, false, cw));
