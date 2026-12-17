@@ -1,10 +1,22 @@
 {
  "credit": "Quarterback status and chance of playing are based on data obtained from FantasyPros",
- "fetched": "2026-12-16T18:53:27+00:00",
+ "fetched": "2026-12-17T15:01:34+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
   "ARI": [
+   {
+    "injury": "back",
+    "name": "Carson Beck",
+    "playChance": 0.5,
+    "practice": [
+     "Limited",
+     null,
+     null
+    ],
+    "status": "Questionable",
+    "updated": "2026-12-17 00:36:29"
+   },
    {
     "injury": null,
     "name": "Gardner Minshew II",
@@ -70,6 +82,20 @@
     "updated": null
    }
   ],
+  "CAR": [
+   {
+    "injury": "foot",
+    "name": "Bryce Young",
+    "playChance": 0.99,
+    "practice": [
+     "Full",
+     null,
+     null
+    ],
+    "status": null,
+    "updated": "2026-12-16 20:17:37"
+   }
+  ],
   "CLE": [
    {
     "injury": null,
@@ -102,14 +128,14 @@
    {
     "injury": "concussion",
     "name": "Trevor Lawrence",
-    "playChance": 0.45,
+    "playChance": 0.72,
     "practice": [
-     null,
+     "DNP",
      null,
      null
     ],
-    "status": null,
-    "updated": "2026-12-15 13:09:37"
+    "status": "Questionable",
+    "updated": "2026-12-16 23:36:31"
    }
   ],
   "KC": [
@@ -138,6 +164,18 @@
     ],
     "status": "IR",
     "updated": null
+   },
+   {
+    "injury": "elbow",
+    "name": "Matthew Stafford",
+    "playChance": 0.99,
+    "practice": [
+     "Full",
+     null,
+     null
+    ],
+    "status": null,
+    "updated": "2026-12-16 23:36:32"
    }
   ],
   "LAC": [
@@ -158,14 +196,14 @@
    {
     "injury": "groin",
     "name": "Malik Willis",
-    "playChance": 0.3,
+    "playChance": 0.37,
     "practice": [
-     null,
+     "Limited",
      null,
      null
     ],
-    "status": null,
-    "updated": "2026-12-15 11:36:29"
+    "status": "Questionable",
+    "updated": "2026-12-16 22:46:26"
    }
   ],
   "NE": [
@@ -184,28 +222,28 @@
    {
     "injury": "chest",
     "name": "Tommy DeVito",
-    "playChance": 0.61,
+    "playChance": 0.58,
     "practice": [
      null,
      null,
      null
     ],
     "status": null,
-    "updated": "2026-12-15 17:45:26"
+    "updated": "2026-12-16 21:46:09"
    }
   ],
   "NO": [
    {
     "injury": "shoulder",
     "name": "Tyler Shough",
-    "playChance": 0.18,
+    "playChance": 0.06,
     "practice": [
-     null,
+     "DNP",
      null,
      null
     ],
-    "status": null,
-    "updated": "2026-12-15 19:45:13"
+    "status": "Questionable",
+    "updated": "2026-12-16 22:21:10"
    }
   ],
   "NYG": [
@@ -254,14 +292,28 @@
    {
     "injury": "ankle",
     "name": "Mac Jones",
-    "playChance": 0.41,
+    "playChance": 1.0,
     "practice": [
      "Limited",
      "Limited",
+     "Full"
+    ],
+    "status": null,
+    "updated": "2026-12-16 22:10:45"
+   }
+  ],
+  "WAS": [
+   {
+    "injury": "elbow",
+    "name": "Jayden Daniels",
+    "playChance": 0.99,
+    "practice": [
+     "Full",
+     null,
      null
     ],
-    "status": "Questionable",
-    "updated": "2026-12-16 04:35:00"
+    "status": null,
+    "updated": "2026-12-16 21:39:58"
    }
   ]
  },
