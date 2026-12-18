@@ -1505,5 +1505,32 @@
   "down": [],
   "carried": [],
   "tooOld": []
+ },
+ {
+  "at": "2026-12-18T09:44:00.768Z",
+  "week": 15,
+  "games": 16,
+  "events": 67,
+  "newEvents": 44,
+  "ok": [
+   "nflverse-games",
+   "nflverse-injuries",
+   "nflverse-depth",
+   "nflverse-rosters",
+   "sleeper-trending",
+   "open-meteo",
+   "nws",
+   "nws-alerts",
+   "rss-yahoo",
+   "curated-news",
+   "youtube-official",
+   "youtube-reel",
+   "podcasts-nfl",
+   "odds-api"
+  ],
+  "stale": [],
+  "down": [],
+  "carried": [],
+  "tooOld": []
  }
 ]
