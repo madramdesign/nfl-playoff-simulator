@@ -1,12 +1,12 @@
 {
  "credit": "Quarterback projections are based on data obtained from FantasyPros",
- "fetched": "2026-12-18T09:43:34+00:00",
+ "fetched": "2026-12-18T14:57:19+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
   "ARI": {
    "name": "Kedon Slovis",
-   "points": 15.1
+   "points": 15.2
   },
   "ATL": {
    "name": "Andy Dalton",
@@ -18,7 +18,7 @@
   },
   "BUF": {
    "name": "Josh Allen",
-   "points": 23.3
+   "points": 23.2
   },
   "CAR": {
    "name": "Bryce Young",
@@ -30,7 +30,7 @@
   },
   "CIN": {
    "name": "Joe Burrow",
-   "points": 22.7
+   "points": 22.8
   },
   "CLE": {
    "name": "Shedeur Sanders",
@@ -42,7 +42,7 @@
   },
   "DEN": {
    "name": "Bo Nix",
-   "points": 17.9
+   "points": 17.8
   },
   "DET": {
    "name": "Jared Goff",
@@ -62,7 +62,7 @@
   },
   "JAX": {
    "name": "Trevor Lawrence",
-   "points": 11.8
+   "points": 14.5
   },
   "KC": {
    "name": "Patrick Mahomes II",
@@ -94,11 +94,11 @@
   },
   "NO": {
    "name": "Spencer Rattler",
-   "points": 14.9
+   "points": 14.8
   },
   "NYG": {
    "name": "J.J. McCarthy",
-   "points": 14.9
+   "points": 15.0
   },
   "NYJ": {
    "name": "Geno Smith",
@@ -106,7 +106,7 @@
   },
   "PHI": {
    "name": "Joe Milton III",
-   "points": 11.3
+   "points": 11.2
   },
   "PIT": {
    "name": "Mason Rudolph",
@@ -122,7 +122,7 @@
   },
   "TB": {
    "name": "Baker Mayfield",
-   "points": 17.6
+   "points": 17.7
   },
   "TEN": {
    "name": "Cam Ward",
