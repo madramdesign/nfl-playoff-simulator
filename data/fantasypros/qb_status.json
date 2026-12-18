@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback status and chance of playing are based on data obtained from FantasyPros",
- "fetched": "2026-12-17T15:01:34+00:00",
+ "fetched": "2026-12-18T09:43:34+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -8,14 +8,14 @@
    {
     "injury": "back",
     "name": "Carson Beck",
-    "playChance": 0.5,
+    "playChance": 0.47,
     "practice": [
      "Limited",
-     null,
+     "Limited",
      null
     ],
     "status": "Questionable",
-    "updated": "2026-12-17 00:36:29"
+    "updated": "2026-12-17 23:12:09"
    },
    {
     "injury": null,
@@ -89,11 +89,25 @@
     "playChance": 0.99,
     "practice": [
      "Full",
-     null,
+     "Full",
      null
     ],
     "status": null,
-    "updated": "2026-12-16 20:17:37"
+    "updated": "2026-12-17 20:18:15"
+   }
+  ],
+  "CIN": [
+   {
+    "injury": "rib",
+    "name": "Joe Burrow",
+    "playChance": 0.74,
+    "practice": [
+     null,
+     "Limited",
+     null
+    ],
+    "status": "Questionable",
+    "updated": "2026-12-17 22:36:32"
    }
   ],
   "CLE": [
@@ -128,28 +142,28 @@
    {
     "injury": "concussion",
     "name": "Trevor Lawrence",
-    "playChance": 0.72,
+    "playChance": 0.23,
     "practice": [
      "DNP",
-     null,
+     "DNP",
      null
     ],
     "status": "Questionable",
-    "updated": "2026-12-16 23:36:31"
+    "updated": "2026-12-17 21:54:36"
    }
   ],
   "KC": [
    {
     "injury": "knee",
     "name": "Patrick Mahomes II",
-    "playChance": 0.96,
+    "playChance": 0.99,
     "practice": [
-     null,
+     "Full",
      null,
      null
     ],
     "status": null,
-    "updated": "2026-12-15 11:36:29"
+    "updated": "2026-12-17 21:54:36"
    }
   ],
   "LA": [
@@ -171,14 +185,26 @@
     "playChance": 0.99,
     "practice": [
      "Full",
-     null,
+     "Full",
      null
     ],
     "status": null,
-    "updated": "2026-12-16 23:36:32"
+    "updated": "2026-12-18 00:46:33"
    }
   ],
   "LAC": [
+   {
+    "injury": null,
+    "name": "Jake Browning",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   },
    {
     "injury": null,
     "name": "Trey Lance",
@@ -196,46 +222,20 @@
    {
     "injury": "groin",
     "name": "Malik Willis",
-    "playChance": 0.37,
+    "playChance": 0.35,
     "practice": [
      "Limited",
-     null,
+     "Limited",
      null
     ],
     "status": "Questionable",
-    "updated": "2026-12-16 22:46:26"
+    "updated": "2026-12-17 21:45:51"
    }
   ],
   "NE": [
    {
     "injury": "other leg",
     "name": "Drake Maye",
-    "playChance": 0.31,
-    "practice": [
-     null,
-     null,
-     null
-    ],
-    "status": null,
-    "updated": "2026-12-13 05:45:53"
-   },
-   {
-    "injury": "chest",
-    "name": "Tommy DeVito",
-    "playChance": 0.58,
-    "practice": [
-     null,
-     null,
-     null
-    ],
-    "status": null,
-    "updated": "2026-12-16 21:46:09"
-   }
-  ],
-  "NO": [
-   {
-    "injury": "shoulder",
-    "name": "Tyler Shough",
     "playChance": 0.06,
     "practice": [
      "DNP",
@@ -243,7 +243,33 @@
      null
     ],
     "status": "Questionable",
-    "updated": "2026-12-16 22:21:10"
+    "updated": "2026-12-17 22:16:53"
+   },
+   {
+    "injury": "chest",
+    "name": "Tommy DeVito",
+    "playChance": 0.81,
+    "practice": [
+     "Limited",
+     null,
+     null
+    ],
+    "status": "Questionable",
+    "updated": "2026-12-18 00:11:22"
+   }
+  ],
+  "NO": [
+   {
+    "injury": "shoulder",
+    "name": "Tyler Shough",
+    "playChance": 0.01,
+    "practice": [
+     "DNP",
+     "DNP",
+     null
+    ],
+    "status": "Questionable",
+    "updated": "2026-12-17 21:45:51"
    }
   ],
   "NYG": [
@@ -290,6 +316,18 @@
   ],
   "SF": [
    {
+    "injury": null,
+    "name": "Kurtis Rourke",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   },
+   {
     "injury": "ankle",
     "name": "Mac Jones",
     "playChance": 1.0,
@@ -309,11 +347,11 @@
     "playChance": 0.99,
     "practice": [
      "Full",
-     null,
+     "Full",
      null
     ],
     "status": null,
-    "updated": "2026-12-16 21:39:58"
+    "updated": "2026-12-17 21:35:37"
    }
   ]
  },
