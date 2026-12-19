@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback status and chance of playing are based on data obtained from FantasyPros",
- "fetched": "2026-12-18T14:57:19+00:00",
+ "fetched": "2026-12-19T14:03:40+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -8,14 +8,14 @@
    {
     "injury": "back",
     "name": "Carson Beck",
-    "playChance": 0.47,
+    "playChance": 0.35,
     "practice": [
      "Limited",
      "Limited",
-     null
+     "Limited"
     ],
     "status": "Questionable",
-    "updated": "2026-12-17 23:12:09"
+    "updated": "2026-12-18 22:12:00"
    },
    {
     "injury": null,
@@ -86,28 +86,28 @@
    {
     "injury": "foot",
     "name": "Bryce Young",
-    "playChance": 0.99,
+    "playChance": 1.0,
     "practice": [
      "Full",
      "Full",
-     null
+     "Full"
     ],
     "status": null,
-    "updated": "2026-12-17 20:18:15"
+    "updated": "2026-12-18 17:46:28"
    }
   ],
   "CIN": [
    {
     "injury": "rib",
     "name": "Joe Burrow",
-    "playChance": 0.74,
+    "playChance": 1.0,
     "practice": [
      null,
      "Limited",
-     null
+     "Limited"
     ],
-    "status": "Questionable",
-    "updated": "2026-12-17 22:36:32"
+    "status": null,
+    "updated": "2026-12-18 19:46:52"
    }
   ],
   "CLE": [
@@ -142,14 +142,14 @@
    {
     "injury": "concussion",
     "name": "Trevor Lawrence",
-    "playChance": 0.23,
+    "playChance": 0.0,
     "practice": [
      "DNP",
      "DNP",
-     null
+     "DNP"
     ],
-    "status": "Questionable",
-    "updated": "2026-12-17 21:54:36"
+    "status": "OUT",
+    "updated": "2026-12-18 20:58:25"
    }
   ],
   "KC": [
@@ -159,11 +159,11 @@
     "playChance": 0.99,
     "practice": [
      "Full",
-     null,
+     "Full",
      null
     ],
     "status": null,
-    "updated": "2026-12-17 21:54:36"
+    "updated": "2026-12-18 21:52:31"
    }
   ],
   "LA": [
@@ -182,14 +182,14 @@
    {
     "injury": "elbow",
     "name": "Matthew Stafford",
-    "playChance": 0.99,
+    "playChance": 1.0,
     "practice": [
      "Full",
      "Full",
-     null
+     "Full"
     ],
     "status": null,
-    "updated": "2026-12-18 00:46:33"
+    "updated": "2026-12-18 21:30:53"
    }
   ],
   "LAC": [
@@ -222,54 +222,54 @@
    {
     "injury": "groin",
     "name": "Malik Willis",
-    "playChance": 0.35,
+    "playChance": 0.25,
     "practice": [
      "Limited",
      "Limited",
-     null
+     "Limited"
     ],
     "status": "Questionable",
-    "updated": "2026-12-17 21:45:51"
+    "updated": "2026-12-18 21:30:53"
    }
   ],
   "NE": [
    {
     "injury": "other leg",
     "name": "Drake Maye",
-    "playChance": 0.06,
+    "playChance": 0.03,
     "practice": [
      "DNP",
-     null,
+     "DNP",
      null
     ],
     "status": "Questionable",
-    "updated": "2026-12-17 22:16:53"
+    "updated": "2026-12-18 21:52:31"
    },
    {
     "injury": "chest",
     "name": "Tommy DeVito",
-    "playChance": 0.81,
+    "playChance": 0.65,
     "practice": [
      "Limited",
-     null,
+     "Limited",
      null
     ],
     "status": "Questionable",
-    "updated": "2026-12-18 00:11:22"
+    "updated": "2026-12-18 22:47:08"
    }
   ],
   "NO": [
    {
     "injury": "shoulder",
     "name": "Tyler Shough",
-    "playChance": 0.01,
+    "playChance": 0.0,
     "practice": [
      "DNP",
      "DNP",
-     null
+     "DNP"
     ],
-    "status": "Questionable",
-    "updated": "2026-12-17 21:45:51"
+    "status": "OUT",
+    "updated": "2026-12-19 01:17:08"
    }
   ],
   "NYG": [
@@ -348,10 +348,10 @@
     "practice": [
      "Full",
      "Full",
-     null
+     "Full"
     ],
     "status": null,
-    "updated": "2026-12-17 21:35:37"
+    "updated": "2026-12-18 22:00:11"
    }
   ]
  },
