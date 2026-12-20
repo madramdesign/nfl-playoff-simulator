@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback status and chance of playing are based on data obtained from FantasyPros",
- "fetched": "2026-12-19T14:03:40+00:00",
+ "fetched": "2026-12-20T14:25:29+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -14,7 +14,7 @@
      "Limited",
      "Limited"
     ],
-    "status": "Questionable",
+    "status": null,
     "updated": "2026-12-18 22:12:00"
    },
    {
@@ -96,6 +96,20 @@
     "updated": "2026-12-18 17:46:28"
    }
   ],
+  "CHI": [
+   {
+    "injury": null,
+    "name": "Case Keenum",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   }
+  ],
   "CIN": [
    {
     "injury": "rib",
@@ -156,14 +170,14 @@
    {
     "injury": "knee",
     "name": "Patrick Mahomes II",
-    "playChance": 0.99,
+    "playChance": 1.0,
     "practice": [
      "Full",
      "Full",
-     null
+     "Full"
     ],
     "status": null,
-    "updated": "2026-12-18 21:52:31"
+    "updated": "2026-12-19 20:06:51"
    }
   ],
   "LA": [
@@ -222,40 +236,40 @@
    {
     "injury": "groin",
     "name": "Malik Willis",
-    "playChance": 0.25,
+    "playChance": 1.0,
     "practice": [
      "Limited",
      "Limited",
      "Limited"
     ],
     "status": "Questionable",
-    "updated": "2026-12-18 21:30:53"
+    "updated": "2026-12-19 18:36:43"
    }
   ],
   "NE": [
    {
     "injury": "other leg",
     "name": "Drake Maye",
-    "playChance": 0.03,
+    "playChance": 0.0,
     "practice": [
      "DNP",
      "DNP",
-     null
+     "DNP"
     ],
-    "status": "Questionable",
-    "updated": "2026-12-18 21:52:31"
+    "status": "OUT",
+    "updated": "2026-12-19 20:36:09"
    },
    {
     "injury": "chest",
     "name": "Tommy DeVito",
-    "playChance": 0.65,
+    "playChance": 0.71,
     "practice": [
      "Limited",
      "Limited",
-     null
+     "Limited"
     ],
     "status": "Questionable",
-    "updated": "2026-12-18 22:47:08"
+    "updated": "2026-12-19 20:36:09"
    }
   ],
   "NO": [
@@ -289,6 +303,18 @@
   "PHI": [
    {
     "injury": null,
+    "name": "Cole Payton",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   },
+   {
+    "injury": null,
     "name": "Jalen Hurts",
     "playChance": null,
     "practice": [
@@ -311,6 +337,18 @@
      null
     ],
     "status": "IR",
+    "updated": null
+   },
+   {
+    "injury": null,
+    "name": "Nick Mullens",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
     "updated": null
    }
   ],
