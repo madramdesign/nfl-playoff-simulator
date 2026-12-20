@@ -1,31 +1,5 @@
 [
  {
-  "at": "2026-11-26T01:48:48.395Z",
-  "week": 12,
-  "games": 16,
-  "events": 56,
-  "newEvents": 44,
-  "ok": [
-   "nflverse-games",
-   "nflverse-injuries",
-   "nflverse-depth",
-   "nflverse-rosters",
-   "sleeper-trending",
-   "open-meteo",
-   "nws-alerts",
-   "rss-yahoo",
-   "curated-news",
-   "youtube-official",
-   "youtube-reel",
-   "podcasts-nfl",
-   "odds-api"
-  ],
-  "stale": [],
-  "down": [],
-  "carried": [],
-  "tooOld": []
- },
- {
   "at": "2026-11-26T12:45:00.392Z",
   "week": 12,
   "games": 16,
@@ -1582,6 +1556,33 @@
   "games": 16,
   "events": 86,
   "newEvents": 51,
+  "ok": [
+   "nflverse-games",
+   "nflverse-injuries",
+   "nflverse-depth",
+   "nflverse-rosters",
+   "sleeper-trending",
+   "open-meteo",
+   "nws",
+   "nws-alerts",
+   "rss-yahoo",
+   "curated-news",
+   "youtube-official",
+   "youtube-reel",
+   "podcasts-nfl",
+   "odds-api"
+  ],
+  "stale": [],
+  "down": [],
+  "carried": [],
+  "tooOld": []
+ },
+ {
+  "at": "2026-12-20T19:22:27.490Z",
+  "week": 15,
+  "games": 16,
+  "events": 86,
+  "newEvents": 49,
   "ok": [
    "nflverse-games",
    "nflverse-injuries",
