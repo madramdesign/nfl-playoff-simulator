@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback status and chance of playing are based on data obtained from FantasyPros",
- "fetched": "2026-12-20T14:25:29+00:00",
+ "fetched": "2026-12-21T09:43:28+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -28,9 +28,45 @@
     ],
     "status": "IR",
     "updated": null
+   },
+   {
+    "injury": null,
+    "name": "Joey Aguilar",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   },
+   {
+    "injury": null,
+    "name": "Josh Johnson",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
    }
   ],
   "ATL": [
+   {
+    "injury": null,
+    "name": "Jack Strand",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   },
    {
     "injury": null,
     "name": "Michael Penix Jr.",
@@ -94,6 +130,18 @@
     ],
     "status": null,
     "updated": "2026-12-18 17:46:28"
+   },
+   {
+    "injury": null,
+    "name": "Haynes King",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
    }
   ],
   "CHI": [
@@ -136,6 +184,32 @@
     ],
     "status": "IR",
     "updated": null
+   },
+   {
+    "injury": null,
+    "name": "Taylen Green",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   }
+  ],
+  "DEN": [
+   {
+    "injury": null,
+    "name": "Sam Ehlinger",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
    }
   ],
   "HOU": [
@@ -149,6 +223,20 @@
      null
     ],
     "status": "IR",
+    "updated": null
+   }
+  ],
+  "IND": [
+   {
+    "injury": null,
+    "name": "Shane Buechele",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
     "updated": null
    }
   ],
@@ -204,6 +292,18 @@
     ],
     "status": null,
     "updated": "2026-12-18 21:30:53"
+   },
+   {
+    "injury": null,
+    "name": "Ty Simpson",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
    }
   ],
   "LAC": [
@@ -234,6 +334,18 @@
   ],
   "MIA": [
    {
+    "injury": null,
+    "name": "Brady Cook",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   },
+   {
     "injury": "groin",
     "name": "Malik Willis",
     "playChance": 1.0,
@@ -244,6 +356,32 @@
     ],
     "status": "Questionable",
     "updated": "2026-12-19 18:36:43"
+   }
+  ],
+  "MIN": [
+   {
+    "injury": null,
+    "name": "Carson Wentz",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   },
+   {
+    "injury": null,
+    "name": "Max Brosmer",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
    }
   ],
   "NE": [
@@ -326,6 +464,20 @@
     "updated": null
    }
   ],
+  "PIT": [
+   {
+    "injury": null,
+    "name": "Drew Allar",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   }
+  ],
   "SEA": [
    {
     "injury": null,
@@ -378,18 +530,44 @@
     "updated": "2026-12-16 22:10:45"
    }
   ],
+  "TB": [
+   {
+    "injury": null,
+    "name": "Easton Stick",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   }
+  ],
   "WAS": [
+   {
+    "injury": null,
+    "name": "Athan Kaliakmanis",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   },
    {
     "injury": "elbow",
     "name": "Jayden Daniels",
-    "playChance": 0.99,
+    "playChance": 1.0,
     "practice": [
      "Full",
      "Full",
      "Full"
     ],
     "status": null,
-    "updated": "2026-12-18 22:00:11"
+    "updated": "2026-12-20 17:50:53"
    }
   ]
  },
