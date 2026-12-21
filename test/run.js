@@ -140,13 +140,22 @@ assert.strictEqual(Math.round(Array.from(s2.po).reduce((x, y) => x + y, 0) / s2.
   // one line moved by 10 points of win chance in a game still to play
   // in a game whose home team's playoff chance is still open: a team already in or out cannot rise, whatever its line does
   const open = (t) => P.playoffs[t] > 0.1 && P.playoffs[t] < 0.9;
-  const kl = D0.games.findIndex((x, j) => j !== k && x[6] != null && x[6] > 0.2 && x[6] < 0.7 && open(x[3]) && x[1] <= Math.min(...D0.games.map((y) => y[1])) + 1);
-  assert.ok(kl >= 0, "the data has a game with a line whose home team's playoff chance is open");
-  const D2 = JSON.parse(JSON.stringify(D0)); D2.games[kl][6] = Math.round((D0.games[kl][6] + 0.1) * 1e4) / 1e4;
-  const E2 = engineOf(D2), cw = E2.changeWatch(P), w2 = E2.explainChange(P, E2.simulate(E2.GAMES.map(() => 0), 0, 20000, null, false, cw));
-  assert.deepStrictEqual(cw, [kl], "only the moved game is watched");
-  const hm = w2.teams[D0.games[kl][3]];
-  assert.ok(hm.lines > 0.01 && Math.abs(hm.lines - hm.total) < 0.02 && hm.ratings === 0 && hm.moves[0].gi === kl, "a line move explains the home team's rise");
+  // of those, the game that matters most to its home team (largest playoff gap), so a 10-point move lifts it by more than
+  // a point: the first such game can be one its home team barely needs (Dec. 16: Carolina at 89%, a 0.9-point rise).
+  // The game used for the added result above may be chosen too: this check starts again from the saved data (D0).
+  const homeStake = (x) => Math.abs(((P.gaps[x[0]] || [])[x[3]]) || 0), wk0 = Math.min(...D0.games.map((y) => y[1]));
+  const kl = D0.games.reduce((best, x, j) => (x[6] != null && x[6] > 0.2 && x[6] < 0.7 && open(x[3]) && x[1] <= wk0 + 1
+    && (best < 0 || homeStake(x) > homeStake(D0.games[best]))) ? j : best, -1);
+  // Late in the season there may be no such game at all (every home team already in or out, or no line yet): then this
+  // check cannot be made on the real data and is skipped with a note, so a correct build can still be published.
+  if (kl < 0) console.log("note: line-move check skipped: no game in the next two weeks has a line and a home team whose playoff chance is open");
+  else {
+    const D2 = JSON.parse(JSON.stringify(D0)); D2.games[kl][6] = Math.round((D0.games[kl][6] + 0.1) * 1e4) / 1e4;
+    const E2 = engineOf(D2), cw = E2.changeWatch(P), w2 = E2.explainChange(P, E2.simulate(E2.GAMES.map(() => 0), 0, 20000, null, false, cw));
+    assert.deepStrictEqual(cw, [kl], "only the moved game is watched");
+    const hm = w2.teams[D0.games[kl][3]];
+    assert.ok(hm.lines > 0.01 && Math.abs(hm.lines - hm.total) < 0.02 && hm.ratings === 0 && hm.moves[0].gi === kl, "a line move explains the home team's rise");
+  }
 }
 const { normalize } = require("../server.js");
 const feed = normalize(JSON.parse(fs.readFileSync(path.join(__dirname, "sample-scoreboard.json"), "utf8")));
