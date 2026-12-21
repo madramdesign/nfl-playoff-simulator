@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback projections are based on data obtained from FantasyPros",
- "fetched": "2026-12-21T09:43:28+00:00",
+ "fetched": "2026-12-21T17:51:30+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -66,7 +66,7 @@
   },
   "KC": {
    "name": "Patrick Mahomes II",
-   "points": 18.0
+   "points": 17.9
   },
   "LA": {
    "name": "Matthew Stafford",
@@ -90,7 +90,7 @@
   },
   "NE": {
    "name": "Tommy DeVito",
-   "points": 11.2
+   "points": 11.1
   },
   "NO": {
    "name": "Spencer Rattler",
