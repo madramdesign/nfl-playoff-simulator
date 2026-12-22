@@ -2,6 +2,39 @@
   "_note": "League news that can change team strength. Maintained by the daily scheduled run; items older than 10 days are dropped. `headline` is a short ticker line and `summary` one or two sentences, both in our own words, with a link to the source. For kind qb_change, `to` becomes the team's current starter in the build. `lineBefore` is optional: the home team's win chance for a game as observed before the news, keyed by game id.",
   "items": [
     {
+      "date": "2026-12-21",
+      "team": "PIT",
+      "kind": "qb_change",
+      "from": "Mason Rudolph",
+      "to": "Will Howard",
+      "headline": "Steelers turn to QB Will Howard; Mason Rudolph out with hamstring strain",
+      "summary": "Mason Rudolph suffered a severe hamstring strain in Sunday's tie with Baltimore and is reported likely to miss at least the rest of the regular season. Coach Mike McCarthy is going with second-year quarterback Will Howard, who makes his first NFL start in Week 16 against Carolina.",
+      "source": "Pro Football Rumors",
+      "url": "https://www.profootballrumors.com/2026/12/steelers-to-start-will-howard-in-week-16"
+    },
+    {
+      "date": "2026-12-20",
+      "team": "PHI",
+      "kind": "qb_change",
+      "from": "Joe Milton",
+      "to": "Tanner McKee",
+      "headline": "Eagles QB Joe Milton reported likely done for season; McKee next up",
+      "summary": "NFL Network and ESPN report that an MRI found a high ankle sprain for Joe Milton, hurt in Saturday's loss to Seattle, and that he will probably miss the last three regular-season games. Tanner McKee is in line to start Thursday against Houston; the team has not confirmed it.",
+      "source": "NFL.com",
+      "url": "https://www.nfl.com/news/eagles-qb-joe-milton-high-ankle-sprain-out-2026-season-tanner-mckee"
+    },
+    {
+      "date": "2026-12-21",
+      "team": "ARI",
+      "kind": "qb_change",
+      "from": "Kedon Slovis",
+      "to": "Carson Beck",
+      "headline": "Cardinals to start rookie QB Carson Beck vs. Saints; Slovis hurt",
+      "summary": "Kedon Slovis is day to day with an abdominal injury from the Week 15 loss to the Jets, so rookie Carson Beck will make his second start Sunday against New Orleans.",
+      "source": "Pro Football Rumors",
+      "url": "https://www.profootballrumors.com/2026/12/cardinals-qb-carson-beck-to-start-week-16"
+    },
+    {
       "date": "2026-12-14",
       "team": "GB",
       "kind": "injury",
@@ -27,73 +60,6 @@
       "summary": "The Lions placed tackle Penei Sewell on injured reserve Saturday with the knee injury he suffered Dec. 6 at Atlanta. He must miss at least four games and the reported recovery time is about six weeks, so a return before the playoffs is unlikely.",
       "source": "NBC Sports (ProFootballTalk)",
       "url": "https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/lions-place-lt-penei-sewell-lb-joe-bachie-on-injured-reserve"
-    },
-    {
-      "date": "2026-12-09",
-      "team": "ATL",
-      "kind": "injury",
-      "headline": "Falcons put QB Michael Penix Jr. on IR; season all but over",
-      "summary": "The Falcons placed Michael Penix Jr. on injured reserve Wednesday with the left shoulder injury he suffered against Detroit. He is not expected to need surgery and could return for Week 18 at the earliest, but that is considered unlikely; Andy Dalton starts Sunday at Cleveland.",
-      "source": "NFL.com",
-      "url": "https://www.nfl.com/news/falcons-michael-penix-jr-shoulder-injured-reserve"
-    },
-    {
-      "date": "2026-12-09",
-      "team": "SEA",
-      "kind": "injury",
-      "headline": "Seahawks rookie RB Jadarian Price tears ACL, out for the season",
-      "summary": "The Seahawks placed running back Jadarian Price, their top pick in this year's draft, on injured reserve Wednesday with a torn ACL, ending his season. Guard Anthony Bradford also went on injured reserve with a knee injury.",
-      "source": "Sportsnet (via BVM Sports)",
-      "url": "https://bvmsports.com/2026/12/09/seahawks-place-rookie-rb-jadarian-price-on-season-ending-injury-reserve/"
-    },
-    {
-      "date": "2026-12-09",
-      "team": "HOU",
-      "kind": "injury",
-      "headline": "Texans put RB David Montgomery on IR with foot injury; season reported over",
-      "summary": "The Texans placed running back David Montgomery on injured reserve Wednesday with a foot injury. ESPN's Adam Schefter reports the injury ends his season; he had 417 total yards and three touchdowns on 114 touches.",
-      "source": "NFL.com",
-      "url": "https://www.nfl.com/news/nfl-news-roundup-latest-league-updates-from-wednesday-dec-9"
-    },
-    {
-      "date": "2026-12-08",
-      "team": "MIN",
-      "kind": "injury",
-      "headline": "Vikings LB Andrew Van Ginkel to have season-ending shoulder surgery",
-      "summary": "Coach Kevin O'Connell confirmed that linebacker Andrew Van Ginkel, hurt in Sunday's win over the Panthers, will have shoulder surgery and miss the rest of the season. He leads the Vikings with 10 sacks.",
-      "source": "NFL.com",
-      "url": "https://www.nfl.com/news/nfl-news-roundup-latest-league-updates-from-tuesday-dec-8"
-    },
-    {
-      "date": "2026-12-07",
-      "team": "ATL",
-      "kind": "qb_change",
-      "from": "Michael Penix Jr.",
-      "to": "Andy Dalton",
-      "headline": "Falcons QB Michael Penix Jr. out vs. Browns; Andy Dalton next up",
-      "summary": "Coach Kevin Stefanski said Monday that Michael Penix Jr. will miss Sunday's game at Cleveland after hurting his left shoulder against Detroit. Andy Dalton finished that game, and Stefanski had said Dalton would start if Penix missed time.",
-      "source": "NFL.com",
-      "url": "https://www.nfl.com/news/nfl-news-roundup-latest-league-updates-from-monday-dec-7"
-    },
-    {
-      "date": "2026-12-06",
-      "team": "CLE",
-      "kind": "injury",
-      "headline": "Browns LB Carson Schwesinger breaks leg, out for the season",
-      "summary": "Linebacker Carson Schwesinger broke the tibia and fibula in his leg in Sunday's game and will miss the rest of the season. Coach Todd Monken said he would have surgery Sunday night.",
-      "source": "KNBR (The Sports Leader)",
-      "url": "https://www.thesportsleader.com/2026/12/06/nfl-injury-roundup-qbs-jayden-daniels-michael-penix-jr-hurt-again/"
-    },
-    {
-      "date": "2026-12-05",
-      "team": "LAC",
-      "kind": "qb_change",
-      "from": "DJ Uiagalelei",
-      "to": "Justin Herbert",
-      "headline": "Chargers QB Justin Herbert clears concussion protocol, to start at Bucs",
-      "summary": "NFL Network and ESPN reported Saturday that Justin Herbert has cleared the concussion protocol and will start Sunday at Tampa Bay. He missed one game, a loss to the Patriots in which DJ Uiagalelei started.",
-      "source": "NFL.com",
-      "url": "https://www.nfl.com/news/justin-herbert-clears-concussion-protocol-will-start-for-chargers-vs-buccaneers"
     }
   ]
 }
