@@ -143,6 +143,17 @@ test("CSV parser handles quotes, commas and blank lines", () => {
   const r = util.parseCsv('a,b\n"x, y","he said ""hi"""\n\n1,2\n');
   assert.deepStrictEqual(r, [{ a: "x, y", b: 'he said "hi"' }, { a: "1", b: "2" }]);
 });
+test("CSV read a piece at a time gives what parseCsv gives, wherever the pieces break (DEC-037)", () => {
+  const text = 'a,b,c\r\n"x, y","he said ""hi""",3\n\n1,"two\nlines",\n"q""",,"end"\r\nlast,row,"no newline at end"';
+  const want = util.parseCsv(text).map((o) => [o.a, o.b, o.c]);
+  for (const size of [1, 2, 3, 5, 7, 64]) {
+    const got = [], c = util.csvReader((f) => got.push(f));
+    for (let i = 0; i < text.length; i += size) c.push(text.slice(i, i + size));
+    c.end();
+    assert.deepStrictEqual(got.shift(), ["a", "b", "c"], "the header comes first (pieces of " + size + ")");
+    assert.deepStrictEqual(got, want, "pieces of " + size);
+  }
+});
 test("RSS keeps unmodified headlines with https links only", () => {
   const items = pub.normalizeRss(RSS, "rss-yahoo", "Yahoo Sports");
   assert.strictEqual(items.length, 2);
@@ -577,6 +588,27 @@ test("weekly rosters: the newest week of the season, indexed by nflverse and Sle
   assert.deepStrictEqual(r.bySleeper["111"], { name: "Fixture Passer", team: "NYG", pos: "QB", status: "ACT", gsisId: "00-0000001", espnId: "123", sleeperId: "111" });
   assert.ok(!r.bySleeper["333"] && r.bySleeper["222"].team === "BUF" && r.byGsis["00-0000002"].sleeperId === null, "no Sleeper id: indexed by nflverse id only");
   assert.throws(() => pub.normalizeRosters(ROSTER_CSV, 2030), /no roster rows/);
+});
+test("season files are read as they arrive: the same result as reading them whole, and a bad file stops the download (DEC-037)", async () => {
+  const { Readable } = require("stream");
+  // a real streamed body, in small pieces that break records, quotes and line ends
+  const streamed = (text, size = 7) => async () => new Response(Readable.toWeb(Readable.from((function* () { const b = Buffer.from(text); for (let i = 0; i < b.length; i += size) yield b.subarray(i, i + size); })())), { status: 200 });
+  assert.deepStrictEqual(await fetchWithRetry("https://example.com/d.csv", { as: "csv", reader: () => pub.depthChartReader(), retries: 0, fetchImpl: streamed(DEPTH_CSV) }), pub.normalizeDepthCharts(DEPTH_CSV));
+  assert.deepStrictEqual(await fetchWithRetry("https://example.com/r.csv", { as: "csv", reader: () => pub.rosterReader(2026), retries: 0, fetchImpl: streamed(ROSTER_CSV, 3) }), pub.normalizeRosters(ROSTER_CSV, 2026));
+  assert.deepStrictEqual(await fetchWithRetry("https://example.com/r.csv", { as: "csv", reader: () => pub.rosterReader(2026), retries: 0, fetchImpl: streamed(AV_ROSTER, 5) }), pub.normalizeRosters(AV_ROSTER, 2026));
+  // a test double with text() only is read in one piece
+  const textOnly = async () => ({ ok: true, status: 200, text: async () => ROSTER_CSV });
+  assert.strictEqual((await fetchWithRetry("https://example.com/r.csv", { as: "csv", reader: () => pub.rosterReader(2026), retries: 0, fetchImpl: textOnly })).players, 3);
+  // each try starts a fresh reader, so a retry after a broken download counts nothing twice
+  let tries = 0;
+  const flaky = async () => { if (++tries === 1) return new Response(new ReadableStream({ start(c) { c.enqueue(Buffer.from(ROSTER_CSV.slice(0, 200))); c.error(new Error("connection reset")); } }), { status: 200 }); return streamed(ROSTER_CSV)(); };
+  const again = await fetchWithRetry("https://example.com/r.csv", { as: "csv", reader: () => pub.rosterReader(2026), retries: 1, fetchImpl: flaky });
+  assert.deepStrictEqual(again, pub.normalizeRosters(ROSTER_CSV, 2026), "the second try's result only");
+  // unexpected columns: refused at the header, and the rest is not downloaded
+  let pulled = 0;
+  const endless = async () => new Response(new ReadableStream({ pull(c) { pulled++; c.enqueue(Buffer.from(pulled === 1 ? "team,dt\n" : "NYG,x\n")); } }), { status: 200 });
+  await assert.rejects(fetchWithRetry("https://example.com/d.csv", { as: "csv", reader: () => pub.depthChartReader(), retries: 0, fetchImpl: endless }), /unexpected columns/);
+  assert.ok(pulled < 5, "the download stopped at the header (" + pulled + " pieces read)");
 });
 test("Sleeper: state and trending lists are checked, de-duplicated, and team defences recognised", () => {
   const sl = require(path.join(root, "lib/fabric/adapters/sleeper.js"));

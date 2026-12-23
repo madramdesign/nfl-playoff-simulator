@@ -2,6 +2,11 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Dec. 23, 2026 (branch `claude/fix-memory-restarts`): hosted server going over its memory
+- Render restarted `nfl-universe` for exceeding its 512 MB three times (Dec. 22 19:42 UTC, Dec. 23 09:40 and 11:00 UTC), each right after a deploy. Cause: a fresh start loads the nflverse depth-chart file (90 MB and growing daily) and the weekly-roster file whole, which peaked at 576 MB in a local warm-up on Dec. 23's files.
+- Fix (DEC-037): both files are read as they arrive and only what is kept is held; the warm-up now peaks at 150 MB, with identical results. Checked: `npm test` (105 fabric tests), and old-versus-new output on the real files.
+- Not yet merged; after merge, the next deploy is the test (no memory notice from Render after it).
+
 ## Dec. 5, 2026 (branch `claude/kind-bohr-75erpe`, pull request #10): a follow-up headline was being hidden
 - Found from the owner's question about Brock Purdy: Yahoo's later headline ("...announcement puts 49ers plans on hold", Dec. 5 00:23 UTC) was folded by `clusterNews` into its earlier one ("...to start at QB for the 49ers"), so the feed showed only the outdated headline. Fix: two headlines from the same publisher are never grouped (`lib/fabric/score.js`), with a test.
 - Checked: `npm test` (103 fabric tests); the local server against the live feeds now lists the later headline.
