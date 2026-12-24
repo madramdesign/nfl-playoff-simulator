@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback projections are based on data obtained from FantasyPros",
- "fetched": "2026-12-24T09:42:35+00:00",
+ "fetched": "2026-12-24T15:39:14+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -26,7 +26,7 @@
   },
   "CHI": {
    "name": "Caleb Williams",
-   "points": 19.0
+   "points": 19.4
   },
   "CIN": {
    "name": "Joe Burrow",
@@ -50,11 +50,11 @@
   },
   "GB": {
    "name": "Jordan Love",
-   "points": 17.8
+   "points": 18.1
   },
   "HOU": {
    "name": "C.J. Stroud",
-   "points": 16.9
+   "points": 16.8
   },
   "IND": {
    "name": "Anthony Richardson Sr.",
@@ -106,7 +106,7 @@
   },
   "PHI": {
    "name": "Tanner McKee",
-   "points": 11.2
+   "points": 11.1
   },
   "PIT": {
    "name": "Will Howard",
