@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback projections are based on data obtained from FantasyPros",
- "fetched": "2026-12-23T15:44:49+00:00",
+ "fetched": "2026-12-24T09:42:35+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -10,7 +10,7 @@
   },
   "ATL": {
    "name": "Daniel Jones",
-   "points": 13.4
+   "points": 12.8
   },
   "BAL": {
    "name": "Jacoby Brissett",
@@ -18,7 +18,7 @@
   },
   "BUF": {
    "name": "Josh Allen",
-   "points": 22.1
+   "points": 21.9
   },
   "CAR": {
    "name": "Bryce Young",
@@ -26,11 +26,11 @@
   },
   "CHI": {
    "name": "Caleb Williams",
-   "points": 19.4
+   "points": 19.0
   },
   "CIN": {
    "name": "Joe Burrow",
-   "points": 22.9
+   "points": 23.1
   },
   "CLE": {
    "name": "Shedeur Sanders",
@@ -38,7 +38,7 @@
   },
   "DAL": {
    "name": "Dak Prescott",
-   "points": 19.4
+   "points": 19.7
   },
   "DEN": {
    "name": "Bo Nix",
@@ -46,19 +46,19 @@
   },
   "DET": {
    "name": "Jared Goff",
-   "points": 18.5
+   "points": 18.6
   },
   "GB": {
    "name": "Jordan Love",
-   "points": 18.0
+   "points": 17.8
   },
   "HOU": {
    "name": "C.J. Stroud",
-   "points": 17.4
+   "points": 16.9
   },
   "IND": {
    "name": "Anthony Richardson Sr.",
-   "points": 18.3
+   "points": 18.8
   },
   "JAX": {
    "name": "Trevor Lawrence",
@@ -66,11 +66,11 @@
   },
   "KC": {
    "name": "Patrick Mahomes II",
-   "points": 16.9
+   "points": 17.0
   },
   "LA": {
    "name": "Matthew Stafford",
-   "points": 12.1
+   "points": 12.2
   },
   "LAC": {
    "name": "Justin Herbert",
@@ -82,19 +82,19 @@
   },
   "MIA": {
    "name": "Malik Willis",
-   "points": 16.2
+   "points": 15.9
   },
   "MIN": {
    "name": "Kirk Cousins",
-   "points": 16.5
+   "points": 16.4
   },
   "NE": {
    "name": "Tommy DeVito",
-   "points": 15.0
+   "points": 14.7
   },
   "NO": {
    "name": "Spencer Rattler",
-   "points": 18.3
+   "points": 18.0
   },
   "NYG": {
    "name": "J.J. McCarthy",
@@ -102,23 +102,23 @@
   },
   "NYJ": {
    "name": "Geno Smith",
-   "points": 15.8
+   "points": 15.6
   },
   "PHI": {
    "name": "Tanner McKee",
-   "points": 11.0
+   "points": 11.2
   },
   "PIT": {
    "name": "Will Howard",
-   "points": 13.5
+   "points": 13.8
   },
   "SEA": {
    "name": "Sam Darnold",
-   "points": 14.3
+   "points": 14.4
   },
   "SF": {
    "name": "Brock Purdy",
-   "points": 19.4
+   "points": 19.2
   },
   "TB": {
    "name": "Baker Mayfield",
@@ -130,7 +130,7 @@
   },
   "WAS": {
    "name": "Jayden Daniels",
-   "points": 15.6
+   "points": 15.4
   }
  },
  "week": 16
