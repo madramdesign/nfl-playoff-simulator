@@ -2,6 +2,24 @@
   "_note": "League news that can change team strength. Maintained by the daily scheduled run; items older than 10 days are dropped. `headline` is a short ticker line and `summary` one or two sentences, both in our own words, with a link to the source. For kind qb_change, `to` becomes the team's current starter in the build. `lineBefore` is optional: the home team's win chance for a game as observed before the news, keyed by game id.",
   "items": [
     {
+      "date": "2026-12-23",
+      "team": "PHI",
+      "kind": "injury",
+      "headline": "Eagles put RB Saquon Barkley on injured reserve; season over",
+      "summary": "The Eagles placed Saquon Barkley on injured reserve Wednesday after a series of neck stingers, the latest in the Week 15 loss to Seattle. ESPN reports he will sit out the last three regular-season games after seeing specialists this week.",
+      "source": "ESPN",
+      "url": "https://www.espn.com/nfl/story/_/id/50868781/sources-eagles-put-saquon-barkley-season-ending-ir"
+    },
+    {
+      "date": "2026-12-23",
+      "team": "TB",
+      "kind": "injury",
+      "headline": "Bucs place LT Tristan Wirfs and DT Vita Vea on injured reserve",
+      "summary": "Tampa Bay moved left tackle Tristan Wirfs (knee) and defensive tackle Vita Vea to injured reserve on Wednesday. With three games left and a four-game minimum stay, both will miss the rest of the regular season.",
+      "source": "NFL.com",
+      "url": "https://www.nfl.com/news/nfl-news-roundup-latest-league-updates-from-wednesday-dec-23"
+    },
+    {
       "date": "2026-12-22",
       "team": "ATL",
       "kind": "qb_change",
