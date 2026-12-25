@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback projections are based on data obtained from FantasyPros",
- "fetched": "2026-12-25T09:42:54+00:00",
+ "fetched": "2026-12-25T15:39:33+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -66,7 +66,7 @@
   },
   "KC": {
    "name": "Patrick Mahomes II",
-   "points": 17.0
+   "points": 16.9
   },
   "LA": {
    "name": "Matthew Stafford",
@@ -114,11 +114,11 @@
   },
   "SEA": {
    "name": "Sam Darnold",
-   "points": 14.3
+   "points": 14.2
   },
   "SF": {
    "name": "Brock Purdy",
-   "points": 19.3
+   "points": 19.1
   },
   "TB": {
    "name": "Baker Mayfield",
