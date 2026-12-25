@@ -2,6 +2,26 @@
   "_note": "League news that can change team strength. Maintained by the daily scheduled run; items older than 10 days are dropped. `headline` is a short ticker line and `summary` one or two sentences, both in our own words, with a link to the source. For kind qb_change, `to` becomes the team's current starter in the build. `lineBefore` is optional: the home team's win chance for a game as observed before the news, keyed by game id.",
   "items": [
     {
+      "date": "2026-12-24",
+      "team": "JAX",
+      "kind": "qb_change",
+      "from": "Quinn Ewers",
+      "to": "Trevor Lawrence",
+      "headline": "Jaguars QB Trevor Lawrence clears concussion protocol, starts vs. Cowboys",
+      "summary": "The Jaguars announced that Trevor Lawrence has cleared the concussion protocol and will start Sunday night against Dallas. He missed the Week 15 win over Houston, which Quinn Ewers started.",
+      "source": "Pro Football Rumors",
+      "url": "https://www.profootballrumors.com/2026/12/jaguars-qb-trevor-lawrence-to-start-in-week-16"
+    },
+    {
+      "date": "2026-12-24",
+      "team": "DEN",
+      "kind": "injury",
+      "headline": "Broncos LB Alex Singleton has ankle surgery; out until playoffs",
+      "summary": "9News' Mike Klis reports that Alex Singleton, the NFL's leading tackler, had cleanup surgery on a high ankle sprain from the win over the Raiders. He is expected to miss the last three regular-season games and could return for the playoffs; the team has not put him on injured reserve.",
+      "source": "Pro Football Rumors",
+      "url": "https://www.profootballrumors.com/2026/12/broncos-lb-alex-singleton-undergoes-ankle-surgery-likely-out-until-playoffs"
+    },
+    {
       "date": "2026-12-23",
       "team": "PHI",
       "kind": "injury",
@@ -62,24 +82,6 @@
       "summary": "Kedon Slovis is day to day with an abdominal injury from the Week 15 loss to the Jets, so rookie Carson Beck will make his second start Sunday against New Orleans.",
       "source": "Pro Football Rumors",
       "url": "https://www.profootballrumors.com/2026/12/cardinals-qb-carson-beck-to-start-week-16"
-    },
-    {
-      "date": "2026-12-14",
-      "team": "GB",
-      "kind": "injury",
-      "headline": "Packers TE Tucker Kraft has torn MCL; season reported likely over",
-      "summary": "NFL Network's Ian Rapoport reports that tight end Tucker Kraft tore the MCL in his knee in Sunday night's loss to Buffalo and will probably need surgery. He is expected to miss months, which would likely end his season.",
-      "source": "NFL.com",
-      "url": "https://www.nfl.com/news/nfl-news-roundup-latest-league-updates-from-monday-dec-14"
-    },
-    {
-      "date": "2026-12-14",
-      "team": "CHI",
-      "kind": "injury",
-      "headline": "Bears LB Devin Bush reported to have torn ACL; season over",
-      "summary": "Multiple reports say imaging found a torn ACL and meniscus damage in linebacker Devin Bush's knee after Sunday's win over Miami, ending his season. He is second on the Bears in tackles with 68.",
-      "source": "Yahoo Sports",
-      "url": "https://sports.yahoo.com/nfl/article/bears-lb-devin-bush-reportedly-tears-acl-expected-to-be-sidelined-remainder-of-the-season-162902719.html"
     }
   ]
 }
