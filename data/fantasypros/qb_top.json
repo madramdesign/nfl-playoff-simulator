@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback projections are based on data obtained from FantasyPros",
- "fetched": "2026-12-24T15:39:14+00:00",
+ "fetched": "2026-12-25T09:42:54+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -26,7 +26,7 @@
   },
   "CHI": {
    "name": "Caleb Williams",
-   "points": 19.4
+   "points": 19.3
   },
   "CIN": {
    "name": "Joe Burrow",
@@ -54,7 +54,7 @@
   },
   "HOU": {
    "name": "C.J. Stroud",
-   "points": 16.8
+   "points": 17.0
   },
   "IND": {
    "name": "Anthony Richardson Sr.",
@@ -70,7 +70,7 @@
   },
   "LA": {
    "name": "Matthew Stafford",
-   "points": 12.2
+   "points": 12.0
   },
   "LAC": {
    "name": "Justin Herbert",
@@ -86,7 +86,7 @@
   },
   "MIN": {
    "name": "Kirk Cousins",
-   "points": 16.4
+   "points": 16.5
   },
   "NE": {
    "name": "Tommy DeVito",
@@ -106,7 +106,7 @@
   },
   "PHI": {
    "name": "Tanner McKee",
-   "points": 11.1
+   "points": 10.9
   },
   "PIT": {
    "name": "Will Howard",
@@ -114,11 +114,11 @@
   },
   "SEA": {
    "name": "Sam Darnold",
-   "points": 14.4
+   "points": 14.3
   },
   "SF": {
    "name": "Brock Purdy",
-   "points": 19.2
+   "points": 19.3
   },
   "TB": {
    "name": "Baker Mayfield",
@@ -126,7 +126,7 @@
   },
   "TEN": {
    "name": "Cam Ward",
-   "points": 19.4
+   "points": 19.3
   },
   "WAS": {
    "name": "Jayden Daniels",

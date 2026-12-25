@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback status and chance of playing are based on data obtained from FantasyPros",
- "fetched": "2026-12-24T15:39:14+00:00",
+ "fetched": "2026-12-25T09:42:54+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -20,14 +20,14 @@
    {
     "injury": "chest",
     "name": "Kedon Slovis",
-    "playChance": 0.27,
+    "playChance": 0.15,
     "practice": [
      "DNP",
-     null,
+     "DNP",
      null
     ],
     "status": "Questionable",
-    "updated": "2026-12-24 00:18:19"
+    "updated": "2026-12-24 22:38:04"
    }
   ],
   "ATL": [
@@ -101,25 +101,25 @@
     "playChance": 0.99,
     "practice": [
      "Full",
-     null,
+     "Full",
      null
     ],
     "status": null,
-    "updated": "2026-12-23 20:19:37"
+    "updated": "2026-12-24 20:15:30"
    }
   ],
   "CIN": [
    {
     "injury": "rib",
     "name": "Joe Burrow",
-    "playChance": 0.95,
+    "playChance": 1.0,
     "practice": [
      "Limited",
      "Limited",
-     null
+     "Limited"
     ],
-    "status": "Questionable",
-    "updated": "2026-12-23 22:13:57"
+    "status": null,
+    "updated": "2026-12-24 20:19:37"
    }
   ],
   "CLE": [
@@ -154,26 +154,26 @@
    {
     "injury": "hip",
     "name": "Quinn Ewers",
-    "playChance": 0.87,
+    "playChance": 0.75,
     "practice": [
      "Limited",
-     null,
+     "Limited",
      null
     ],
     "status": "Questionable",
-    "updated": "2026-12-23 21:34:06"
+    "updated": "2026-12-24 21:38:15"
    },
    {
     "injury": "concussion",
     "name": "Trevor Lawrence",
-    "playChance": 0.97,
+    "playChance": 0.99,
     "practice": [
      "Full",
-     null,
+     "Full",
      null
     ],
     "status": null,
-    "updated": "2026-12-23 22:26:58"
+    "updated": "2026-12-24 21:38:15"
    }
   ],
   "KC": [
@@ -183,11 +183,11 @@
     "playChance": 0.99,
     "practice": [
      "Full",
-     null,
+     "Full",
      null
     ],
     "status": null,
-    "updated": "2026-12-23 22:23:51"
+    "updated": "2026-12-24 20:56:11"
    }
   ],
   "LA": [
@@ -206,14 +206,14 @@
    {
     "injury": "elbow",
     "name": "Matthew Stafford",
-    "playChance": 0.99,
+    "playChance": 1.0,
     "practice": [
      "Full",
      "Full",
-     null
+     "Full"
     ],
     "status": null,
-    "updated": "2026-12-23 23:08:49"
+    "updated": "2026-12-24 22:38:04"
    }
   ],
   "LAC": [
@@ -234,68 +234,68 @@
    {
     "injury": "groin",
     "name": "Malik Willis",
-    "playChance": 0.97,
+    "playChance": 0.99,
     "practice": [
      "Full",
-     null,
+     "Full",
      null
     ],
     "status": null,
-    "updated": "2026-12-23 23:08:49"
+    "updated": "2026-12-24 23:08:27"
    }
   ],
   "MIN": [
    {
     "injury": "back",
     "name": "Carson Wentz",
-    "playChance": 0.78,
+    "playChance": 1.0,
     "practice": [
      "Limited",
      "Full",
-     null
+     "Full"
     ],
     "status": null,
-    "updated": "2026-12-23 22:34:02"
+    "updated": "2026-12-24 21:08:44"
    }
   ],
   "NE": [
    {
     "injury": "other leg",
     "name": "Drake Maye",
-    "playChance": 0.09,
+    "playChance": 0.02,
     "practice": [
      "DNP",
-     null,
+     "DNP",
      null
     ],
     "status": "OUT",
-    "updated": "2026-12-23 22:13:57"
+    "updated": "2026-12-24 21:28:14"
    },
    {
     "injury": "chest",
     "name": "Tommy DeVito",
-    "playChance": 0.96,
+    "playChance": 0.94,
     "practice": [
      "Limited",
-     null,
+     "Limited",
      null
     ],
     "status": "Questionable",
-    "updated": "2026-12-24 00:07:32"
+    "updated": "2026-12-24 22:49:34"
    }
   ],
   "NO": [
    {
     "injury": "shoulder",
     "name": "Tyler Shough",
-    "playChance": 0.09,
+    "playChance": 0.02,
     "practice": [
      "DNP",
-     null,
+     "DNP",
      null
     ],
     "status": "Questionable",
-    "updated": "2026-12-24 00:05:04"
+    "updated": "2026-12-24 19:38:09"
    }
   ],
   "NYG": [
@@ -342,14 +342,14 @@
    {
     "injury": "hamstring",
     "name": "Mason Rudolph",
-    "playChance": 0.04,
+    "playChance": 0.02,
     "practice": [
      "DNP",
-     null,
+     "DNP",
      null
     ],
     "status": "Questionable",
-    "updated": "2026-12-23 22:45:45"
+    "updated": "2026-12-24 20:56:11"
    }
   ],
   "SEA": [
@@ -374,10 +374,10 @@
     "practice": [
      "Full",
      "Full",
-     null
+     "Full"
     ],
     "status": null,
-    "updated": "2026-12-23 22:09:02"
+    "updated": "2026-12-24 21:57:31"
    }
   ]
  },
