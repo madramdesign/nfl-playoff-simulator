@@ -1,16 +1,16 @@
 {
  "credit": "Quarterback projections are based on data obtained from FantasyPros",
- "fetched": "2026-12-25T15:39:33+00:00",
+ "fetched": "2026-12-26T09:44:18+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
   "ARI": {
    "name": "Carson Beck",
-   "points": 15.0
+   "points": 14.9
   },
   "ATL": {
    "name": "Daniel Jones",
-   "points": 12.8
+   "points": 12.6
   },
   "BAL": {
    "name": "Jacoby Brissett",
@@ -18,7 +18,7 @@
   },
   "BUF": {
    "name": "Josh Allen",
-   "points": 21.9
+   "points": 22.1
   },
   "CAR": {
    "name": "Bryce Young",
@@ -30,7 +30,7 @@
   },
   "CIN": {
    "name": "Joe Burrow",
-   "points": 23.1
+   "points": 22.9
   },
   "CLE": {
    "name": "Shedeur Sanders",
@@ -38,11 +38,11 @@
   },
   "DAL": {
    "name": "Dak Prescott",
-   "points": 19.7
+   "points": 19.8
   },
   "DEN": {
    "name": "Bo Nix",
-   "points": 16.8
+   "points": 17.0
   },
   "DET": {
    "name": "Jared Goff",
@@ -62,11 +62,11 @@
   },
   "JAX": {
    "name": "Trevor Lawrence",
-   "points": 21.0
+   "points": 21.1
   },
   "KC": {
    "name": "Patrick Mahomes II",
-   "points": 16.9
+   "points": 16.8
   },
   "LA": {
    "name": "Matthew Stafford",
@@ -122,11 +122,11 @@
   },
   "TB": {
    "name": "Baker Mayfield",
-   "points": 15.7
+   "points": 15.5
   },
   "TEN": {
    "name": "Cam Ward",
-   "points": 19.3
+   "points": 19.4
   },
   "WAS": {
    "name": "Jayden Daniels",
