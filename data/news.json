@@ -2,6 +2,15 @@
   "_note": "League news that can change team strength. Maintained by the daily scheduled run; items older than 10 days are dropped. `headline` is a short ticker line and `summary` one or two sentences, both in our own words, with a link to the source. For kind qb_change, `to` becomes the team's current starter in the build. `lineBefore` is optional: the home team's win chance for a game as observed before the news, keyed by game id.",
   "items": [
     {
+      "date": "2026-12-26",
+      "team": "BAL",
+      "kind": "injury",
+      "headline": "Ravens put sack leader Mike Green on injured reserve; season over",
+      "summary": "Baltimore placed outside linebacker Mike Green on injured reserve Saturday with a foot injury, ending his 2026 season. The second-year pass rusher had 10 sacks in 14 games.",
+      "source": "RotoWire",
+      "url": "https://www.rotowire.com/football/headlines/mike-green-injury-done-for-2026-655353"
+    },
+    {
       "date": "2026-12-24",
       "team": "JAX",
       "kind": "qb_change",
