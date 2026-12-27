@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback status and chance of playing are based on data obtained from FantasyPros",
- "fetched": "2026-12-26T14:52:02+00:00",
+ "fetched": "2026-12-27T15:16:16+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -178,6 +178,20 @@
     "updated": null
    }
   ],
+  "IND": [
+   {
+    "injury": null,
+    "name": "Shane Buechele",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   }
+  ],
   "JAX": [
    {
     "injury": "hip",
@@ -294,8 +308,20 @@
      "Full",
      "Full"
     ],
-    "status": null,
+    "status": "OUT",
     "updated": "2026-12-25 21:38:28"
+   },
+   {
+    "injury": null,
+    "name": "Max Brosmer",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
    }
   ],
   "NE": [
@@ -314,14 +340,14 @@
    {
     "injury": "chest",
     "name": "Tommy DeVito",
-    "playChance": 0.93,
+    "playChance": 0.95,
     "practice": [
      "Limited",
      "Limited",
      "Limited"
     ],
     "status": "Questionable",
-    "updated": "2026-12-25 21:18:49"
+    "updated": "2026-12-26 17:47:53"
    }
   ],
   "NO": [
@@ -433,6 +459,18 @@
    }
   ],
   "WAS": [
+   {
+    "injury": null,
+    "name": "Athan Kaliakmanis",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   },
    {
     "injury": "elbow",
     "name": "Jayden Daniels",
