@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback projections are based on data obtained from FantasyPros",
- "fetched": "2026-12-28T09:37:12+00:00",
+ "fetched": "2026-12-28T18:56:10+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -46,7 +46,7 @@
   },
   "DET": {
    "name": "Jared Goff",
-   "points": 18.7
+   "points": 18.8
   },
   "GB": {
    "name": "Jordan Love",
