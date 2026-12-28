@@ -2,6 +2,17 @@
   "_note": "League news that can change team strength. Maintained by the daily scheduled run; items older than 10 days are dropped. `headline` is a short ticker line and `summary` one or two sentences, both in our own words, with a link to the source. For kind qb_change, `to` becomes the team's current starter in the build. `lineBefore` is optional: the home team's win chance for a game as observed before the news, keyed by game id.",
   "items": [
     {
+      "date": "2026-12-27",
+      "team": "PIT",
+      "kind": "qb_change",
+      "from": "Will Howard",
+      "to": "Drew Allar",
+      "headline": "Steelers bench Will Howard; rookie Drew Allar to start vs. Titans",
+      "summary": "Will Howard threw four interceptions in his first start and was pulled in the fourth quarter of Sunday's 16-6 loss to Carolina. Coach Mike McCarthy said afterward that rookie Drew Allar will start in Week 17 against Tennessee.",
+      "source": "ESPN",
+      "url": "https://www.espn.com/nfl/story/_/id/50896428/steelers-stick-drew-allar-qb1-week-17"
+    },
+    {
       "date": "2026-12-26",
       "team": "BAL",
       "kind": "injury",
