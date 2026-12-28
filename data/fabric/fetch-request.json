@@ -1,5 +1,5 @@
 {
-  "requestedAt": "2026-12-26T09:43:54.707Z",
+  "requestedAt": "2026-12-28T09:36:59.351Z",
   "by": "daily refresh",
   "why": "DEC-023: start the data fetch without GitHub's scheduler"
 }
