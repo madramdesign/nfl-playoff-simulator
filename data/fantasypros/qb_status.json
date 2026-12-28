@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback status and chance of playing are based on data obtained from FantasyPros",
- "fetched": "2026-12-27T15:16:16+00:00",
+ "fetched": "2026-12-28T09:37:12+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -15,6 +15,18 @@
      null
     ],
     "status": "IR",
+    "updated": null
+   },
+   {
+    "injury": null,
+    "name": "Joey Aguilar",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
     "updated": null
    },
    {
@@ -41,6 +53,18 @@
      null
     ],
     "status": "Not Starting",
+    "updated": null
+   },
+   {
+    "injury": null,
+    "name": "Jack Strand",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
     "updated": null
    },
    {
@@ -106,6 +130,18 @@
     ],
     "status": null,
     "updated": "2026-12-25 20:48:59"
+   },
+   {
+    "injury": null,
+    "name": "Haynes King",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
    }
   ],
   "CHI": [
@@ -147,6 +183,18 @@
      null
     ],
     "status": "IR",
+    "updated": null
+   },
+   {
+    "injury": null,
+    "name": "Taylen Green",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
     "updated": null
    }
   ],
@@ -220,6 +268,18 @@
   ],
   "KC": [
    {
+    "injury": null,
+    "name": "Garrett Nussmeier",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   },
+   {
     "injury": "knee",
     "name": "Patrick Mahomes II",
     "playChance": 1.0,
@@ -273,6 +333,18 @@
   "LAC": [
    {
     "injury": null,
+    "name": "Jake Browning",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   },
+   {
+    "injury": null,
     "name": "Trey Lance",
     "playChance": null,
     "practice": [
@@ -285,6 +357,18 @@
    }
   ],
   "MIA": [
+   {
+    "injury": null,
+    "name": "Brady Cook",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   },
    {
     "injury": "groin",
     "name": "Malik Willis",
@@ -406,6 +490,18 @@
   ],
   "PIT": [
    {
+    "injury": null,
+    "name": "Cooper Rush",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   },
+   {
     "injury": "hamstring",
     "name": "Mason Rudolph",
     "playChance": 0.0,
@@ -446,6 +542,18 @@
   ],
   "SF": [
    {
+    "injury": null,
+    "name": "Kurtis Rourke",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
+   },
+   {
     "injury": "ankle",
     "name": "Mac Jones",
     "playChance": 1.0,
@@ -456,6 +564,20 @@
     ],
     "status": null,
     "updated": "2026-12-25 23:18:10"
+   }
+  ],
+  "TB": [
+   {
+    "injury": null,
+    "name": "Easton Stick",
+    "playChance": null,
+    "practice": [
+     null,
+     null,
+     null
+    ],
+    "status": "OUT",
+    "updated": null
    }
   ],
   "WAS": [

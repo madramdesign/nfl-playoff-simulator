@@ -1,12 +1,12 @@
 {
  "credit": "Quarterback projections are based on data obtained from FantasyPros",
- "fetched": "2026-12-27T15:16:16+00:00",
+ "fetched": "2026-12-28T09:37:12+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
   "ARI": {
    "name": "Carson Beck",
-   "points": 14.8
+   "points": 14.7
   },
   "ATL": {
    "name": "Daniel Jones",
@@ -14,7 +14,7 @@
   },
   "BAL": {
    "name": "Jacoby Brissett",
-   "points": 13.8
+   "points": 14.0
   },
   "BUF": {
    "name": "Josh Allen",
@@ -34,11 +34,11 @@
   },
   "CLE": {
    "name": "Shedeur Sanders",
-   "points": 15.9
+   "points": 16.0
   },
   "DAL": {
    "name": "Dak Prescott",
-   "points": 19.7
+   "points": 20.1
   },
   "DEN": {
    "name": "Bo Nix",
@@ -46,7 +46,7 @@
   },
   "DET": {
    "name": "Jared Goff",
-   "points": 18.6
+   "points": 18.7
   },
   "GB": {
    "name": "Jordan Love",
@@ -62,11 +62,11 @@
   },
   "JAX": {
    "name": "Trevor Lawrence",
-   "points": 21.0
+   "points": 21.4
   },
   "KC": {
    "name": "Patrick Mahomes II",
-   "points": 17.2
+   "points": 17.3
   },
   "LA": {
    "name": "Matthew Stafford",
@@ -74,7 +74,7 @@
   },
   "LAC": {
    "name": "Justin Herbert",
-   "points": 18.2
+   "points": 18.4
   },
   "LV": {
    "name": "Fernando Mendoza",
@@ -82,7 +82,7 @@
   },
   "MIA": {
    "name": "Malik Willis",
-   "points": 16.0
+   "points": 16.1
   },
   "MIN": {
    "name": "Kirk Cousins",
@@ -90,7 +90,7 @@
   },
   "NE": {
    "name": "Tommy DeVito",
-   "points": 14.9
+   "points": 14.8
   },
   "NO": {
    "name": "Spencer Rattler",
@@ -118,15 +118,15 @@
   },
   "SF": {
    "name": "Brock Purdy",
-   "points": 19.4
+   "points": 19.3
   },
   "TB": {
    "name": "Baker Mayfield",
-   "points": 15.4
+   "points": 15.3
   },
   "TEN": {
    "name": "Cam Ward",
-   "points": 19.3
+   "points": 19.4
   },
   "WAS": {
    "name": "Jayden Daniels",
