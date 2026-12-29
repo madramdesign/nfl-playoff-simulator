@@ -2,6 +2,44 @@
   "_note": "League news that can change team strength. Maintained by the daily scheduled run; items older than 10 days are dropped. `headline` is a short ticker line and `summary` one or two sentences, both in our own words, with a link to the source. For kind qb_change, `to` becomes the team's current starter in the build. `lineBefore` is optional: the home team's win chance for a game as observed before the news, keyed by game id.",
   "items": [
     {
+      "date": "2026-12-28",
+      "team": "MIA",
+      "kind": "qb_change",
+      "from": "Malik Willis",
+      "to": "Kyle McCord",
+      "headline": "Dolphins QB Malik Willis reported out for season; Kyle McCord next up",
+      "summary": "The Miami Herald and other outlets report that Malik Willis will have core muscle surgery and miss the last two games. Coach Jeff Hafley said Monday only that surgery is needed and a shutdown was being discussed; Kyle McCord is in line to start against Buffalo, though the team has not announced it.",
+      "source": "Miami Herald (via Yahoo Sports)",
+      "url": "https://sports.yahoo.com/nfl/articles/dolphins-qb-malik-willis-final-224603998.html"
+    },
+    {
+      "date": "2026-12-28",
+      "team": "BAL",
+      "kind": "injury",
+      "headline": "Ravens rule QB Lamar Jackson out for the rest of the season",
+      "summary": "Coach Jesse Minter confirmed Monday night that Lamar Jackson will not play in either of Baltimore's last two games. Jackson hurt his thumb against Buffalo in Week 8, had surgery and has been on injured reserve since.",
+      "source": "AP (via WBAL-TV)",
+      "url": "https://www.wbaltv.com/article/baltimore-ravens-lamar-jackson-out-rest-of-2026-season/74806994"
+    },
+    {
+      "date": "2026-12-28",
+      "team": "LV",
+      "kind": "injury",
+      "headline": "Raiders C Tyler Linderbaum out for season with biceps injury",
+      "summary": "Tyler Linderbaum, who had started every game at center, hurt his biceps in Sunday's win over Tennessee and will miss the rest of the season, coach Klint Kubiak said. Rookie Trey Zuhn III is expected to take over.",
+      "source": "Las Vegas Review-Journal",
+      "url": "https://www.reviewjournal.com/sports/raiders/raiders-lose-top-offensive-lineman-to-season-ending-surgery-3932237/"
+    },
+    {
+      "date": "2026-12-28",
+      "team": "CLE",
+      "kind": "injury",
+      "headline": "Browns DT Maliek Collins reported out for season with torn Achilles",
+      "summary": "ESPN's Adam Schefter reports that Maliek Collins tore an Achilles tendon in Sunday's overtime loss to Baltimore and will miss the rest of the season. He had 6.5 sacks in 14 games.",
+      "source": "NFL.com",
+      "url": "https://www.nfl.com/news/nfl-news-roundup-latest-league-updates-from-monday-dec-28"
+    },
+    {
       "date": "2026-12-27",
       "team": "PIT",
       "kind": "qb_change",
