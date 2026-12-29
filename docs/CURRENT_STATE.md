@@ -2,6 +2,12 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Dec. 29, 2026 (branch `claude/kind-bohr-75erpe`): hosted site crash loop
+- Found: nfl-universe.onrender.com restarting about every 35 seconds (502 between), from memory: 599 MB peak against 512 MB. Fixed on the branch by streaming the depth-chart file (DEC-037): 367 MB peak.
+- Fixed ahead of time: `test/run.js` would have failed after the last regular-season game and stopped every refresh and rebuild.
+- Checked: all suites on today's data and on a scratch build with every regular-season game played (results invented, not committed); the server with hosted settings and a real download.
+- Not checked: Render itself, until this reaches `main`.
+
 ## Dec. 5, 2026 (branch `claude/kind-bohr-75erpe`, pull request #10): a follow-up headline was being hidden
 - Found from the owner's question about Brock Purdy: Yahoo's later headline ("...announcement puts 49ers plans on hold", Dec. 5 00:23 UTC) was folded by `clusterNews` into its earlier one ("...to start at QB for the 49ers"), so the feed showed only the outdated headline. Fix: two headlines from the same publisher are never grouped (`lib/fabric/score.js`), with a test.
 - Checked: `npm test` (103 fabric tests); the local server against the live feeds now lists the later headline.

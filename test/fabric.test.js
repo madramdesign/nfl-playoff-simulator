@@ -560,6 +560,27 @@ test("the heartbeat checks every 20 s in a game window and every 5 min otherwise
   done.events.forEach((e) => { e.competitions[0].status = { period: 4, displayClock: "0:00", type: { state: "post" } }; });
   assert.deepStrictEqual(await run(done), [0, 300000, 300000], "no window: every 5 minutes");
 });
+test("depth charts are read as they arrive: any chunk size gives the same answer, and only the newest rows are held", async () => {
+  const whole = pub.normalizeDepthCharts(DEPTH_CSV), bytes = Buffer.from(DEPTH_CSV.replace(/Fixture Corner/g, "Fixturé Corner"), "utf8");
+  const res = (buf, size) => ({ body: (async function* () { for (let i = 0; i < buf.length; i += size) yield buf.subarray(i, i + size); })() });
+  for (const size of [1, 7, 64, 1e6]) assert.deepStrictEqual(await pub.readDepthCharts(res(Buffer.from(DEPTH_CSV), size)), whole, "chunks of " + size);
+  assert.ok((await pub.readDepthCharts(res(bytes, 1))).teams.NYG.some((r) => r.name === "Fixturé Corner"), "a character split between chunks is kept whole");
+  assert.deepStrictEqual(await pub.readDepthCharts(res(Buffer.from(DEPTH_CSV.replace(/\r?\n/g, "\r\n")), 5)), whole, "Windows line endings");
+  assert.deepStrictEqual(await pub.readDepthCharts({ text: async () => DEPTH_CSV }), whole, "a response with no readable body is read as text");
+  await assert.rejects(pub.readDepthCharts(res(Buffer.from("team,dt\nNYG,x\n"), 4)), /unexpected columns/);
+  await assert.rejects(pub.readDepthCharts(res(Buffer.alloc(0), 4)), /no rows/);
+  // a season-sized file: 40 MB of old snapshots around one new one, with the heap watched
+  const header = DEPTH_CSV.split("\n")[0].replace(/\r$/, ""), n = header.split(",").length, row = (dt, name) => [dt, "NYG", name, "1", "00-1", "1", "g", "1", "n", "QB", "1", "1"].slice(0, n).join(",") + "\n";
+  const old = Buffer.from(Array.from({ length: 1000 }, (_, k) => row("2026-05-01T00:00:00Z", "Old " + k)).join(""));
+  let peak = 0; const base = process.memoryUsage();
+  const big = { body: (async function* () { yield Buffer.from(header + "\n" + row("2026-12-01T00:00:00Z", "Newest")); for (let sent = 0; sent < 40e6; sent += old.length) { yield old; const m = process.memoryUsage(); peak = Math.max(peak, m.external + m.arrayBuffers - base.external - base.arrayBuffers); } })() };
+  assert.deepStrictEqual((await pub.readDepthCharts(big)).teams.NYG.map((r) => r.name), ["Newest"], "old snapshots are dropped as they pass");
+  assert.ok(peak < 20e6, "the file is never held whole: " + Math.round(peak / 1e6) + " MB outside the heap");
+  // the fabric uses the streaming reader, and a retry starts afresh
+  let calls = 0; const { fetchWithRetry } = require(path.join(root, "lib/fabric/source.js"));
+  const got = await fetchWithRetry("https://example.com/d", { retries: 1, read: pub.readDepthCharts, fetchImpl: async () => { calls++; const r = res(Buffer.from(DEPTH_CSV), 50); return Object.assign({ ok: true, status: 200 }, calls === 1 ? { body: (async function* () { yield Buffer.from(DEPTH_CSV.slice(0, 200)); throw new Error("cut off"); })() } : r); } });
+  assert.ok(calls === 2); assert.deepStrictEqual(got, whole, "a download cut off half way is read again from the start");
+});
 test("depth charts: each team's newest snapshot only, by rank; bad input is refused", () => {
   const d = pub.normalizeDepthCharts(DEPTH_CSV);
   assert.deepStrictEqual(d.asOf, { NYG: "2026-11-22T10:00:00Z", KC: "2026-11-21T09:00:00Z" }, "newest snapshot per team, rows out of date order; unknown teams dropped");
