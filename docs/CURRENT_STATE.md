@@ -2,6 +2,11 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Dec. 5, 2026 (branch `claude/windows-preview-entry`): the owner's Windows PC
+- The owner now also works on a Windows 11 PC, from a clone outside OneDrive (Git, Node 26 LTS, Python 3.13 through Python's install manager). `npm test` passes there, and the local server reads every source except the two Odds API ones (no key on that PC).
+- New: `.claude/launch.json` has a second entry, `nfl-universe-windows` (`node server.js`); the `zsh` entry stays for the Mac, where it reads `~/.zshenv`. Checked: the preview pane started it and the page loaded with no console errors.
+- Two Windows traps the tests hit, both fixed on the PC, not in code: (1) `test/fabric.test.js` runs `python3` with only `PATH`; through the Windows Store alias the install manager then cannot find its runtime and downloads a new Python into the current folder, so `%LOCALAPPDATA%\Python\bin` must come before `WindowsApps` on the PATH. (2) Git for Windows sets `core.autocrlf=true`, which broke the DEC-023 request test's temporary repositories; the PC uses `input`.
+
 ## Dec. 5, 2026 (branch `claude/kind-bohr-75erpe`, pull request #10): a follow-up headline was being hidden
 - Found from the owner's question about Brock Purdy: Yahoo's later headline ("...announcement puts 49ers plans on hold", Dec. 5 00:23 UTC) was folded by `clusterNews` into its earlier one ("...to start at QB for the 49ers"), so the feed showed only the outdated headline. Fix: two headlines from the same publisher are never grouped (`lib/fabric/score.js`), with a test.
 - Checked: `npm test` (103 fabric tests); the local server against the live feeds now lists the later headline.

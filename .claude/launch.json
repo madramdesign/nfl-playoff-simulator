@@ -6,6 +6,12 @@
       "runtimeExecutable": "zsh",
       "runtimeArgs": ["-c", "exec node server.js"],
       "port": 3000
+    },
+    {
+      "name": "nfl-universe-windows",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["server.js"],
+      "port": 3000
     }
   ]
 }
