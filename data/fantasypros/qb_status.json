@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback status and chance of playing are based on data obtained from FantasyPros",
- "fetched": "2026-12-29T16:29:06+00:00",
+ "fetched": "2026-12-30T15:59:53+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -27,7 +27,7 @@
      null
     ],
     "status": null,
-    "updated": "2026-12-29 11:40:21"
+    "updated": "2026-12-29 17:50:34"
    }
   ],
   "ATL": [
@@ -86,14 +86,14 @@
    {
     "injury": "rib",
     "name": "Joe Burrow",
-    "playChance": 0.97,
+    "playChance": 0.99,
     "practice": [
      "Full",
-     null,
+     "Full",
      null
     ],
     "status": null,
-    "updated": "2026-12-29 11:29:26"
+    "updated": "2026-12-29 22:23:32"
    }
   ],
   "CLE": [
@@ -124,18 +124,30 @@
     "updated": null
    }
   ],
-  "JAX": [
+  "KC": [
    {
-    "injury": "hip",
-    "name": "Quinn Ewers",
-    "playChance": 0.67,
+    "injury": "NIR",
+    "name": "Justin Fields",
+    "playChance": null,
     "practice": [
+     "DNP",
      null,
+     null
+    ],
+    "status": "Questionable",
+    "updated": "2026-12-29 21:59:32"
+   },
+   {
+    "injury": "knee",
+    "name": "Patrick Mahomes II",
+    "playChance": 0.99,
+    "practice": [
+     "Full",
      null,
      null
     ],
     "status": null,
-    "updated": "2026-12-29 11:40:21"
+    "updated": "2026-12-29 23:40:14"
    }
   ],
   "LA": [
@@ -170,14 +182,14 @@
    {
     "injury": "groin",
     "name": "Malik Willis",
-    "playChance": 0.28,
+    "playChance": 0.23,
     "practice": [
      null,
      null,
      null
     ],
     "status": "IR",
-    "updated": "2026-12-29 11:40:21"
+    "updated": "2026-12-29 21:17:53"
    }
   ],
   "MIN": [
@@ -226,14 +238,14 @@
    {
     "injury": "thumb",
     "name": "J.J. McCarthy",
-    "playChance": 0.57,
+    "playChance": 0.56,
     "practice": [
      null,
      null,
      null
     ],
-    "status": null,
-    "updated": "2026-12-29 15:50:18"
+    "status": "OUT",
+    "updated": "2026-12-29 21:08:58"
    },
    {
     "injury": null,
@@ -328,6 +340,20 @@
     ],
     "status": null,
     "updated": "2026-12-28 09:49:02"
+   }
+  ],
+  "WAS": [
+   {
+    "injury": "elbow",
+    "name": "Jayden Daniels",
+    "playChance": 0.98,
+    "practice": [
+     "Full",
+     null,
+     null
+    ],
+    "status": null,
+    "updated": "2026-12-30 15:21:35"
    }
   ]
  },
