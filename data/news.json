@@ -2,6 +2,17 @@
   "_note": "League news that can change team strength. Maintained by the daily scheduled run; items older than 10 days are dropped. `headline` is a short ticker line and `summary` one or two sentences, both in our own words, with a link to the source. For kind qb_change, `to` becomes the team's current starter in the build. `lineBefore` is optional: the home team's win chance for a game as observed before the news, keyed by game id.",
   "items": [
     {
+      "date": "2026-12-29",
+      "team": "NYG",
+      "kind": "qb_change",
+      "from": "J.J. McCarthy",
+      "to": "Jameis Winston",
+      "headline": "Giants QB J.J. McCarthy fractures thumb; Jameis Winston to start vs. Cowboys",
+      "summary": "J.J. McCarthy broke the thumb on his throwing hand late in Monday night's loss to Detroit and will miss Week 17 and probably more, with surgery possible. ESPN's Adam Schefter reports Jameis Winston will start Sunday against Dallas; the team has not formally named him.",
+      "source": "Sports Illustrated",
+      "url": "https://www.si.com/nfl/jj-mccarthy-injury-update-giants-qb-has-fractured-thumb"
+    },
+    {
       "date": "2026-12-28",
       "team": "MIA",
       "kind": "qb_change",
