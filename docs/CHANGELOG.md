@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-31 (outside check on the scheduled jobs)
+- The scheduled GitHub jobs now report to Healthchecks.io, which emails the owner when one fails or stops running (DEC-047). No code changed.
+
 ## 2026-12-31 (TV screen and Cast button, F62)
 - New: a screen for the TV (`?view=tv`) with scores, the playoff race and headlines in large type, and a Cast button that sends it to a Chromecast or explains screen mirroring (DEC-050).
 - Fixed: on laptops the top bar's second row covered the Focus bar.

@@ -2,6 +2,11 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Dec. 31, 2026 (branch `docs/healthchecks-live`): Healthchecks.io is on, documents only
+- The owner opened a free Healthchecks.io account and saved its ping key as the secret `HEALTHCHECKS_PING_KEY`. Eight checks exist, one per `JOB_KEY`; their limits are in DEC-047.
+- Checked: a Watch run started by hand was answered 200 and its check turned green (run 53036069693). The run before it was answered 400: the saved value did not have the shape of a ping key (22 characters).
+- Not checked: a real alert email, and the other seven checks. A check stays silent until its job has reported once.
+
 ## Dec. 31, 2026 (branch `claude/optimistic-sagan-k4k0c9`): a TV screen and a Cast button
 - Added (F62, DEC-050): `?view=tv`, scores, both playoff races and headlines in large type, one page every 15 seconds; and a "Cast" button that sends it to a Chromecast from Chrome on a computer, or says how to mirror it (`src/universe/23-cast.js`).
 - Fixed on the way: between 1100 and 1366 px wide the top bar's second row covered the Focus bar.
@@ -22,7 +27,7 @@
 - Tests no longer crash when the regular season is over (about Jan. 10); every rebuild and refresh would have stopped then.
 - Time machine (DEC-045): the archive is back in a trial build (564 events).
 - Publish guard (DEC-046): report-only. Alerts, run watch, tests on every change (DEC-047). Weekly copy of the history (DEC-048).
-- For the owner: block forced pushes and deletion of `main`; a Healthchecks.io key as the secret `HEALTHCHECKS_PING_KEY`.
+- For the owner: block forced pushes and deletion of `main`. (The Healthchecks.io key was added later on Dec. 31.)
 - Independent review: nothing blocking; its eight smaller findings are fixed. `tests.yml` ran on GitHub and passed.
 - Not checked: the other new workflows and alert jobs have never run on GitHub (they start only from `main`); Render after the merge.
 - Next: after a full live week, read the `publish-guard` issues and decide whether it may block. After 14 days, check Render for memory notices.

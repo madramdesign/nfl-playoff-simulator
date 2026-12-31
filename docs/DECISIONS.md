@@ -386,6 +386,8 @@ Record significant decisions with date, status, context, options, decision, rati
 - Date: 2026-12-31. Status: Accepted (Phase 0, items 0.3 and 0.5).
 - Each scheduled workflow has an `alert` job that runs whatever happened before it (`scripts/job-alert.js`): one open issue per fault, a comment only for news or after a day, closed when the job works again. Only that job may write issues.
 - `watch.yml` looks every four hours for a job that has not worked within its limit (30 to 50 hours, above the longest gaps seen) and for old published data. It runs on GitHub's own scheduler, so it cannot notice that stopping. With the secret `HEALTHCHECKS_PING_KEY` each job also reports to Healthchecks.io, which can.
+- The key was added on Dec. 31, 2026. The checks are set by hand on Healthchecks.io, not in this repository. Each emails the owner at once when its job reports a failure, or when nothing has come for: `data-fetch`, `rebuild` and `watch` 30 hours; `fantasypros` and `source-check` 40; `refresh-backup` 50; `history-copy` 216. These are the limits in `scripts/run-watch.js` (`watch` has none there; 30 was chosen), so change both together. `watch-push` has no schedule and is set to 365 days.
+- `scripts/job-alert.js` creates a missing check by itself (`?create=1`), but with Healthchecks.io's default times, too short for GitHub's late starts: a new job needs its limit set by hand.
 - `tests.yml` runs `npm test` on pushes and pull requests, read-only and without secrets. It does not block a merge.
 
 ### DEC-048 — A weekly copy of the history, restored once before it is kept
