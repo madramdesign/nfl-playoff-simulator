@@ -23,7 +23,7 @@ Effort: **S** up to a day of focused work, **M** a few days, **L** a week or mor
 
 ### Phase 0: repair (about a week)
 
-**Approved Dec. 31, 2026. Built on branch `claude/modest-ritchie-h5y8hw`; takes effect only once merged into `main`.**
+**Approved Dec. 31, 2026. Built on branch `claude/modest-ritchie-h5y8hw` and merged into `main` on the owner's word.**
 0.1, 0.2 and 0.5: built and tested. 0.3: built; the outside check waits for a Healthchecks.io key. 0.4: built, report-only; blocking needs a full live week without a false stop and the owner's yes. 0.6: weekly copy built and a restore tried; blocking forced pushes is a repository setting only the owner can change. The "measured by" results that need time (14 days, 10 builds, a live week) are open.
 
 | # | Item | Problem | Change | Why better | Effort, cost | Risk | Measured by |

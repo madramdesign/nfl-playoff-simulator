@@ -3,12 +3,12 @@
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
 ## Dec. 31, 2026 (branch `claude/modest-ritchie-h5y8hw`): Phase 0, repairs (NU-021)
-- **Not on `main` yet, so nothing below is in effect.** Phases 1 to 8 are not approved.
+- Merged into `main` on the owner's word. Phases 1 to 8 are not approved.
 - Memory (DEC-044): the fix is merged here; a full start peaks at 195 MB instead of 653 MB with the same output.
 - Tests no longer crash when the regular season is over (about Jan. 10); every rebuild and refresh would have stopped then.
 - Time machine (DEC-045): the archive is back in a trial build (564 events).
 - Publish guard (DEC-046): report-only. Alerts, run watch, tests on every change (DEC-047). Weekly copy of the history (DEC-048).
-- For the owner: merge to `main`; block forced pushes and deletion of `main`; a Healthchecks.io key as the secret `HEALTHCHECKS_PING_KEY`.
+- For the owner: block forced pushes and deletion of `main`; a Healthchecks.io key as the secret `HEALTHCHECKS_PING_KEY`.
 - Independent review: nothing blocking; its eight smaller findings are fixed. `tests.yml` ran on GitHub and passed.
 - Not checked: the other new workflows and alert jobs have never run on GitHub (they start only from `main`); Render after the merge.
 - Next: after a full live week, read the `publish-guard` issues and decide whether it may block. After 14 days, check Render for memory notices.
