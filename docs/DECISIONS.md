@@ -313,3 +313,13 @@ Record significant decisions with date, status, context, options, decision, rati
 - Feeds drop a headline within hours, so the snapshot publishes the past week's headlines naming a listed player from the event archive (`pool.headlines`), and the page reads them with the live feed.
 - Alternatives: ESPN's transactions feed is faster but local only (DEC-006). Comparing saved snapshots alone would have started with an empty list and lost moves whenever a fetch failed.
 - Limits: two moves inside a week show as one; a game-day call-up can look like a move to the active roster; a report in unusual wording is missed.
+
+### DEC-039 — Who a team might sign: an order fitted on past signings, with its reasons, never a chance
+- Date: 2026-12-31. Status: Accepted (owner asked who the Giants would most likely sign, by news and coaching staff).
+- Evidence: `scripts/pool-fit.js` treats each in-season signing as the team's choice among everyone at the position on no active roster the week before. Fitted on 2024 and 2025, tested on 2026. Active-roster signings (110): the signed player was in the top 5 47.7% of the time (chance 6.6%). Practice-squad signings (386): 41.9% (3.0%). `shared/pool_fit.json` has the full report. Only 18 of the test signings were quarterbacks.
+- Coaching ties: 5.5% of players signed to an active roster had played for the head coach elsewhere, against 0.9% of those available. For coordinators there is no past-season list to fit on; checked once on 2026 with today's staff: offensive coordinator 17.9% against 3.8% (56 signings), defensive 9.5% against 3.7% (42), quarterbacks coach 30% against 4% (10). They are given the head coach's weight.
+- Headlines: no past headlines are on file, so their weights are judgement, said so on the page, and smaller than a coaching tie. Wording decides the kind (signing, interest, talk, denial).
+- Listed last: a player reported signed elsewhere, one another club's chart lists, a club's own No. 1, and a player of this week's opponent.
+- Staff: head coaches from the schedule file; coordinators and quarterbacks coaches from `shared/staff.json`, researched from search summaries with a source link each. 94 of 96 posts.
+- Pictures: the project's own helmet drawing. Club logos and player photos are not used (no licence; see the source registry).
+- Size: the list for every position is about 620 KB, so it has its own address, and unsigned players other than quarterbacks are kept for one season back, not two.

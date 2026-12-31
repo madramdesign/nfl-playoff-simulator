@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-31 (every position and the team view, F59, F60)
+- Free agents page: all positions, helmets beside players, and a team view that orders who a club might sign, with reasons (DEC-039).
+- Fixed: players of a team on its bye were counted as released.
+
 ## 2026-12-31 (roster moves, F59)
 - Free agents page: "Recent moves" (joined, released, promoted, moved to a practice squad) and a label for signings a headline reports before the roster file shows them (DEC-038).
 

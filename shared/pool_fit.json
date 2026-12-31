@@ -1,0 +1,134 @@
+{
+ "note": "Written by scripts/pool-fit.js. Orders players by what past in-season signings had in common with the team; not a chance of signing.",
+ "fit": [
+  2024,
+  2025
+ ],
+ "test": 2026,
+ "weights": {
+  "active": {
+   "squad": 3.48,
+   "free": 3.534,
+   "exThis": 2.392,
+   "exPast": 1.582,
+   "coach": 2.023,
+   "weeks": 2.579,
+   "games": 1.598
+  },
+  "squad": {
+   "squad": 1.3,
+   "free": 4.214,
+   "exThis": 2.786,
+   "exPast": 0.161,
+   "coach": 0.785,
+   "weeks": 1.896,
+   "games": 0.808
+  }
+ },
+ "signings": {
+  "2024": {
+   "all": 631,
+   "notInFiles": 58
+  },
+  "2025": {
+   "all": 678,
+   "notInFiles": 86
+  },
+  "2026": {
+   "all": 640,
+   "notInFiles": 144
+  }
+ },
+ "report": {
+  "active": {
+   "train": {
+    "n": 266,
+    "top1": 0.211,
+    "top5": 0.493,
+    "top10": 0.627,
+    "chance1": 0.013,
+    "chance5": 0.064,
+    "chance10": 0.128,
+    "meanRank": 0.104
+   },
+   "test": {
+    "n": 110,
+    "top1": 0.195,
+    "top5": 0.477,
+    "top10": 0.603,
+    "chance1": 0.013,
+    "chance5": 0.066,
+    "chance10": 0.129,
+    "meanRank": 0.095
+   },
+   "testQB": {
+    "n": 10,
+    "top1": 0,
+    "top5": 0.4,
+    "top10": 0.8,
+    "chance1": 0.014,
+    "chance5": 0.069,
+    "chance10": 0.138,
+    "meanRank": 0.087
+   },
+   "top10Without": {
+    "squad": 0.47,
+    "free": 0.427,
+    "exThis": 0.544,
+    "exPast": 0.567,
+    "coach": 0.594,
+    "weeks": 0.537,
+    "games": 0.546
+   },
+   "coachTieShare": [
+    0.055,
+    0.009
+   ]
+  },
+  "squad": {
+   "train": {
+    "n": 899,
+    "top1": 0.204,
+    "top5": 0.433,
+    "top10": 0.529,
+    "chance1": 0.006,
+    "chance5": 0.029,
+    "chance10": 0.058,
+    "meanRank": 0.094
+   },
+   "test": {
+    "n": 386,
+    "top1": 0.213,
+    "top5": 0.419,
+    "top10": 0.556,
+    "chance1": 0.006,
+    "chance5": 0.03,
+    "chance10": 0.058,
+    "meanRank": 0.087
+   },
+   "testQB": {
+    "n": 8,
+    "top1": 0.375,
+    "top5": 0.75,
+    "top10": 0.964,
+    "chance1": 0.014,
+    "chance5": 0.07,
+    "chance10": 0.141,
+    "meanRank": 0.04
+   },
+   "top10Without": {
+    "squad": 0.559,
+    "free": 0.329,
+    "exThis": 0.428,
+    "exPast": 0.55,
+    "coach": 0.551,
+    "weeks": 0.55,
+    "games": 0.501
+   },
+   "coachTieShare": [
+    0.018,
+    0.006
+   ]
+  }
+ }
+}

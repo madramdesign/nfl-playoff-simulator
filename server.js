@@ -100,7 +100,13 @@ async function fabricRoute(url, res) {
   try {
     if (p === "/api/universe") {
       const u = await f.universe({ waitMs: apiWaitMs() }), since = Date.parse(url.searchParams.get("since") || "");
-      return sendJson(res, 200, Number.isFinite(since) ? Object.assign({}, u, { events: u.events.filter((e) => Date.parse(e.seenAt) > since) }) : u);
+      const { pool, ...rest } = u;   // the player pool is large and only one page needs it: /api/pool has it
+      return sendJson(res, 200, Number.isFinite(since) ? Object.assign({}, rest, { events: u.events.filter((e) => Date.parse(e.seenAt) > since) }) : rest);
+    }
+    if (p === "/api/pool") {
+      const u = await f.universe({ waitMs: apiWaitMs() }), src = {};
+      for (const id of Object.keys(u.sources)) if (/^nflverse-(rosters|players|player-stats|depth|games)$/.test(id)) src[id] = u.sources[id];
+      return sendJson(res, 200, { v: 1, generatedAt: u.generatedAt, season: u.season, sources: src, pool: u.pool || null });
     }
     if (p === "/api/health") return sendJson(res, 200, f.health());
     let m = p.match(/^\/api\/game\/(\d{6,12})$/);

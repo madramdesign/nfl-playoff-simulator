@@ -116,7 +116,7 @@ Fixtures: `node test/fixtures/make-fixtures.js` writes `universe.sample.json` (a
 ### `pool` (optional): players a team could sign (F59, DEC-037)
 ```
 pool: { source, rostersAt, rosterWeek, positions: ["QB"], seasonsBack, unsignedKnown, statsKnown, retired: [name],
-        moves: [{ id, gsisId, name, pos, kind: joined|promoted|to squad|released|unlisted|retired, week, afterWeek, team, to, from, fromPlace,
+        moves: [{ id, name, pos, kind: joined|promoted|to squad|released|unlisted|retired, week, team, to, from, fromPlace,
                   seen /* when a published snapshot first had it, or null */ }] | null /* not known */,
   headlines: [{ id, title, url, publisher, ts, teams }] /* published snapshots only: the past week's news naming a listed player, from the event archive */,
   players: [{ gsisId, name, pos, group: practice|free|unsigned, team, born, exp, college,
@@ -124,6 +124,7 @@ pool: { source, rostersAt, rosterWeek, positions: ["QB"], seasonsBack, unsignedK
     last: cut|left practice squad|practice squad|reserve list|active roster|other (free only), lastWeek, lastSeason, newest (free: moved in the newest week),
     depthRank (own team's chart), conflict: {kind: depth chart|player file, team, asOf} | null, stats: [{season, games, att, cmp, yds, td, int, sacks, epa, rushYds, rushTd}] }] }
 ```
+F60 adds: `players[].teams` (this season's teams), `active` (weeks on an active roster), `was` (earlier teams, `"BAL:2019-2021,NYG:2022"`), `namesake` (shares a name; no headline is tied to him); `rooms: {team: {pos: {active, squad, reserve: [name]}}}`; `staff: {team: [{role: HC|OC|DC|QB, name, was}]}`, `staffAsOf`; `fit: {weights, fit, test, active, squad}` from `shared/pool_fit.json`. A zero in `stats` is left out. On a server the block is at `/api/pool`, not in `/api/universe`.
 `unsignedKnown` and `statsKnown` are false when that file was not read: missing, not zero. `team` is the squad's team, or the last team.
 
 ## Other endpoints
@@ -131,6 +132,7 @@ pool: { source, rostersAt, rosterWeek, positions: ["QB"], seasonsBack, unsignedK
 | Path | Returns |
 |---|---|
 | `/api/universe` | The payload above. `?since=ISO` trims events to those seen after that time |
+| `/api/pool` | `{v, season, generatedAt, sources, pool}`: the player pool (F59, F60) |
 | `/api/health` | `{generatedAt, sources}` only |
 | `/api/game/<espnId>` | The game detail above |
 | `/api/team/<abbr>` | Team slice: events, injuries, transactions and the current depth chart |
