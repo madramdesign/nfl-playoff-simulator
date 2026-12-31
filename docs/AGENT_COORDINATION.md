@@ -98,3 +98,15 @@ Four implementation agents, each in its own Git worktree branched from the commi
 
 Shared files (`99-boot.js`, `15-shell.js`, `00-universe.css`, `test/universe.test.js`): S-C and S-D both touch them. Each keeps its edits there to a few clearly marked lines and appends tests and CSS at the end of the file; the orchestrator resolves the merge.
 
+## Dec. 31, 2026 (NU-020): technical audit and data-foundation research (branch `claude/modest-ritchie-h5y8hw`)
+Research and documents only: no code, data, workflow or setting is changed. This entry was written while the agents were running, not before they started.
+
+| Agent (all read-only, no branch, write only to the session's scratch folder) | Task | Filed in |
+|---|---|---|
+| Orchestrator | Audit of code, data files, git history, workflows, hosted site; synthesis | `TECHNICAL_AUDIT.md`, `DATA_FOUNDATION_AUDIT.md`, `DATA_QUALITY_AND_PROVENANCE.md`, `IMPROVEMENT_ROADMAP.md` |
+| Researcher A | Storage, pipeline, data quality, observability, backend, hosting | `TECHNOLOGY_RESEARCH.md` |
+| Researcher B | Frontend, AI, machine learning, MCP, plugins, agent security | `TECHNOLOGY_RESEARCH.md`, `AI_AGENTS_AND_PLUGINS.md` |
+| Researcher C | NFL data providers re-checked; what the free files support | `NFL_DATA_SOURCES.md`, `DATA_SOURCE_REGISTRY.md` |
+| Researcher D | World Monitor re-check, competitors, open-source projects | `FEATURE_OPPORTUNITIES.md`, `TECHNOLOGY_RESEARCH.md` |
+
+Status: all four reported; evidence in `research/technical-audit-2026-12/`. Nothing is approved for building. The owner decides from `IMPROVEMENT_ROADMAP.md`.

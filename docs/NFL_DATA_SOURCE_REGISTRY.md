@@ -7,6 +7,8 @@
 - **Usable?** is this project's reading of those terms for a free, non-commercial fan project: *Yes*; *Conditions* (usable if the listed conditions are met); *Owner decision* (terms do not grant the use; the owner must accept the risk or drop the source); *No*.
 - Fabric source ids (`espn-scoreboard` and so on) are the keys used in `/api/universe` `sources`.
 
+> **Dec. 31, 2026 (NU-020):** several rows below are out of date: nflverse officials, transactions, contracts, snap counts and play-by-play models, and the terms of Sleeper, SportsGameOdds, Kalshi and Polymarket. The list is in [DATA_SOURCE_REGISTRY.md](DATA_SOURCE_REGISTRY.md) §3. No verdict has been changed; the commercial ones need checking on the providers' pages first.
+
 ## Terms in brief
 
 | Provider | What the terms say | Source |

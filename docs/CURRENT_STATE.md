@@ -2,6 +2,18 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Dec. 31, 2026 (branch `claude/modest-ritchie-h5y8hw`): technical audit and data-foundation plan (NU-020), documents only
+- **Waiting for the owner.** Nothing is approved or built. Start at [IMPROVEMENT_ROADMAP.md](IMPROVEMENT_ROADMAP.md); decisions needed are in its §8.
+- New: `TECHNICAL_AUDIT.md`, `DATA_FOUNDATION_AUDIT.md`, `DATA_QUALITY_AND_PROVENANCE.md` (proposed design), `DATA_SOURCE_REGISTRY.md` (guide to the registry), `NFL_DATA_SOURCES.md`, `TECHNOLOGY_RESEARCH.md`, `AI_AGENTS_AND_PLUGINS.md`, `FEATURE_OPPORTUNITIES.md`, `IMPROVEMENT_ROADMAP.md`; reusable rules in `research/TECHNOLOGY_EVALUATION_RULES.md`; evidence in `research/technical-audit-2026-12/`.
+- Faults found on `main` at `cb355d1`, all still open:
+  - today's page has no time machine archive (two scripts count its size differently);
+  - the server's start-up peaked at 766 MB against Render's 512 MB; the fix is on `claude/fix-memory-restarts`, not merged;
+  - failed refresh and rebuild jobs do not open an issue;
+  - an older page can replace a newer one (happened Nov. 25);
+  - the publish check accepted all 12 damaged snapshots tried, and an empty answer replaces good data;
+  - practice statuses, repeat injury designations and corrections are overwritten.
+- Checked: `npm test` and `node test/mcp.test.js` passed; hosted `/api/health` answered. Not checked: a live game window, Safari, Firefox, and any commercial price or term on the provider's own page.
+
 ## Dec. 31, 2026 (branch `claude/affectionate-edison-09ee2u`): depth chart, playoff race and trade deadline on the free agents page
 - Added (F60, DEC-042): each suggested team shows its record and playoff chance, and is marked "out" when eliminated; the team view shows its depth chart at the position; the page says the trade deadline has passed. Only the playoff race moves the order, a little, and only for depth players.
 - Added (F61, DEC-043): a "Called in for a workout" list, read from the Yahoo feed's own text, and a workout moves that team up his list. The weight is judgement; coverage is partial.
