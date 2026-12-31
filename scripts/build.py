@@ -334,6 +334,12 @@ def fabric_bootstrap():
 
 EVENT_ARCHIVE_MAX_BYTES = 200000   # keep equal to ARCHIVE_MAX_BYTES in scripts/event-archive.js
 
+def archive_bytes(arc):
+    """The archive's size as scripts/event-archive.js counts it: UTF-8 text, accented letters and dashes as themselves.
+    json.dumps writes each of those as a six-character escape unless told not to, so an archive just under the cap there
+    used to be over it here and was dropped from the page (DEC-045)."""
+    return len(json.dumps(arc, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+
 def event_archive():
     """[S-C time machine] The last days of the point-in-time event record (data/fabric/events/), compacted by
     scripts/event-archive.js (public sources only, at most 7 days and 200,000 bytes), embedded as D.eventArchive so the
@@ -344,7 +350,7 @@ def event_archive():
         if out.stderr.strip(): print(out.stderr.strip())
         if out.returncode != 0: return None
         arc = json.loads(out.stdout)
-        size = len(json.dumps(arc, separators=(",", ":")).encode())
+        size = archive_bytes(arc)
         ok = (isinstance(arc, dict) and arc.get("v") == 1 and isinstance(arc.get("events"), list) and size <= EVENT_ARCHIVE_MAX_BYTES
               and all(isinstance(e, dict) and isinstance(e.get("id"), str) and isinstance(e.get("seenAt"), str) for e in arc["events"]))
         if not ok: print("event archive failed the build check, not embedded"); return None

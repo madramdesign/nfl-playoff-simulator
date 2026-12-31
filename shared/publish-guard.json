@@ -1,0 +1,5 @@
+{
+  "mode": "report",
+  "since": "2026-12-31",
+  "note": "report: the publish guard (scripts/publish-guard.js, DEC-046) only tells the owner. block: a \"stop\" finding fails the job, so nothing is published. Change to block only after a full live week with no false stop, and with the owner's yes."
+}

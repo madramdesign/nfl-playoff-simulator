@@ -4,7 +4,8 @@ name: Backup data refresh
 # public source. Public sources only: the snapshot script never reads ESPN's JSON (DEC-006); the only secret is the
 # optional ODDS_API_KEY (DEC-019). The daily data fetch (data-fetch.yml, DEC-021) normally supplies the snapshot.
 # If today's refresh has not run by early afternoon, this runs it and commits the data. Either way, if today's
-# snapshot run lost or carried two or more sources, it opens (or adds to) one issue labelled data-refresh.
+# snapshot run lost or carried two or more sources, or this job itself fails, the alert job opens (or adds to) an issue
+# and closes it when that is over (DEC-047).
 # It does not republish the claude.ai page; the scheduled refresh does that.
 on:
   schedule:
@@ -13,7 +14,6 @@ on:
 
 permissions:
   contents: write
-  issues: write
 
 concurrency:
   group: data-refresh
@@ -30,6 +30,11 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      stops: ${{ steps.refresh.outputs.stops }}
+      report: ${{ steps.refresh.outputs.report }}
+      degraded: ${{ steps.after.outputs.degraded }}
+      summary: ${{ steps.after.outputs.summary }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,6 +49,7 @@ jobs:
         id: before
         run: node scripts/refresh-status.js
       - name: Refresh (only if today's has not run)
+        id: refresh
         if: steps.before.outputs.refreshed_today != 'true'
         run: npm run refresh
         env:
@@ -73,14 +79,32 @@ jobs:
           git push origin HEAD:main
       - name: Was today's snapshot run degraded?
         id: after
+        if: always()   # also after a failed refresh, which is when it matters
         run: node scripts/refresh-status.js
-      - name: Tell the owner (one open issue, added to on later days)
-        if: steps.after.outputs.degraded == 'true'
+
+  # its own job, so nothing that goes wrong above can skip it (DEC-047)
+  alert:
+    needs: [backup]
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Tell the owner about a failure, or that it is over
+        run: node scripts/job-alert.js
         env:
+          JOB_KEY: refresh-backup
+          JOB_NAME: Backup data refresh
+          JOB_RESULT: ${{ needs.backup.result }}
+          GUARD_STOPS: ${{ needs.backup.outputs.stops }}
+          GUARD_REPORT: ${{ needs.backup.outputs.report }}
+          DEGRADED: ${{ needs.backup.outputs.degraded }}
+          SUMMARY: ${{ needs.backup.outputs.summary }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           GH_TOKEN: ${{ github.token }}
-          SUMMARY: ${{ steps.after.outputs.summary }}
-        run: |
-          gh label create data-refresh --color B60205 --description "Daily data refresh problems" --force
-          n=$(gh issue list --label data-refresh --state open --json number --jq '.[0].number')
-          if [ -n "$n" ]; then gh issue comment "$n" --body "$SUMMARY"
-          else gh issue create --title "Daily data refresh degraded" --label data-refresh --body "$SUMMARY"; fi
+          HC_PING_KEY: ${{ secrets.HEALTHCHECKS_PING_KEY }}   # optional: a missed run is then noticed from outside GitHub

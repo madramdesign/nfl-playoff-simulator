@@ -23,12 +23,15 @@ Effort: **S** up to a day of focused work, **M** a few days, **L** a week or mor
 
 ### Phase 0: repair (about a week)
 
+**Approved Dec. 31, 2026. Built on branch `claude/modest-ritchie-h5y8hw`; takes effect only once merged into `main`.**
+0.1, 0.2 and 0.5: built and tested. 0.3: built; the outside check waits for a Healthchecks.io key. 0.4: built, report-only; blocking needs a full live week without a false stop and the owner's yes. 0.6: weekly copy built and a restore tried; blocking forced pushes is a repository setting only the owner can change. The "measured by" results that need time (14 days, 10 builds, a live week) are open.
+
 | # | Item | Problem | Change | Why better | Effort, cost | Risk | Measured by |
 |---|---|---|---|---|---|---|---|
 | 0.1 | Memory fix | Needs up to 766 MB; the host has 512 (T2) | Review and merge `claude/fix-memory-restarts`; close the overlapping branch's fix | Fewer restarts without paying for a larger host | S, $0 | It changes how large files are read; compare outputs before and after | Peak under 350 MB; no memory restart in 14 days |
 | 0.2 | Time machine archive | Missing from today's page (T1) | Count size the same way in both scripts; add a test at the limit | Feature stops coming and going | S, $0 | Low | Archive present in 10 builds running |
 | 0.3 | Alerts | 18 failed rebuilds, no alarm (T3) | Reporting steps run after a failure; one issue per fault, closed on recovery; a missed-run check from Healthchecks.io | You hear within hours, not weeks | S, $0; needs a free account | Too many alerts; group them | A deliberate failure and a deliberate skip both alert |
-| 0.4 | Publish guard | An older page replaced a newer one (T4); collapsed data accepted (D1, D2) | Refuse an older build, fewer finished games, an empty or halved source, or impossible scores | Bad data stops at the door | M, $0 | Blocking good data; run report-only for a week first | 12 of 12 damaged snapshots stopped; no false stop in a live week |
+| 0.4 | Publish guard | An older page could replace a newer one (T4); collapsed data accepted (D1, D2) | Refuse an older build, fewer finished games, an empty or halved source, or impossible scores | Bad data stops at the door | M, $0 | Blocking good data; run report-only for a week first | 12 of 12 damaged snapshots stopped; no false stop in a live week |
 | 0.5 | Tests on every change | Nothing tests a push or pull request (T5) | A read-only workflow running `npm test` and the MCP test | Faults are caught before merging | S, $0 | Low | A broken change is marked failed |
 | 0.6 | Protect the history | `main` is the only copy | Block forced pushes and deletion; keep a dated copy elsewhere | One mistake cannot erase the record | S, $0 | Must not block the scheduled commits. Test it | A forced push is refused; a restore is tried once |
 

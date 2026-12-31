@@ -355,8 +355,32 @@ Record significant decisions with date, status, context, options, decision, rati
 - Checked by hand on five real articles: every listed player they named was found and none was wrong. Examples of both outcomes: Minnesota worked out Darius Slayton on Dec. 15 and has him on its practice squad; the Giants worked out Adrian Martinez on Dec. 22 and Philadelphia has him.
 
 ### DEC-044 — The large nflverse files are read a record at a time, and only what is kept is held
-- Date: 2026-12-31 (first drafted Dec. 23 as the branch's DEC-037, a number main has since used). Status: Proposed (branch `claude/fix-memory-restarts`, for the owner's review).
+- Date: 2026-12-31 (first drafted Dec. 23 as the branch's DEC-037, a number main has since used). Status: Accepted (Phase 0, approved Dec. 31, 2026).
 - Context: Render has restarted the hosted service (`nfl-universe`, free plan, 512 MB) for going over its memory limit since Dec. 22, most often a minute or two after a commit to `main` redeployed it, and on Dec. 31 at 07:20 UTC its health check timed out during a start. A start reads every source at once (DEC-025). The depth-chart season file grows by a snapshot of every chart every day (80 MB on Nov. 23, 94 MB on Dec. 31) and was read whole; the weekly-roster file (14 MB) became one object per player per week with all 40-odd columns; since Dec. 30 the player list and three seasons of totals (F59) are parsed the same way. Measured on Dec. 31's files with every other source refused: a start on `main` peaks at 738 MB (576 MB on Dec. 23, before the player pool).
 - Decision: `lib/fabric/util.js` `csvReader` reads CSV a piece at a time with the same rules as `parseCsv`; `fetchWithRetry(..., { as: "csv", reader })` feeds a download to it as it arrives. The depth reader keeps only each team's newest snapshot seen so far. The roster reader keeps the season's rows with the 13 columns the code reads (`ROSTER_COLUMNS` in `lib/fabric/adapters/public.js`; a new column read from roster rows must be added there). `rowsFor` in `lib/fabric/pool.js` turns a row down (player list: not recent enough; totals: another season or type) before making its object.
 - Checked: identical results to `main` on Dec. 31's real files (`assert.deepStrictEqual` for depth charts, rosters, the player list and each season's totals, also with downloads cut into 997-byte pieces, and the whole `/api/pool` payload byte for byte). The same start now peaks at 183 MB. No plan change and no Render setting changed.
+- Checked again in Phase 0 with one set of recorded downloads read by the old and the new code: the whole public payload is identical apart from load times; peak memory at a full start 653 MB before, 195 MB after.
+- `claude/kind-bohr-75erpe` fixes the same fault another way and is not merged. Its change to `test/run.js` is taken: checks that need games still to play now run on a frozen mid-season. Without it every build would have failed once the last regular-season game was played (tried: `npm test` crashed with all 272 games finished).
 
+### DEC-045 — The event archive's size is counted as UTF-8 text in both scripts
+- Date: 2026-12-31. Status: Accepted (Phase 0, item 0.2).
+- `build.py` counted each accented letter, dash and curly quote as a six-character escape, so an archive of 199,706 bytes measured 200,137 and was dropped from the page. `archive_bytes` now counts as `event-archive.js` does. A test builds an archive of exactly 200,000 bytes and measures it in both.
+- Limit: the page itself still writes those characters as escapes, so the archive takes slightly more than 200,000 bytes of the page.
+
+### DEC-046 — A publish guard, reporting only at first
+- Date: 2026-12-31. Status: Accepted (Phase 0, item 0.4), report-only.
+- `lib/guard.js` compares a new snapshot or page with the published one: older data, finished games that no longer are, missing games, a source empty or cut by about half, impossible values. `scripts/publish-guard.js` runs in the data fetch, the rebuild and `npm run refresh`; `watch.yml` runs it after any other push to `main`. A finding opens an issue labelled `publish-guard`, which stays open until someone decides whether it was a false alarm.
+- `shared/publish-guard.json` is the switch. It says `report`, so nothing is held back yet. `block` needs a full live week without a false stop, and the owner's yes.
+- Tried: all 12 damaged snapshots of the audit are stopped; replayed over the 109 snapshots and 136 pages published so far, no stop. The first version gave six false stops, because the injury report restarts empty in the middle of the page's week; it is now compared only within one report week.
+- Only sources that are never rightly small are counted (`COUNTS`). In block mode a stop holds the whole snapshot back, not one source; holding single sources is Phase 3.
+
+### DEC-047 — Failures are told by a separate job, and tests run on every change
+- Date: 2026-12-31. Status: Accepted (Phase 0, items 0.3 and 0.5).
+- Each scheduled workflow has an `alert` job that runs whatever happened before it (`scripts/job-alert.js`): one open issue per fault, a comment only for news or after a day, closed when the job works again. Only that job may write issues.
+- `watch.yml` looks every four hours for a job that has not worked within its limit (30 to 50 hours, above the longest gaps seen) and for old published data. It runs on GitHub's own scheduler, so it cannot notice that stopping. With the secret `HEALTHCHECKS_PING_KEY` each job also reports to Healthchecks.io, which can.
+- `tests.yml` runs `npm test` on pushes and pull requests, read-only and without secrets. It does not block a merge.
+
+### DEC-048 — A weekly copy of the history, restored once before it is kept
+- Date: 2026-12-31. Status: Accepted (Phase 0, item 0.6), in part.
+- `history-copy.yml` saves `main` as a git bundle on a dated release (6.7 MB today) and never deletes one. How to restore: `docs/RESTORE.md`. It is the same GitHub account, so it does not cover losing the account.
+- Forced pushes and deletion of `main` are not blocked yet: that is a repository setting, refused to this session, for the owner to make.

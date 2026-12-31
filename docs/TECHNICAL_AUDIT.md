@@ -59,15 +59,15 @@ Not checked: Safari and Firefox, a live game window, load under many visitors, t
 **Planned, not built**
 - F02, F03, F05 to F16 and others in [FEATURE_BACKLOG.md](FEATURE_BACKLOG.md). The observation and conflict tables in `research/nfl-data-universe/NFL_DATA_ARCHITECTURE.md` §4 and §5 are designs only.
 
-**Broken or failing today**
+**Broken or failing today** (as found; T1 to T5 are worked on in Phase 0, see DEC-044 to DEC-048)
 
 | # | Finding | Evidence |
 |---|---|---|
 | T1 | The time machine is empty in the current page | The Dec. 31 17:32 UTC rebuild logged "event archive failed the build check, not embedded"; `D.eventArchive` is null. `scripts/event-archive.js` limits the archive to 200,000 bytes counted as UTF-8 (199,706); `scripts/build.py` counts it with escaped characters (200,137) and rejects it. It will come and go with the news |
 | T2 | The hosted server needs more memory than it has | Warm-up peaked at 766 MB here against Render's 512 MB. Branch `claude/fix-memory-restarts` (2 commits, not merged) reads the large files as streams; its author measured 738 MB falling to 183 MB and traced three restarts to this. That figure was not re-measured here |
 | T3 | Failed jobs do not raise an alarm | In `refresh-backup.yml` the reporting steps are skipped when an earlier step fails. The rebuild failed 18 times from Dec. 16 to 21 and the backup 13 of 36 times, with no new issue opened |
-| T4 | An older page can replace a newer one | On Nov. 25 commits `0cdd116` and `240fca4` published a page built on Nov. 23. The finished Bengals at Commanders game disappeared until the next commit. Nothing checks that a new page is newer |
-| T5 | No tests run on a push or pull request | No workflow has those triggers, and `main` is not protected |
+| T4 | An older page could replace a newer one | Nothing checks that a new page is newer. **Corrected Dec. 31:** this row first said it had happened on Nov. 25. It had not: commits `0cdd116` and `240fca4` were on a side branch cut from a Nov. 23 copy, and `main` never showed their page. None of the 136 page versions on `main` steps backwards |
+| T5 | No tests run on a push or pull request (`npm test` itself does include the MCP test) | No workflow has those triggers, and `main` is not protected |
 
 **Duplicated**
 - Two download paths for schedule, injuries and team statistics: the fabric, and `build.py` on its own. They can disagree within one page.

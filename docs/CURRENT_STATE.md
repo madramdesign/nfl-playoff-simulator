@@ -2,14 +2,24 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Dec. 31, 2026 (branch `claude/modest-ritchie-h5y8hw`): Phase 0, repairs (NU-021)
+- **Not on `main` yet, so nothing below is in effect.** Phases 1 to 8 are not approved.
+- Memory (DEC-044): the fix is merged here; a full start peaks at 195 MB instead of 653 MB with the same output.
+- Tests no longer crash when the regular season is over (about Jan. 10); every rebuild and refresh would have stopped then.
+- Time machine (DEC-045): the archive is back in a trial build (564 events).
+- Publish guard (DEC-046): report-only. Alerts, run watch, tests on every change (DEC-047). Weekly copy of the history (DEC-048).
+- For the owner: merge to `main`; block forced pushes and deletion of `main`; a Healthchecks.io key as the secret `HEALTHCHECKS_PING_KEY`.
+- Not checked: the new workflows have never run on GitHub (they start only from `main`, except `tests.yml`); Render after the merge.
+- Next: after a full live week, read the `publish-guard` issues and decide whether it may block. After 14 days, check Render for memory notices.
+
 ## Dec. 31, 2026 (branch `claude/modest-ritchie-h5y8hw`): technical audit and data-foundation plan (NU-020), documents only
-- **Waiting for the owner.** Nothing is approved or built. Start at [IMPROVEMENT_ROADMAP.md](IMPROVEMENT_ROADMAP.md); decisions needed are in its §8.
+- Phase 0 was approved afterwards (see above); phases 1 to 8 are not. Start at [IMPROVEMENT_ROADMAP.md](IMPROVEMENT_ROADMAP.md); decisions needed are in its §8.
 - New: `TECHNICAL_AUDIT.md`, `DATA_FOUNDATION_AUDIT.md`, `DATA_QUALITY_AND_PROVENANCE.md` (proposed design), `DATA_SOURCE_REGISTRY.md` (guide to the registry), `NFL_DATA_SOURCES.md`, `TECHNOLOGY_RESEARCH.md`, `AI_AGENTS_AND_PLUGINS.md`, `FEATURE_OPPORTUNITIES.md`, `IMPROVEMENT_ROADMAP.md`; reusable rules in `research/TECHNOLOGY_EVALUATION_RULES.md`; evidence in `research/technical-audit-2026-12/`.
 - Faults found on `main` at `cb355d1`, all still open:
   - today's page has no time machine archive (two scripts count its size differently);
   - the server's start-up peaked at 766 MB against Render's 512 MB; the fix is on `claude/fix-memory-restarts`, not merged;
   - failed refresh and rebuild jobs do not open an issue;
-  - an older page can replace a newer one (happened Nov. 25);
+  - an older page could replace a newer one (first written here as having happened on Nov. 25; it had not);
   - the publish check accepted all 12 damaged snapshots tried, and an empty answer replaces good data;
   - practice statuses, repeat injury designations and corrections are overwritten.
 - Checked: `npm test` and `node test/mcp.test.js` passed; hosted `/api/health` answered. Not checked: a live game window, Safari, Firefox, and any commercial price or term on the provider's own page.

@@ -62,11 +62,16 @@ if (E2.D.report) {
 }
 if (E2.D.news) for (const n of E2.D.news) assert.ok(n.summary && n.date && /^https:\/\//.test(n.url || "") && n.team >= 0 && n.team < 32, "every news item has a summary, a date, a team and a source link");
 if (E2.D.prev) assert.strictEqual(E2.D.prev.playoffs.length, 32, "previous snapshot covers all teams");
-const wg = E.GAMES.findIndex((x) => x[6] != null), rw = E.simulate(none, nyg, 2000, null, false, [wg]);
+// The checks below need games still to play and playoff places still open, which the real season runs out of, and a
+// failing check stops every build. They test how this build's engine behaves, so they run it on a frozen mid-season
+// (test/fixtures/engine-data.js, Nov. 22, 2026); the checks above run on the build's own data.
+const pinnedLine = fs.readFileSync(path.join(__dirname, "fixtures", "engine-data.js"), "utf8").trim();
+const EP = new Function(scripts[0].replace(dataLine, () => pinnedLine) + ";return {simulate,GAMES}")(), noneP = EP.GAMES.map(() => 0);
+const wg = EP.GAMES.findIndex((x) => x[6] != null), rw = EP.simulate(noneP, nyg, 2000, null, false, [wg]);
 assert.strictEqual(rw.watch[wg].nH + rw.watch[wg].nA, rw.n, "a watched game is counted in every simulated season");
 assert.ok(Math.abs(Array.from(rw.watch[wg].H).reduce((x, y) => x + y, 0) + Array.from(rw.watch[wg].A).reduce((x, y) => x + y, 0) - 14 * rw.n) < 1e-6, "watched counts add up to the playoff field");
 // optional seed: leaving it out keeps the page's fixed seed; a different seed gives different, still valid, draws
-const s0 = E.simulate(none, nyg, 3000), s1 = E.simulate(none, nyg, 3000, null, false, null, 20261116), s2 = E.simulate(none, nyg, 3000, null, false, null, 7);
+const s0 = EP.simulate(noneP, nyg, 3000), s1 = EP.simulate(noneP, nyg, 3000, null, false, null, 20261116), s2 = EP.simulate(noneP, nyg, 3000, null, false, null, 7);
 assert.deepStrictEqual(Array.from(s0.po), Array.from(s1.po), "default seed is unchanged");
 assert.notDeepStrictEqual(Array.from(s0.po), Array.from(s2.po), "another seed draws different seasons");
 assert.strictEqual(Math.round(Array.from(s2.po).reduce((x, y) => x + y, 0) / s2.n), 14, "any seed still fills 14 playoff spots");
@@ -116,7 +121,7 @@ assert.strictEqual(Math.round(Array.from(s2.po).reduce((x, y) => x + y, 0) / s2.
 {
   const { makeSnapshot } = require("../scripts/snapshot.js");
   const engineOf = (data) => new Function(scripts[0].replace(/^var D=.*$/m, () => "var D=" + JSON.stringify(data) + ";") + ";return {simulate,GAMES,TM,D,blendProb,changeWatch,explainChange}")();
-  const D0 = JSON.parse(dataLine.slice(6).replace(/;\s*$/, ""));
+  const D0 = JSON.parse(pinnedLine.slice(6).replace(/;\s*$/, ""));
   const E0 = engineOf(D0), P = JSON.parse(JSON.stringify(makeSnapshot(E0, 20000, "2026-11-20")));
   assert.ok(P.v === 2 && Object.keys(P.gaps).length >= 10 && Object.keys(P.probs).length === E0.GAMES.length && P.gaps[Object.keys(P.gaps)[0]].length === 32, "a version-2 forecast carries chances and figures");
   const same = E0.explainChange(P, E0.simulate(E0.GAMES.map(() => 0), 0, 20000, null, false, E0.changeWatch(P)));
@@ -146,10 +151,8 @@ assert.strictEqual(Math.round(Array.from(s2.po).reduce((x, y) => x + y, 0) / s2.
   const homeStake = (x) => Math.abs(((P.gaps[x[0]] || [])[x[3]]) || 0), wk0 = Math.min(...D0.games.map((y) => y[1]));
   const kl = D0.games.reduce((best, x, j) => (x[6] != null && x[6] > 0.2 && x[6] < 0.7 && open(x[3]) && x[1] <= wk0 + 1
     && (best < 0 || homeStake(x) > homeStake(D0.games[best]))) ? j : best, -1);
-  // Late in the season there may be no such game at all (every home team already in or out, or no line yet): then this
-  // check cannot be made on the real data and is skipped with a note, so a correct build can still be published.
-  if (kl < 0) console.log("note: line-move check skipped: no game in the next two weeks has a line and a home team whose playoff chance is open");
-  else {
+  assert.ok(kl >= 0, "the frozen season has a game with a line and a home team whose playoff chance is open");
+  {
     const D2 = JSON.parse(JSON.stringify(D0)); D2.games[kl][6] = Math.round((D0.games[kl][6] + 0.1) * 1e4) / 1e4;
     const E2 = engineOf(D2), cw = E2.changeWatch(P), w2 = E2.explainChange(P, E2.simulate(E2.GAMES.map(() => 0), 0, 20000, null, false, cw));
     assert.deepStrictEqual(cw, [kl], "only the moved game is watched");

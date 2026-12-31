@@ -1,0 +1,30 @@
+name: Tests
+
+# Runs the whole test suite on every pushed change and pull request (DEC-047). Read-only: it has no secret, writes
+# nothing and publishes nothing. The data jobs' own commits are left out: they are made with GitHub's own token, which
+# starts no workflow, and they test the page themselves before they commit it.
+on:
+  push:
+    paths-ignore: ["data/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Every test (the page, the data fabric, the contracts, the MCP server, the models)
+        run: npm test

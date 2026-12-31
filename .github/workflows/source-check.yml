@@ -49,3 +49,26 @@ jobs:
         run: |
           n=$(gh issue list --label source-drift --state open --json number --jq '.[0].number')
           if [ -n "$n" ]; then gh issue close "$n" --comment "Every public source passed today's check."; fi
+
+  # its own job, so nothing that goes wrong above can skip it (DEC-047)
+  alert:
+    needs: [check]
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Tell the owner about a failure, or that it is over
+        run: node scripts/job-alert.js
+        env:
+          JOB_KEY: source-check
+          JOB_NAME: Source check
+          JOB_RESULT: ${{ needs.check.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GH_TOKEN: ${{ github.token }}
+          HC_PING_KEY: ${{ secrets.HEALTHCHECKS_PING_KEY }}   # optional: a missed run is then noticed from outside GitHub
