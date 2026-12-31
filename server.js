@@ -66,7 +66,7 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", "
 let fabric = null;
 const scopes = () => (process.env.FABRIC_SCOPES || "public,local").split(",").map((s) => s.trim());
 function getFabric() {
-  if (!fabric) fabric = require("./lib/fabric").createFabric({ scopes: scopes() });
+  if (!fabric) fabric = require("./lib/fabric").createFabric({ scopes: scopes(), savedWeather: true });
   return fabric;
 }
 // /api/live on a public server, in /api/live's shape: games in progress from The Odds API's live scores, with no

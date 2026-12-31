@@ -77,11 +77,17 @@ function weatherText(w) {
   if (w.windMph != null) p.push("wind " + Math.round(w.windMph) + " mph" + (w.gustMph != null ? ", gusts " + Math.round(w.gustMph) : ""));
   if (w.precipProb != null) p.push(Math.round(w.precipProb) + "% chance of precipitation");
   if (w.flags && w.flags.length) p.push("flags: " + w.flags.join(", "));
+  if (savedWxNote(w.savedAt)) p.push(savedWxNote(w.savedAt));
   return p.join(", ");
 }
+// DEC-051: a forecast the data fetch saved, shown when Open-Meteo refuses the server, says how old it is.
+function savedWxNote(iso, now) {
+  var t = iso ? Date.parse(iso) : NaN;
+  return isFinite(t) ? "saved forecast, " + fmtAge(((now || Date.now()) - t) / 1000) + " old" : "";
+}
 // DEC-013: a visible credit beside weather; Open-Meteo requires the link.
-function weatherCredit(srcId) {
-  if (srcId === "open-meteo") return el("span", { class: "u-credit" }, ["Weather: ", el("a", { href: "https://open-meteo.com/", target: "_blank", rel: "noopener", text: "Open-Meteo" })]);
+function weatherCredit(srcId, savedAt) {
+  if (srcId === "open-meteo") return el("span", { class: "u-credit" }, ["Weather: ", el("a", { href: "https://open-meteo.com/", target: "_blank", rel: "noopener", text: "Open-Meteo" }), savedWxNote(savedAt) ? " (" + savedWxNote(savedAt) + ")" : null]);
   if (srcId === "nws") return el("span", { class: "u-credit" }, ["Weather: ", el("a", { href: "https://www.weather.gov/", target: "_blank", rel: "noopener", text: "National Weather Service" })]);
   return el("span", { class: "u-credit", text: "Weather: " + sourceLabel(srcId) });
 }
@@ -382,7 +388,10 @@ function drawLegend(mode, st) {
     : "Helmets: no games today, so every team is at home."));
   if (on("live") || on("upcoming") || on("final")) L.appendChild(row(el("span", { class: "u-lsw u-lsw-link" }), "Line: away to home this week; red is live"));
   if (on("injuries") || on("news") || on("qb") || on("transactions")) L.appendChild(row(el("span", { class: "u-lsw u-lsw-badges" }), "Badges: injuries, news, transactions, QB (descriptive)"));
-  if (on("weather")) L.appendChild(el("div", { class: "u-lgrow" }, [el("span", { class: "u-lsw u-lsw-wx" }), weatherCredit((st.model && st.model.games.map(function (x) { return x.weather && x.weather.source; }).filter(Boolean)[0]) || "open-meteo")]));
+  if (on("weather")) {
+    var wx0 = (st.model && st.model.games.map(function (x) { return x.weather; }).filter(Boolean)[0]) || { source: "open-meteo" };
+    L.appendChild(el("div", { class: "u-lgrow" }, [el("span", { class: "u-lsw u-lsw-wx" }), weatherCredit(wx0.source, wx0.savedAt)]));
+  }
   if (mode === "geo") L.appendChild(el("div", { class: "u-lgrow u-lgnote", text: view.k >= DETAIL_K ? "Zoomed in: team labels and counts" : "Zoom in for team labels and counts" }));
 }
 function searchTeams(q) {

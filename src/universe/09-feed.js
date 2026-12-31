@@ -73,7 +73,7 @@ function eventRow(e, now) {
   if (srcs) meta.push(el("span", { class: "u-ev-srcs", text: srcs, title: e.sources.map(function (s) { return s.publisher; }).join(", ") }));
   var rep = reportLabel(e);
   if (rep) meta.unshift(el("span", { class: "u-chip is-report", title: rep.title, text: rep.text }));
-  if (e.type === "weather") meta.push(weatherCredit(e.source));
+  if (e.type === "weather") meta.push(weatherCredit(e.source, e.data && e.data.savedAt));
   if (e.origin === "page") meta.push(el("span", { text: "curated news file" }));
   if (e.origin === "model") meta.push(el("span", { class: "u-ev-basis", text: "model estimate", title: "Worked out by this page from its own data, not reported by a source" }));
   return el("li", { class: "u-ev u-ev-" + e.type + (e.importance != null && e.importance >= BREAKING_MIN ? " is-breaking" : ""), "data-id": e.id }, [

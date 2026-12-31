@@ -440,6 +440,40 @@ test("weather falls back to the National Weather Service when Open-Meteo refuses
   assert.ok(ev && ev.source === "nws" && ev.publisher === "National Weather Service" && ev.sources[0].url === "https://www.weather.gov/", "weather events credit the source that gave them");
   assert.ok(seen.filter((x) => x.includes("api.weather.gov")).every((x) => /^https:\/\/api\.weather\.gov\/(points|gridpoints|alerts)\//.test(x)), "only the documented addresses are called (forecast points and grids, and the alerts source)");
 });
+test("a refused Open-Meteo is replaced by the forecast the data fetch saved, with its own age (DEC-051)", async () => {
+  const SW = require(path.join(root, "lib/fabric/saved-weather.js")), H = 3600000, savedMs = NOW() - 5 * H;
+  const prev = JSON.parse(JSON.stringify(await createFabric({ scopes: ["public"], cacheDir: null, season: 2026, now: () => savedMs, fetchImpl: fakeFetch() }).universe()));
+  const run = async (snap, broken = ["open-meteo"], extra = { savedWeather: true }) => {
+    const base = fakeFetch(new Set(broken)), seen = [];
+    const u = await createFabric(Object.assign({ scopes: ["public"], cacheDir: null, season: 2026, now: NOW, fetchImpl: async (url, o) => {
+      seen.push(url);
+      if (url === SW.URL_LATEST) return snap ? { ok: true, status: 200, json: async () => snap, text: async () => JSON.stringify(snap) } : { ok: false, status: 503, json: async () => ({}), text: async () => "" };
+      return base(url, o);
+    } }, extra)).universe();
+    assert.deepStrictEqual(C.validateUniverse(u, T), []);
+    return { u, asked: seen.includes(SW.URL_LATEST), wx: u.games.filter((g) => g.weather) };
+  };
+  const all = (r, src) => r.wx.length >= 1 && r.wx.every((g) => g.weather.source === src && !g.venue.indoor);
+  let r = await run(prev);
+  assert.ok(all(r, "open-meteo") && r.wx.every((g) => g.weather.savedAt === new Date(savedMs).toISOString()), "the saved forecast is used and says when it is from");
+  assert.strictEqual(r.u.sources["open-meteo"].status, "down", "the refusal is still reported");
+  assert.strictEqual(r.u.sources["open-meteo-saved"].ageSec, 5 * 3600, "its age is the forecast's, not the download's");
+  const ev = r.u.events.find((e) => e.type === "weather" && e.subtype !== "nws-alert");
+  assert.ok(ev && ev.source === "open-meteo" && ev.data.savedAt && ev.sources[0].url === "https://open-meteo.com/");
+  assert.ok(C.validatePublicSnapshot(r.u, T).some((e) => /saved again/.test(e)), "it can never be published as new");
+  const copy = (fn) => { const s = JSON.parse(JSON.stringify(prev)); fn(s); return s; };
+  r = await run(copy((s) => { s.sources["open-meteo"].lastOk = new Date(NOW() - 13 * H).toISOString(); }));
+  assert.ok(all(r, "nws") && r.u.sources["open-meteo-saved"].status === "stale", "over 12 hours old: the backup instead");
+  assert.ok(all(await run(copy((s) => { s.sources["open-meteo"].lastOk = new Date(NOW() + 2 * H).toISOString(); })), "nws"), "a time in the future is not believed");
+  assert.ok(all(await run(copy((s) => s.games.forEach((g) => { g.kickoff = new Date(Date.parse(g.kickoff) + 3 * H).toISOString(); }))), "nws"), "a moved kickoff needs its own forecast");
+  assert.ok(all(await run(copy((s) => s.games.forEach((g) => { if (g.weather) g.weather.source = "nws"; }))), "nws"), "only Open-Meteo's own forecasts are taken");
+  for (const bad of [null, {}, { games: "x", sources: {} }]) assert.ok(all(await run(bad), "nws"), "a missing or malformed file changes nothing");
+  r = await run(prev, []);
+  assert.ok(!r.asked && all(r, "open-meteo") && r.wx.every((g) => !g.weather.savedAt), "not asked for while Open-Meteo answers");
+  r = await run(prev, ["open-meteo"], {});
+  assert.ok(!r.asked && all(r, "nws") && !r.u.sources["open-meteo-saved"], "off unless asked for: the snapshot script never reads its own forecast back");
+  assert.ok(/savedWeather: true/.test(require("fs").readFileSync(path.join(root, "server.js"), "utf8")) && !/savedWeather/.test(require("fs").readFileSync(path.join(root, "scripts/fabric-snapshot.js"), "utf8")));
+});
 test("full fabric merges ESPN onto nflverse and flags injury disagreement", async () => {
   const f = createFabric({ scopes: ["public", "local"], cacheDir: null, season: 2026, now: NOW, fetchImpl: fakeFetch() });
   const u = await f.universe();

@@ -401,3 +401,11 @@ Record significant decisions with date, status, context, options, decision, rati
 - Not chosen: Google's Cast SDK with our own receiver. It needs a registered app, a Google script on every page (a wider content policy) and a public address, and the TV could not reach a home copy.
 - Limits: Chrome on Android sends only registered Cast apps this way, and Safari has no such call, so phones are told how to mirror their screen.
 - The screen adds no data and no model: the games, simulation and headlines are the page's own, with the same words for pregame, live and out-of-date chances. A home copy's ESPN data stays on the owner's computer and TV (DEC-006).
+
+### DEC-051 — When Open-Meteo refuses the server, it uses the forecast the data fetch saved
+- Date: 2026-12-31. Status: Accepted (owner said yes to it).
+- Context: Open-Meteo answers the hosted site with 429 (daily limit per network address; Render's is shared). GitHub's data fetch gets its forecast normally. The National Weather Service backup has no gusts and no rain or snow amounts.
+- Decision: the server reads the published `data/fabric/latest.json` from GitHub, only while refused, and prefers its Open-Meteo forecast to the backup when it is under 12 hours old, newer than the server's own and made for the same kickoff. The page says "saved forecast, 5h old"; Open-Meteo is still reported down.
+- Read from GitHub, not from disk: Render does not redeploy on data commits (DEC-025), so its own copy can be older.
+- A saved forecast must never be saved again as new: the snapshot script does not read it, and `validatePublicSnapshot` refuses it.
+- Consequence: such a forecast can be up to 12 hours older than the backup's.

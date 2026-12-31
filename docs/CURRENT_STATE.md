@@ -2,6 +2,9 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Dec. 31, 2026 (branch `claude/beautiful-darwin-8l90ih`): saved weather when Open-Meteo refuses the hosted site
+- Added (DEC-051): `lib/fabric/saved-weather.js`, source `open-meteo-saved`, on the server only. To check after the merge: the hosted site's games carry gusts with a "saved forecast" age.
+
 ## Dec. 31, 2026 (branch `docs/healthchecks-live`): Healthchecks.io is on, documents only
 - The owner opened a free Healthchecks.io account and saved its ping key as the secret `HEALTHCHECKS_PING_KEY`. Eight checks exist, one per `JOB_KEY`; their limits are in DEC-047.
 - Checked: a Watch run started by hand was answered 200 and its check turned green (run 53036069693). The run before it was answered 400: the saved value did not have the shape of a ping key (22 characters).
