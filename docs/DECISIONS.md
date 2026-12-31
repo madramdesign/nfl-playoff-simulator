@@ -355,7 +355,7 @@ Record significant decisions with date, status, context, options, decision, rati
 - Checked by hand on five real articles: every listed player they named was found and none was wrong. Examples of both outcomes: Minnesota worked out Darius Slayton on Dec. 15 and has him on its practice squad; the Giants worked out Adrian Martinez on Dec. 22 and Philadelphia has him.
 
 ### DEC-044 — A copy on each of the owner's computers, beside the free hosted one
-- Date: 2026-12-31. Status: Proposed (owner asked for the project always on, from whichever Mac or PC is on, and for free hosting).
+- Date: 2026-12-31. Status: Accepted (owner approved the merge; asked for the project always on, from whichever Mac or PC is on, and for free hosting).
 - Decision: `scripts/always-on.js` runs the server at sign-in (LaunchAgent on a Mac, Startup folder on Windows), restarts it after a crash and fast-forwards to `main`. Each computer serves itself only. The free public address stays Render (DEC-018); `--keep-awake`, off by default, stops it sleeping while a computer is on.
 - Not chosen: one public address served from the owner's computers through a tunnel. Home copies read ESPN, which DEC-006 keeps local, and the address would go down when both computers sleep, which Render does not.
 - Render's limits checked Dec. 31, 2026 (render.com/docs/free): sleeps after 15 minutes without traffic, 750 free hours a month per workspace, all free services suspended past that.
