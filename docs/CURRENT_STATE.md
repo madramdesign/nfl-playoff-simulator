@@ -2,7 +2,10 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
-## Dec. 31, 2026 (branch `claude/affectionate-edison-09ee2u`): the teams most likely to sign each player
+## Dec. 31, 2026 (branch `claude/affectionate-edison-09ee2u`): new teams and possible returns listed apart
+- Changed (F60, DEC-041): "Most likely teams" lists teams the player has not played for, then "Or back to" old ones. Going back counts for less for established players and after four weeks on no team.
+
+## Dec. 31, 2026 (merged as PR #18): the teams most likely to sign each player
 - New (F60, DEC-040): the free agent list has a "Most likely teams" column: up to three teams per player with their reasons, from injuries and roster gaps at his position, coaches and past teams, and headlines. A team opens its own view, which now shows signs of need.
 - `teamNeeds` in `lib/fabric/pool.js` works it out from the roster files and injury report; it updates whenever those do. The same code is used by the test.
 - Tested on 2026: the signing team was in the top 5 51% of the time for free agents (46% without needs, 16% by chance), 33% for practice-squad players (26%, 16%).

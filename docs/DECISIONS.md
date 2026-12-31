@@ -331,3 +331,9 @@ Record significant decisions with date, status, context, options, decision, rati
 - Left out after a look at the same data: open roster spots (its fitted sign made no sense), all players on reserve lists (no effect), how often a team signs anyone (no clear gain). Because several versions were compared on 2026, the test figures may be slightly flattering; test again on 2027.
 - Shown as up to three teams with reasons, never as a chance. No list for a player reported signed, one another club's chart names, or a club's own No. 1. Headline weights are judgement, as in DEC-039; a team in his news but outside the top three is named separately.
 - Within one team's view, need is the same for every candidate, so it is shown but does not change that order.
+
+### DEC-041 — Teams a player could go back to are listed apart from new ones, and count for less for established players
+- Date: 2026-12-31. Status: Accepted (owner doubted that a team takes back a player it cut, seeing Tagovailoa listed with the Falcons and Dolphins).
+- Evidence, 2024 to 2026: of released or unsigned players who signed, 492 of 1,417 (35%) went back to a team of that season and 58 (4%) to an earlier one. Of established ones (6 active weeks that season, 17 games in the two before), 14 of 63 (22%) and 4 (6%); 45 joined a team they had never played for. So it happens often, mostly for depth players, and seldom for the names people look at.
+- Fit: two features added, going back when established and going back after four or more weeks on no team. Each season held out in turn, the order explained real signings slightly better in all three; the top-5 rate barely moved (51.0% on 2026 before and after).
+- Page: up to three new teams first, then up to two old ones. For players who joined a new team in 2026, that team was in the first three 18% of the time (245 signings, chance 10%): better than chance, usually wrong, and the page says so.

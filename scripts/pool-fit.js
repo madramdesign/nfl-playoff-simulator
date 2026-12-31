@@ -61,12 +61,16 @@ function teamEvents(db, y, evs) {
   const stintsOf = (c) => (stints[c] = stints[c] || Object.values(db.coaches[c] || {}).filter((x) => x[1] < y).map(([t, s]) => [t, s, s]));
   const tableAt = (w, pos) => { if (!cache[w]) { cache[w] = { n: POOL.teamNeeds(L, w) }; for (const [a, q, name] of inj[w] || []) if (cache[w].n[a]) { const o = (cache[w].n[a][q] = cache[w].n[a][q] || { active: 0, squad: 0 }); (o.out = o.out || []).push(name); } }
     return (cache[w][pos] = cache[w][pos] || F.needTable(cache[w].n, pos)); };
+  const gm = {}; for (const k of [y - 1, y - 2]) for (const r of db.read("s" + k + ".csv")) if (r.season_type === "REG") gm[r.player_id] = (gm[r.player_id] || 0) + (num(r.games) || 0);
   for (const e of evs) {
     if (e.pick < 0) continue;
     const id = e.who[e.pick], w = e.week - 1, l = L.by[id] ? L.by[id].l : {}, ks = Object.keys(l).map(Number).filter((x) => x <= w), pt = (db.rosters[id] || []).filter((x) => x[1] < y).map((x) => [x[0], x[1], x[1]]);
     const g = e.cands[e.pick].squad ? "practice" : "free", own = g === "practice" ? l[Math.max(...ks)][0] : null, need = tableAt(w, e.pos), ts = Object.keys(need).filter((t) => t !== own);
     const pick = ts.indexOf(e.team); if (pick < 0) continue;
-    out.push({ g, to: e.to, pos: e.pos, pick, cands: ts.map((t) => F.teamFeatures({ exThis: ks.some((x) => l[x][0] === t), exPast: pt.some((x) => x[0] === t && x[1] >= y - 3), coach: F.sharedSeasons(pt, stintsOf(headAt(t, e.week)), t).length > 0 }, need[t])) });
+    // how long he has been on no team, and whether he is established: only for players no team has now
+    const on = ks.filter((x) => l[x][1] === "active" || l[x][1] === "squad"), gap = g === "free" && on.length ? e.week - Math.max(...on) : 0, vet = g === "free" && F.isVet(ks.filter((x) => l[x][1] === "active").length, gm[id] || 0);
+    const old = ts.map((t) => ks.some((x) => l[x][0] === t) || pt.some((x) => x[0] === t));
+    out.push({ g, to: e.to, pos: e.pos, pick, vet, old, cands: ts.map((t) => F.teamFeatures({ vet, gap, exThis: ks.some((x) => l[x][0] === t), exPast: pt.some((x) => x[0] === t && x[1] >= y - 3), coach: F.sharedSeasons(pt, stintsOf(headAt(t, e.week)), t).length > 0 }, need[t])) });
   }
   return out;
 }
@@ -83,10 +87,10 @@ function fit(ev, keys = F.FIT_KEYS, step = 2) {
 }
 // Where the player actually signed stood in the order (ties share their average place).
 function judge(ev, w, score = F.fitScore) {
-  let t1 = 0, t5 = 0, t10 = 0, r5 = 0, r10 = 0, r1 = 0, pct = 0;
+  let t3 = 0, r3 = 0, t1 = 0, t5 = 0, t10 = 0, r5 = 0, r10 = 0, r1 = 0, pct = 0;
   for (const e of ev) { const s = e.cands.map((f) => score(f, w)), me = s[e.pick], above = s.filter((x) => x > me + 1e-9).length, tie = s.filter((x) => Math.abs(x - me) <= 1e-9).length, N = s.length;
-    const within = (k) => Math.max(0, Math.min(1, (k - above) / tie)); t1 += within(1); t5 += within(5); t10 += within(10); r1 += Math.min(1, 1 / N); r5 += Math.min(1, 5 / N); r10 += Math.min(1, 10 / N); pct += (above + (tie - 1) / 2) / Math.max(1, N - 1); }
-  const n = ev.length, q = (x) => Math.round(1000 * x / n) / 1000; return { n, top1: q(t1), top5: q(t5), top10: q(t10), chance1: q(r1), chance5: q(r5), chance10: q(r10), meanRank: q(pct) };
+    const within = (k) => Math.max(0, Math.min(1, (k - above) / tie)); t1 += within(1); t3 += within(3); r3 += Math.min(1, 3 / N); t5 += within(5); t10 += within(10); r1 += Math.min(1, 1 / N); r5 += Math.min(1, 5 / N); r10 += Math.min(1, 10 / N); pct += (above + (tie - 1) / 2) / Math.max(1, N - 1); }
+  const n = ev.length, q = (x) => Math.round(1000 * x / n) / 1000; return { n, top1: q(t1), top3: q(t3), chance3: q(r3), top5: q(t5), top10: q(t10), chance1: q(r1), chance5: q(r5), chance10: q(r10), meanRank: q(pct) };
 }
 module.exports = { load, events, teamEvents, fit, judge };
 if (require.main === module) {
@@ -107,8 +111,10 @@ if (require.main === module) {
   const te = {}; for (const y of FIT.concat(TEST)) te[y] = teamEvents(db, y, all[y]);
   out.teams = {};
   for (const g of ["practice", "free"]) {
-    const tr = FIT.flatMap((y) => te[y]).filter((e) => e.g === g), ts = te[TEST].filter((e) => e.g === g), w2 = fit(tr, F.TEAM_KEYS, 0.7), ties = fit(tr, ["exThis", "exPast", "coach"], 0.7);
-    out.teams[g] = { weights: r3(w2), fitted: tr.length, test: judge(ts, w2, F.teamScore), tiesOnly: judge(ts, ties, F.teamScore), testQB: judge(ts.filter((e) => e.pos === "QB"), w2, F.teamScore), toActive: ts.filter((e) => e.to === "active").length };
+    const tr = FIT.flatMap((y) => te[y]).filter((e) => e.g === g), ts = te[TEST].filter((e) => e.g === g), w2 = fit(tr, F.TEAM_KEYS, 0.7), ties = fit(tr, ["exThis", "vetBack", "lateBack", "exPast", "coach"], 0.7);
+    // the page lists new teams apart from old ones: how good that list is when he did join a new team, and how often he went back
+    const only = (l) => l.filter((e) => !e.old[e.pick]).map((e) => ({ cands: e.cands.filter((c, i) => !e.old[i]), pick: e.old.slice(0, e.pick).filter((o) => !o).length })), back = (l) => ({ n: l.length, thisSeason: l.filter((e) => e.cands[e.pick].exThis).length, before: l.filter((e) => e.old[e.pick] && !e.cands[e.pick].exThis).length }), every = FIT.concat(TEST).flatMap((y) => te[y]).filter((e) => e.g === g);
+    out.teams[g] = { weights: r3(w2), fitted: tr.length, test: judge(ts, w2, F.teamScore), tiesOnly: judge(ts, ties, F.teamScore), testQB: judge(ts.filter((e) => e.pos === "QB"), w2, F.teamScore), newTeams: judge(only(ts), w2, F.teamScore), wentBack: { all: back(every), vets: back(every.filter((e) => e.vet)) }, toActive: ts.filter((e) => e.to === "active").length };
   }
   // team by season for everyone on a roster in the last three seasons, and every head coach's teams
   const last = TEST - 1, players = {}, coaches = {};

@@ -32,7 +32,7 @@ function tieFacts(p, abbr, staff, season) {
   ties.forEach(function (x) { x.at.forEach(function (a) { reasons.push((x.s.role === "HC" ? "Played for " + x.s.name + " (head coach)" : "Was with " + x.s.name + " (" + FIT_ROLE[x.s.role] + ")") + " on the " + TEAMS[TIDX[a[0]]].nick + ", " + yearsText(a[1], a[2])); }); });
   if (exThis) reasons.push("Was with the " + nick + " earlier this season");
   if (past.length) reasons.push("Was with the " + nick + " in " + past.map(function (s) { return yearsText(s[1], s[2]); }).join(", "));
-  return { exThis: exThis, exPast: past.some(function (s) { return s[2] >= season - 3; }), ties: ties, reasons: reasons };
+  return { old: exThis || past.length > 0, exThis: exThis, exPast: past.some(function (s) { return s[2] >= season - 3; }), ties: ties, reasons: reasons };
 }
 function staffFor(pool, abbr, pos) { return ((pool.staff || {})[abbr] || []).filter(function (s) { return roleFits(s.role, pos); }); }
 // Why a team may need the position, from roster files and the injury report. need: its row of needTable.
@@ -45,18 +45,22 @@ function needReasons(n, need, group) {
   if (group !== "practice" && need.squadShort >= 1) l.push("Fewer on the practice squad at the position than most teams (" + n.squad + ")");
   return l;
 }
-// The teams most likely to sign one listed player, best first (DEC-040): [{team, score, reasons, links}]. Only teams with
+// The teams most likely to sign one listed player, best first (DEC-040): [{team, old: he has played for them, score,
+// reasons, links}]. Only teams with
 // a reason to show. Empty when he is reported signed, may be on a team already, or is his club's own No. 1.
 function fitTeams(p, pool, events, games, now, tables) {
   var w = pool.fit && pool.fit.teams && pool.fit.teams[p.group === "practice" ? "practice" : "free"]; if (!w || !pool.needs) return [];
   if ((p.conflict && p.conflict.team) || (p.group === "practice" && p.depthRank === 1) || reportedSigning(p, pool, events, now)) return [];
   var need = (tables && tables[p.pos]) || needTable(pool.needs, p.pos), opp = p.group === "practice" ? nextOppRule(p.team, games, now) : null; if (tables) tables[p.pos] = need;
+  var free = p.group === "free", before = p.stats.filter(function (s) { return s.season < pool.season && s.season >= pool.season - 2; }).reduce(function (n, s) { return n + (num(s.games) || 0); }, 0);
+  // a release is listed the week after his last one with the team
+  var vet = free && isVet(p.active || 0, before), gap = free ? pool.rosterWeek + 1 - (p.lastWeek - (/^(cut|left practice squad)$/.test(p.last) ? 1 : 0)) : 0;
   var news = p.namesake ? [] : recentNews(events, now).filter(function (e) { return namesPlayer(e.title, p.name); });
   return Object.keys(need).filter(function (t) { return TIDX[t] != null && !(p.group === "practice" && t === p.team) && !(opp && opp.blocked && opp.opp === t); }).map(function (t) {
     var f = tieFacts(p, t, staffFor(pool, t, p.pos), pool.season), kinds = dict();
     var links = news.filter(function (e) { return aboutTeam(e, TIDX[t]); }).map(function (e) { return { kind: linkKind(e.title, p.name), event: e }; }).filter(function (l) { return l.kind; }); links.forEach(function (l) { kinds[l.kind] = 1; });
-    return { team: t, links: links, reasons: f.reasons.concat(needReasons(pool.needs[t][p.pos], need[t], p.group)),
-      score: teamScore(teamFeatures({ exThis: f.exThis, exPast: f.exPast, coach: f.ties.length > 0 }, need[t]), w.weights) + Object.keys(kinds).reduce(function (n, k) { return n + FIT_NEWS[k]; }, 0) };
+    return { team: t, old: f.old, links: links, reasons: f.reasons.concat(needReasons(pool.needs[t][p.pos], need[t], p.group)),
+      score: teamScore(teamFeatures({ vet: vet, gap: gap, exThis: f.exThis, exPast: f.exPast, coach: f.ties.length > 0 }, need[t]), w.weights) + Object.keys(kinds).reduce(function (n, k) { return n + FIT_NEWS[k]; }, 0) };
   }).filter(function (x) { return x.links.length || (x.score > 0 && x.reasons.length); }).sort(function (a, b) { return b.score - a.score || (a.team < b.team ? -1 : 1); });
 }
 
@@ -88,15 +92,18 @@ function fitStories(abbr, pos, list, events, now) {
 Object.assign(NFLU, { fitTeams: fitTeams, needReasons: needReasons, linkKind: linkKind, fitList: fitList, fitStories: fitStories });
 
 // ---- the page ----
-// The list's "Most likely teams" cell: up to three, each opening its team view, with the reasons behind a click.
+// The list's "Most likely teams" cell: up to three teams he has not played for, then up to two he could go back to
+// (DEC-041), each opening its team view, with the reasons behind a click.
 var FIT_TEAMS = 3;
 function fitTeamsCell(p, pool, evs, games, now, tables, opened) {
-  var all = fitTeams(p, pool, evs, games, now, tables), l = all.slice(0, FIT_TEAMS), also = all.slice(FIT_TEAMS).filter(function (x) { return x.links.length; }).slice(0, 2), td = el("td", { class: "u-fitteams", "data-l": "Most likely teams" });
-  if (!l.length) { td.appendChild(el("span", { class: "u-note", text: !pool.needs || !pool.fit || !pool.fit.teams ? "Not known yet" : reportedSigning(p, pool, evs, now) ? "Reported signed" : p.conflict && p.conflict.team ? "May already be with " + p.conflict.team : p.group === "practice" && p.depthRank === 1 ? p.team + " likely keep him: No. 1 on their chart" : "No team stands out" })); return td; }
-  td.appendChild(el("div", { class: "u-fitrow" }, l.map(function (x) {
-    return el("button", { type: "button", class: "u-fitteam", "data-fk": "ft-" + p.gsisId + x.team, "aria-label": "Who the " + TEAMS[TIDX[x.team]].name + " might sign", title: TEAMS[TIDX[x.team]].name, onclick: function () { poolF.allFits = false; store.set({ fit: x.team }); window.scrollTo(0, 0); } }, [helmetIcon(TIDX[x.team], false, 24), x.team]); })));
+  var all = fitTeams(p, pool, evs, games, now, tables), fresh = all.filter(function (x) { return !x.old; }), l = fresh.slice(0, FIT_TEAMS), back = all.filter(function (x) { return x.old; }).slice(0, 2), also = fresh.slice(FIT_TEAMS).filter(function (x) { return x.links.length; }).slice(0, 2), td = el("td", { class: "u-fitteams", "data-l": "Most likely teams" });
+  if (!all.length) { td.appendChild(el("span", { class: "u-note", text: !pool.needs || !pool.fit || !pool.fit.teams ? "Not known yet" : reportedSigning(p, pool, evs, now) ? "Reported signed" : p.conflict && p.conflict.team ? "May already be with " + p.conflict.team : p.group === "practice" && p.depthRank === 1 ? p.team + " likely keep him: No. 1 on their chart" : "No team stands out" })); return td; }
+  var row = function (list) { return el("div", { class: "u-fitrow" }, list.map(function (x) {
+    return el("button", { type: "button", class: "u-fitteam", "data-fk": "ft-" + p.gsisId + x.team, "aria-label": "Who the " + TEAMS[TIDX[x.team]].name + " might sign", title: TEAMS[TIDX[x.team]].name, onclick: function () { poolF.allFits = false; store.set({ fit: x.team }); window.scrollTo(0, 0); } }, [helmetIcon(TIDX[x.team], false, 24), x.team]); })); };
+  if (l.length) td.appendChild(row(l));
+  if (back.length) { td.appendChild(el("span", { class: "u-note u-fitback", text: l.length ? "Or back to" : "Back to" })); td.appendChild(row(back)); }
   if (also.length) td.appendChild(el("span", { class: "u-note", text: "Also in his news: " + also.map(function (x) { return x.team; }).join(", ") }));
-  var d = el("details", { class: "u-fitwhy" }, [el("summary", { "data-fk": "fw-" + p.gsisId, text: "Why" })].concat(l.concat(also).map(function (x) {
+  var d = el("details", { class: "u-fitwhy" }, [el("summary", { "data-fk": "fw-" + p.gsisId, text: "Why" })].concat(l.concat(back, also).map(function (x) {
     return el("div", {}, [el("b", { text: TEAMS[TIDX[x.team]].nick }), el("ul", { class: "u-list" }, x.links.slice(0, 2).map(function (k) { return el("li", {}, [FIT_KIND[k.kind] + ": "].concat(newsLink(k.event, now))); }).concat(x.reasons.map(function (r) { return el("li", { text: r }); })))]); })));
   d.open = !!opened[p.gsisId]; d.addEventListener("toggle", function () { opened[p.gsisId] = d.open; }); td.appendChild(d);
   return td;

@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-31 (new teams and returns apart, F60)
+- Free agents page: teams a player has never played for are listed first, and teams he could go back to on their own line (DEC-041).
+
 ## 2026-12-31 (most likely teams, F60)
 - Free agents page: each player shows the teams most likely to sign him, by roster needs, injuries, coaches, past teams and news (DEC-040).
 
