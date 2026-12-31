@@ -1,12 +1,13 @@
-// The TV screen (?view=tv) and the Cast button (F62, DEC-050). The screen shows scores, the playoff race and headlines
-// in large type, one page after another, for a room rather than a desk. The Cast dialog sends it to a TV with the
+// The TV screen (?view=tv) and the Cast button (F62, F63; DEC-050, DEC-052). The screen is laid out like a sports news
+// broadcast: a main video that always plays (24-castvideo.js), a rail of games and playoff races beside it, headlines
+// below and scores along the bottom. With no video to play, the rail's pages take the video's place. The Cast dialog sends it to a TV with the
 // browser's own Presentation API: Chrome on a computer draws the address off screen and streams it to a Chromecast, so
 // no Google script and no registered Cast app is needed. Where that is missing (phones, Safari, a sandboxed frame) the
 // dialog says how to get the same screen on the TV another way. Not the "NFL TV" video panel (16-tv.js).
-var CAST_SLIDE_MS = 15e3, CAST_PER_PAGE = 6, CAST_NEWS_N = 5, CAST_IDLE_MS = 4e3;
+var CAST_SLIDE_MS = 15e3, CAST_PER_PAGE = 6, CAST_RAIL_N = 3, CAST_RACE_N = 8, CAST_NEWS_N = 8, CAST_LINE_MS = 8e3, CAST_TICK_N = 3, CAST_IDLE_MS = 4e3;
 var CAST_HOSTED = "https://nfl-universe.onrender.com/";
 var CAST_NEWS_TYPES = { news: "News", injury: "Injury", transaction: "Transaction", qb_change: "Quarterback" };
-var castState = { i: 0, id: null, paused: false, timer: 0, clock: 0, idle: 0, lock: null, conn: null, busy: false, msg: "", lastFocus: null, on: false };
+var castState = { i: 0, id: null, paused: false, timer: 0, clock: 0, idle: 0, lock: null, conn: null, busy: false, msg: "", lastFocus: null, on: false, line: 0, lineTimer: 0 };
 
 // ---- pure parts ----
 // Live games first, then the ones still to come in kickoff order (no time last), then the finals.
@@ -23,13 +24,25 @@ function castNews(events, now) {
   var top = tickerEvents(ev, "48h", now);
   return (top.length ? top : tickerEvents(ev, "7d", now)).slice(0, CAST_NEWS_N);
 }
-// The pages in order: [{id, kind, ...}]. A focus on a conference, division or team leaves the other conference out.
-function castSlides(games, focus, news) {
-  var out = [], list = castGames(games), n = Math.ceil(list.length / CAST_PER_PAGE), f = focusInfo(focus);
-  for (var p = 0; p < n; p++) out.push({ id: "games-" + p, kind: "games", games: list.slice(p * CAST_PER_PAGE, (p + 1) * CAST_PER_PAGE), page: p + 1, pages: n });
+// The pages in order: [{id, kind, ...}], with `per` games on each. A focus on a conference, division or team leaves the
+// other conference out.
+function castSlides(games, focus, per) {
+  var out = [], list = castGames(games), n = Math.ceil(list.length / per), f = focusInfo(focus);
+  for (var p = 0; p < n; p++) out.push({ id: "games-" + p, kind: "games", games: list.slice(p * per, (p + 1) * per), page: p + 1, pages: n });
   FOCUS.confs.forEach(function (c) { if (!f.conf || f.conf === c.id) out.push({ id: "race-" + c.id, kind: "race", conf: c.id }); });
-  if (news && news.length) out.push({ id: "news", kind: "news", news: news });
   return out;
+}
+// The teams the narrow race table lists: the first n, and any team in focus further down in place of the last ones.
+function castRaceRows(ids, n, set) {
+  var top = ids.slice(0, n), low = set ? ids.slice(n).filter(function (i) { return set[i]; }) : [];
+  if (low.length) top = top.filter(function (i) { return set[i]; }).length + low.length > n ? top : dropLast(top, low.length, set).concat(low);
+  return top;
+}
+function dropLast(list, k, keep) { var out = list.slice(); for (var j = out.length - 1; j >= 0 && k > 0; j--) if (!keep[out[j]]) { out.splice(j, 1); k--; } return out; }
+// One game on the bottom line: "BAL 17, CIN 20 · Final", "BAL at CIN · Sun 1:00 PM".
+function castLineGame(x) {
+  var sc = x.state !== "pre" && x.awayScore != null && x.homeScore != null;
+  return { a: teamAbbr(x.away), h: teamAbbr(x.home), as: sc ? String(x.awayScore) : null, hs: sc ? String(x.homeScore) : null };
 }
 function castIsLocal(host) { return /^(localhost|127\.\d+\.\d+\.\d+|\[::1\])$/.test(host || ""); }
 // The address to send: this page's own, with only what the TV needs (it has none of this browser's saved settings).
@@ -50,7 +63,7 @@ function castError(name) {
     name === "InvalidStateError" || name === "OperationError" ? "A cast is already being set up. Finish or close it, then try again." :
     "The TV could not be reached. Try again, or use one of the other ways below.";
 }
-Object.assign(NFLU, { castGames: castGames, castNews: castNews, castSlides: castSlides, castUrl: castUrl, castTypedUrl: castTypedUrl, castWay: castWay, castError: castError });
+Object.assign(NFLU, { castGames: castGames, castNews: castNews, castSlides: castSlides, castRaceRows: castRaceRows, castLineGame: castLineGame, castUrl: castUrl, castTypedUrl: castTypedUrl, castWay: castWay, castError: castError });
 
 // ---- the screen ----
 function castHelmet(i) {
@@ -68,14 +81,17 @@ function castGameCard(x, off) {
   // one word for what the percentages are; a game whose in-game data is out of date or has no clock keeps its pregame chance
   var chance = !ws ? "" : x.state === "in" && live && x.clockKnown !== false ? "Win chance now" : "Pregame win chance";
   return el("div", { class: "u-cgame is-" + (live ? "live" : x.state) }, [
-    el("div", { class: "u-cstate" }, [live ? el("span", { class: "u-livedot", "aria-hidden": "true" }) : null, gameStateLabel(x) + (kt ? " · " + kt.text : "")]),
-    row(x.away, x.awayScore, x.homeScore), row(x.home, x.homeScore, x.awayScore),
-    el("div", { class: "u-cnote", text: chance })]);
+    el("div", { class: "u-cstate" }, [live ? el("span", { class: "u-livedot", "aria-hidden": "true" }) : null, el("span", { text: gameStateLabel(x) + (kt ? " · " + kt.text : "") }), el("small", { text: chance })]),
+    row(x.away, x.awayScore, x.homeScore), row(x.home, x.homeScore, x.awayScore)]);
 }
 function castRace(conf, st) {
   var r = st.sim && st.sim.r, f = focusInfo(st.focus), inFocus = f.level === "div" || f.level === "team" ? focusSet(st.focus) : null;
   if (!r) return el("p", { class: "u-cempty", text: st.simError ? "The forecast could not be worked out on this device." : "Simulating the season…" });
   var ids = FOCUS.byId[conf].teams.slice().sort(function (a, b) { return r.po[b] - r.po[a] || r.dv[b] - r.dv[a] || r.wSB[b] - r.wSB[a] || teamPower(b) - teamPower(a); });
+  if (castHasVideo()) return el("table", { class: "u-crace is-short" }, [el("thead", {}, [el("tr", {}, ["Team", "Record", "Playoffs"].map(function (h) { return el("th", { scope: "col", text: h }); }))]),
+    el("tbody", {}, castRaceRows(ids, CAST_RACE_N, inFocus).map(function (i) {
+      return el("tr", { class: inFocus && inFocus[i] ? "is-focus" : "" }, [el("td", {}, [castHelmet(i), el("b", { text: TEAMS[i].nick })]), el("td", { text: recStr(recordOf(i, st.model)) }), el("td", { class: "u-cbig", text: fmtPct(r.po[i] / r.n) })]);
+    }))]);
   var half = function (list) {
     return el("table", { class: "u-crace" }, [el("thead", {}, [el("tr", {}, ["Team", "Record", "Playoffs", "Division", "SB win"].map(function (h) { return el("th", { scope: "col", text: h }); }))]),
       el("tbody", {}, list.map(function (i) {
@@ -85,15 +101,26 @@ function castRace(conf, st) {
   };
   return el("div", { class: "u-craces" }, [half(ids.slice(0, 8)), half(ids.slice(8))]);
 }
-function castNewsList(news, now) {
-  return el("ul", { class: "u-cnews" }, news.map(function (e) {
-    return el("li", {}, [el("span", { class: "u-cteams", text: e.teams.map(teamAbbr).slice(0, 2).join(" ") || "NFL" }),
-      el("div", {}, [el("b", { text: e.title }), el("span", { text: [e.report ? "Reported claim" : CAST_NEWS_TYPES[e.type], e.publisher, fmtRel(e.ts, now, e.dateOnly)].filter(Boolean).join(" · ") })])]);
-  }));
+function castHasVideo() { return castVid.state !== "none"; }
+// The headline bar and the bottom line change together, every few seconds, each going through its own list.
+function castLine() {
+  var st = store.get(), M = st.model, set = focusSet(st.focus), now = Date.now(), news = castNews(focusEvents(M ? M.events : [], set), now), e = news.length ? news[castState.line % news.length] : null;
+  var bar = clearNode(byId("uCastNews")), tick = clearNode(byId("uCastTick"));
+  if (e) addKids(bar, [el("span", { class: "u-cslab", text: e.report ? "Reported" : CAST_NEWS_TYPES[e.type] }), e.teams.length ? el("span", { class: "u-chelms" }, e.teams.slice(0, 2).map(castHelmet)) : null,
+    el("div", { class: "u-cstory" }, [el("b", { text: e.title }), el("span", { text: [e.publisher, fmtRel(e.ts, now, e.dateOnly)].filter(Boolean).join(" · ") })])]);
+  else addKids(bar, [el("span", { class: "u-cslab", text: "News" }), el("div", { class: "u-cstory" }, [el("b", { text: "No headlines from the last seven days" + focusPhrase(st.focus) + "." })])]);
+  // the whole league's scores, whatever the focus
+  var list = castGames(M ? M.games : []), n = Math.max(1, Math.ceil(list.length / CAST_TICK_N)), p = castState.line % n;
+  tick.appendChild(el("span", { class: "u-cslab", text: M && M.week != null ? "Week " + M.week : "Scores" }));
+  list.slice(p * CAST_TICK_N, (p + 1) * CAST_TICK_N).forEach(function (x) {
+    var g = castLineGame(x), live = x.state === "in" && isLiveGame(x);
+    tick.appendChild(el("span", { class: "u-cline" + (live ? " is-live" : "") }, [el("b", { text: g.as == null ? g.a + " at " + g.h : g.a + " " + g.as + "  " + g.h + " " + g.hs }), el("span", { text: gameStateLabel(x).replace(/ [A-Z]{2,4}$/, "") })]));
+  });
 }
+function castLineTimer() { clearInterval(castState.lineTimer); castState.lineTimer = castState.on && !castState.paused ? setInterval(function () { castState.line++; castLine(); }, CAST_LINE_MS) : 0; }
 function castNow() {
   var st = store.get(), M = st.model, set = focusSet(st.focus);
-  return castSlides(M ? focusGames(M.games, set) : [], st.focus, castNews(focusEvents(M ? M.events : [], set), Date.now()));
+  return castSlides(M ? focusGames(M.games, set) : [], st.focus, castHasVideo() ? CAST_RAIL_N : CAST_PER_PAGE);
 }
 // Draws the page being shown. Pages come and go (a headline arrives, a week ends), so it is followed by its id.
 function renderCast() {
@@ -103,21 +130,20 @@ function renderCast() {
   castState.i = at >= 0 ? at : Math.min(castState.i, slides.length - 1);
   var s = slides[castState.i], fresh = s.id !== castState.shown, off = liveScoresOff({ payload: st.payload, origin: st.origin });
   castState.id = castState.shown = s.id;
-  var title = s.kind === "games" ? (M.week != null ? "Week " + M.week : "This week") + (s.pages > 1 ? " · " + s.page + " of " + s.pages : "") : s.kind === "race" ? s.conf + " playoff race" : "Headlines";
+  var title = s.kind === "games" ? (M.week != null ? "Week " + M.week : "This week") + (s.pages > 1 ? " · " + s.page + " of " + s.pages : "") : s.conf + " playoff race";
   var body = byId("uCastBody"), note = byId("uCastNote");
   byId("uCastTitle").textContent = title + focusPhrase(s.kind === "race" ? null : st.focus);
   clearNode(body);
   try {
     if (s.kind === "games") body.appendChild(el("div", { class: "u-cgames" }, s.games.map(function (x) { return castGameCard(x, off); })));
-    else if (s.kind === "race") body.appendChild(castRace(s.conf, st));
-    else body.appendChild(castNewsList(s.news, Date.now()));
+    else body.appendChild(castRace(s.conf, st));
   } catch (e) { uReport("TV screen", e); body.appendChild(el("p", { class: "u-cempty", text: "This page could not be drawn." })); }
   body.classList.remove("is-in"); if (fresh) { void body.offsetWidth; body.classList.add("is-in"); }
   note.textContent = s.kind === "race" ? (st.sim ? "Our forecast, not a certainty: " + st.sim.n.toLocaleString() + " simulated seasons. Win chances: " + MODE_NAMES[st.sim.mode] + "." : "")
-    : s.kind === "games" ? liveOffFoot(off, D.built) : "As published by each source.";
+    : liveOffFoot(off, D.built);
   var dots = clearNode(byId("uCastDots"));
   slides.forEach(function (x, k) { dots.appendChild(el("i", { class: k === castState.i ? "is-on" : "" })); });
-  castStatus();
+  castLine(); castStatus();
 }
 function castStatus() {
   var b = byId("uCastStatus"); if (!b) return;
@@ -126,7 +152,7 @@ function castStatus() {
 }
 function castStep(d) { var n = castNow(); castState.i = (castState.i + d + n.length) % n.length; castState.id = n[castState.i].id; renderCast(); castTimer(); }
 function castTimer() { clearInterval(castState.timer); castState.timer = 0; if (castState.on && !castState.paused) castState.timer = setInterval(function () { castStep(1); }, CAST_SLIDE_MS); }
-function castPause() { castState.paused = !castState.paused; byId("uCastPause").textContent = castState.paused ? "Play" : "Pause"; castTimer(); }
+function castPause() { castState.paused = !castState.paused; byId("uCastPause").textContent = castState.paused ? "Turn pages" : "Hold page"; castTimer(); castLineTimer(); }
 // The controls show while someone is using the screen, and hide after a few seconds so a TV shows only the page.
 function castWake() {
   var host = byId("tvView"); host.classList.add("is-awake");
@@ -153,9 +179,9 @@ function castView(on) {
   if (on === castState.on) return;
   castState.on = on;
   clearInterval(castState.clock);
-  if (on) { castState.clock = setInterval(castStatus, 5000); renderCast(); castWake(); castLock(); }
-  else { clearTimeout(castState.idle); if (castState.lock) castState.lock.release(); castFull(false); }
-  castTimer();
+  if (on) { castState.clock = setInterval(castStatus, 5000); castVideo(true); renderCast(); castWake(); castLock(); }
+  else { castVideo(false); clearTimeout(castState.idle); if (castState.lock) castState.lock.release(); castFull(false); }
+  castTimer(); castLineTimer();
 }
 function castExit() { store.set({ view: "universe" }); }
 function castKey(e) {
@@ -164,7 +190,10 @@ function castKey(e) {
   var onButton = e.target && e.target.tagName === "BUTTON";
   if (e.key === "ArrowRight") castStep(1);
   else if (e.key === "ArrowLeft") castStep(-1);
+  else if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "n") cvNext();
+  else if (e.key === "m") cvSound(!castVid.sound);
   else if (e.key === "Escape") castExit();
+  else if (e.key === "Enter" && !onButton && castVid.state === "play" && !castVid.sound) cvSound(true);   // OK on a remote
   else if ((e.key === " " || e.key === "Enter") && !onButton) castPause();
   else return;
   e.preventDefault();
@@ -197,7 +226,7 @@ function renderCastDialog() {
   keepFocus(box, function () {
     clearNode(box);
     addKids(box, [el("div", { class: "u-mhead" }, [el("h2", { id: "u-cast-title", text: "Watch on your TV" }), el("button", { type: "button", class: "u-x", "data-fk": "cast-x", "aria-label": "Close", text: "\u00d7", onclick: closeCast })]),
-      el("p", { text: "Scores, the playoff race and headlines in large type" + (focus ? focusPhrase(focus) + " (your Focus)" : "") + ". The page changes every " + CAST_SLIDE_MS / 1000 + " seconds." })]);
+      el("p", { text: "A sports news screen: official NFL and team videos one after another, with games, the playoff race, headlines and scores around them" + (focus ? ", led by news" + focusPhrase(focus) + " (your Focus)" : "") + "." })]);
     if (way === "send") addKids(box, [el("p", {}, [castState.conn ? el("button", { type: "button", class: "u-ask", "data-fk": "cast-go", text: "Stop casting", onclick: castStop })
       : el("button", { type: "button", class: "u-ask", "data-fk": "cast-go", disabled: castState.busy, text: "Send to Chromecast or Google TV", onclick: castStart })]),
       castState.conn ? el("p", { text: "On your TV now. Keep this tab open: closing it ends the cast." }) : null]);
@@ -207,7 +236,7 @@ function renderCastDialog() {
           : way === "android" ? el("li", { text: "Chromecast or Google TV: open the TV screen here, then Quick Settings, Cast (Smart View on Samsung), and pick the TV. Turn the phone sideways." })
           : el("li", { text: "Mirror this computer: open the TV screen here, then use Screen Mirroring (Mac), Windows key + K (Windows) or an HDMI cable." }),
         way === "other" ? el("li", { text: "Chromecast: open this page in Chrome on a computer to send it straight to the TV." }) : null,
-        el("li", {}, ["The TV's own browser: go to ", el("a", { href: typed, target: "_blank", rel: "noopener", text: typed.replace(/^https?:\/\//, "") }), own ? "" : " (the public site; this copy cannot be opened from another device)", ". Left and right on the remote change the page."])]),
+        el("li", {}, ["The TV's own browser: go to ", el("a", { href: typed, target: "_blank", rel: "noopener", text: typed.replace(/^https?:\/\//, "") }), own ? "" : " (the public site; this copy cannot be opened from another device)", ". On the remote, OK turns the sound on and down plays the next video."])]),
       el("p", {}, [here])]);
   });
 }
@@ -216,10 +245,13 @@ function closeCast() { var m = byId("uCastBox"); if (m.hidden) return; m.hidden 
 
 function buildCast() {
   var host = byId("tvView"), btn = function (id, text, fn) { return el("button", { type: "button", id: id, text: text, onclick: fn }); };
-  addKids(host, [el("header", { class: "u-chead" }, [el("span", { class: "u-logo", "aria-hidden": "true" }), el("h1", { id: "uCastTitle" }), el("span", { id: "uCastClock" })]),
-    el("div", { id: "uCastBody" }),
-    el("footer", { class: "u-cfoot" }, [el("span", { class: "u-cstatus", id: "uCastStatus" }), el("span", { id: "uCastNote" }), el("span", { id: "uCastDots", "aria-hidden": "true" })]),
-    el("div", { class: "u-cctl", role: "group", "aria-label": "TV screen controls" }, [btn("uCastPrev", "Back", function () { castStep(-1); }), btn("uCastPause", "Pause", castPause), btn("uCastNext", "Next", function () { castStep(1); }),
+  addKids(host, [el("header", { class: "u-chead" }, [el("h1", { class: "u-cslab", text: "NFL Universe" }), el("p", { id: "uCastNow" }), el("span", { id: "uCastHint" }), el("span", { id: "uCastClock" })]),
+    el("div", { class: "u-cmain" }, [el("div", { id: "uCastVideo" }),
+      el("section", { class: "u-crail" }, [el("h2", { id: "uCastTitle" }), el("div", { id: "uCastBody" }), el("div", { id: "uCastDots", "aria-hidden": "true" }), el("p", { id: "uCastNote" }),
+        el("p", { class: "u-cterms" }, [ytTerms()])])]),
+    el("div", { id: "uCastNews" }),
+    el("div", { class: "u-cbottom" }, [el("div", { id: "uCastTick" }), el("span", { class: "u-cstatus", id: "uCastStatus" })]),
+    el("div", { class: "u-cctl", role: "group", "aria-label": "TV screen controls" }, [btn("uCastSound", "Sound on", function () { cvSound(!castVid.sound); }), btn("uCastSkip", "Next video", cvNext), btn("uCastPause", "Hold page", castPause), btn("uCastNext", "Next page", function () { castStep(1); }),
       document.fullscreenEnabled ? btn("uCastFull", "Full screen", function () { castFull(!document.fullscreenElement); }) : null, btn("uCastExit", "Exit", castExit)])]);
   ["mousemove", "touchstart", "focusin"].forEach(function (t) { host.addEventListener(t, castWake, { passive: true }); });
   document.addEventListener("keydown", castKey);

@@ -66,3 +66,4 @@ Each is one squash commit of the integration branch on top of the latest `main`,
 | Work | Branch | Review | Merged |
 |---|---|---|---|
 | F62 TV screen and casting | `claude/optimistic-sagan-k4k0c9` | self-review, all tests; no independent review; not tried on a real TV | yes, Dec. 31, on the owner's word |
+| F63 main video on the TV screen | `claude/optimistic-sagan-k4k0c9` | self-review, all tests; no independent review; not tried with YouTube's real player | yes, on the owner's word, Dec. 31, 2026 |

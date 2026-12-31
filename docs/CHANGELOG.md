@@ -3,6 +3,9 @@
 ## 2026-12-31 (outside check on the scheduled jobs)
 - The scheduled GitHub jobs now report to Healthchecks.io, which emails the owner when one fails or stops running (DEC-047). No code changed.
 
+## 2026-12-31 (TV screen: main video, F63)
+- The TV screen is laid out like a sports news broadcast, with official NFL and team videos always playing, and games, races, headlines and scores around them (DEC-052).
+
 ## 2026-12-31 (TV screen and Cast button, F62)
 - New: a screen for the TV (`?view=tv`) with scores, the playoff race and headlines in large type, and a Cast button that sends it to a Chromecast or explains screen mirroring (DEC-050).
 - Fixed: on laptops the top bar's second row covered the Focus bar.

@@ -409,3 +409,10 @@ Record significant decisions with date, status, context, options, decision, rati
 - Read from GitHub, not from disk: Render does not redeploy on data commits (DEC-025), so its own copy can be older.
 - A saved forecast must never be saved again as new: the snapshot script does not read it, and `validatePublicSnapshot` refuses it.
 - Consequence: such a forecast can be up to 12 hours older than the backup's.
+
+### DEC-052 — The TV screen has a main video that always plays
+- Date: 2026-12-31. Status: Accepted (owner: "look like sports center with a main video playing at all times").
+- Decision: official NFL and team videos from the feeds already read, in YouTube's own player, one after another without end: shows and highlights take turns with press sessions, a team in focus first, videos already checked as embeddable before unchecked ones. A refused or stuck video is skipped. No ESPN name, logo, graphics or video is used: only the general layout of a sports news program.
+- Not possible: a live channel or game. The NFL Channel and live games cannot be embedded (DEC-022), and re-showing them is not authorized (F48).
+- YouTube's rules (DEC-022) kept: nothing is drawn over the player, it is far over 200 by 200 pixels, it is the only player on the page (NFL TV stops while this screen is open), and YouTube's terms are linked beside it.
+- Sound: on for a cast and after a click; otherwise browsers allow only a muted start, and the screen says which key turns it on. Opening this screen is taken as asking for video, so NFL TV's "turned off" and the reduced-motion setting do not stop it.
