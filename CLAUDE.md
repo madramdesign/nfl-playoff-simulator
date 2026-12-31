@@ -108,3 +108,4 @@ Milestone 1 (squash commit `8bd0cff`) and the M8 media center (`0523d28`) were m
 - The data fabric (`lib/fabric/`) is the only code that calls external sources; the page reads `/api/universe` or the snapshot embedded at build (`D.fabric`).
 - Descriptive indexes (injury burden, weather flags, news importance) are not model inputs until a backtest says otherwise (`docs/DECISIONS.md`).
 - New NFL Universe work happens on an integration branch (currently `worktree-nfl-universe`) with agents in their own worktrees; it reaches `main` only after review, passing tests and the owner's approval. The daily refresh commits to `main` and now also runs `scripts/fabric-snapshot.js` and the full test suite.
+- Free agents page (F59, DEC-037): `?view=pool`, `lib/fabric/pool.js` and `src/universe/20-pool.js`. It reports what roster files show, never that a player is available as fact; quarterbacks only until a position is added to `POSITIONS` and `STATS` with its own columns.

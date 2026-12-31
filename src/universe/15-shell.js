@@ -6,7 +6,7 @@ function prefersReduced() { try { return ROOT.matchMedia("(prefers-reduced-motio
 
 // ---- theme: the command center defaults to dark; the simulator keeps following the system unless a choice was made ----
 function applyTheme() {
-  var pref = lsGet().theme, view = store.get("view"), eff = pref || (view === "universe" ? "dark" : "auto");
+  var pref = lsGet().theme, view = store.get("view"), eff = pref || (view === "sim" ? "auto" : "dark");
   if (eff === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", eff);
   var b = byId("uTheme"); if (b) { b.textContent = "Theme: " + (eff === "auto" ? "Auto" : eff === "dark" ? "Dark" : "Light"); b.setAttribute("aria-label", "Color theme: " + b.textContent.slice(7) + ". Click to change."); }
 }
@@ -18,21 +18,24 @@ function cycleTheme() {
 // ---- view switch ----
 var simStarted = false;
 function applyView() {
-  var v = store.get("view"), sim = v === "sim";
+  var v = store.get("view"), sim = v === "sim", pool = v === "pool";
   document.documentElement.classList.toggle("u-view-sim", sim);
-  document.documentElement.classList.toggle("u-view-universe", !sim);
-  byId("uBody").hidden = sim;
-  var fb = byId("uFocus"); if (fb) fb.hidden = sim;
+  document.documentElement.classList.toggle("u-view-universe", !sim && !pool);
+  document.documentElement.classList.toggle("u-view-pool", pool);
+  byId("uBody").hidden = sim || pool;
+  var fb = byId("uFocus"); if (fb) fb.hidden = sim || pool;
   closeMenu(false);
-  if (!sim) fitZones();   // panel sizes depend on the command center's own page layout, which starts here
+  if (!sim && !pool) fitZones();   // panel sizes depend on the command center's own page layout, which starts here
   var sv = byId("simView"); if (sv) sv.hidden = !sim;
+  var pv = byId("poolView"); if (pv) pv.hidden = !pool;
   Array.prototype.forEach.call(document.querySelectorAll("[data-view]"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-view") === v ? "true" : "false"); });
   if (sim) { closePlayer(); closeDrawer(true); if (typeof ROOT.nflSimStart === "function") { ROOT.nflSimStart(); simStarted = true; } }
+  else if (pool) { closePlayer(); closeDrawer(true); renderPool(); }
   else if (simStarted) {
     // the simulator may have changed the win-chance mode: rerun if it did (the key includes MODE) and redraw what shows it
     requestBaseSim(); renderRail(); renderGames(); renderTeamsPanel(); drawMapSoon();
   }
-  document.title = sim ? "NFL Playoff Simulator · NFL Universe" : "NFL Universe";
+  document.title = sim ? "NFL Playoff Simulator · NFL Universe" : pool ? "Free agents · NFL Universe" : "NFL Universe";
   applyTheme();
 }
 function openSimulator(i) {

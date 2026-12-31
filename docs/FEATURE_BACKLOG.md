@@ -941,3 +941,6 @@ Next: phase 2 with nflverse play-by-play (check the season file's size and the r
 | F49 | Betting picks or affiliate offers | Rejected, 2026-11-23 | Constitution and terms |
 | F51 | Composite team index as a model input | Deferred, 2026-11-23 | DEC-007; needs a backtest |
 | F52 | nfl.com injury and inactives scraping | Rejected, 2026-11-23 | NFL.com terms |
+
+## FEATURE-F59 — Free agents and signable practice-squad players
+- Status: quarterbacks built Dec. 31, 2026 (DEC-037). Remaining: other positions, each with its own stat columns; practice-squad bye-week rule.

@@ -990,4 +990,31 @@ eq([U.podcastAction(pPlay, false), U.podcastAction(pPlay, true), U.podcastAction
 }
 // ==== end S-D ====
 
+// ==== the Free agents page (F59) ====
+{
+  const at = Date.parse("2026-12-31T15:00:00Z"), i = (a) => E.TM.findIndex((t) => t.a === a);
+  const P = (o) => Object.assign({ gsisId: o.name, pos: "QB", group: "free", team: "PIT", born: "1990-12-31", exp: 5, college: "Tech", squad: null, last: "cut", lastWeek: 12, lastSeason: 2026, conflict: null, depthRank: null, stats: [] }, o);
+  const s1 = { season: 2026, games: 2, att: 40, cmp: 30, yds: 300, td: 3, int: 0, sacks: 0, epa: 20 }, s2 = { season: 2025, games: 9, att: 200, cmp: 120, yds: 1400, td: 8, int: 6, sacks: 20, epa: -22 };
+  const raw = { season: 2026, pool: { positions: ["QB"], rosterWeek: 17, seasonsBack: 2, retired: [], players: [P({ name: "Small Sample", stats: [s1] }), P({ name: "Big Sample", team: "NYG", stats: [s2] }), P({ name: "No Passes", group: "unsigned", last: null, lastSeason: 2025 }), { name: 5 }, null, P({ name: "Odd", group: "constructor" })] } };
+  const pool = U.normPool(raw);
+  eq(pool.players.length, 3, "malformed players are left out"); ok(U.normPool({}) === null && U.normPool({ pool: { players: 1 } }) === null && U.normPool(null) === null, "no usable block: null");
+  const t = U.poolTotals([s1, s2]); ok(t.att === 240 && t.ypa === 1700 / 240 && Math.abs(t.epaPlay + 2 / 260) < 1e-12, "totals add up; EPA is per pass or sack");
+  const z = U.poolTotals([]); ok(z.ypa === null && z.epaPlay === null && z.cmpPct === null, "no passes: no rates");
+  ok(U.ageOn("1990-12-31", at) === 36 && U.ageOn("1991-01-01", at) === 35 && U.ageOn(null, at) === null, "age turns over on the birthday");
+  const names = (f) => U.poolRows(pool, f, at).map((r) => r.p.name);
+  eq(names({ sort: "att" }), ["Big Sample", "Small Sample", "No Passes"], "most passes first"); eq(names({ sort: "recent" }), ["Small Sample", "Big Sample", "No Passes"], "newest season first");
+  eq(names({ sort: "epaPlay" }), ["Big Sample", "Small Sample", "No Passes"], "a small sample never leads a rate"); eq(names({ q: "giants" }), ["Big Sample"], "search by team name"); eq(names({ group: "unsigned" }), ["No Passes"], "group filter");
+  const games = [{ state: "pre", away: i("DET"), home: i("ATL"), kickoff: "2027-01-03T18:00:00Z" }, { state: "post", away: i("ATL"), home: i("NO"), kickoff: "2026-12-27T18:00:00Z" }];
+  eq(U.nextOppRule("ATL", games, Date.parse("2026-12-28T20:59:00Z")), { opp: "DET", blocked: false }, "before 4 p.m. Eastern six days ahead: still allowed");
+  eq(U.nextOppRule("ATL", games, Date.parse("2026-12-28T21:00:00Z")), { opp: "DET", blocked: true }, "from 4 p.m.: the next opponent may not sign him");
+  ok(U.nextOppRule("KC", games, at) === null && U.nextOppRule("XX", games, at) === null, "no next game known: no claim");
+  const st = U.poolStatus(P({ name: "S", group: "practice", team: "ATL", squad: "veteran", last: null, depthRank: 1 }), pool, games, at);
+  ok(st.status === "ATL practice squad" && st.notes.length === 2 && /depth chart/.test(st.notes[0].text) && /^DET cannot/.test(st.notes[1].text), "practice squad: chart place and the opponent rule");
+  ok(/waivers/.test(U.poolStatus(P({ name: "F", newest: true }), pool, [], at).notes[0].text) && /No release/.test(U.poolStatus(P({ name: "G", last: "reserve list" }), pool, [], at).notes[0].text), "doubts are said");
+  ok(/disagree/.test(U.poolStatus(P({ name: "C", conflict: { kind: "depth chart", team: "SEA" } }), pool, [], at).notes[0].text), "a conflict is named");
+  const evs = [{ type: "news", title: "Big Samples of data", ts: "2026-12-30T00:00:00Z" }, { type: "news", title: "Team signs Big Sample", ts: "2026-12-29T00:00:00Z" }, { type: "odds_move", title: "Big Sample", ts: "2026-12-31T00:00:00Z" }];
+  eq(U.headlineFor("Big Sample", evs).title, "Team signs Big Sample", "only a headline with the whole name"); ok(U.headlineFor("A.J. (x", evs) === null, "odd characters in a name are harmless");
+  eq(U.parseUrlState("?view=pool", {}), { view: "pool" }, "the page has its own address");
+}
+
 console.log("ok: command center logic passes (" + n + " checks)");

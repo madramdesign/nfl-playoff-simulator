@@ -2,6 +2,12 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Dec. 31, 2026 (branch `claude/affectionate-edison-09ee2u`): the Free agents page, quarterbacks first
+- New (F59, DEC-037): `?view=pool`, a third view beside the command center and simulator. It lists quarterbacks on practice squads, released this season, or unsigned all season (`lib/fabric/pool.js`, `src/universe/20-pool.js`; payload block `pool`; sources `nflverse-players` and `nflverse-player-stats`).
+- Checked: all test suites; the real nflverse files through the local server (61 quarterbacks: 15 practice squad, 9 released, 37 unsigned); in the browser at 1280 px and phone width.
+- Not checked: Safari and Firefox; the page on the hosted site. The static page has no list until the first data fetch and rebuild after this reaches `main`; the hosted server builds it itself.
+- Next: other positions. Add the position to `POSITIONS` and `STATS` in `pool.js`; the page's stat columns are the passing ones, so they need a set per position.
+
 ## Dec. 5, 2026 (branch `claude/kind-bohr-75erpe`, pull request #10): a follow-up headline was being hidden
 - Found from the owner's question about Brock Purdy: Yahoo's later headline ("...announcement puts 49ers plans on hold", Dec. 5 00:23 UTC) was folded by `clusterNews` into its earlier one ("...to start at QB for the 49ers"), so the feed showed only the outdated headline. Fix: two headlines from the same publisher are never grouped (`lib/fabric/score.js`), with a test.
 - Checked: `npm test` (103 fabric tests); the local server against the live feeds now lists the later headline.
