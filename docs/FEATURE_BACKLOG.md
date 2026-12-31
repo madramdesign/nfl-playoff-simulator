@@ -946,4 +946,4 @@ Next: phase 2 with nflverse play-by-play (check the season file's size and the r
 - Status: built Dec. 31, 2026 for every position (DEC-037, DEC-038). Remaining: practice-squad bye-week rule.
 
 ## FEATURE-F60 — Who a team might sign
-- Status: built Dec. 31, 2026 (DEC-039). Remaining: past-season coordinators to fit on, and headline weights once a season of the archive exists.
+- Status: built Dec. 31, 2026, both by team (DEC-039) and by player (DEC-040). Remaining: past-season coordinators to fit on, and headline weights once a season of the archive exists.

@@ -2051,6 +2051,18 @@ test("player pool: a team on its bye still has its players, and each team's room
   assert.deepStrictEqual(F.readSpans("BAL:2019-2021,NYG:2022,bad"), [["BAL", 2019, 2021], ["NYG", 2022, 2022]]); assert.strictEqual(F.writeSpans([["NYG", 2022], ["BAL", 2020], ["BAL", 2019], ["BAL", 2022]]), "BAL:2019-2020,BAL:2022,NYG:2022");
   assert.deepStrictEqual(F.sharedSeasons([["BAL", 2019, 2021], ["NYG", 2022, 2022]], [["BAL", 2021, 2025], ["NYG", 2022, 2022]], "NYG"), [["BAL", 2021, 2021]], "time at the team itself is not a coaching tie");
 });
+test("team needs: who is active, newly hurt or gone at a position, with byes, and players the injury report rules out (DEC-040)", () => {
+  const F = require(path.join(root, "src/universe/21-fit.js"));
+  const row = (w, t, st, n, id) => "2026," + w + "," + t + ",QB," + st + "," + n + "," + id + ",A01,,1,";
+  const ro = pub.normalizeRosters(poolRoster([row(9, "NYG", "ACT", "Hurt One", "00-1"), row(10, "NYG", "RES", "Hurt One", "00-1"), row(9, "NYG", "ACT", "Cut One", "00-2"), row(10, "NYG", "CUT", "Cut One", "00-2"), row(9, "NYG", "ACT", "Claimed", "00-3"), row(10, "DAL", "ACT", "Claimed", "00-3"),
+    row(10, "NYG", "ACT", "Out One", "00-4"), row(7, "NYG", "RES", "Long Hurt", "00-5"), row(10, "NYG", "RES", "Long Hurt", "00-5"), row(9, "SEA", "ACT", "Bye One", "00-6"), row(8, "SEA", "ACT", "Bye Gone", "00-7")]), 2026);
+  const at10 = ro.needs; assert.deepStrictEqual(at10.NYG.QB, { active: 1, squad: 0, hurt: ["Hurt One"], lost: ["Cut One", "Claimed"] }, "a long-term injury is not news"); assert.deepStrictEqual(at10.SEA.QB, { active: 1, squad: 0, lost: ["Bye Gone"] }, "a team on its bye keeps its last list");
+  const inj = { NYG: { players: [{ name: "Out One", gsisId: "00-4", status: "Out" }, { name: "Hurt One", gsisId: "00-1", status: "Out" }, { name: "No Id", gsisId: null, status: "Out" }] }, DAL: { players: [{ name: "Claimed", gsisId: "00-3", status: "Questionable" }] } };
+  const p = POOL.buildPool({ season: 2026, roster: ro, players: null, stats: null, depth: null, injuries: inj });
+  assert.deepStrictEqual(p.needs.NYG.QB.out, ["Out One"], "by id, once, not someone already on a reserve list"); assert.ok(!p.needs.DAL.QB.out && !ro.needs.NYG.QB.out, "questionable does not count; the cached roster data is not changed");
+  const t = F.needTable(p.needs, "QB"); assert.deepStrictEqual(t.NYG, { short: 0, squadShort: 0, out: 1, hurt: 1, lost: 2 }); assert.deepStrictEqual(F.needTable(null, "QB"), {});
+  assert.strictEqual(POOL.buildPool({ season: 2026, roster: Object.assign({}, ro, { needs: undefined }), players: null, stats: null, depth: null }).needs, null, "an older cached roster: unknown, not no need");
+});
 test("the player pool is served at its own address, not with every poll of the main feed", async () => {
   const srv = require(path.join(root, "server.js")), u = { generatedAt: "2026-12-31T00:00:00Z", season: 2026, sources: { "nflverse-rosters": { status: "ok" }, "rss-yahoo": { status: "ok" } }, events: [], pool: { players: [] } };
   srv.setFabric({ universe: async () => u }); await new Promise((ok) => srv.server.listen(0, "127.0.0.1", ok));
@@ -2070,6 +2082,7 @@ test("the free agents files under shared/ are whole: known teams, sources, sane 
   assert.strictEqual(seen.size + st.missing.length, 96, "every post is filled or named as missing");
   for (const v of Object.values(h.players).concat(Object.values(h.coaches))) for (const x of F.readSpans(v)) if (!T.includes(x[0])) assert.fail(v);
   assert.ok(!fit.fit.includes(fit.test)); for (const to of ["active", "squad"]) { assert.deepStrictEqual(Object.keys(fit.weights[to]), F.FIT_KEYS); assert.ok(fit.report[to].test.top5 > 3 * fit.report[to].test.chance5, "the order beats chance on the season it was not fitted on"); }
+  for (const g of ["practice", "free"]) { const t = fit.teams[g]; assert.deepStrictEqual(Object.keys(t.weights), F.TEAM_KEYS); assert.ok(Object.values(t.weights).every((w) => w > 0) && t.test.top5 > t.tiesOnly.top5 && t.tiesOnly.top5 > t.test.chance5, "needs add to ties, ties beat chance (DEC-040)"); }
 });
 test("player moves: signed, released, promoted and unlisted, from week-to-week listings", () => {
   const every = [1, 2, 3, 4].flatMap((w) => ["ATL", "SEA", "KC"].filter((t) => !(t === "KC" && w === 3)).map((t) => [w, t, "ACT", "Filler " + t]));

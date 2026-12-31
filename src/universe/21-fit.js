@@ -1,7 +1,9 @@
 // Who a team signs in season (F60, DEC-039): what a listed player has in common with a team, and a score whose weights
 // were fitted on past in-season signings (scripts/pool-fit.js writes shared/pool_fit.json). Pure: no files, no clock.
 // Loaded by the page (inlined with the other src/universe files) and by node (scripts/pool-fit.js, tests).
-// The score orders candidates. It is not a chance of signing: it knows nothing of injuries, price, wishes or workouts.
+// The other way round (DEC-040): of the 32 teams, who signs a listed player. Past ties and, from roster files and injury
+// reports, how much each team needs his position.
+// Both scores give an order. Neither is a chance of signing: they know nothing of price, wishes or workouts.
 var FIT_KEYS = ["squad", "free", "exThis", "exPast", "coach", "weeks", "games"];
 var FIT_OFF = ["QB", "RB", "WR", "TE", "OL"], FIT_DEF = ["DL", "LB", "DB"];
 // staff whose past players count for a position: coordinators for their side of the ball, quarterbacks coach for QBs
@@ -31,5 +33,18 @@ function fitFeatures(x) {
 }
 function fitScore(f, w) { return FIT_KEYS.reduce(function (s, k) { return s + (w[k] || 0) * f[k]; }, 0); }
 
-if (typeof module !== "undefined" && module.exports) module.exports = { FIT_KEYS: FIT_KEYS, roleFits: roleFits, readSpans: readSpans, writeSpans: writeSpans, sharedSeasons: sharedSeasons, fitFeatures: fitFeatures, fitScore: fitScore };
-if (typeof NFLU !== "undefined") Object.assign(NFLU, { roleFits: roleFits, readSpans: readSpans, sharedSeasons: sharedSeasons, fitFeatures: fitFeatures, fitScore: fitScore });
+// needs: {team: {pos: {active, squad: counts, out, hurt, lost: [names]}}} (lib/fabric/pool.js teamNeeds). Counts are
+// measured against the league's middle team at the position. Answers {team: {short, squadShort, out, hurt, lost}}.
+var TEAM_KEYS = ["exThis", "exPast", "coach", "short", "squadShort", "out", "hurt", "lost"];
+function needTable(needs, pos) {
+  var ts = Object.keys(needs || {}), at = function (t) { return needs[t][pos] || {}; }, out = {};
+  var mid = function (k) { var l = ts.map(function (t) { return at(t)[k] || 0; }).sort(function (a, b) { return a - b; }), n = l.length; return n ? (l[(n - 1) >> 1] + l[n >> 1]) / 2 : 0; };
+  var ma = mid("active"), ms = mid("squad"), len = function (x) { return Math.min(2, (x || []).length); }, lim = function (x) { return Math.max(-2, Math.min(2, x)); };
+  ts.forEach(function (t) { var n = at(t); out[t] = { short: lim(ma - (n.active || 0)), squadShort: lim(ms - (n.squad || 0)), out: len(n.out), hurt: len(n.hurt), lost: len(n.lost) }; });
+  return out;
+}
+function teamFeatures(x, need) { return Object.assign({ exThis: x.exThis ? 1 : 0, exPast: x.exPast && !x.exThis ? 1 : 0, coach: x.coach ? 1 : 0 }, need); }
+function teamScore(f, w) { return TEAM_KEYS.reduce(function (s, k) { return s + (w[k] || 0) * (f[k] || 0); }, 0); }
+
+if (typeof module !== "undefined" && module.exports) module.exports = { TEAM_KEYS: TEAM_KEYS, needTable: needTable, teamFeatures: teamFeatures, teamScore: teamScore, FIT_KEYS: FIT_KEYS, roleFits: roleFits, readSpans: readSpans, writeSpans: writeSpans, sharedSeasons: sharedSeasons, fitFeatures: fitFeatures, fitScore: fitScore };
+if (typeof NFLU !== "undefined") Object.assign(NFLU, { needTable: needTable, teamFeatures: teamFeatures, teamScore: teamScore, roleFits: roleFits, readSpans: readSpans, sharedSeasons: sharedSeasons, fitFeatures: fitFeatures, fitScore: fitScore });

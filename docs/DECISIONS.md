@@ -323,3 +323,11 @@ Record significant decisions with date, status, context, options, decision, rati
 - Staff: head coaches from the schedule file; coordinators and quarterbacks coaches from `shared/staff.json`, researched from search summaries with a source link each. 94 of 96 posts.
 - Pictures: the project's own helmet drawing. Club logos and player photos are not used (no licence; see the source registry).
 - Size: the list for every position is about 620 KB, so it has its own address, and unsigned players other than quarterbacks are kept for one season back, not two.
+
+### DEC-040 — The teams most likely to sign a player: his ties and each team's needs, fitted on past signings
+- Date: 2026-12-31. Status: Accepted (owner asked for it on the list itself, following roster needs, injuries and coaching staff).
+- Method: each in-season signing as a choice among the 32 teams, fitted on 2024 and 2025, tested on 2026, using the roster week and injury report before the signing. Needs: players newly on a reserve list, ruled out or doubtful, just off the active roster, and fewer active or practice-squad players at the position than the middle team.
+- Result, real team in the top 5: free agents 51.0% (403 signings; ties alone 45.8%, chance 15.6%); practice-squad players of other teams 33.0% (93; 25.7%, 16.1%). First place is right 30% and 10% of the time. Quarterbacks alone are too few to judge (12 and 6).
+- Left out after a look at the same data: open roster spots (its fitted sign made no sense), all players on reserve lists (no effect), how often a team signs anyone (no clear gain). Because several versions were compared on 2026, the test figures may be slightly flattering; test again on 2027.
+- Shown as up to three teams with reasons, never as a chance. No list for a player reported signed, one another club's chart names, or a club's own No. 1. Headline weights are judgement, as in DEC-039; a team in his news but outside the top three is named separately.
+- Within one team's view, need is the same for every candidate, so it is shown but does not change that order.

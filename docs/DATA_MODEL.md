@@ -124,7 +124,7 @@ pool: { source, rostersAt, rosterWeek, positions: ["QB"], seasonsBack, unsignedK
     last: cut|left practice squad|practice squad|reserve list|active roster|other (free only), lastWeek, lastSeason, newest (free: moved in the newest week),
     depthRank (own team's chart), conflict: {kind: depth chart|player file, team, asOf} | null, stats: [{season, games, att, cmp, yds, td, int, sacks, epa, rushYds, rushTd}] }] }
 ```
-F60 adds: `players[].teams` (this season's teams), `active` (weeks on an active roster), `was` (earlier teams, `"BAL:2019-2021,NYG:2022"`), `namesake` (shares a name; no headline is tied to him); `rooms: {team: {pos: {active, squad, reserve: [name]}}}`; `staff: {team: [{role: HC|OC|DC|QB, name, was}]}`, `staffAsOf`; `fit: {weights, fit, test, active, squad}` from `shared/pool_fit.json`. A zero in `stats` is left out. On a server the block is at `/api/pool`, not in `/api/universe`.
+F60 adds: `players[].teams` (this season's teams), `active` (weeks on an active roster), `was` (earlier teams, `"BAL:2019-2021,NYG:2022"`), `namesake` (shares a name; no headline is tied to him); `rooms: {team: {pos: {active, squad, reserve: [name]}}}`; `staff: {team: [{role: HC|OC|DC|QB, name, was}]}`, `staffAsOf`; `needs: {team: {pos: {active, squad: counts, out, hurt, lost: [name]}}}` or null when unknown (DEC-040); `fit: {weights, fit, test, active, squad, teams: {practice, free}}` from `shared/pool_fit.json`. A zero in `stats` is left out. On a server the block is at `/api/pool`, not in `/api/universe`.
 `unsignedKnown` and `statsKnown` are false when that file was not read: missing, not zero. `team` is the squad's team, or the last team.
 
 ## Other endpoints
