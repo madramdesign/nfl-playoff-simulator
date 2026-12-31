@@ -1,6 +1,6 @@
 # Data rules (Phase 1)
 
-Dec. 31, 2026. **Approved by the owner as starting rules, except the public record, which is still open (section 6).** Reasons and design: [DATA_QUALITY_AND_PROVENANCE.md](DATA_QUALITY_AND_PROVENANCE.md). Terms of each source: [NFL_DATA_SOURCE_REGISTRY.md](NFL_DATA_SOURCE_REGISTRY.md). These are rules to build to; except where stated, the code does not follow them yet.
+Dec. 31, 2026. **Approved by the owner as starting rules.** Reasons and design: [DATA_QUALITY_AND_PROVENANCE.md](DATA_QUALITY_AND_PROVENANCE.md). Terms of each source: [NFL_DATA_SOURCE_REGISTRY.md](NFL_DATA_SOURCE_REGISTRY.md). These are rules to build to; except where stated, the code does not follow them yet.
 
 ## 1. Which source leads
 
@@ -89,7 +89,7 @@ The rules above are stricter than today's snapshots were. `data/fabric/latest.js
 | # | Decision | Recommended | Owner |
 |---|---|---|---|
 | 1 | Sections 1 to 3 | Approve as starting rules | Approved Dec. 31 |
-| 2 | Public repository as the permanent record | Yes: free, already in use, copied weekly. The cost: anyone can read it, and removing something later means rewriting history | Open: asked to see the data first (section 7) |
+| 2 | Public repository as the permanent record | Yes: free, already in use, copied weekly. The cost: anyone can read it, and removing something later means rewriting history | Yes, public, Dec. 31, after seeing the sample in section 7 |
 | 3 | Sleeper trending | Show it live, and stop saving it, until someone reads the new terms | As recommended, Dec. 31 |
 | 4 | Depth charts | Keep only who is listed as starter | Full charts, Dec. 31 |
 

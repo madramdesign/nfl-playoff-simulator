@@ -5,7 +5,7 @@
 ## Dec. 31, 2026 (branch `claude/modest-ritchie-h5y8hw`): Phase 1, the data rules (NU-022)
 - Added (DEC-052): `docs/DATA_RULES.md`, `shared/sources.json`, `test/sources.test.js`. Sleeper's trending list is no longer saved, only shown live. Not merged.
 - Checked: all test suites. Not checked: a real data fetch with the change. Not independently reviewed.
-- Open: whether the public repository may be the permanent record (needed before Phase 2). Phases 2 to 8 are not approved.
+- Decided: the public repository is the permanent record. All Phase 1 decisions are made. Phases 2 to 8 are not approved.
 - Depth charts from six other sites were asked about: none can be read automatically (see the source registry).
 
 ## Dec. 31, 2026 (branch `claude/beautiful-darwin-8l90ih`): saved weather when Open-Meteo refuses the hosted site
