@@ -12,6 +12,7 @@ source ─► adapter ─► checks ─► pass: observations (changes only) + m
 ```
 
 ## 2. Provenance record
+> Built in Phase 2 with a shorter line and other folders than proposed here: DEC-054 says what is recorded and where.
 
 **Manifest**, one per run: `data/runs/<date>/<run>.json`
 

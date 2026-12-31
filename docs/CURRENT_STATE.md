@@ -2,6 +2,13 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Dec. 31, 2026 (branch `claude/modest-ritchie-h5y8hw`): Phase 2, the permanent record (NU-023)
+- Added (DEC-054): `lib/record.js`, `scripts/record.js` (`npm run record`), `data/fabric/log/`, `test/record.test.js`. Every data fetch writes a manifest and one line per change; 6,085 lines were filled in from 109 stored snapshots (Nov. 21 to Dec. 31, 1.2 MB). The build reuses the run's own downloads.
+- Checked: all test suites; the record rebuilds all 109 snapshots exactly (53,567 values); two real fetches into a temporary folder: the first wrote 24,956 lines (3.4 MB, once a season), the second none; a real build with the shared files.
+- Reviewed by a separate agent: five findings, all fixed (bye weeks read as mass releases, an older cached answer, a half-written run, a page that differed on every build, the backfill's end).
+- Not checked: a scheduled fetch on GitHub; 14 days of the record matching the page (`npm run record -- --check` counts them). Growth is an estimate: 20 to 40 MB a year.
+- Phases 3 to 8 are not approved.
+
 ## Dec. 31, 2026 (branch `claude/modest-ritchie-h5y8hw`): Phase 1, the data rules (NU-022)
 - Added (DEC-053): `docs/DATA_RULES.md`, `shared/sources.json`, `test/sources.test.js`. Sleeper's trending list is no longer saved, only shown live. Merged into `main` on the owner's word.
 - Checked: all test suites. Not checked: a real data fetch with the change. Not independently reviewed.

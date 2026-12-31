@@ -392,7 +392,7 @@ def reuse():
 
 DOWNLOADS = os.path.join(ROOT, ".cache", "downloads")   # what this run's data fetch received (scripts/fabric-snapshot.js, DEC-054)
 def fetch_input(inputs, name, url, timeout=120, path=None, max_age_min=60, folder=None, now=None):
-    """The text of one input file, noting in `inputs` where it came from, when, and its hash. A file the same run's data
+    """The text of one input file, noting its hash in `inputs` (when it came is printed: in the page it would make every build differ). A file the same run's data
     fetch has just received is used instead of asking twice: only for the same address, unchanged, and under an hour old."""
     now = now or datetime.datetime.now(datetime.timezone.utc); stamp = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ")
     raw, how, at = None, "download", now
@@ -404,7 +404,8 @@ def fetch_input(inputs, name, url, timeout=120, path=None, max_age_min=60, folde
             if meta["address"] == url and 0 <= (now - got).total_seconds() <= max_age_min * 60 and hashlib.sha256(kept).hexdigest() == meta["sha256"]: raw, how, at = kept, "data fetch", got
         except (OSError, ValueError, KeyError, TypeError, AttributeError): pass
         if raw is None: raw = urllib.request.urlopen(url, timeout=timeout).read()
-    inputs.append({"id": name, "at": stamp(at), "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw), "how": how})
+    inputs.append({"id": name, "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)})
+    print(f"input {name}: {how}, {stamp(at)}, {len(raw)} bytes")
     return raw.decode()
 
 def main():

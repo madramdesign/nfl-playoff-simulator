@@ -41,6 +41,7 @@ You approve: the field list and which source leads each field; the freshness lim
 **Measured by:** a test fails if the code uses a source that has no registry entry.
 
 ### Phase 2: record sources and history
+**Built Dec. 31, 2026 (DEC-054), waiting for the merge.** Still to be measured: 14 days of the record matching the page.
 
 | # | Item | Problem | Change | Why better | Effort, cost | Risk | Measured by |
 |---|---|---|---|---|---|---|---|

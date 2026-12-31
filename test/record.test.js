@@ -35,6 +35,19 @@ test("a value the source drops is recorded as gone; a file cut short is not", ()
   const cut = step(s, page(T(27), []), roster(5)); assert.deepStrictEqual(cut.lines, []); assert.strictEqual(cut.held.length, 2);
   assert.deepStrictEqual(step(s, page(T(28), []), null).lines, [], "no answer is not 'gone'");
 });
+test("a bye week or a playoff week is not a mass release, and a release still shows", () => {
+  const s = new Map(), who = [...Array(120)].map((_, i) => ["00-" + i, { name: "P" + i, team: ["PIT", "BAL", "CIN", "CLE"][i % 4], pos: "TE", status: "ACT" }]), raw = (f) => ({ "nflverse-rosters": { byGsis: Object.fromEntries(who.filter(f)) } });
+  step(s, page(T(20), []), raw(() => true)); const c = step(s, page(T(21), []), raw(([id, p]) => p.team !== "PIT" && id !== "00-1")); assert.deepStrictEqual([c.lines.map((o) => o.entity), c.held], [["player:00-1", "player:00-1"], []]);
+  const d = step(s, page(T(22), []), raw(([id, p]) => p.team === "CIN" && id !== "00-2")); assert.deepStrictEqual([d.lines.map((o) => o.entity), d.held], [["player:00-2", "player:00-2"], []]);
+  assert.strictEqual(step(s, page(T(23), []), raw(([id]) => !["00-1", "00-2"].includes(id))).lines.length, 0);
+});
+test("an older answer from another job's cache does not replace a newer one", () => {
+  const s = new Map(); step(s, page(T(26), [pat("Questionable")])); step(s, page(T(27), [pat("Out")])); assert.deepStrictEqual(step(s, page(T(26, 18), [pat("Questionable")])).lines, []);
+});
+test("a run that cannot be written leaves nothing behind", () => {
+  const dir = tmp(), day = path.join(dir, "2026/2026-12-26"); fs.mkdirSync(day, { recursive: true }); fs.writeFileSync(path.join(day, "120000.run.json"), JSON.stringify({ observations: { count: 0, file: false }, previous: null }));
+  assert.throws(() => H.write(dir, 2026, Date.parse(T(26)), { sources: [] }, [{ entity: "x" }]), /EEXIST/); assert.deepStrictEqual(fs.readdirSync(day), ["120000.run.json"]);
+});
 test("last season's or last week's game leaving the page is not a cancelled game", () => {
   const g = { gid: "2026_16_BAL_CIN", kickoff: T(25), state: "post", awayScore: 10, homeScore: 13, source: "nflverse-games" }, s = new Map();
   assert.deepStrictEqual(step(s, page(T(26), [], { games: [g] })).lines.map((o) => o.value), [T(25), { away: 10, home: 13 }]); assert.deepStrictEqual(step(s, page(T(27), [])).lines, []);
@@ -73,7 +86,7 @@ test("a fetch in which every source fails still leaves a manifest that names eac
 });
 test("the build uses this run's own download only when it is the same file, whole and recent", () => {
   const dir = tmp(), text = "a,b\n1,2\n", now = new Date(), meta = { address: "https://h.test/f.csv", sha256: H.sha(text), at: now.toISOString() };
-  const py = `import sys,json,types,importlib.util as u\ns=u.spec_from_file_location("b",sys.argv[1]);b=u.module_from_spec(s);s.loader.exec_module(b)\nclass R:\n  def read(self): return b"new"\nb.urllib.request.urlopen=lambda *a,**k:R()\nn=[]\nt=b.fetch_input(n,"x",sys.argv[3],folder=sys.argv[2])\nprint(json.dumps([t,n[0]["how"],n[0]["sha256"]]))`;
+  const py = `import sys,json,types,importlib.util as u\ns=u.spec_from_file_location("b",sys.argv[1]);b=u.module_from_spec(s);s.loader.exec_module(b)\nclass R:\n  def read(self): return b"new"\nb.urllib.request.urlopen=lambda *a,**k:R()\nn=[];how=[]\nb.print=lambda s:how.append(s.split(": ")[1].split(",")[0])\nt=b.fetch_input(n,"x",sys.argv[3],folder=sys.argv[2])\nprint(json.dumps([t,how[0],n[0]["sha256"]]))`;
   const run = (m, body = text, url = meta.address) => { fs.writeFileSync(path.join(dir, "x.csv"), body); fs.writeFileSync(path.join(dir, "x.json"), typeof m === "string" ? m : JSON.stringify(m)); return JSON.parse(execFileSync("python3", ["-c", py, path.join(root, "scripts/build.py"), dir, url], { encoding: "utf8" })); };
   assert.deepStrictEqual(run(meta), [text, "data fetch", H.sha(text)]);
   for (const r of [run(Object.assign({}, meta, { at: new Date(now - 2 * 3600e3).toISOString() })), run(meta, text + "3,4\n"), run(meta, text, "https://h.test/other.csv"), run("{broken"), run("null")]) assert.deepStrictEqual(r.slice(0, 2), ["new", "download"]);
