@@ -24,7 +24,7 @@ Effort: **S** up to a day of focused work, **M** a few days, **L** a week or mor
 ### Phase 0: repair (about a week)
 
 **Approved Dec. 31, 2026. Built on branch `claude/modest-ritchie-h5y8hw` and merged into `main` on the owner's word.**
-0.1, 0.2 and 0.5: built and tested. 0.3: built; the outside check waits for a Healthchecks.io key. 0.4: built, report-only; blocking needs a full live week without a false stop and the owner's yes. 0.6: weekly copy built and a restore tried; blocking forced pushes is a repository setting only the owner can change. The "measured by" results that need time (14 days, 10 builds, a live week) are open.
+0.1, 0.2 and 0.5: built and tested. 0.3: built; the outside check (Healthchecks.io) is on since Dec. 31, 2026, its alert not yet tried. 0.4: built, report-only; blocking needs a full live week without a false stop and the owner's yes. 0.6: weekly copy built and a restore tried; blocking forced pushes is a repository setting only the owner can change. The "measured by" results that need time (14 days, 10 builds, a live week) are open.
 
 | # | Item | Problem | Change | Why better | Effort, cost | Risk | Measured by |
 |---|---|---|---|---|---|---|---|
@@ -119,7 +119,7 @@ Needs phase 4, or backtests cannot be trusted. Try penalised regression, then a 
 ## 8. Decisions needed from you
 
 1. Approve phase 0, in whole or in part.
-2. A free Healthchecks.io account, or the weaker GitHub-only check?
+2. A free Healthchecks.io account, or the weaker GitHub-only check? Decided Dec. 31, 2026: the account, now in use (DEC-047).
 3. Is a public repository acceptable as the permanent record? If not, private storage must be designed first.
 4. Your view on storing values permanently from sources with conditions (the registry lists them).
 5. A licence for the repository.
