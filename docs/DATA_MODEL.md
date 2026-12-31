@@ -113,6 +113,16 @@ Checked by `validateGameDetail`; the server serves it through `cleanGameDetail`,
 
 Fixtures: `node test/fixtures/make-fixtures.js` writes `universe.sample.json` (all sources), `universe.public.json` (public only) and `game.sample.json`. Matchups are real; every other value is invented.
 
+### `pool` (optional): players a team could sign (F59, DEC-037)
+```
+pool: { source, rostersAt, rosterWeek, positions: ["QB"], seasonsBack, unsignedKnown, statsKnown, retired: [name],
+  players: [{ gsisId, name, pos, group: practice|free|unsigned, team, born, exp, college,
+    squad: standard|injured|international|exception|veteran|other (practice only),
+    last: cut|left practice squad|practice squad|reserve list|active roster|other (free only), lastWeek, lastSeason, newest (free: moved in the newest week),
+    depthRank (own team's chart), conflict: {kind: depth chart|player file, team, asOf} | null, stats: [{season, games, att, cmp, yds, td, int, sacks, epa, rushYds, rushTd}] }] }
+```
+`unsignedKnown` and `statsKnown` are false when that file was not read: missing, not zero. `team` is the squad's team, or the last team.
+
 ## Other endpoints
 
 | Path | Returns |

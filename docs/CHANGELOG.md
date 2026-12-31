@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-31 (free agents, F59)
+- New Free agents page: every quarterback on a practice squad, released this season, or unsigned all season, with where he stands, when he last threw a pass, three-season totals and the newest headline naming him. Search, group filter and five sorts.
+- It says what the roster files cannot show, and marks sources that disagree. 4 new fabric tests (107) and 24 page checks (557).
+
 ## 2026-12-02 (games past kickoff without live scores)
 - On the hosted site, which has no live scores until its Odds API key is set (F57), and on a saved snapshot, a game still listed as not started after kickoff now says "no live scores", with why in its tooltip, its screen-reader label and the game panel, instead of "not updated", which suggested the data had broken. With a live-score source switched on, "not updated" stays.
 - The Games footer says when the site has no live scores; hovering it shows the server's reason.

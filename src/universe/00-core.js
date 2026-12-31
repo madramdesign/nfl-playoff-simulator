@@ -110,7 +110,7 @@ function filterByTime(items, range, now) {
 }
 
 // ---- URL state ----
-var VIEWS = ["universe", "sim"];
+var VIEWS = ["universe", "pool", "sim"];   // pool: the Free agents page (20-pool.js)
 var MAP_MODES = ["geo", "div", "intel"];
 var URL_KEYS = ["view", "mode", "layers", "timeRange", "focus", "team", "game", "asOf"];   // asOf: [S-C time machine]
 var GAME_ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
