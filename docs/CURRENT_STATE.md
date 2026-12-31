@@ -14,6 +14,11 @@
   - practice statuses, repeat injury designations and corrections are overwritten.
 - Checked: `npm test` and `node test/mcp.test.js` passed; hosted `/api/health` answered. Not checked: a live game window, Safari, Firefox, and any commercial price or term on the provider's own page.
 
+## Dec. 31, 2026 (branch `claude/fix-memory-restarts`): hosted server going over its memory
+- Render has restarted `nfl-universe` for exceeding its 512 MB since Dec. 22 (latest notice Dec. 30 07:24 UTC; a health-check timeout during a start on Dec. 31 07:20 UTC). Cause: a start loads the depth-chart file (94 MB, growing daily), the weekly rosters, and since Dec. 30 the player list and season totals, each parsed whole. A local start on Dec. 31's files peaks at 738 MB on `main`.
+- Fix (DEC-044): those files are read a record at a time and only the rows and columns used are kept; the same start peaks at 183 MB, with identical output (including the `/api/pool` payload). Checked: `npm test`.
+- Not yet merged; after merge, the next deploy is the test (no memory notice from Render after it).
+
 ## Dec. 31, 2026 (branch `claude/affectionate-edison-09ee2u`): depth chart, playoff race and trade deadline on the free agents page
 - Added (F60, DEC-042): each suggested team shows its record and playoff chance, and is marked "out" when eliminated; the team view shows its depth chart at the position; the page says the trade deadline has passed. Only the playoff race moves the order, a little, and only for depth players.
 - Added (F61, DEC-043): a "Called in for a workout" list, read from the Yahoo feed's own text, and a workout moves that team up his list. The weight is judgement; coverage is partial.
