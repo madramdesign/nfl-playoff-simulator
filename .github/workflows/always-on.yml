@@ -23,6 +23,14 @@ jobs:
         with:
           node-version: 22
       - run: node test/always-on.test.js
+      - name: Install while another program holds port 3000
+        run: |
+          node -e 'require("http").createServer((q, r) => { r.statusCode = 404; r.end(); }).listen(3000)' & OTHER=$!
+          sleep 2
+          node scripts/always-on.js install | tee out.tmp
+          grep -q "http://localhost:3001" out.tmp
+          kill $OTHER
+          node scripts/always-on.js uninstall
       - run: node scripts/always-on.js install
       - run: node scripts/always-on.js status
       - name: Page is served

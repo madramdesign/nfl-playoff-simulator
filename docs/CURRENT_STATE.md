@@ -5,7 +5,8 @@
 ## Dec. 31, 2026 (branch `claude/beautiful-darwin-8l90ih`): keep it running on the owner's computers
 - Added (DEC-044): `scripts/always-on.js` (install, status, uninstall) for Mac and Windows, its test, and a GitHub check that installs it on both systems when it changes.
 - Checked on GitHub's Mac and Windows machines: install, page, crash restart, uninstall. Not checked: a real reboot and sign-in.
-- To do: the owner runs the install on each computer. Not installed on either yet.
+- First install on the owner's Mac failed: another program held port 3000. The install now picks the next free port and says which.
+- To do: the owner reruns the install on the Mac, then installs on the PC.
 
 ## Dec. 31, 2026 (branch `claude/modest-ritchie-h5y8hw`): Phase 0, repairs (NU-021)
 - Merged into `main` on the owner's word. Phases 1 to 8 are not approved.
