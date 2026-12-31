@@ -1014,6 +1014,27 @@ eq([U.podcastAction(pPlay, false), U.podcastAction(pPlay, true), U.podcastAction
   ok(/disagree/.test(U.poolStatus(P({ name: "C", conflict: { kind: "depth chart", team: "SEA" } }), pool, [], at).notes[0].text), "a conflict is named");
   const evs = [{ type: "news", title: "Big Samples of data", ts: "2026-12-30T00:00:00Z" }, { type: "news", title: "Team signs Big Sample", ts: "2026-12-29T00:00:00Z" }, { type: "odds_move", title: "Big Sample", ts: "2026-12-31T00:00:00Z" }];
   eq(U.headlineFor("Big Sample", evs).title, "Team signs Big Sample", "only a headline with the whole name"); ok(U.headlineFor("A.J. (x", evs) === null, "odd characters in a name are harmless");
+  // reported signings (DEC-038): real headlines from the project's own archive, and what they must not be read as
+  [["Falcons sign Daniel Jones to 53-man roster", "Daniel Jones"], ["Giants sign QB Jake Haener to their active roster", "Jake Haener"], ["Clayton Tune joins practice squad of Buffalo Bills", "Clayton Tune"], ["Bears sign former All-Pro linebacker Matt Milano ahead of playoffs", "Matt Milano"],
+    ["Joe Mixon signing with the Seahawks' practice squad", "Joe Mixon"], ["Von Miller claimed by NY Giants after being waived by Dallas Cowboys", "Von Miller"], ["Tyrique Stevenson signs with Dolphins after Bears release", "Tyrique Stevenson"], ["Aaron Rodgers agrees to one-year deal with Giants", "Aaron Rodgers"]]
+    .forEach((x) => ok(U.claimsSigning(x[0], x[1]), "a signing: " + x[0]));
+  [["Could Browns sign Aaron Rodgers after Deshaun Watson injury?", "Aaron Rodgers"], ["Giants won't sign Aaron Rodgers, per report. Which QBs could they target?", "Aaron Rodgers"], ["Giants looking into signing Aaron Rodgers", "Aaron Rodgers"], ["Reports: Aaron Rodgers is not expected to join the Giants", "Aaron Rodgers"],
+    ["Aaron Rodgers claims he was \u2018barred\u2019 from Steelers facility", "Aaron Rodgers"], ["Jerry Jones defends Mike McCarthy's Cowboys tenure after Aaron Rodgers claims", "Aaron Rodgers"], ["Seahawks sign safety following Ty Okada injury", "Ty Okada"], ["Keenan Allen unleashes on refs after loss, Kyle Shanahan agrees", "Kyle Shanahan"],
+    ["Ashton Jeanty joins Christian McCaffrey in remarkably exclusive NFL company", "Ashton Jeanty"], ["Patriots add QB Tommy DeVito to injury report as full participant", "Tommy DeVito"], ["Giants sign Big Samples", "Big Sample"], ["", "Big Sample"]]
+    .forEach((x) => ok(!U.claimsSigning(x[0], x[1]), "not a signing: " + x[0]));
+  const ne = (title, ts, teams) => ({ type: "news", title: title, ts: ts, teams: teams || [] }), pr = P({ name: "Big Sample", group: "practice", team: "ATL" }), rp = { rostersAt: "2026-12-31T12:00:00Z" };
+  ok(U.reportedSigning(P({ name: "Big Sample" }), rp, [ne("Giants sign Big Sample", "2026-12-31T10:00:00Z")], at).late === false, "a fresh report");
+  ok(U.reportedSigning(P({ name: "Big Sample" }), rp, [ne("Giants sign Big Sample", "2026-12-28T10:00:00Z")], at).late === true, "a report the file has had time to show");
+  ok(U.reportedSigning(P({ name: "Big Sample" }), rp, [ne("Giants sign Big Sample", "2026-12-20T10:00:00Z"), ne("Giants sign Big Sample", "2027-01-05T10:00:00Z")], at) === null, "too old, or dated in the future");
+  ok(U.reportedSigning(pr, rp, [ne("Falcons sign Big Sample to the practice squad", "2026-12-30T10:00:00Z", [i("ATL")])], at) === null, "already shown on that practice squad");
+  ok(U.reportedSigning(pr, rp, [ne("Falcons sign Big Sample to active roster", "2026-12-30T10:00:00Z", [i("ATL")])], at), "a promotion would be news");
+  const pn = U.poolNews([ne("Live", "2026-12-31T10:00:00Z")], [{ headlines: [{ id: "h1", title: "Falcons sign Big Sample to active roster", ts: "2026-12-30T10:00:00Z", teams: ["ATL", "XX"], url: "javascript:x" }, null] }, { headlines: [{ id: "h1", title: "again", ts: "2026-12-30T10:00:00Z" }] }, null]);
+  ok(pn.length === 2 && pn[1].url === null && pn[1].teams.length === 1 && U.reportedSigning(pr, rp, pn, at).event.id === "h1", "a headline the feed has dropped still counts, once, and only with a web address");
+  const mv = (o) => Object.assign({ id: o.name, pos: "QB", kind: "joined", team: "SEA", week: 17, from: null, fromPlace: null, to: "squad", seen: null }, o), live = { moves: [mv({ name: "Old", week: 3 }), mv({ name: "Known" }), mv({ name: "New" }), mv({ name: "Wide", pos: "WR" })] };
+  const pm = U.poolMoves(live, { moves: [{ id: "Known", seen: "2026-12-30T00:00:00Z" }, { id: "Old", seen: null }] }, "QB");
+  eq(pm.map((x) => [x.name, x.fresh, x.seen]), [["New", true, null], ["Known", false, "2026-12-30T00:00:00Z"], ["Old", false, null]], "newest first; the saved copy gives the dates");
+  ok(U.poolMoves(live, { players: [] }, "QB").every((x) => !x.fresh) && U.poolMoves({}, null, "QB").length === 0, "no saved moves: nothing is called new");
+  eq(U.moveText(mv({ name: "A", from: "IND" })), "Joined SEA's practice squad (last with IND)"); eq(U.moveText(mv({ name: "A", kind: "released", fromPlace: "active" })), "Released by SEA from the active roster"); eq(U.moveText(mv({ name: "A", kind: "unlisted" })), "No longer listed by SEA; no release on file");
   eq(U.parseUrlState("?view=pool", {}), { view: "pool" }, "the page has its own address");
 }
 

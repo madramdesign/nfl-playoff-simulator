@@ -116,6 +116,9 @@ Fixtures: `node test/fixtures/make-fixtures.js` writes `universe.sample.json` (a
 ### `pool` (optional): players a team could sign (F59, DEC-037)
 ```
 pool: { source, rostersAt, rosterWeek, positions: ["QB"], seasonsBack, unsignedKnown, statsKnown, retired: [name],
+        moves: [{ id, gsisId, name, pos, kind: joined|promoted|to squad|released|unlisted|retired, week, afterWeek, team, to, from, fromPlace,
+                  seen /* when a published snapshot first had it, or null */ }] | null /* not known */,
+  headlines: [{ id, title, url, publisher, ts, teams }] /* published snapshots only: the past week's news naming a listed player, from the event archive */,
   players: [{ gsisId, name, pos, group: practice|free|unsigned, team, born, exp, college,
     squad: standard|injured|international|exception|veteran|other (practice only),
     last: cut|left practice squad|practice squad|reserve list|active roster|other (free only), lastWeek, lastSeason, newest (free: moved in the newest week),

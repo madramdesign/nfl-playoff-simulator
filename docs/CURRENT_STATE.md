@@ -2,6 +2,12 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Dec. 31, 2026 (branch `claude/affectionate-edison-09ee2u`): roster moves and reported signings on the Free agents page
+- New (F59, DEC-038): a "Recent moves" section (who joined, was released, or changed lists, by roster week, with the date a published snapshot first showed it) and a "Reported signing" label on a listed player whose name is in a headline that says he signed.
+- `seasonMoves` and `stampMoves` in `lib/fabric/pool.js`; `claimsSigning`, `reportedSigning`, `poolMoves` in `src/universe/20-pool.js`; payload field `pool.moves`.
+- First-seen dates start with the second data snapshot after this reaches `main`; earlier moves have only their roster week.
+- The page of the entry below is on the hosted site (checked Dec. 31: 61 quarterbacks).
+
 ## Dec. 31, 2026 (branch `claude/affectionate-edison-09ee2u`): the Free agents page, quarterbacks first
 - New (F59, DEC-037): `?view=pool`, a third view beside the command center and simulator. It lists quarterbacks on practice squads, released this season, or unsigned all season (`lib/fabric/pool.js`, `src/universe/20-pool.js`; payload block `pool`; sources `nflverse-players` and `nflverse-player-stats`).
 - Checked: all test suites; the real nflverse files through the local server (61 quarterbacks: 15 practice squad, 9 released, 37 unsigned); in the browser at 1280 px and phone width.

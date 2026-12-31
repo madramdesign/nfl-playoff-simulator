@@ -2035,12 +2035,50 @@ test("player pool: season totals are regular season only; missing files are said
   assert.throws(() => POOL.normalizePlayers("a,b\n1,2", 2026), /missing column/); assert.throws(() => POOL.normalizeStats("", 2026), /missing column/);
   assert.throws(() => POOL.normalizePlayers(POOL_PLAYERS.split("\n")[0], 2026), /no recent players/);
 });
+const movesOf = (rows) => POOL.seasonMoves(rows.map(([week, team, status, full_name, position]) => ({ week, team, status, full_name, position: position || "QB", gsis_id: full_name })));
+test("player moves: signed, released, promoted and unlisted, from week-to-week listings", () => {
+  const every = [1, 2, 3, 4].flatMap((w) => ["ATL", "SEA", "KC"].filter((t) => !(t === "KC" && w === 3)).map((t) => [w, t, "ACT", "Filler " + t]));
+  const m = movesOf(every.concat([
+    [1, "ATL", "DEV", "Up"], [2, "ATL", "ACT", "Up"], [3, "ATL", "INA", "Up"], [4, "ATL", "DEV", "Up"],
+    [1, "ATL", "ACT", "Cutter"], [2, "ATL", "CUT", "Cutter"], [3, "ATL", "CUT", "Cutter"], [4, "SEA", "DEV", "Cutter"],
+    [1, "SEA", "ACT", "Swap"], [2, "SEA", "CUT", "Swap"], [2, "ATL", "ACT", "Swap"], [3, "ATL", "ACT", "Swap"], [4, "ATL", "ACT", "Swap"],
+    [1, "SEA", "ACT", "Gone"], [2, "SEA", "ACT", "Gone"],
+    [1, "KC", "ACT", "Bye"], [2, "KC", "ACT", "Bye"], [4, "KC", "ACT", "Bye"],
+    [3, "SEA", "ACT", "Late"], [4, "SEA", "ACT", "Late"], [2, "SEA", "ACT", "Wideout", "WR"], [2, "SEA", "ZZZ", "Oddcode"],
+  ]));
+  const of = (n) => m.filter((x) => x.name === n).map((x) => [x.week, x.kind, x.team, x.from, x.to]);
+  assert.deepStrictEqual(of("Up"), [[4, "to squad", "ATL", null, "squad"], [2, "promoted", "ATL", null, "active"]], "inactive on game day is not a move");
+  assert.deepStrictEqual(of("Cutter"), [[4, "joined", "SEA", "ATL", "squad"], [2, "released", "ATL", null, null]]);
+  assert.deepStrictEqual(of("Swap"), [[2, "joined", "ATL", "SEA", "active"]], "the team that still has him wins over the one that let him go");
+  assert.deepStrictEqual(of("Gone"), [[3, "unlisted", "SEA", null, null]]);
+  assert.deepStrictEqual(of("Bye"), [], "a bye week is not a departure");
+  assert.deepStrictEqual(of("Late"), [[3, "joined", "SEA", null, "active"]]);
+  assert.ok(!of("Wideout").length && !of("Oddcode").length && !of("Filler KC").length); assert.strictEqual(new Set(m.map((x) => x.id)).size, m.length);
+  assert.deepStrictEqual(movesOf([]), []);
+});
+test("player moves: first-seen dates come only from the previous published list", () => {
+  const T1 = "2026-12-31T00:00:00.000Z", T2 = "2027-01-01T00:00:00.000Z", pool = { moves: [{ id: "a", seen: null }, { id: "b", seen: null }] };
+  assert.deepStrictEqual(POOL.stampMoves(null, pool, T1).moves.map((x) => x.seen), [null, null], "nothing to compare with: no date is claimed");
+  assert.deepStrictEqual(POOL.stampMoves({ players: [] }, pool, T1).moves.map((x) => x.seen), [null, null], "a list from before moves existed");
+  const one = POOL.stampMoves({ moves: [{ id: "a", seen: null }] }, pool, T1); assert.deepStrictEqual(one.moves.map((x) => x.seen), [null, T1]);
+  assert.deepStrictEqual(POOL.stampMoves(one, pool, T2).moves.map((x) => x.seen), [null, T1], "the first date stays");
+  assert.strictEqual(POOL.stampMoves(one, null, T2), null);
+  const old = Object.assign({}, pub.normalizeRosters(POOL_ROSTER, 2026)); delete old.moves;
+  assert.strictEqual(poolOf({ roster: old }).moves, null, "a roster cached before moves existed: unknown, not none");
+  assert.deepStrictEqual(POOL.stampMoves({ moves: null }, pool, T1).moves.map((x) => x.seen), [null, null]);
+});
+test("player pool: the past week's headlines naming a listed player are kept from the archive", () => {
+  const now = Date.parse("2026-12-31T12:00:00Z"), e = (id, title, ts, o) => Object.assign({ id, type: "news", title, ts, teams: ["ATL"], url: "https://x.test/" + id, publisher: "P" }, o), p = { players: [{ name: "Cut Arm" }] };
+  const h = POOL.poolHeadlines(p, [e("a", "Falcons sign Cut Arm", "2026-12-30T12:00:00Z"), e("a", "Falcons sign Cut Arm", "2026-12-30T12:00:00Z"), e("b", "CUT ARM works out", "2026-12-31T11:00:00Z", { url: "ftp://x" }), e("c", "Cut Arm in the past", "2026-12-20T12:00:00Z"),
+    e("d", "Cut Arm in the future", "2027-01-02T12:00:00Z"), e("f", "Somebody else", "2026-12-30T12:00:00Z"), e("g", "Cut Arm move", "2026-12-30T12:00:00Z", { type: "odds_move" }), null], now);
+  assert.deepStrictEqual(h.map((x) => [x.id, x.url]), [["b", null], ["a", "https://x.test/a"]]);
+});
 test("player pool: in the payload, valid against the contract, public, and carried forward when the rosters fail", async () => {
   const base = fakeFetch(), withPool = async (url, o) => (url.includes("roster_weekly_") ? { ok: true, status: 200, text: async () => POOL_ROSTER, json: async () => ({}) } : base(url, o));
   const mk = (f) => createFabric({ scopes: ["public"], cacheDir: null, season: 2026, now: NOW, fetchImpl: f }).universe();
   const u = await mk(withPool);
   assert.strictEqual(u.pool.players.length, 8); assert.deepStrictEqual(C.validatePublicSnapshot(u, T), []);
-  const bad = JSON.parse(JSON.stringify(u)); bad.pool.players[0].group = "available"; bad.pool.players[1].gsisId = bad.pool.players[2].gsisId;
+  const bad = JSON.parse(JSON.stringify(u)); bad.pool.players[0].group = "available"; bad.pool.moves = [{ id: "x", name: "N", kind: "traded", week: 1, team: "ZZZ", seen: "soon" }]; bad.pool.players[1].gsisId = bad.pool.players[2].gsisId;
   assert.ok(C.validateUniverse(bad, T).length >= 2, "an unknown group and a repeated player are refused");
   const early = await mk(async (url, o) => (url.includes("stats_player_reg_2026") ? { ok: false, status: 404, text: async () => "", json: async () => ({}) } : withPool(url, o)));
   assert.ok(early.pool.statsKnown && early.pool.players.find((x) => x.name === "Cut Arm").stats[0].season === 2025, "before the season's first totals file, the earlier seasons still show");

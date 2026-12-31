@@ -715,3 +715,9 @@ html.u-view-pool .u-ask,html.u-view-pool #uSearch,html.u-view-pool .u-pmenu,html
   .u-pool td:nth-child(3)::before{display:inline;margin-right:6px}
   .u-pool td.u-num{text-align:left}
 }
+.u-poolmoves{background:var(--u-panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.u-poolmoves[hidden]{display:none}
+.u-poolmoves h2{font-size:15px;margin:0 0 6px}
+.u-poolmoves .u-list{margin:0 0 8px}
+.u-poolmoves .u-note{font-size:12px}
+.u-poolrep{display:block;font-size:12px;color:var(--u-tx);margin-top:1px}
