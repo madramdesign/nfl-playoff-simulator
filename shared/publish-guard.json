@@ -3,6 +3,6 @@
   "checks": "report",
   "since": "2026-12-31",
   "note": "report: the publish guard (scripts/publish-guard.js, DEC-046) only tells the owner. block: a \"stop\" finding fails the job, so nothing is published. Change to block only after a full live week with no false stop, and with the owner's yes.",
-  "checksNote": "report: the checks on each source (lib/fabric/checks.js, DEC-055) are only named. hold: a file that fails one does not replace the last good one, on the data fetch and on the server. The same conditions as for block. A person lets one held file through by adding {source, sha256, reason, date} to accepted.",
+  "checksNote": "report: the checks on each source (lib/fabric/checks.js, DEC-055) are only named. hold: a file that fails one does not replace the last good one, on the data fetch and on the server. The same conditions as for block. A person lets one held file through by adding {source, sha256, reason, date} or {source, rule, until, reason, date} to accepted. Known limit: the build may still download a held file itself (DEC-055).",
   "accepted": []
 }

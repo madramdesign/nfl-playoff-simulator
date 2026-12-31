@@ -55,6 +55,11 @@ test("depth charts change a lot at cutdown and not in December", () => {
 test("a time in the future and a week that is not the calendar's are caught", () => {
   const f = C.checkTogether({ asOf: { a: iso(-3), b: iso(1) }, weeks: { c: 19, d: 17 }, week: 17, now: NOW }); assert.deepStrictEqual(Object.keys(f).sort(), ["a", "c"]);
 });
+test("a kickoff change is only noted, the worst finding comes first, and a change that stands for a day is let through", () => {
+  const team = [{ field: "roster.team", of: 600, changed: 300 }]; assert.deepStrictEqual(levels(chkG(undefined, undefined, { changed: [{ field: "kickoff", of: 32, changed: 9 }] })), ["sudden:note"]);
+  const f = (runs, h) => levels(C.checkSource("nflverse-depth", { teams: { PIT: [{}] } }, ctx({ changed: team, sudden: { runs, since: iso(h) } })))[0]; assert.deepStrictEqual([f(1, 30), f(4, 9), f(3, 25)], ["sudden:hold", "sudden:hold", "sudden:note"]);
+  assert.strictEqual(levels(chkG((l) => { for (const x of l.slice(1)) x.spread_line = 300; l[7].home_team = l[7].away_team; }))[0], "logic:hold");
+});
 test("how much of an answer is new, against the record", () => {
   const facts = new Map(), state = new Map(); for (let i = 0; i < 10; i++) { const o = { entity: "p" + i, field: "roster.team", value: i < 3 ? "A" : "B", src: "s" }; facts.set(H.keyOf(o), o); state.set(H.keyOf(o), Object.assign({}, o, { value: "B" })); }
   assert.deepStrictEqual(H.shares(state, facts), [{ field: "roster.team", of: 10, changed: 3 }]);
@@ -73,6 +78,16 @@ test("report: a bad file is used and named; hold: it is refused; a person can le
 });
 test("the setting in the repository only reports; holding needs the owner's yes", () => { const g = JSON.parse(fs.readFileSync(path.join(root, "shared/publish-guard.json"), "utf8")); assert.ok(["report", "hold"].includes(g.checks) && Array.isArray(g.accepted)); assert.ok(!/checks["']?\s*[:=]\s*["']hold/.test(fs.readFileSync(path.join(root, "scripts/fabric-snapshot.js"), "utf8"))); });
 
+test("hold: a bad copy saved earlier is not used, and a bad file is not kept for the build", async () => {
+  const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), "chk-")), keepDir = fs.mkdtempSync(path.join(os.tmpdir(), "keep-"));
+  assert.strictEqual((await fabric(bad, { checks: "report", cacheDir }).universe({ fresh: true })).sources["nflverse-games"].status, "ok");
+  const u = await fabric(bad, { checks: "hold", cacheDir, keepDir, receipts: true }).universe({ fresh: true }); assert.strictEqual(u.sources["nflverse-games"].status, "down"); assert.deepStrictEqual(fs.readdirSync(keepDir), []);
+  await fabric(good, { checks: "hold", cacheDir, keepDir, receipts: true }).universe({ fresh: true }); assert.deepStrictEqual(fs.readdirSync(keepDir), ["nflverse-games.csv"]);
+});
+test("one kind of finding can be accepted until a day", () => {
+  const a = [{ source: "s", rule: "sudden", until: iso(-24), reason: "r", date: "d" }], f = [{ rule: "sudden" }]; assert.ok(C.isAccepted(a, "s", null, f, NOW)); assert.ok(!C.isAccepted(a, "s", null, f, NOW + 48 * HOUR) && !C.isAccepted(a, "s", null, f.concat({ rule: "range" }), NOW) && !C.isAccepted(a, "s", null, [], NOW));
+});
+
 // ---- two clocks ----
 const lim = (id) => R.sources.find((s) => s.id === id).limits, judge = (id, at, d, now = NOW) => K.judge(id, { at, from: at ? "x" : null }, lim(id), d, now).state;
 test("an hourly check of a file that never changes is still old", () => {
@@ -87,7 +102,7 @@ test("every source shows a facts date or says it has none", async () => {
 // ---- conflicts ----
 const ok = (id, h = 1) => ({ id, status: "ok", lastOk: iso(h) }), S = Object.fromEntries(["nflverse-games", "odds-api", "odds-scores", "nflverse-injuries", "nflverse-rosters", "nflverse-players"].map((id) => [id, ok(id)]));
 const pre = (m, more) => Object.assign({ id: "g", gid: "2026_17_BUF_MIA", away: "BUF", home: "MIA", state: "pre", source: "nflverse-games", kickoff: iso(-60), odds: { source: "nflverse-games", spread: { current: 1.5 }, total: { current: 44 }, homeProb: { current: 0.48 } }, market: Object.assign({ source: "odds-api", at: iso(2), spread: 1.5, total: 44, homeProb: 0.48 }, m) }, more);
-const find = (more) => X.findConflicts(Object.assign({ now: NOW, season: 2026, week: 17, sources: S }, more)), qb = (status, more) => ({ BUF: { reportWeek: 17, players: [Object.assign({ name: "Josh Allen", pos: "QB", status, gsisId: "00-0034857", source: "nflverse-injuries" }, more)] } });
+const find = (more) => [...X.findConflicts(Object.assign({ now: NOW, season: 2026, week: 17, sources: S, since: () => iso(10) }, more))], qb = (status, more) => ({ BUF: { reportWeek: 17, players: [Object.assign({ name: "Josh Allen", pos: "QB", status, gsisId: "00-0034857", source: "nflverse-injuries" }, more)] } });
 const fp = (status, more) => Object.assign({ season: 2026, week: 17, fetched: iso(2), teams: { BUF: [{ name: "Josh Allen", status }] } }, more);
 test("lines 3 points apart are a conflict only when read close together", () => {
   assert.deepStrictEqual(find({ games: [pre({ spread: -1 })] }), []); const [c] = find({ games: [pre({ spread: -3 })] }); assert.ok(c.kind === "line" && !c.timing && c.shown === "both" && c.values.length === 2);
@@ -99,16 +114,23 @@ test("kickoffs, final scores, designations and teams", () => {
   const fin = [{ gid: "x", away: "BUF", home: "MIA", awayScore: 20, homeScore: 17, kickoff: iso(20), source: "nflverse-games" }], sc = (h) => [{ state: "post", home: "BUF", away: "MIA", homeScore: 20, awayScore: h, kickoff: iso(20) }]; assert.deepStrictEqual(find({ finals: fin, scores: sc(17) }), []); assert.strictEqual(find({ finals: fin, scores: sc(18) })[0].shown, "nflverse-games");
   assert.deepStrictEqual(find({ injuries: qb("Out"), fantasypros: fp("OUT") }), []); assert.deepStrictEqual(find({ injuries: qb("Questionable"), fantasypros: fp("IR") }), [], "a list is not a designation"); assert.deepStrictEqual(find({ injuries: qb(null), fantasypros: fp("OUT") }), [], "ahead, not in conflict"); assert.deepStrictEqual(find({ injuries: qb("Out"), fantasypros: fp("Questionable", { week: 16 }) }), []);
   const [c] = find({ injuries: qb("Out"), fantasypros: fp("Questionable") }); assert.deepStrictEqual(c.values.map((v) => v.value), ["Out", null], "their own word is not copied"); assert.ok(!/Questionable/.test(JSON.stringify(X.forRecord(c))));
-  const rs = { rosters: { byGsis: { p: { team: "PIT", status: "ACT" } } }, players: { list: [{ gsisId: "p", name: "A B", team: "BAL" }] } }; assert.strictEqual(find(Object.assign({ since: () => iso(100) }, rs)).length, 1); assert.deepStrictEqual(find(Object.assign({ since: () => iso(5) }, rs)), [], "the daily list may move first"); assert.deepStrictEqual(find(rs), []);
+  const rs = { rosters: { byGsis: { p: { team: "PIT", status: "ACT" } } }, players: { list: [{ gsisId: "p", name: "A B", team: "BAL" }] } }; rs.rosters.fileDated = iso(5); rs.players.fileDated = iso(9); assert.strictEqual(find(rs).length, 1); rs.players.fileDated = iso(2); assert.deepStrictEqual(find(rs), [], "the newer list may have moved on"); delete rs.players.fileDated; assert.deepStrictEqual(find(rs), []);
+  assert.strictEqual(find({ injuries: qb("Out"), fantasypros: fp("Questionable"), since: () => iso(1) })[0].timing, true, "theirs was read before the report");
+  const wx = [{ g: { source: "open-meteo", windMph: 30 } }, { g: { source: "nws", windMph: 5 } }], ws = (h) => Object.assign({}, S, { "open-meteo": ok("open-meteo", h), nws: ok("nws") }); assert.strictEqual(find({ games: [pre()], weather: wx, sources: ws(1) }).length, 1); assert.deepStrictEqual(find({ games: [pre()], weather: wx, sources: ws(9) }), []); assert.deepStrictEqual(find({ games: [pre()], weather: wx }), []);
 });
 test("a headline that says a ruled-out player will play, about him and not a teammate", () => {
   const e = (title) => [{ type: "news", title, ts: iso(5), teams: ["BUF"], source: "rss-yahoo", url: "https://x.test/1" }]; assert.strictEqual(find({ injuries: qb("Out"), events: e("Josh Allen expected to play Sunday vs. Dolphins") }).length, 1);
-  for (const t of ["Without Josh Allen, James Cook expected to play Sunday", "Josh Allen ruled out for Sunday"]) assert.deepStrictEqual(find({ injuries: qb("Out"), events: e(t) }), [], t);
+  for (const t of ["Without Josh Allen, James Cook expected to play Sunday", "Josh Allen ruled out for Sunday", "Josh Allen returns to practice in limited fashion", "Josh Allen returns to Buffalo for tests"]) assert.deepStrictEqual(find({ injuries: qb("Out"), events: e(t) }), [], t);
+  assert.deepStrictEqual(find({ injuries: qb("Out"), events: e("Josh Allen expected to play Sunday"), since: () => iso(2) }), [], "written before the report");
 });
-test("a conflict is recorded once, and closed only when both sources answered", () => {
-  const u = (conflicts, st = "ok") => ({ season: 2026, sources: { "odds-api": { status: st, lastOk: iso(1) }, "nflverse-games": ok("nflverse-games") }, conflicts }), at = () => iso(1), s = new Map(), step = (x) => { const c = H.changes(s, H.factsOf(x, null, may), at); H.apply(s, c.lines); return c.lines; };
-  const c = find({ games: [pre({ spread: -3 })] }); assert.strictEqual(step(u(c)).length, 1); assert.strictEqual(step(u(c)).length, 0); assert.strictEqual(step(u([], "down")).length, 0); assert.strictEqual(step(u(undefined)).length, 0);
-  const l = step(u([])); assert.ok(l.length === 1 && l[0].value === null && l[0].src === "checks"); assert.strictEqual(step(u(find({ games: [pre({ spread: -3, at: iso(9.3) })] }))).length, 0, "timing is not recorded");
+test("a conflict is recorded once, and closed only when the two values were compared and agreed", () => {
+  const s = new Map(), step = (m, more) => {
+    const open = [...s.values()].filter((o) => o.value !== null).map((o) => [o.entity, o.field, ""].join("\t")), l = X.findConflicts(Object.assign({ now: NOW, season: 2026, week: 17, sources: S, games: [pre(m)] }, more));
+    const c = H.changes(s, H.factsOf({ season: 2026, sources: S, conflicts: [...l], conflictsOver: open.filter((k) => l.agreed.has(k)) }, null, may), () => iso(1)); H.apply(s, c.lines); return c.lines.map((o) => (o.value === null ? "closed" : "opened"));
+  };
+  assert.deepStrictEqual(step({ spread: -3 }), ["opened"]); assert.deepStrictEqual(step({ spread: -3 }), []); assert.deepStrictEqual(step({ spread: -3, at: iso(9.3) }), [], "the same two values, read far apart"); assert.deepStrictEqual(step({ spread: 1.5, at: iso(9.3) }), []);
+  assert.deepStrictEqual(step({ spread: 1.5 }, { sources: Object.assign({}, S, { "odds-api": Object.assign(ok("odds-api"), { facts: { state: "old" } }) }) }), []); assert.deepStrictEqual(step({}, { games: [] }), []);
+  assert.deepStrictEqual(step({ spread: 1.5 }), ["closed"]); assert.deepStrictEqual(step({ spread: -3, at: iso(9.3) }), [], "timing is not recorded");
 });
 test("a payload that carries FantasyPros's word or a malformed conflict is not published", () => {
   const p = (c) => validatePublicSnapshot({ sources: {}, conflicts: c }, []).filter((x) => /^conflicts/.test(x)).length, c = find({ injuries: qb("Out"), fantasypros: fp("Questionable") }); assert.strictEqual(p(c), 0);
@@ -120,6 +142,8 @@ const src = { off: { status: "ok", kind: "reported", leads: ["injury-status"], b
 test("Verified only from the leader, current by both clocks, with its checks passed and no conflict", () => {
   assert.strictEqual(lab("off").text, "Verified: NFL injury report via nflverse"); assert.strictEqual(L.labelFact("final-score", "off", src).kind, "reported", "it leads for another fact"); assert.ok(/not stated/.test(L.labelFact("betting-line", "nflverse-games", { "nflverse-games": Object.assign({}, src.off, { leads: ["schedule"] }) }).text)); assert.strictEqual(lab("one").kind, "reported");
   for (const ch of [{ status: "stale" }, { facts: { state: "old" } }, { problem: "range: x" }]) assert.deepStrictEqual([lab("off", null, ch).kind, lab("off", null, ch).confidence], ["reported", "low"]);
+  for (const [ch, more] of [[{ ageSec: 0, maxStaleSec: 93600 }, 3 * 86400], [{ facts: { state: "ok", leftSec: 3600 } }, 7200], [{ facts: { state: "unknown" } }, 0]]) { assert.strictEqual(lab("off", { more }, ch).kind, "reported"); if (more) { assert.strictEqual(lab("off", null, ch).kind, "verified"); assert.strictEqual(L.sourceState(Object.assign({}, src.off, ch), more).word, "stale"); } }
+  assert.ok(/^Week 17 report/.test(lab("off", { week: 17, now: 18 }).text)); assert.strictEqual(lab("off", { week: 17, now: 17 }).kind, "verified");
   assert.strictEqual(lab("off", { conflict: true }).kind, "conflict"); assert.strictEqual(lab("est").kind, "estimate"); assert.strictEqual(lab("news").kind, "claim"); assert.strictEqual(lab("nobody").kind, "reported"); assert.strictEqual(lab("constructor").confidence, "low");
 });
 test("two copies of one agency's story count once, and a headline stays a claim", () => {

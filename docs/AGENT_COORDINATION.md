@@ -101,6 +101,9 @@ Shared files (`99-boot.js`, `15-shell.js`, `00-universe.css`, `test/universe.tes
 ## Dec. 31, 2026 (F62): TV screen and casting (branch `claude/optimistic-sagan-k4k0c9`)
 One session, no parallel editing.
 
+## Dec. 31, 2026 (NU-024): Phase 3 checks, clocks, conflicts, labels (branch `claude/modest-ritchie-h5y8hw`)
+One session built it; a separate agent reviewed the code (read only). Owned: `lib/fabric/checks.js`, `clocks.js`, `conflicts.js`, `src/universe/04-labels.js`, `test/checks.test.js`, and small hooks in the fabric, the record, the page panels and `mcp/tools.js`.
+
 ## Dec. 31, 2026 (NU-023): Phase 2 permanent record (branch `claude/modest-ritchie-h5y8hw`)
 One session built it; a separate agent reviewed the code (read only). Owned: `lib/record.js`, `scripts/record.js`, `data/fabric/log/`, the receipts in `lib/fabric/source.js` and `index.js`, `fetch_input` in `scripts/build.py`.
 

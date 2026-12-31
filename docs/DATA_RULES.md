@@ -13,7 +13,7 @@ When sources differ, the leader's value is shown and the difference is flagged. 
 | Injury and practice status | NFL report through nflverse | FantasyPros, quarterbacks only | Leader, with the other beside it |
 | Roster team and status | nflverse weekly roster | nflverse player list | Leader, flagged |
 | Depth chart rank | None: ESPN's view, through nflverse | | Always labelled as one outlet's view |
-| Point spread, total | None: both are market views. Bookmaker consensus is shown first | nflverse's line | Both, if 3 points or more apart |
+| Point spread, total, win chance | None: both are market views. Bookmaker consensus is shown first | nflverse's line | Both, if 3 points or more apart (win chance: 3 percentage points). Read over three hours apart: "one is older", not a conflict |
 | Season statistics | nflverse, computed from play-by-play | | |
 | Quarterback values | nfelo: one analyst's estimate | | Always an estimate |
 | Weather | Open-Meteo | National Weather Service | Leader, flagged over 10 mph or 15 °F |
@@ -38,7 +38,7 @@ Two clocks: when we last got a full answer, and how old the facts are. Either ca
 | News feeds | 10 min | 12 h | No limit: a quiet feed is not a fault | 2 h |
 | Forecast page | 3 h | 26 h | As its inputs | None |
 
-They are starting values. "Asked every" is the plan: GitHub's schedule has had gaps of up to 25.9 hours, and tighter limits would raise false alarms daily. The code changes to these limits with the second clock, in a later phase.
+They are starting values. "Asked every" is the plan: GitHub's schedule has had gaps of up to 25.9 hours, and tighter limits would raise false alarms daily. The code uses these limits since DEC-055, from `limits` in `shared/sources.json`.
 
 ## 3. Labels
 

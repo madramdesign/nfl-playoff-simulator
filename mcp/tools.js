@@ -78,7 +78,8 @@ function snapshotsStatus(info) {
 }
 
 const conflictsOf = (u, g) => (u.conflicts || []).filter((c) => c.entity === "game:" + (g.gid || g.id)).map((c) => ({ about: c.title, rule: c.rule, oneIsOlder: !!c.timing, shown: c.shown, values: c.values }));
-const labelOf = (u, fact, id, g) => LB.labelFact(fact, id, u.sources, { conflict: !!g && conflictsOf(u, g).some((c) => !c.oneIsOlder && /score|kickoff/.test(c.about)) }).text;
+const ageOf = (u) => Math.max(0, (Date.now() - Date.parse(u.generatedAt)) / 1000) || 0;
+const labelOf = (u, fact, id, g) => LB.labelFact(fact, id, u.sources, { more: ageOf(u), conflict: !!g && conflictsOf(u, g).some((c) => !c.oneIsOlder && /score|kickoff/.test(c.about)) }).text;
 function lineView(o, u) {
   const pair = (x) => (x ? { open: x.open == null ? null : x.open, current: x.current == null ? null : x.current,
     move: x.open != null && x.current != null ? Math.round((x.current - x.open) * 100) / 100 : null } : null);
@@ -129,7 +130,7 @@ function gameView(g, u, L) {
   return v;
 }
 function eventView(e, u) {
-  const lb = LB.labelEvent(e, u.sources, u.conflicts);
+  const lb = LB.labelEvent(e, u.sources, u.conflicts, ageOf(u));
   return { id: e.id, type: e.type, subtype: e.subtype, basis: BASIS[e.type] || "source report", ts: e.ts, seenAt: e.seenAt, teams: e.teams, players: e.players || [],
     title: e.title, url: e.url || null, publisher: e.publisher || null, source: e.source, sourceScope: scopeOf(u, e.source), importance: e.importance,
     label: lb.text, confidence: lb.confidence, confidenceWhy: lb.why, sourceCount: e.sourceCount, sources: e.sources || [], gameId: e.gameId || null, data: e.data || {} };
@@ -147,7 +148,7 @@ function filterEvents(u, { types, team, hours, minImportance, limit = 20 }) {
 function injuryView(t, u) {
   return { burden: t.burden, out: t.out, doubtful: t.doubtful, questionable: t.questionable, injuredReserve: t.ir, startingQbOut: t.qbOut,
     players: t.players.map((p) => ({ name: p.name, pos: p.pos || null, status: p.status, injury: p.type || null, returnDate: p.returnDate || null, reportedAt: p.date || null,
-      starter: p.starter == null ? null : p.starter, source: p.source || null, label: LB.labelFact("injury-status", p.source, u.sources, { conflict: !!p.disagree || (u.conflicts || []).some((c) => c.kind === "injury" && p.gsisId && c.entity === "player:" + p.gsisId) }).text, otherReport: p.also || null, sourcesDisagree: !!p.disagree })) };
+      starter: p.starter == null ? null : p.starter, source: p.source || null, label: LB.labelFact("injury-status", p.source, u.sources, { more: ageOf(u), week: p.source === "nflverse-injuries" ? t.reportWeek : null, now: u.week, conflict: !!p.disagree || (u.conflicts || []).some((c) => c.kind === "injury" && p.gsisId && c.entity === "player:" + p.gsisId) }).text, otherReport: p.also || null, sourcesDisagree: !!p.disagree })) };
 }
 function okCount(list) { return list.filter((s) => s.status === "ok").length; }
 

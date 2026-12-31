@@ -2,6 +2,14 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Dec. 31, 2026 (branch `claude/modest-ritchie-h5y8hw`): Phase 3, checks, freshness, conflicts and labels (NU-024)
+- Added (DEC-055): `lib/fabric/checks.js`, `clocks.js`, `conflicts.js`, `src/universe/04-labels.js`, `test/checks.test.js`. The checks only report; nothing is held.
+- Checked: all eleven test suites and the assistant's own tests; two real fetches into a temporary folder (164 of 164 page values match the record, no check raised a hold); a backtest on 109 snapshots (no false conflict); the page in Chromium with a live server. The check for sudden changes ran against today's record only.
+- Reviewed by a separate agent: ten findings, all fixed with tests except one, which is a stated limit: hold mode does not yet stop the build from downloading a refused file itself. Fixed among them: false "closed" lines in the record, "Verified" on an old page or on last week's report. The fixes themselves were tested but not reviewed again.
+- Corrected: the "11 lines 3 points apart" in three documents were percentage points of win chance, and timing rather than disagreement.
+- Not checked: a live week of reports; a real conflict (none exists in today's data, only in tests); the comparison with The Odds API (no credits until January).
+- Not merged: waits for the owner's word. Phases 4 to 8 are not approved.
+
 ## Dec. 31, 2026 (branch `claude/modest-ritchie-h5y8hw`): Phase 2, the permanent record (NU-023)
 - Added (DEC-054): `lib/record.js`, `scripts/record.js` (`npm run record`), `data/fabric/log/`, `test/record.test.js`. Every data fetch writes a manifest and one line per change; 6,085 lines were filled in from 109 stored snapshots (Nov. 21 to Dec. 31, 1.2 MB). The build reuses the run's own downloads.
 - Checked: all test suites; the record rebuilds all 109 snapshots exactly (53,567 values); two real fetches into a temporary folder: the first wrote 24,956 lines (3.4 MB, once a season), the second none; a real build with the shared files.

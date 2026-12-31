@@ -54,6 +54,8 @@ You approve: the field list and which source leads each field; the freshness lim
 
 ### Phase 3: checks, freshness and conflicts
 
+*Built Dec. 31, 2026 (DEC-055), checks reporting only. The "11 past line differences" were timing, not conflict; they are named as such.*
+
 | # | Item | Problem | Change | Why better | Effort, cost | Risk | Measured by |
 |---|---|---|---|---|---|---|---|
 | 3.1 | Full checks | Wrong values pass (D1) | The rules in the design's §4, for each source | Faults are named, not shown | M, $0 | False holds; report-only first | Every damaged input tried is caught |

@@ -40,11 +40,13 @@ function memory(dir, season) {
     context(id, data) {
       const past = get().runs.flatMap((r) => (r.sources || []).filter((s) => s.id === id && s.size != null && !CHECK.holds(s.checks).length));
       const { facts } = H.factsOf({ sources: { [id]: { status: "ok" } } }, { [id]: data }, may), last = past[past.length - 1];
-      return { sizes: past.map((s) => s.size), past: last ? last.past : null, changed: H.shares(get().state, facts) };
+      let tail = []; for (const r of get().runs) { const s = (r.sources || []).find((y) => y.id === id); if (!s || ["off", "not asked"].includes(s.result)) continue; tail = /^held: sudden/.test(s.error || "") || (s.checks || []).some((c) => c.rule === "sudden") ? tail.concat(r) : []; }
+      return { sudden: tail.length ? { runs: tail.length, since: tail[0].started } : null, sizes: past.map((s) => s.size), past: last ? last.past : null, changed: H.shares(get().state, facts) };
     },
     known() {
       let fantasypros = null; try { fantasypros = JSON.parse(fs.readFileSync(path.join(dir, "..", "fantasypros", "qb_status.json"), "utf8")); } catch (_) {}
-      return { fantasypros, since: (entity, field) => { const o = get().state.get(H.keyOf({ entity, field, src: "nflverse-rosters" })); return o ? o.seen : null; } };
+      return { fantasypros, open: [...get().state.values()].filter((o) => o.src === "checks" && o.value !== null).map((o) => [o.entity, o.field, o.week == null ? "" : o.week].join("\t")),
+        since: (entity, field, src, week) => { const o = get().state.get(H.keyOf({ entity, field, src, week })); return o && o.value !== null ? o.seen : null; } };
     },
   };
 }
@@ -75,7 +77,7 @@ function recordRun({ fabric, dir, u, published, started, now, log, warn, keepDir
     let check = null; if (published) { const page = JSON.parse(fs.readFileSync(path.join(dir, "latest.json"), "utf8")); check = H.compare(H.stateAt(logDir, u.season), H.factsOf(page, null, may).facts); }
     log("record: " + lines.length + " changes from " + sources.filter((s) => !["off", "failed", "not asked"].includes(s.result)).length + " sources" + (check ? "; " + (check.compared - check.count) + " of " + check.compared + " page values match" : ""));
     for (const s of sources) for (const c of s.checks || []) if (c.level === "hold") warn("::warning::" + s.id + " did not pass a check (" + c.rule + "): " + c.detail);
-    for (const c of u.conflicts || []) log("sources differ" + (c.timing ? " (one is hours older)" : "") + ": " + c.title + ": " + c.values.map((v) => v.src + " " + (v.value == null ? "differs" : v.value)).join(", "));
+    for (const c of u.conflicts || []) log("sources differ" + (c.timing ? " (one is hours older)" : "") + ": " + c.title + ": " + c.values.map((v) => v.src + " " + (v.value == null ? "differs" : v.value)).join(", ").replace(/\s+/g, " "));
     for (const x of held) warn("::warning::not recorded as gone, too many at once: " + x);
     if (check && check.count) warn("::warning::the record differs from the page: " + check.different.join("; "));
     return { manifest: m, check };

@@ -70,7 +70,7 @@ function eventRow(e, now) {
     : el("span", { class: "u-ev-title", text: e.title });
   var meta = [el("span", { class: "u-ev-pub", text: e.publisher || "" })];
   // what kind of statement it is, and how sure in words with the reason: never a percentage nobody measured (DEC-055)
-  var pay = typeof store !== "undefined" && store ? store.get("payload") : null, lb = labelEvent(e, pay && pay.sources, pay && pay.conflicts);
+  var pay = typeof store !== "undefined" && store ? store.get("payload") : null, lb = labelEvent(e, pay && pay.sources, pay && pay.conflicts, pay ? payloadAge(storeMeta(), Date.now()) : 0);
   if (e.origin !== "model" && e.origin !== "page") meta.push(el("span", { class: "u-lab is-" + lb.kind, text: lb.text + (lb.confidence ? " · " + lb.confidence + " confidence" : ""), title: lb.why }));
   if (srcs) meta.push(el("span", { class: "u-ev-srcs", text: srcs, title: e.sources.map(function (s) { return s.publisher; }).join(", ") }));
   var rep = reportLabel(e);

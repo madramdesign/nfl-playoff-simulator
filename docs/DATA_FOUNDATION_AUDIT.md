@@ -89,7 +89,7 @@ The archive built into the page says seven days but held about 3.5 when last pre
 
 - **Injuries:** compared only between ESPN and nflverse. ESPN is local-only (DEC-006), so the public site never compares two sources. FantasyPros quarterback status is shown beside the official one but not compared. On Dec. 31 it listed quarterbacks (for example Drake Maye, Questionable) for whom nflverse had no designation yet; that is a timing difference the page should explain.
 - **Scores and odds:** one source is chosen by order in the code. The other is dropped or kept without comment.
-- **Lines:** in 1,237 stored pregame pairs, the nflverse line and the bookmaker consensus differed by 3 points or more 11 times, and once by 9.2 (49ers and Seahawks, Nov. 28). None was flagged.
+- **Lines:** in 1,237 stored pregame pairs, the nflverse line and the bookmaker consensus differed by 3 points or more 11 times, and once by 9.2 (49ers and Seahawks, Nov. 28). None was flagged. Corrected Dec. 31, 2026: these are percentage points of win chance, not spread points, and all 11 were timing: the bookmaker line had been read 7 to 10 hours earlier, and in the 10 with a later reading the gap fell under 3 points at that reading. In spread points only one pair was 3 or more apart (49ers and Seahawks, −3 and +1.5).
 - **Free agents page:** shows depth chart and player file disagreements. This is the best existing example to copy.
 
 ## 8. What is already good

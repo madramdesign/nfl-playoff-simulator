@@ -126,7 +126,7 @@ A conflict opens when two current values from different sources differ by more t
 | News claim against a report | Official report, once published | Opposite meaning | Both, labelled claim and report |
 | Weather | Open-Meteo; National Weather Service | Over 10 mph wind or 15 °F | Chosen value, flagged |
 
-The limits in this table are starting values, set by judgement except the point spread, which was measured on 1,237 stored pairs (11 differ by 3 points or more).
+The limits in this table are starting values, set by judgement except the point spread, which was measured on 1,237 stored pairs (11 differ by 3 points or more). Corrected Dec. 31, 2026: these are percentage points of win chance, not spread points, and all 11 were timing: the bookmaker line had been read 7 to 10 hours earlier, and in the 10 with a later reading the gap fell under 3 points at that reading. In spread points only one pair was 3 or more apart (49ers and Seahawks, −3 and +1.5). So lines read more than three hours apart are shown as "one is older" and only closer ones are conflicts (DEC-055).
 
 Three guards against false conflicts: compare only values that are both current; compare the same week; and allow for timing. A source that publishes sooner is "ahead", not in conflict, until the authority has published for that week. On Dec. 31 FantasyPros listed quarterbacks the official file did not yet have; that is "ahead".
 
@@ -202,6 +202,6 @@ It must work on the static page from the last saved report, with its own age sho
 | Published values that trace to a source, a time and a hash | None fully | 100% of the first field list |
 | Repeat injury designations recorded | 0 of 192 | All |
 | Corrections recorded | 0 of 2 known | All |
-| Line differences of 3 points or more flagged | 0 of 11 | All |
+| Line differences of 3 points or more flagged | 0 of 11 | All, and called a conflict only when read within three hours of each other (none of the 11 was) |
 | State rebuilt from the log equals the snapshot | Not possible | 14 days running |
 | A failed or missing job raises an alert | No | Within the set limit, proven by a drill |
