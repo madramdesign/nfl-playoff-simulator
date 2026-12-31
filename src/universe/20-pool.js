@@ -241,6 +241,7 @@ function renderPool() {
     }
     body.appendChild(el("div", { class: "u-poolnotes" }, [
       el("h2", { text: "Reading this list" }),
+      factLabel("roster-status", "nflverse-rosters"),
       el("ul", { class: "u-list" }, [
         el("li", {}, ["A team can take a player from another team's practice squad only onto its own active roster, and not once his team is its next opponent that week (from 4 p.m. Eastern six days before the game; ten days after a bye, which is not worked out here). ", el("a", { href: "https://overthecap.com/collective-bargaining-agreement/article/33/section/2/(b)/", target: "_blank", rel: "noopener", text: "League labor agreement, Article 33" }), "."]),
         el("li", { text: "The files do not show waiver claims, limits a team has placed on its practice-squad players, injuries of unsigned players, or whether a player wants to sign. A signing since the last roster file will be missing." }),

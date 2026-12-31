@@ -80,6 +80,28 @@ function availabilityStrip(h) {
     h.weeks.split("").map(function (c, k) { return el("i", { class: "u-av u-av-" + ("ODQLRUN".indexOf(c) >= 0 ? c : c === "." ? "ok" : c === "-" ? "bye" : "na"), title: "Week " + (k + 1) + ": " + (AV_WORDS[c] || "unknown"), text: c === "." ? "" : c }); }));
 }
 function section(title, kids, id) { return el("section", { class: "u-sec", id: id || null }, [el("h3", { text: title }), kids]); }
+// The label a section's facts carry (04-labels.js, DEC-055), with the reason as its hover text.
+function labelNode(l) { return l ? el("p", { class: "u-labp" }, el("span", { class: "u-chip u-lab is-" + l.kind, title: l.why, text: l.text })) : null; }
+function factLabel(fact, id, opts) { var P = store.get("payload"); return labelNode(labelFact(fact, id, P && P.sources, opts)); }
+function estimateLabel(why) { return labelNode({ kind: "estimate", text: "Estimate", why: why }); }
+// Pure: the conflicts that stand (DEC-055). The server does not read FantasyPros's file or the roster history, so those
+// come from the snapshot in the page, while it is under a day old and about the same week.
+function openConflicts(payload, embedded, now) {
+  var own = payload && Array.isArray(payload.conflicts) ? payload.conflicts : [];
+  if (!embedded || embedded === payload || !Array.isArray(embedded.conflicts) || !payload || payload.week !== embedded.week || !(now - Date.parse(embedded.generatedAt) < 864e5)) return own;
+  var have = {}; own.forEach(function (c) { have[c.id] = 1; });
+  return own.concat(embedded.conflicts.filter(function (c) { return (c.kind === "injury" || c.kind === "roster") && !have[c.id]; }));
+}
+NFLU.openConflicts = openConflicts;
+function conflictsFor(test) { return openConflicts(store.get("payload"), D.fabric, refNow()).filter(test); }
+// Both values side by side, why it was flagged, and which one this page shows.
+function conflictNode(c, valueOf) {
+  var P = store.get("payload"), S = (P && P.sources) || {}, name = function (id) { return id === "fantasypros" ? "FantasyPros" : sourceLabel(id, S); };
+  var say = function (v) { var x = valueOf ? valueOf(v) : null; return x != null ? x : v.value == null ? "a different one" : c.field === "kickoff" ? fmtKick(Date.parse(v.value)) : c.field === "line.homeProb" ? fmtPct(v.value) + " (home)" : c.field === "line.spread" ? fmtSigned(v.value) + " (home)" : String(v.value); };
+  return el("div", { class: "u-ev-cmp" }, [el("b", { text: c.title + " " }), el("span", { class: "u-chip " + (c.timing ? "" : "is-warn"), text: c.timing ? "One is older" : "Conflicting" }),
+    el("div", { class: "u-cmp", role: "group", "aria-label": c.title + ", side by side" }, c.values.map(function (v) { return el("div", { class: "u-cmp-cell" }, [el("span", { class: "u-cmp-pub", text: name(v.src) }), el("b", { text: say(v) }), v.at ? el("small", { text: "read " + new Date(Date.parse(v.at)).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) }) : null]); })),
+    el("p", { class: "u-note", text: c.timing ? "Read more than three hours apart, so the line may simply have moved in between." : "Flagged because: " + c.rule + ". " + (c.shown === "both" ? "Neither source leads for this, so both are shown." : "This page shows " + name(c.shown) + "'s.") })]);
+}
 // Pure: one team's entry from explainChange() in words. Rows: [label, change in points, detail]; a part under 0.05
 // points is shown as 0. Results and moved games are named with the team's own view.
 function whyRows(x, date) {
@@ -124,7 +146,7 @@ function renderTeamCenter(i, body) {
       return el("div", { class: "u-tile" }, [el("b", { text: x[1] }), el("span", { text: x[0] })]);
     })));
     var rows = []; for (var s = 0; s < 7; s++) rows.push(["No. " + (s + 1), r.seedC[i][s] / r.n]); rows.push(["Miss", 1 - r.po[i] / r.n, "is-miss"]);
-    body.appendChild(section("Seed distribution", [bars(rows), el("p", { class: "u-note", text: r.n.toLocaleString() + " simulated seasons" + (st.sim.deep ? " (deep run)" : "") + ", " + MODE_NAMES[st.sim.mode] + " win chances." })]));
+    body.appendChild(section("Seed distribution", [estimateLabel("From this page's simulation, like the chances above it."), bars(rows), el("p", { class: "u-note", text: r.n.toLocaleString() + " simulated seasons" + (st.sim.deep ? " (deep run)" : "") + ", " + MODE_NAMES[st.sim.mode] + " win chances." })]));
   } else body.appendChild(el("p", { class: "u-state u-loading", text: "Simulating the season…" }));
   if (D.prev) { requestWhySim(); body.appendChild(whySection(i, st.why)); }
   var rt = el("tbody");
@@ -132,7 +154,7 @@ function renderTeamCenter(i, body) {
     if (!x[1]) return; rt.appendChild(el("tr", {}, [el("td", { text: x[0] }), el("td", { class: "u-num", text: fmtSigned(x[1][i] / 25) }), el("td", { class: "u-num", text: "#" + ratingRank(x[1], i) })]));
   });
   var qs = D.qbShift && D.qbShift[i];
-  body.appendChild(section("Power ratings", [el("table", { class: "u-table" }, [el("thead", {}, el("tr", {}, [el("th", { text: "Method" }), el("th", { text: "Points" }), el("th", { text: "Rank" })])), rt]),
+  body.appendChild(section("Power ratings", [estimateLabel("Computed from results, lines and play data."), el("table", { class: "u-table" }, [el("thead", {}, el("tr", {}, [el("th", { text: "Method" }), el("th", { text: "Points" }), el("th", { text: "Rank" })])), rt]),
     el("p", { class: "u-note", text: "Points per game better (+) or worse (−) than an average team. The page's win chances blend the first two." + (qs && qs.shift != null ? " The results rating includes a quarterback adjustment of " + fmtSigned(qs.shift) + " for " + qs.qb + "." : "") }),
     qs && D.qbCredit ? el("p", { class: "u-credit", text: "Quarterback values from nfelo (nfeloapp.com)." }) : null]));
   var H = D.history, pts = [];
@@ -142,6 +164,7 @@ function renderTeamCenter(i, body) {
   var q = qbStatusOf(i, M);
   var qsv = qbStartView(D.qbStart, i), qKids = [];
   if (qsv) {
+    qKids.push(estimateLabel("From how often each thing happened before."));
     qKids.push(el("p", {}, [el("b", { text: qsv.headline })]));
     qKids.push(el("p", { class: "u-note", text: qsv.basis + " An estimate from how often each thing happened before, not a report, and not part of the forecast." }));
     if (qsv.scenarios.length) qKids.push(el("details", { class: "u-reserve" }, [el("summary", { text: "What the final injury report would change" }), el("ul", { class: "u-list" }, qsv.scenarios.map(function (x) { return el("li", { text: x.text + (x.n ? " (" + x.n + " past cases)" : "") + "." }); }))]));
@@ -149,6 +172,7 @@ function renderTeamCenter(i, body) {
   var fpl = fpStatusLines(D.fpStatus, i);
   if (fpl.length) {
     qKids.push(el("p", {}, [el("b", { text: "FantasyPros's read" + (D.fpStatus.week ? ", week " + D.fpStatus.week : "") + ":" })]));
+    qKids.push(labelNode({ kind: "reported", text: "Reported by FantasyPros", why: "One provider's status and its own estimate of the chance he plays; not the official report." }));
     qKids.push(el("ul", { class: "u-list" }, fpl.map(function (x) { return el("li", { text: x.text }); })));
     var fpt = Date.parse(D.fpStatus.fetched || "");
     qKids.push(el("p", { class: "u-note", text: "Their chance that he plays at all, which is not the same as starting. A second opinion from another source, not part of this page's estimate or forecast." + (isFinite(fpt) ? " As of " + new Date(fpt).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + "." : "") }));
@@ -159,6 +183,11 @@ function renderTeamCenter(i, body) {
   var inj = M && M.injuries[i];
   var injKids = [];
   if (inj) {
+    var isrc = (inj.players || []).map(function (p) { return p.source; }).filter(function (x, k, l) { return x && l.indexOf(x) === k; });
+    (isrc.length ? isrc : ["nflverse-injuries"]).forEach(function (id) { injKids.push(factLabel("injury-status", id)); });
+    conflictsFor(function (c) { return (c.kind === "injury" || c.kind === "news") && c.title.indexOf("(" + TEAMS[i].a + ")") > 0; }).forEach(function (c) {
+      injKids.push(conflictNode(c, function (v) { if (v.src !== "fantasypros") return null; var t = D.fpStatus && D.fpStatus.teams, l = (t && (t[TEAMS[i].a] || (TEAMS[i].a === "LAR" && t.LA))) || [], q = l.filter(function (p) { return p.name && c.title.indexOf(p.name.replace(/ (Jr|Sr|II|III|IV)\.?$/, "")) === 0; })[0]; return q ? q.status : null; }));
+    });
     injKids.push(el("p", { class: "u-note", text: "Burden index " + inj.burden.toFixed(2) + ": " + (inj.out || 0) + " out, " + (inj.doubtful || 0) + " doubtful, " + (inj.questionable || 0) + " questionable, " + (inj.ir || 0) + " on injured reserve. Descriptive only, not part of the forecast." }));
     injKids.push(el("ul", { class: "u-list" }, (inj.players || []).map(function (p) { return el("li", {}, [el("b", { text: p.name }), " " + (p.pos || "") + " · " + p.status + (p.type ? " (" + p.type + ")" : "") + starterNote(p) + (p.source ? " · " + sourceLabel(p.source) : ""),
       p.history ? el("div", { class: "u-avrow" }, [availabilityStrip(p.history), el("span", { class: "u-note", text: availabilitySummary(p.history) + (p.idMatch === "name on the team's roster" ? " Matched to the roster by name." : "") })]) : null]); })));
@@ -166,7 +195,7 @@ function renderTeamCenter(i, body) {
       el("ul", { class: "u-list" }, inj.reserve.map(function (r) { return el("li", {}, [el("b", { text: r.name }), " " + (r.pos || "") + " · " + ({ RES: "reserve list", PUP: "PUP list", RSN: "non-football injury list" }[r.status] || r.status) + (r.since ? " since week " + r.since : ""),
         r.history ? el("div", { class: "u-avrow" }, [availabilityStrip(r.history), el("span", { class: "u-note", text: availabilitySummary(r.history) })]) : null]); }))]));
     if ((inj.players || []).some(function (p) { return p.history; }) || (inj.reserve || []).length) injKids.push(el("p", { class: "u-note", text: "Week by week, from the league's official injury reports and roster lists (nflverse): O out, D doubtful, Q questionable, L practice report only, R reserve list, U PUP list, N non-football injury list, – bye, blank not listed. Official designations only: no diagnoses, and not part of the forecast." }));
-    if (inj.depthAsOf && isFinite(Date.parse(inj.depthAsOf))) injKids.push(el("p", { class: "u-note", text: "Starter or backup: from the team's depth chart (nflverse), as of " + new Date(Date.parse(inj.depthAsOf)).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + "." }));
+    if (inj.depthAsOf && isFinite(Date.parse(inj.depthAsOf))) injKids.push(el("p", { class: "u-note", text: "Starter or backup: reported by ESPN's depth chart (via nflverse), as of " + new Date(Date.parse(inj.depthAsOf)).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + "." }));
     // S-D: where two sources list a player differently, both reports side by side, no winner chosen (17-watch.js)
     var cmpS = st.payload && st.payload.sources;
     (inj.players || []).forEach(function (p) { var v = injuryReports(p, cmpS); if (v && !v.agree) injKids.push(el("div", { class: "u-ev-cmp" }, [el("b", { text: p.name + " " }), el("span", { class: "u-chip is-warn", text: "Sources disagree" }), reportsNode(v)])); });

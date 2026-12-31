@@ -12,6 +12,7 @@ const ENT = require(path.join(ROOT, "lib", "fabric", "entities.js"));
 const engine = require("./engine");
 const { validate, isObj, hasOwn } = require("./validate");
 const { createProvider } = require("./universe");
+const LB = require(path.join(ROOT, "src", "universe", "04-labels.js"));   // the page's own label rules (DEC-055)
 
 const SNAP_DIR = path.join(ROOT, "data", "snapshots");
 const ABBRS = ENT.ABBRS;
@@ -76,15 +77,17 @@ function snapshotsStatus(info) {
   return Object.assign(base, { status: "ok", lastOk: Number.isNaN(at) ? null : new Date(at).toISOString(), ageSec: Number.isNaN(at) ? null : Math.max(0, Math.round((Date.now() - at) / 1000)), lastError: null });
 }
 
+const conflictsOf = (u, g) => (u.conflicts || []).filter((c) => c.entity === "game:" + (g.gid || g.id)).map((c) => ({ about: c.title, rule: c.rule, oneIsOlder: !!c.timing, shown: c.shown, values: c.values }));
+const labelOf = (u, fact, id, g) => LB.labelFact(fact, id, u.sources, { conflict: !!g && conflictsOf(u, g).some((c) => !c.oneIsOlder && /score|kickoff/.test(c.about)) }).text;
 function lineView(o, u) {
   const pair = (x) => (x ? { open: x.open == null ? null : x.open, current: x.current == null ? null : x.current,
     move: x.open != null && x.current != null ? Math.round((x.current - x.open) * 100) / 100 : null } : null);
-  return { source: o.source, sourceScope: scopeOf(u, o.source), provider: o.provider, spreadHome: pair(o.spread), total: pair(o.total),
+  return { source: o.source, label: labelOf(u, "betting-line", o.source), sourceScope: scopeOf(u, o.source), provider: o.provider, spreadHome: pair(o.spread), total: pair(o.total),
     homeWinProbNoVig: o.homeProb ? { open: o.homeProb.open, current: o.homeProb.current } : null,
     moneyline: { home: o.homeML || null, away: o.awayML || null } };
 }
 function weatherView(w, u) {
-  return { source: w.source, sourceScope: scopeOf(u, w.source), tempF: w.tempF, windMph: w.windMph, gustMph: w.gustMph, precipProb: w.precipProb,
+  return { source: w.source, label: labelOf(u, "weather", w.source), sourceScope: scopeOf(u, w.source), tempF: w.tempF, windMph: w.windMph, gustMph: w.gustMph, precipProb: w.precipProb,
     precipIn: w.precipIn, snowIn: w.snowIn, summary: w.summary, flags: w.flags, basis: "forecast for the kickoff hour" };
 }
 function engineFor(g, L) {
@@ -113,7 +116,7 @@ function gameView(g, u, L) {
     score: g.state === "pre" ? null : { away: g.awayScore, home: g.homeScore }, period: g.state === "in" ? g.period : null, clock: g.state === "in" ? g.clock : null,
     // a score source with no clock (The Odds API, DEC-027): said so, with when that source last listed the game
     clockKnown: g.clockKnown !== false, checkedAt: g.checkedAt || null,
-    source: g.source, sourceScope: scopeOf(u, g.source), venue: g.venue, broadcast: g.broadcast || null,
+    source: g.source, sourceScope: scopeOf(u, g.source), label: labelOf(u, g.state === "pre" ? "schedule" : "final-score", g.source, g), conflicts: conflictsOf(u, g), venue: g.venue, broadcast: g.broadcast || null,
     line: g.odds ? lineView(g.odds, u) : null, weather: g.weather ? weatherView(g.weather, u) : null };
   if (!g.odds) v.lineNote = "No line from the in-scope sources.";
   if (!g.weather) v.weatherNote = g.venue && g.venue.indoor ? "Indoor or closed roof." : "No forecast for this game.";
@@ -126,9 +129,10 @@ function gameView(g, u, L) {
   return v;
 }
 function eventView(e, u) {
+  const lb = LB.labelEvent(e, u.sources, u.conflicts);
   return { id: e.id, type: e.type, subtype: e.subtype, basis: BASIS[e.type] || "source report", ts: e.ts, seenAt: e.seenAt, teams: e.teams, players: e.players || [],
     title: e.title, url: e.url || null, publisher: e.publisher || null, source: e.source, sourceScope: scopeOf(u, e.source), importance: e.importance,
-    confidence: e.confidence, sourceCount: e.sourceCount, sources: e.sources || [], gameId: e.gameId || null, data: e.data || {} };
+    label: lb.text, confidence: lb.confidence, confidenceWhy: lb.why, sourceCount: e.sourceCount, sources: e.sources || [], gameId: e.gameId || null, data: e.data || {} };
 }
 function filterEvents(u, { types, team, hours, minImportance, limit = 20 }) {
   const ref = Date.parse(u.generatedAt);
@@ -140,10 +144,10 @@ function filterEvents(u, { types, team, hours, minImportance, limit = 20 }) {
   return { total: list.length, items: list.slice(0, limit).map((e) => eventView(e, u)),
     window: hours ? { field: "ts", from: new Date(ref - hours * 3600000).toISOString(), to: u.generatedAt } : null };
 }
-function injuryView(t) {
+function injuryView(t, u) {
   return { burden: t.burden, out: t.out, doubtful: t.doubtful, questionable: t.questionable, injuredReserve: t.ir, startingQbOut: t.qbOut,
     players: t.players.map((p) => ({ name: p.name, pos: p.pos || null, status: p.status, injury: p.type || null, returnDate: p.returnDate || null, reportedAt: p.date || null,
-      starter: p.starter == null ? null : p.starter, source: p.source || null, otherReport: p.also || null, sourcesDisagree: !!p.disagree })) };
+      starter: p.starter == null ? null : p.starter, source: p.source || null, label: LB.labelFact("injury-status", p.source, u.sources, { conflict: !!p.disagree || (u.conflicts || []).some((c) => c.kind === "injury" && p.gsisId && c.entity === "player:" + p.gsisId) }).text, otherReport: p.also || null, sourcesDisagree: !!p.disagree })) };
 }
 function okCount(list) { return list.filter((s) => s.status === "ok").length; }
 
@@ -254,17 +258,17 @@ const TOOLS = [
         if (!t) notes.push(!okCount(srcs) ? "No injury source answered; the absence of entries says nothing about this team." :
           "No injury listed for " + a.team + " by the in-scope injury sources" + (partial ? ", but some injury sources are unavailable, so this is not a full all-clear." : "."));
         else if (partial) notes.push("Some injury sources are unavailable; the list may be incomplete.");
-        return ctx.answer(srcs, { team: a.team, injuries: t ? injuryView(t) : null, notes });
+        return ctx.answer(srcs, { team: a.team, injuries: t ? injuryView(t, u) : null, notes });
       }
       const teams = {};
-      for (const [k, t] of Object.entries(u.injuries)) teams[k] = injuryView(t);
+      for (const [k, t] of Object.entries(u.injuries)) teams[k] = injuryView(t, u);
       if (partial) notes.push("Some injury sources are unavailable; teams missing from this list are not confirmed healthy.");
       return ctx.answer(srcs, { teamCount: Object.keys(teams).length, teams, notes });
     },
   },
   {
     name: "get_news", title: "League news",
-    description: "Headlines (clustered across publishers) and curated quarterback changes, newest first, with publisher, link, corroboration count and rule-based importance and confidence. Headlines are reported claims; follow the link for the story.",
+    description: "Headlines (clustered across publishers) and curated quarterback changes, newest first, with publisher, link, corroboration count, a label (what kind of statement it is), and confidence in words (high, medium or low) with the reason. Headlines are reported claims; follow the link for the story.",
     inputSchema: obj({ team: TEAM, hours: HOURS, limit: LIMIT }),
     openWorld: true,
     async run(a, ctx) {
@@ -272,7 +276,7 @@ const TOOLS = [
       const r = filterEvents(u, { types: ["news", "qb_change"], team: a.team, hours: a.hours, limit: a.limit });
       const srcs = pick(u, NEWS_SOURCES);
       const extra = pick(u, [...new Set(r.items.map((e) => e.source))]);
-      const notes = ["importance and confidence are rules (lib/fabric/score.js), not judgments."];
+      const notes = ["importance is a rule score (lib/fabric/score.js); label and confidence are worked out from the source and its state, not measured odds."];
       if (!okCount(srcs)) notes.push("No headline source answered; an empty or short list does not mean there is no news.");
       else if (srcs.some((s) => s.status !== "ok")) notes.push("Some headline sources are unavailable; coverage is partial.");
       return ctx.answer([...srcs, ...extra], { total: r.total, returned: r.items.length, window: r.window, items: r.items, notes });
@@ -373,7 +377,7 @@ const TOOLS = [
       if (u) {
         const inj = u.injuries[a.team] || null;
         out.thisWeek = u.games.filter((g) => g.away === a.team || g.home === a.team).map((g) => gameView(g, u, L));
-        out.injuries = inj ? injuryView(inj) : null;
+        out.injuries = inj ? injuryView(inj, u) : null;
         if (!inj) notes.push(okCount(pick(u, INJURY_SOURCES)) ? "No injury listed by the in-scope injury sources" + (pick(u, INJURY_SOURCES).some((s) => s.status !== "ok") ? " (some are unavailable)." : ".") : "No injury source answered.");
         out.recentEvents = filterEvents(u, { team: a.team, limit: 15 }).items;
         out.transactions = u.transactions.filter((x) => x.team === a.team).slice(0, 10);

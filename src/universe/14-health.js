@@ -40,17 +40,22 @@ function renderHealth() {
       var base = st.origin === "live" && st.fetchedAt ? Math.max(0, (now - st.fetchedAt) / 1000) : Math.max(0, (now - Date.parse(P.generatedAt)) / 1000);
       var tb = el("tbody");
       Object.keys(P.sources).sort(function (a, b) { var o = { down: 0, stale: 1, pending: 2, disabled: 3, ok: 4 }; return (o[P.sources[a].status] - o[P.sources[b].status]) || a.localeCompare(b); }).forEach(function (id) {
-        var s = P.sources[id];
+        var s = P.sources[id], sw = sourceState(s, base), fa = s.facts && s.facts.at ? Date.parse(s.facts.at) : NaN;
+        var bad = (s.checks || []).filter(function (c) { return s.problem || c.rule !== "ids"; }).map(function (c) { return c.rule + ": " + c.detail; });
         tb.appendChild(el("tr", {}, [
           el("td", {}, [s.label || id, s.scope === "local" ? el("span", { class: "u-local", title: "Local-only source: served by the server on the owner's computer, never published or committed (DEC-006)", text: "local" }) : null]),
-          el("td", {}, el("span", { class: "u-st u-st-" + s.status, text: s.status })),
-          el("td", { class: "u-num", text: typeof s.ageSec === "number" ? fmtAge(s.ageSec + base) : "–" }),
+          el("td", {}, [el("span", { class: "u-st u-st-" + (sw.word === "current" ? "ok" : sw.word === "off" ? "disabled" : sw.word === "missing" ? "down" : "stale"), text: sw.word, title: sw.why }),
+            bad.length ? el("span", { class: "u-chip " + (s.problem ? "is-warn" : ""), text: s.problem ? "check failed" : "note", title: bad.join("\n") }) : null]),
+          el("td", { class: "u-num", text: typeof s.ageSec === "number" ? fmtAge(s.ageSec + base) + " ago" : "–" }),
+          el("td", { text: isFinite(fa) ? fmtAge(Math.max(0, (now - fa) / 1000)) + " ago" : s.status === "ok" || s.status === "stale" ? "unknown" : "–", title: isFinite(fa) ? new Date(fa).toLocaleString() + ": " + s.facts.from + (s.facts.why ? "; " + s.facts.why : "") : "The source gives no date" }),
           el("td", { class: "u-num", text: typeof s.latencyMs === "number" ? s.latencyMs + " ms" : "–" }),
           el("td", { class: "u-num", text: String(s.fails || 0) }),
           el("td", { text: s.breaker || "–", title: s.lastError || "" })]));
       });
-      body.appendChild(el("div", { class: "u-scrollx" }, el("table", { class: "u-table u-health" }, [el("thead", {}, el("tr", {}, ["Source", "Status", "Age", "Latency", "Fails", "Breaker"].map(function (h) { return el("th", { text: h }); }))), tb])));
-      body.appendChild(el("p", { class: "u-note", text: "Feed assembled " + new Date(Date.parse(P.generatedAt)).toLocaleString() + ". Ages count from each source's last good answer." }));
+      body.appendChild(el("div", { class: "u-scrollx" }, el("table", { class: "u-table u-health" }, [el("thead", {}, el("tr", {}, ["Source", "State", "Checked", "Facts as of", "Latency", "Fails", "Breaker"].map(function (h) { return el("th", { text: h }); }))), tb])));
+      body.appendChild(el("p", { class: "u-note", text: "Feed assembled " + new Date(Date.parse(P.generatedAt)).toLocaleString() + ". Checked: when we last got a good answer. Facts as of: the newest date the source itself gives, or unknown." }));
+      var cf = openConflicts(P, D.fabric, now);
+      body.appendChild(el("p", { class: "u-note", text: cf.length ? "Sources differ on: " + cf.map(function (c) { return c.title + (c.timing ? " (one is hours older)" : ""); }).join("; ") + "." : "No two sources disagree on anything compared." }));
     } else body.appendChild(el("p", { class: "u-note", text: "No source list: nothing from the data fabric is loaded." }));
     var s = st.sim;
     body.appendChild(el("p", { class: "u-note", text: "Model data built " + (D.built || "?") + " (nflverse schedule, results and lines). " + (s ? "Simulation: " + s.n.toLocaleString() + " seasons (" + MODE_NAMES[s.mode] + "), " + (s.where === "worker" ? "in a background worker" : "on the main thread (workers unavailable)") + ", " + (s.ms / 1000).toFixed(1) + " s." : st.simBusy ? "Simulation running…" : st.simError ? "Simulation failed: " + st.simError : "") }));

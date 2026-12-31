@@ -207,6 +207,7 @@ html.u-view-sim .u-ask,html.u-view-sim .u-search,html.u-view-sim .u-pill,html.u-
 .u-local{color:var(--muted)}
 .u-scrollx{overflow-x:auto}
 .u-chip{display:inline-block;font:600 11px var(--body);border-radius:999px;padding:2px 8px;border:1px solid var(--line);color:var(--muted);margin:0 4px 4px 0}
+.u-labp{margin:0 0 6px}.u-lab{white-space:normal}.u-chip.u-lab{margin:0}.u-lab.is-verified{color:var(--u-ok);border-color:var(--u-ok)}.u-lab.is-conflict{color:var(--u-bad);border-color:var(--u-bad)}.u-lab.is-estimate{border-style:dashed}
 .u-chip.is-ok{color:var(--u-ok);border-color:var(--u-ok)}
 .u-chip.is-warn{color:var(--u-bad);border-color:var(--u-bad)}
 

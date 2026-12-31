@@ -69,7 +69,9 @@ function eventRow(e, now) {
     : e.origin === "model" && e.gameId ? el("button", { type: "button", class: "u-ev-title u-ev-open", "data-game": e.gameId, title: "Open the game", text: e.title })
     : el("span", { class: "u-ev-title", text: e.title });
   var meta = [el("span", { class: "u-ev-pub", text: e.publisher || "" })];
-  if (e.confidence != null) meta.push(el("span", { text: "confidence " + Math.round(e.confidence * 100) + "%" }));
+  // what kind of statement it is, and how sure in words with the reason: never a percentage nobody measured (DEC-055)
+  var pay = typeof store !== "undefined" && store ? store.get("payload") : null, lb = labelEvent(e, pay && pay.sources, pay && pay.conflicts);
+  if (e.origin !== "model" && e.origin !== "page") meta.push(el("span", { class: "u-lab is-" + lb.kind, text: lb.text + (lb.confidence ? " · " + lb.confidence + " confidence" : ""), title: lb.why }));
   if (srcs) meta.push(el("span", { class: "u-ev-srcs", text: srcs, title: e.sources.map(function (s) { return s.publisher; }).join(", ") }));
   var rep = reportLabel(e);
   if (rep) meta.unshift(el("span", { class: "u-chip is-report", title: rep.title, text: rep.text }));

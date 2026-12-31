@@ -22,7 +22,8 @@
     "odds-api"
    ],
    "flag": "kickoffs over 10 minutes apart",
-   "show": "both"
+   "show": "both",
+   "authority": true
   },
   "final-score": {
    "lead": "nflverse-games",
@@ -30,7 +31,8 @@
     "odds-scores"
    ],
    "flag": "any difference",
-   "show": "leader, flagged"
+   "show": "leader, flagged",
+   "authority": true
   },
   "injury-status": {
    "lead": "nflverse-injuries",
@@ -38,7 +40,8 @@
     "fantasypros"
    ],
    "flag": "a different designation for the same week",
-   "show": "leader, with the other beside it"
+   "show": "leader, with the other beside it",
+   "authority": true
   },
   "roster-status": {
    "lead": "nflverse-rosters",
@@ -46,7 +49,8 @@
     "nflverse-players"
    ],
    "flag": "a different team or status",
-   "show": "leader, flagged"
+   "show": "leader, flagged",
+   "authority": true
   },
   "depth-chart": {
    "lead": null,
@@ -69,13 +73,15 @@
    "lead": "nflverse-player-stats",
    "then": [],
    "flag": null,
-   "show": "leader"
+   "show": "leader",
+   "authority": true
   },
   "team-totals": {
    "lead": "nflverse-team-stats",
    "then": [],
    "flag": null,
-   "show": "leader"
+   "show": "leader",
+   "authority": true
   },
   "quarterback-value": {
    "lead": "nfelo-qb",
@@ -96,7 +102,8 @@
    "lead": "nws-alerts",
    "then": [],
    "flag": null,
-   "show": "leader"
+   "show": "leader",
+   "authority": true
   },
   "news": {
    "lead": null,
@@ -133,8 +140,10 @@
     "everyH": 3,
     "checkedH": 26,
     "factsH": 36,
-    "note": "Facts: 36 hours after a game day; 7 days in the off-season."
-   }
+    "note": "Facts: 36 hours after a game day; 7 days in the off-season.",
+    "offSeasonH": 168
+   },
+   "by": "NFL schedule and results via nflverse"
   },
   {
    "id": "nflverse-injuries",
@@ -159,7 +168,8 @@
     "checkedH": 26,
     "factsH": 30,
     "note": "Facts: judged from Wednesday to game day only."
-   }
+   },
+   "by": "NFL injury report via nflverse"
   },
   {
    "id": "nflverse-depth",
@@ -183,8 +193,10 @@
     "everyH": 12,
     "checkedH": 30,
     "factsH": 72,
-    "note": "Facts: 14 days in the off-season."
-   }
+    "note": "Facts: 14 days in the off-season.",
+    "offSeasonH": 336
+   },
+   "by": "ESPN's depth charts via nflverse"
   },
   {
    "id": "nflverse-rosters",
@@ -208,8 +220,10 @@
     "everyH": 12,
     "checkedH": 30,
     "factsH": 168,
-    "note": "Facts: 14 days in the off-season."
-   }
+    "note": "Facts: 14 days in the off-season.",
+    "offSeasonH": 336
+   },
+   "by": "NFL rosters via nflverse"
   },
   {
    "id": "nflverse-players",
@@ -234,7 +248,8 @@
     "checkedH": 72,
     "factsH": null,
     "note": "Today's limit in the code; not among the rules of Dec. 31, 2026."
-   }
+   },
+   "by": "nflverse player list"
   },
   {
    "id": "nflverse-player-stats",
@@ -325,7 +340,8 @@
     "checkedH": 26,
     "factsH": 26,
     "note": "Only while games are open."
-   }
+   },
+   "by": "US sportsbooks via The Odds API"
   },
   {
    "id": "odds-scores",
@@ -345,7 +361,8 @@
    "keep": "live-only",
    "keepNote": "Never put in a saved snapshot; nflverse's result is the one recorded.",
    "credit": "Scores: The Odds API",
-   "limits": null
+   "limits": null,
+   "by": "The Odds API"
   },
   {
    "id": "fantasypros",
@@ -390,7 +407,8 @@
     "checkedH": 12,
     "factsH": 12,
     "note": "Outdoor games within 7 days."
-   }
+   },
+   "by": "Open-Meteo"
   },
   {
    "id": "open-meteo-saved",
@@ -414,7 +432,8 @@
     "everyH": 0.5,
     "checkedH": 12,
     "factsH": 12
-   }
+   },
+   "by": "Open-Meteo"
   },
   {
    "id": "nws",
@@ -438,7 +457,8 @@
     "everyH": 1,
     "checkedH": 12,
     "factsH": 12
-   }
+   },
+   "by": "National Weather Service"
   },
   {
    "id": "nws-alerts",
@@ -462,7 +482,8 @@
     "everyH": 0.5,
     "checkedH": 3,
     "factsH": 3
-   }
+   },
+   "by": "National Weather Service"
   },
   {
    "id": "rss-yahoo",
@@ -668,7 +689,8 @@
    "keep": "never",
    "keepNote": "Never in a public file.",
    "credit": "ESPN",
-   "limits": null
+   "limits": null,
+   "by": "ESPN"
   },
   {
    "id": "espn-news",
@@ -710,7 +732,8 @@
    "keep": "never",
    "keepNote": "Never in a public file.",
    "credit": "ESPN",
-   "limits": null
+   "limits": null,
+   "by": "ESPN"
   },
   {
    "id": "espn-transactions",
@@ -731,7 +754,8 @@
    "keep": "never",
    "keepNote": "Never in a public file.",
    "credit": "ESPN",
-   "limits": null
+   "limits": null,
+   "by": "ESPN"
   },
   {
    "id": "espn-summary",
@@ -853,5 +877,6 @@
    "address": "https://www.naturalearthdata.com/",
    "why": "Link"
   }
- ]
+ ],
+ "authorityMeans": "the leader speaks for whoever decides the fact, so its value can be labelled Verified; elsewhere a leader is only the one shown first"
 }
