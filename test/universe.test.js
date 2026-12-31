@@ -1085,9 +1085,22 @@ eq([U.podcastAction(pPlay, false), U.podcastAction(pPlay, true), U.podcastAction
   eq(U.castGames(list).map((x) => x.key), ["live", "early", "late", "tbd", "f"], "live first, then by kickoff (no time last), finals at the end");
   eq(U.castGames(null), [], "no games");
   const seven = Array.from({ length: 7 }, (_, i) => g("g" + i, "pre", null)), ids = (...a) => U.castSlides(...a).map((s) => s.id);
-  eq(ids(seven, null, [{}]), ["games-0", "games-1", "race-AFC", "race-NFC", "news"], "six games a page, both races, headlines");
-  eq(ids([], null, []), ["race-AFC", "race-NFC"], "no games and no headlines: never an empty round");
-  eq([ids([], "NYG", []), ids([], "AFC-EAST", null)], [["race-NFC"], ["race-AFC"]], "a focus leaves the other conference out");
+  eq([ids(seven, null, 6), ids(seven, null, 4), ids(seven, null, 3).length], [["games-0", "games-1", "race-AFC", "race-NFC"], ["games-0", "games-1", "race-AFC", "race-NFC"], 5], "a page for each few games, then both races");
+  eq(ids([], null, 4), ["race-AFC", "race-NFC"], "no games: never an empty round");
+  eq(U.castRaceRows([1, 2, 3, 4, 5, 6], 3, null), [1, 2, 3]); eq(U.castRaceRows([1, 2, 3, 4, 5, 6], 3, { 2: 1, 6: 1 }), [1, 2, 6], "a team in focus is always listed");
+  eq(U.castRaceRows([1, 2, 3, 4], 2, { 1: 1, 2: 1, 3: 1, 4: 1 }), [1, 2], "more in focus than fit: the best placed");
+  eq([U.castLineGame({ state: "pre", away: 0, home: 1, awayScore: 0, homeScore: 0 }).as, U.castLineGame({ state: "post", away: 0, home: 1, awayScore: 0, homeScore: 3 }).as], [null, "0"], "no score before kickoff; a shutout is a score");
+  // the main video (F63, DEC-052)
+  { const vid = (id, kind, h, teams) => ({ videoId: (id + "___________").slice(0, 11), kind, ts: at - h * H, teams: teams || [], embed: "x" }), names = (q) => q.map((v) => v.videoId.replace(/_+$/, ""));
+    const vs = [vid("sh", "short", 1), vid("p1", "press", 1), vid("p2", "press", 2, [5]), vid("v1", "video", 1), vid("v2", "highlights", 3), vid("old", "video", 24 * 9), Object.assign(vid("ne", "video", 1), { embed: null }), vid("reel", "video", 24 * 9)], md = { videos: vs, reel: [vs[7]] };
+    eq(names(U.castQueue(md, null, at)), ["reel", "p1", "v1", "p2", "v2"], "shows take turns with press sessions, checked ones first; no Shorts, old or unplayable videos");
+    eq(names(U.castQueue(md, { 5: 1 }, at)).slice(0, 2), ["reel", "p2"], "the team in focus first"); eq(U.castQueue(null, null, at), [], "no media");
+    const q = U.castQueue(md, null, at), k = (i) => q[i].videoId, pick = (pl, bad, cur) => { const r = U.castPick(q, pl, bad, cur); return [r.v && names([r.v])[0], r.round]; };
+    eq(pick({}, {}, null), ["reel", false]); eq(pick({ [k(0)]: 1 }, { [k(1)]: 1 }, k(0)), ["v1", false], "a refused video is passed over");
+    const all = Object.fromEntries(q.map((v) => [v.videoId, 1])); eq(pick(all, {}, k(4)), ["reel", true], "all played: round again, so it never ends"); eq(pick(all, all, k(4)), [null, false], "all refused: nothing");
+    eq(U.castPick([q[0]], all, {}, k(0)).v.videoId, k(0), "a single video repeats");
+    eq([U.castUnstick(1, 1e6, true), U.castUnstick(2, 1e6, true), U.castUnstick(-1, 2000, true), U.castUnstick(-1, 6000, true), U.castUnstick(3, 6000, true), U.castUnstick(-1, 6000, false), U.castUnstick(-1, 16000, false)], ["ok", "ok", "wait", "mute", "wait", "wait", "skip"], "sound refused: muted first; still not started: skipped; a viewer's pause is left alone"); }
+  eq([ids([], "NYG", 4), ids([], "AFC-EAST", 4)], [["race-NFC"], ["race-AFC"]], "a focus leaves the other conference out");
   const ev = (id, h, o) => Object.assign({ id, type: "news", origin: "feed", ts: at - h * H, importance: 50, teams: [], title: id }, o);
   eq(U.castNews([ev("a", 1), ev("b", 2, { importance: 90 }), ev("old", 60), ev("model", 1, { origin: "model" }), ev("odds", 1, { type: "odds_move" }), ev("undated", 1, { before: at })], at).map((e) => e.id), ["b", "a"], "dated headlines of two days, most important first");
   eq(U.castNews([ev("old", 60), ev("older", 24 * 8)], at).map((e) => e.id), ["old"], "a quiet spell reaches back a week, not further");

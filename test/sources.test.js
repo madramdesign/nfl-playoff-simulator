@@ -1,4 +1,4 @@
-// The source list (shared/sources.json, DEC-052): the code may use only what is on it, and what may not be saved is not.
+// The source list (shared/sources.json, DEC-053): the code may use only what is on it, and what may not be saved is not.
 // No network. Run: node test/sources.test.js
 "use strict";
 const assert = require("assert"), fs = require("fs"), path = require("path");

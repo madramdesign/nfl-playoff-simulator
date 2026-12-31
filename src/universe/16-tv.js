@@ -196,7 +196,7 @@ function tvEnv() {
   var mm = function (q) { try { return ROOT.matchMedia(q).matches; } catch (e) { return false; } };
   var conn = ROOT.navigator && ROOT.navigator.connection;
   return { wide: isWide(), reducedMotion: mm("(prefers-reduced-motion: reduce)"), saveData: !!(conn && conn.saveData), off: lsGet().tvOff === true,
-    blocked: mediaBlocked(), closed: !tvPanel || tvPanel.hidden || tvPanel.root.classList.contains("is-collapsed") };
+    blocked: mediaBlocked(), closed: !tvPanel || store.get("view") === "tv" || tvPanel.hidden || tvPanel.root.classList.contains("is-collapsed") };
 }
 function buildTvPanel(host) {
   tvPanel = Panel({ id: "tv", title: "NFL TV", sources: ["youtube-reel", "youtube-official"], cls: "u-tvpanel" });

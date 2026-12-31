@@ -764,64 +764,87 @@ html.u-view-pool .u-ask,html.u-view-pool #uSearch,html.u-view-pool .u-pmenu,html
 @media (min-width:1400px) and (max-width:1599px){.u-top{gap:7px}.u-top .u-search{flex-basis:140px}}
 .u-castbtn.is-on{color:var(--u-ok);border-color:var(--u-ok)}
 #uCastBox .u-list{font-size:14px}#uCastBox .u-list li{margin:6px 0}#uCastBox a{overflow-wrap:anywhere}
-html.u-view-tv,html.u-view-tv body{background:#070b12;height:100%;overflow:hidden}
+html.u-view-tv,html.u-view-tv body{background:#05070c;height:100%;overflow:hidden}
 html.u-view-tv #uTop,html.u-view-tv .u-toasts,html.u-view-tv #uFoot{display:none}
-#tvView{position:fixed;top:0;left:0;width:100%;height:100%;max-width:none;margin:0;box-sizing:border-box;padding:3vh 4vw;gap:0;display:flex;flex-direction:column;color:var(--ink);background:var(--u-bg);font:400 16px/1.25 var(--body);font-size:min(1.7vw,3vh);cursor:none}
+/* one unit is 1% of a 16:9 screen's width; other shapes keep the video whole */
+#tvView{--c:1vw;--cred:#c4122f;position:fixed;top:0;left:0;width:100%;height:100%;max-width:none;margin:0;box-sizing:border-box;padding:calc(1.5*var(--c)) calc(2.5*var(--c));gap:0;display:flex;flex-direction:column;color:#f3f5fa;background:linear-gradient(160deg,#101a30,#05070c 55%,#1a060b);font:400 16px/1.25 var(--body);font-size:calc(1.6*var(--c));cursor:none}
+@supports (width:min(1px,2px)){#tvView{--c:min(1vw,1.7778vh)}}
 #tvView.is-awake{cursor:auto}
-.u-chead{display:flex;flex-direction:row;align-items:center;flex:0 0 auto;margin-bottom:.8em}
-.u-chead .u-logo{width:1.8em;height:1.8em;margin-right:.7em}
-.u-chead h1{flex:1 1 auto;font-size:2.4em}
-#uCastClock{font:600 1.8em var(--display)}
+#tvView a{color:inherit}
+.u-cslab{display:flex;align-items:center;flex:0 0 auto;font:700 1.5em/1 var(--display);letter-spacing:.03em;text-transform:uppercase;color:#fff;background:var(--cred);padding:0 1.1em 0 .6em;-webkit-clip-path:polygon(0 0,100% 0,calc(100% - .7em) 100%,0 100%);clip-path:polygon(0 0,100% 0,calc(100% - .7em) 100%,0 100%)}
+.u-chead{display:flex;flex-direction:row;align-items:stretch;flex:0 0 calc(3.6*var(--c));margin-bottom:calc(.8*var(--c));background:rgba(255,255,255,.07)}
+#tvView .u-chead h1{font-size:1.9em}
+#uCastNow{flex:1 1 auto;min-width:0;margin:0 1em;align-self:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#uCastHint{align-self:center;white-space:nowrap;font-weight:600;color:var(--u-gold);margin-right:1.2em}
+#uCastClock{align-self:center;font:700 1.6em var(--display);margin-right:.6em;white-space:nowrap}
+.u-cmain{flex:0 0 calc(36*var(--c));min-height:0;display:flex}
+#uCastVideo{display:none;background:#000}
+.has-video #uCastVideo{display:block;flex:0 0 calc(64*var(--c));height:calc(36*var(--c));margin-right:calc(1*var(--c))}
+#uCastVideo iframe{display:block;width:100%;height:100%;border:0}
+.u-crail{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;background:rgba(255,255,255,.05);padding:.5em .8em}
+#tvView .u-crail h2{font:700 1.5em/1.2 var(--display);text-transform:uppercase;letter-spacing:.03em;margin:0 0 .3em;padding:0 0 .15em;border-bottom:.15em solid var(--cred);color:inherit}
 #uCastBody{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column}
 #uCastBody.is-in{animation:u-castin .5s ease-out}
-@keyframes u-castin{from{opacity:0}to{opacity:1}}
+@keyframes u-castin{from{opacity:0;transform:translateX(1.5em)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#uCastBody.is-in{animation:none}}
-.u-cgames{flex:1 1 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));grid-gap:1em}
-.u-cgame{display:flex;flex-direction:column;justify-content:space-between;background:var(--u-panel);border:2px solid var(--line);border-radius:.6em;padding:.8em 1em;min-width:0;overflow:hidden}
+#uCastDots{text-align:center;line-height:1;padding-top:.4em}
+#uCastDots i{display:inline-block;width:.5em;height:.5em;border-radius:50%;background:rgba(255,255,255,.25);margin:0 .2em}#uCastDots i.is-on{background:#fff}
+#uCastNote,.u-cterms{margin:.3em 0 0;font-size:.62em;line-height:1.25;color:#aab3c5}
+.u-cterms{display:none}.has-video .u-cterms{display:block}.u-cterms .u-ytterms{font-size:inherit}
+.u-cgames{flex:1 1 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));grid-gap:.8em}
+.u-cgame{display:flex;flex-direction:column;justify-content:space-around;background:rgba(5,8,15,.6);border-left:.3em solid #3a4867;padding:.4em .8em;min-width:0;overflow:hidden}
 .u-cgame.is-live{border-color:var(--u-live)}
-.u-cstate{font-weight:600;color:var(--muted)}.is-live .u-cstate{color:var(--u-live)}.u-cstate .u-livedot{width:.6em;height:.6em;margin-right:.5em}
-.u-cteam{display:flex;align-items:center;font-size:1.6em}
+.u-cstate{display:flex;align-items:center;font-weight:600;color:#aab3c5;white-space:nowrap}.u-cstate span:not(.u-livedot){flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.u-cstate small{font-size:.8em;font-weight:400;margin-left:.6em}.is-live .u-cstate{color:var(--u-live)}.u-cstate .u-livedot{width:.6em;height:.6em;margin-right:.5em}
+.u-cteam{display:flex;align-items:center;font-size:1.7em}
 .u-cteam b{flex:1 1 auto;min-width:0;font:700 1.1em/1.15 var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .u-cteam.is-loser{opacity:.6}
 .u-chelm{width:1.5em;height:1.15em;margin-right:.3em;flex:0 0 auto}
-.u-cpct{font-size:.7em;color:var(--muted);margin-left:.4em}
-.u-cscore{font:700 1.5em/1 var(--display);margin-left:.4em;text-align:right}
-.u-cnote{color:var(--muted);font-size:.85em;min-height:1.25em}
+.u-cpct{font-size:.7em;color:#aab3c5;margin-left:.4em}
+.u-cscore{font:700 1.4em/1 var(--display);margin-left:.4em;text-align:right}
+.has-video .u-cgames{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr));grid-gap:.45em}
+.has-video .u-cgame{padding:.1em .6em;font-size:.82em}
+.has-video .u-cteam{font-size:1.5em}
 .u-craces{flex:1 1 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:2.4em}
 #tvView .u-crace{font-size:1em;table-layout:fixed;width:100%;height:100%;border-collapse:collapse}
-#tvView .u-crace th{font:600 .95em var(--body);color:var(--muted);text-align:right;padding:0 0 .3em;text-transform:none;letter-spacing:0}
-#tvView .u-crace td{font-size:1.3em;text-align:right;border-top:1px solid var(--line);padding:0 0 0 .2em;white-space:nowrap}
-#tvView .u-crace th:first-child,#tvView .u-crace td:first-child{text-align:left;padding-left:.3em}
-#tvView .u-crace th:first-child{width:40%}
-#tvView .u-crace td b{font:700 1.2em var(--display)}
+#tvView .u-crace th{font:600 .85em var(--body);color:#aab3c5;text-align:right;padding:0;border:0;text-transform:none;letter-spacing:0}
+#tvView .u-crace td{font-size:1.2em;text-align:right;border:0;border-top:1px solid rgba(255,255,255,.14);padding:0 0 0 .2em;white-space:nowrap}
+#tvView .u-crace th:first-child,#tvView .u-crace td:first-child{text-align:left;padding-left:.2em}
+#tvView .u-crace th:first-child{width:40%}#tvView .u-crace.is-short th:first-child{width:52%}
+#tvView .u-crace.is-short td{font-size:1.05em}
+#tvView .u-crace td b{font:700 1.15em var(--display)}
 .u-crace .u-chelm{vertical-align:middle}
 .u-crace .u-cbig{font-weight:700}
-.u-crace .is-focus td{background:var(--u-panel)}
-.u-cnews{list-style:none;margin:0;padding:0;flex:1 1 auto;display:flex;flex-direction:column}
-.u-cnews li{flex:1 1 0;max-height:7em;min-height:0;display:flex;align-items:center;border-top:1px solid var(--line);overflow:hidden}
-.u-cteams{flex:0 0 5em;font:700 1.5em var(--display);color:var(--accent)}
-.u-cnews b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:1.4em;font-weight:600}
-.u-cnews div span{color:var(--muted)}
-.u-cempty{margin:auto;font-size:1.6em;color:var(--muted)}
-.u-cfoot{max-width:none;width:100%;display:flex;align-items:center;flex:0 0 auto;margin-top:.9em;color:var(--muted);font-size:.85em}
-.u-cstatus{font-weight:600;color:var(--ink);white-space:nowrap}
+.u-crace .is-focus td{background:rgba(196,18,47,.35)}
+.u-cempty{margin:auto;font-size:1.4em;color:#aab3c5}
+#uCastNews{flex:1 1 0;min-height:0;display:flex;align-items:stretch;margin-top:calc(.8*var(--c));background:#f3f5fa;color:#0b1220;overflow:hidden}
+.u-chelms{display:flex;align-items:center;font-size:1.9em;margin-left:.4em}.u-chelms .u-chelm{margin:0 .1em 0 0}
+.u-cstory{align-self:center;min-width:0;padding:0 1em 0 .7em;display:flex;flex-direction:column}
+.u-cstory b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:700 1.65em/1.08 var(--display)}
+.u-cstory span{font-size:.8em;color:#4a5468}
+.u-cbottom{flex:0 0 calc(3.8*var(--c));display:flex;align-items:stretch;margin-top:calc(.5*var(--c));background:#0b1220;border-top:2px solid var(--cred)}
+#uCastTick{flex:1 1 auto;min-width:0;display:flex;align-items:stretch;overflow:hidden}
+#uCastTick .u-cslab{font-size:1.4em}
+.u-cline{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;white-space:pre;overflow:hidden;padding:0 .5em;border-right:1px solid rgba(255,255,255,.15)}
+.u-cline b{font:700 1.4em var(--display);margin-right:.5em}.u-cline span{font-size:.85em;color:#aab3c5}
+.u-cline.is-live b,.u-cline.is-live span{color:#ff8a80}
+.u-cstatus{align-self:center;font-size:.75em;color:#aab3c5;white-space:nowrap;margin:0 1em}
 .u-cstatus::before{content:"";display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--muted);margin-right:.5em}
 .u-cstatus[data-state="live"]::before{background:var(--u-ok)}
 .u-cstatus[data-state="stale"]::before,.u-cstatus[data-state="snapshot"]::before{background:var(--u-warn)}
 .u-cstatus[data-state="unavailable"]::before{background:var(--u-bad)}
-#uCastNote{flex:1 1 auto;margin:0 1.5em}
-#uCastDots{white-space:nowrap}
-#uCastDots i{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--line);margin-left:.4em}#uCastDots i.is-on{background:var(--accent)}
-.u-cctl{position:absolute;left:0;right:0;bottom:2vh;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+/* the controls sit on the bottom line, never on the player */
+.u-cctl{position:absolute;left:0;right:0;bottom:calc(1.4*var(--c));text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
 #tvView.is-awake .u-cctl{opacity:1;pointer-events:auto}
-.u-cctl button{font:600 16px var(--body);color:var(--ink);background:var(--u-panel);border:1px solid var(--muted);border-radius:8px;padding:10px 16px;margin:0 4px;cursor:pointer}
-.u-cctl button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-/* a phone held upright: one column that scrolls, at reading size */
+.u-cctl button{font:600 15px var(--body);color:#fff;background:#1a2540;border:1px solid #7c89a5;border-radius:6px;padding:8px 14px;margin:0 3px;cursor:pointer}
+.u-cctl button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* a phone held upright: the video on top, the rest below it, scrolling */
 @media (max-aspect-ratio:1/1){
-  #tvView{font-size:max(14px,1.7vh);cursor:auto}
-  #uCastBody{overflow-y:auto}
-  .u-cgames,.u-craces{grid-template-columns:minmax(0,1fr);grid-template-rows:none;flex:0 0 auto}
-  #tvView .u-crace{height:auto}#tvView .u-crace td{padding-top:.3em;padding-bottom:.3em}
-  .u-cfoot{flex-wrap:wrap;padding-bottom:56px}
-  .u-cctl button{padding:10px 9px;margin:0 1px;font-size:14px}
+  #tvView{--c:1vw;font-size:14px;padding:8px 8px 64px;cursor:auto;overflow-y:auto}
+  .u-chead{flex:0 0 auto;min-height:36px;flex-wrap:wrap}#uCastNow{order:5;flex:1 0 100%;margin:6px 8px}#uCastHint{display:none}#uCastClock{margin-left:auto}
+  .u-cmain{flex:0 0 auto;flex-direction:column}
+  .has-video #uCastVideo{flex:0 0 auto;width:100%;height:56.25vw;min-height:200px;margin:0 0 8px}
+  .u-cgames,.u-craces{grid-template-columns:minmax(0,1fr);grid-template-rows:none!important;flex:0 0 auto}
+  .u-crail{flex:0 0 auto}#tvView .u-crace{height:auto}#uCastNote,.u-cterms{font-size:11px}
+  #uCastNews{flex:0 0 auto;min-height:72px}.u-cbottom{flex:0 0 auto;min-height:44px}.u-cline:nth-child(n+4),.u-cstatus{display:none}
+  .u-cctl{position:fixed;bottom:8px}.u-cctl button{padding:10px 7px;margin:0 1px;font-size:12px}#uCastFull{display:none}
 }

@@ -3,7 +3,7 @@
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
 ## Dec. 31, 2026 (branch `claude/modest-ritchie-h5y8hw`): Phase 1, the data rules (NU-022)
-- Added (DEC-052): `docs/DATA_RULES.md`, `shared/sources.json`, `test/sources.test.js`. Sleeper's trending list is no longer saved, only shown live. Not merged.
+- Added (DEC-053): `docs/DATA_RULES.md`, `shared/sources.json`, `test/sources.test.js`. Sleeper's trending list is no longer saved, only shown live. Not merged.
 - Checked: all test suites. Not checked: a real data fetch with the change. Not independently reviewed.
 - Decided: the public repository is the permanent record. All Phase 1 decisions are made. Phases 2 to 8 are not approved.
 - Depth charts from six other sites were asked about: none can be read automatically (see the source registry).
@@ -15,6 +15,12 @@
 - The owner opened a free Healthchecks.io account and saved its ping key as the secret `HEALTHCHECKS_PING_KEY`. Eight checks exist, one per `JOB_KEY`; their limits are in DEC-047.
 - Checked: a Watch run started by hand was answered 200 and its check turned green (run 53036069693). The run before it was answered 400: the saved value did not have the shape of a ping key (22 characters).
 - Not checked: a real alert email, and the other seven checks. A check stays silent until its job has reported once.
+
+## Dec. 31, 2026 (branch `claude/optimistic-sagan-k4k0c9`): the TV screen as a sports news broadcast
+- Changed (F63, DEC-052), on the owner's word: the TV screen has a main video that always plays (official NFL and team videos, one after another), a rail of games and playoff races, a headline bar and a bottom line of scores. `src/universe/23-cast.js`, `24-castvideo.js`.
+- With no video that can play (YouTube unreachable, or a host that blocks players), the games and races take its place and the videos are tried again every five minutes.
+- Checked: all test suites; in Chromium with a stand-in for YouTube's player (refused videos, refused sound, ended videos, no player at all) at 1280x720, 1440x900, 1920x1080 and phone size.
+- Not checked: YouTube's real player on this screen (its host is not reachable from here), a real TV or Chromecast, sound over a cast, Safari, Firefox. Not independently reviewed.
 
 ## Dec. 31, 2026 (branch `claude/optimistic-sagan-k4k0c9`): a TV screen and a Cast button
 - Added (F62, DEC-050): `?view=tv`, scores, both playoff races and headlines in large type, one page every 15 seconds; and a "Cast" button that sends it to a Chromecast from Chrome on a computer, or says how to mirror it (`src/universe/23-cast.js`).

@@ -90,7 +90,8 @@ function boot() {
     if (has("asOf")) { writeUrlSoon(st, URL_DEFAULTS); drawMapSoon(); renderFeed(); renderTicker(byId("uTicker")); }
     if (has("asOf", "model", "payload", "view")) renderHistory();
     if (has("model", "timeRange", "search", "team", "focus", "mediaTab", "mediaKind", "mediaShorts", "payload", "mediaBlocked")) renderMedia();
-    if (has("model", "mediaBlocked")) renderTv();
+    if (has("model", "mediaBlocked", "view")) renderTv();   // view: the TV screen has its own player
+    if (has("model", "mediaBlocked", "focus")) castVideoData();   // 24-castvideo.js
     if (has("model", "payload", "origin", "pollFails", "pos", "fit", "view", "sim")) renderPool();   // draws only while that page is open
     if (has("model", "payload", "origin", "pollFails", "sim", "simError", "focus")) renderCast();   // the same
   });

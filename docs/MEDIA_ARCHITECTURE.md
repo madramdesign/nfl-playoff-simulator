@@ -49,3 +49,6 @@ media: {
 
 ## Never
 Download, proxy, re-host or modify video or audio; bypass sign-in, age gates, DRM or region limits; embed unofficial uploads of league content; present a channel as live without the player showing it.
+
+## The TV screen's main video (F63, DEC-052, Dec. 31, 2026)
+`?view=tv` has its own YouTube player (`src/universe/24-castvideo.js`) under the same rules as NFL TV: official videos from the feeds only, nothing drawn over the player, the only player on the page while it is open, YouTube's terms beside it. It starts by itself, muted unless the viewer has clicked or the page is a cast.

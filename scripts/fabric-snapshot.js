@@ -88,7 +88,7 @@ function isFresh(latest, hours, now) {
   return Number.isFinite(t) && t - now <= 5 * 60000 && now - t < hours * 3600000;
 }
 // The fabric behind the saved snapshot: public sources, without those that may be shown but not saved to this public
-// repository ("live-only" in shared/sources.json, DEC-052). They are off here, so not asked, not saved and not carried.
+// repository ("live-only" in shared/sources.json, DEC-053). They are off here, so not asked, not saved and not carried.
 const liveOnly = () => JSON.parse(fs.readFileSync(path.join(root, "shared", "sources.json"), "utf8")).sources.filter((s) => s.keep === "live-only").map((s) => s.id);
 function savedFabric(opts = {}) {
   return createFabric(Object.assign({ scopes: ["public"], liveScores: "", off: String(process.env.FABRIC_OFF || "").split(",").concat(liveOnly()) }, opts));

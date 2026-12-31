@@ -953,3 +953,6 @@ Next: phase 2 with nflverse play-by-play (check the season file's size and the r
 
 ## FEATURE-F62 — TV screen and casting
 - Status: built Dec. 31, 2026 (DEC-050). Remaining: a try on a real Chromecast; choosing pages or changing them from the sending device, if wanted.
+
+## FEATURE-F63 — Main video on the TV screen
+- Status: built Dec. 31, 2026 (DEC-052). Remaining: a try with YouTube's real player on a real TV.
