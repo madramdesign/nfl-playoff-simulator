@@ -42,7 +42,7 @@ async function writeSnapshot({ fabric, dir, now = () => Date.now(), log = consol
     u.lines = Object.fromEntries(Object.entries(merged).filter(([id]) => ids.has(id)));
   }
   if (u.pool) u.pool = stampMoves(prev && prev.pool, u.pool, new Date(t).toISOString());   // roster moves: when each was first seen (DEC-038)
-  if (u.pool) u.pool = Object.assign({}, u.pool, { headlines: poolHeadlines(u.pool, u.events.concat(archived(evDir, 9)), t) });
+  if (u.pool) u.pool = Object.assign({}, u.pool, { headlines: poolHeadlines(u.pool, u.events.concat(archived(evDir, 16)), t) });
   const errs = validatePublicSnapshot(u, ABBRS);
   if (errs.length) { warn("fabric snapshot NOT written; contract problems:\n  " + errs.slice(0, 10).join("\n  ")); return null; }
   fs.mkdirSync(evDir, { recursive: true });

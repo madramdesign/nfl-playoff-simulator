@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-31 (depth chart, playoff race, trade deadline, F60)
+- Free agents page: suggested teams show their playoff standing, the team view shows the depth chart, and the passed trade deadline is explained (DEC-042).
+- Free agents page: players reported to have worked out for a team, which moves that team up (DEC-043).
+
 ## 2026-12-31 (new teams and returns apart, F60)
 - Free agents page: teams a player has never played for are listed first, and teams he could go back to on their own line (DEC-041).
 

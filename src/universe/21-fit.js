@@ -37,7 +37,21 @@ function fitScore(f, w) { return FIT_KEYS.reduce(function (s, k) { return s + (w
 // measured against the league's middle team at the position. Answers {team: {short, squadShort, out, hurt, lost}}.
 // vetBack, lateBack (DEC-041): going back to a team he was with this season is less likely for an established player
 // (6 active weeks this season, 17 games in the two before) and for one on no team for four weeks or more.
-var TEAM_KEYS = ["exThis", "vetBack", "lateBack", "exPast", "coach", "short", "squadShort", "out", "hurt", "lost"];
+var TEAM_KEYS = ["exThis", "vetBack", "lateBack", "exPast", "coach", "short", "squadShort", "out", "hurt", "lost", "behind"];
+// The playoff race (DEC-042). records: {team: {w, l, t, left}}, regular season; info: {team: {conf, div}}. behind: wins
+// short of the seventh-best record in the conference (below zero: ahead). out: surely eliminated, by the simulator's own
+// cautious rule: a division rival and seven teams of the conference already have more wins than it can reach.
+function raceTable(records, info) {
+  var ts = Object.keys(records || {}).filter(function (t) { return info[t]; }), out = {}, cur = function (t) { return records[t].w + records[t].t / 2; };
+  ts.forEach(function (t) {
+    var r = records[t], conf = ts.filter(function (o) { return info[o].conf === info[t].conf; }), top = conf.map(cur).sort(function (a, b) { return b - a; }), max = cur(t) + r.left, over = conf.filter(function (o) { return cur(o) > max; });
+    if (top.length < 7) return;
+    out[t] = { w: r.w, l: r.l, t: r.t, left: r.left, behind: top[6] - cur(t), out: over.length >= 7 && over.some(function (o) { return info[o].div === info[t].div; }) };
+  });
+  return out;
+}
+// Counted from week 9 on, and not for an established player: past signings of those did not follow it.
+function raceBehind(r, week, vet) { return r && week >= 9 && !vet ? Math.max(-3, Math.min(4, r.behind)) / 2 : 0; }
 function needTable(needs, pos) {
   var ts = Object.keys(needs || {}), at = function (t) { return needs[t][pos] || {}; }, out = {};
   var mid = function (k) { var l = ts.map(function (t) { return at(t)[k] || 0; }).sort(function (a, b) { return a - b; }), n = l.length; return n ? (l[(n - 1) >> 1] + l[n >> 1]) / 2 : 0; };
@@ -46,8 +60,8 @@ function needTable(needs, pos) {
   return out;
 }
 function isVet(weeks, games) { return weeks >= 6 && games >= 17; }
-function teamFeatures(x, need) { return Object.assign({ exThis: x.exThis ? 1 : 0, vetBack: x.exThis && x.vet ? 1 : 0, lateBack: x.exThis && x.gap >= 4 ? 1 : 0, exPast: x.exPast && !x.exThis ? 1 : 0, coach: x.coach ? 1 : 0 }, need); }
+function teamFeatures(x, need) { return Object.assign({ exThis: x.exThis ? 1 : 0, vetBack: x.exThis && x.vet ? 1 : 0, lateBack: x.exThis && x.gap >= 4 ? 1 : 0, exPast: x.exPast && !x.exThis ? 1 : 0, coach: x.coach ? 1 : 0, behind: x.behind || 0 }, need); }
 function teamScore(f, w) { return TEAM_KEYS.reduce(function (s, k) { return s + (w[k] || 0) * (f[k] || 0); }, 0); }
 
-if (typeof module !== "undefined" && module.exports) module.exports = { isVet: isVet, TEAM_KEYS: TEAM_KEYS, needTable: needTable, teamFeatures: teamFeatures, teamScore: teamScore, FIT_KEYS: FIT_KEYS, roleFits: roleFits, readSpans: readSpans, writeSpans: writeSpans, sharedSeasons: sharedSeasons, fitFeatures: fitFeatures, fitScore: fitScore };
-if (typeof NFLU !== "undefined") Object.assign(NFLU, { isVet: isVet, needTable: needTable, teamFeatures: teamFeatures, teamScore: teamScore, roleFits: roleFits, readSpans: readSpans, sharedSeasons: sharedSeasons, fitFeatures: fitFeatures, fitScore: fitScore });
+if (typeof module !== "undefined" && module.exports) module.exports = { raceTable: raceTable, raceBehind: raceBehind, isVet: isVet, TEAM_KEYS: TEAM_KEYS, needTable: needTable, teamFeatures: teamFeatures, teamScore: teamScore, FIT_KEYS: FIT_KEYS, roleFits: roleFits, readSpans: readSpans, writeSpans: writeSpans, sharedSeasons: sharedSeasons, fitFeatures: fitFeatures, fitScore: fitScore };
+if (typeof NFLU !== "undefined") Object.assign(NFLU, { raceTable: raceTable, raceBehind: raceBehind, isVet: isVet, needTable: needTable, teamFeatures: teamFeatures, teamScore: teamScore, roleFits: roleFits, readSpans: readSpans, sharedSeasons: sharedSeasons, fitFeatures: fitFeatures, fitScore: fitScore });

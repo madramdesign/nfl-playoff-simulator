@@ -160,3 +160,7 @@ Club logos, helmets and uniform designs belong to the NFL and its clubs, which e
 - [ ] Historical depth and known gaps recorded for every source
 - [x] Failure behavior and fallback identified
 - [x] Last verified date recorded
+
+## Dates looked up by hand
+
+- Trade deadline 2026: Tuesday, Nov. 10, 4 p.m. ET ([NFL important dates](https://operations.nfl.com/calendar-events/nfl-important-dates), found by search on Dec. 31, 2026). After it every released player goes through waivers ([ProFootballTalk](https://profootballtalk.nbcsports.com/2017/11/01/expiration-of-trade-deadline-means-all-released-players-are-subject-to-waivers/)).

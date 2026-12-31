@@ -748,8 +748,11 @@ html.u-view-pool .u-ask,html.u-view-pool #uSearch,html.u-view-pool .u-pmenu,html
 .u-fitnews h3{font-size:14px;margin:14px 0 4px}
 .u-fitrow{display:flex;gap:4px;flex-wrap:nowrap}
 .u-fitteam{display:inline-flex;align-items:center;gap:4px;font:600 12px var(--body);color:var(--ink);background:var(--u-panel2);border:1px solid var(--line);border-radius:6px;padding:4px 6px;cursor:pointer}
+.u-fitteam i{font:500 11px var(--body);opacity:.75}
 .u-fitteam:hover{border-color:var(--ink)}
 .u-fitwhy{font-size:12px;margin-top:4px;white-space:normal;max-width:300px}
 .u-fitwhy summary{cursor:pointer;color:var(--muted);padding:2px 0}
 .u-fitwhy .u-list{margin:2px 0 6px}
 .u-fitteams .u-fitback{margin:6px 0 3px}
+.u-looks li{margin:4px 0}.u-looks svg{vertical-align:middle}
+.u-looks+.u-note{margin:4px 0 14px}

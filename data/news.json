@@ -1,5 +1,5 @@
 {
-  "_note": "League news that can change team strength. Maintained by the daily scheduled run; items older than 10 days are dropped. `headline` is a short ticker line and `summary` one or two sentences, both in our own words, with a link to the source. For kind qb_change, `to` becomes the team's current starter in the build. `lineBefore` is optional: the home team's win chance for a game as observed before the news, keyed by game id.",
+  "_note": "League news that can change team strength. Maintained by the daily scheduled run; items older than 10 days are dropped. `headline` is a short ticker line and `summary` one or two sentences, both in our own words, with a link to the source. For kind qb_change, `to` becomes the team's current starter in the build. `lineBefore` is optional: the home team's win chance for a game as observed before the news, keyed by game id. For kind workout, `players` names who was there; the free agents page shows it and moves the team up his list.",
   "items": [
     {
       "date": "2026-12-29",
@@ -11,6 +11,24 @@
       "summary": "J.J. McCarthy broke the thumb on his throwing hand late in Monday night's loss to Detroit and will miss Week 17 and probably more, with surgery possible. ESPN's Adam Schefter reports Jameis Winston will start Sunday against Dallas; the team has not formally named him.",
       "source": "Sports Illustrated",
       "url": "https://www.si.com/nfl/jj-mccarthy-injury-update-giants-qb-has-fractured-thumb"
+    },
+    {
+      "date": "2026-12-29",
+      "team": "PIT",
+      "kind": "workout",
+      "players": [
+        "James Brockermeyer",
+        "Joshua Gray",
+        "Darian Kinnard",
+        "Tomas Rimac",
+        "Layden Robinson",
+        "Keeshawn Silver",
+        "Aamil Wagner"
+      ],
+      "headline": "Steelers work out six offensive linemen and a defensive tackle",
+      "summary": "The Steelers reportedly worked out seven free agents on Tuesday, six of them offensive linemen, including Darian Kinnard.",
+      "source": "Yahoo Sports",
+      "url": "https://sports.yahoo.com/nfl/articles/steelers-host-7-players-workouts-113123561.html"
     },
     {
       "date": "2026-12-28",
@@ -120,6 +138,45 @@
       "url": "https://sports.yahoo.com/nfl/articles/falcons-start-quarterback-daniel-jones-193320659.html"
     },
     {
+      "date": "2026-12-22",
+      "team": "PIT",
+      "kind": "workout",
+      "players": [
+        "Mark Gronowski",
+        "Seth Henigan",
+        "Gavin Gerhardt",
+        "Caullin Lacy",
+        "Jared Wayne",
+        "Tyson Philpot",
+        "Tahj Washington",
+        "Max Tomczak",
+        "R.J. Maryland"
+      ],
+      "headline": "Steelers work out nine players, two of them quarterbacks",
+      "summary": "The Steelers reportedly worked out nine players on Tuesday, including quarterbacks Mark Gronowski and Seth Henigan.",
+      "source": "Yahoo Sports",
+      "url": "https://sports.yahoo.com/nfl/articles/steelers-two-qbs-following-mason-232218424.html"
+    },
+    {
+      "date": "2026-12-22",
+      "team": "NYG",
+      "kind": "workout",
+      "players": [
+        "Don Callis",
+        "Daleveon Campbell",
+        "Jahmeer Carter",
+        "Joshua Cephus",
+        "Michael Fletcher",
+        "Adrian Martinez",
+        "Cameron Mitchell",
+        "Keir Thomas"
+      ],
+      "headline": "Giants work out eight players, including quarterback Adrian Martinez",
+      "summary": "The Giants worked out eight players on Tuesday, including quarterback Adrian Martinez and cornerback Cameron Mitchell.",
+      "source": "Yahoo Sports",
+      "url": "https://sports.yahoo.com/nfl/articles/ny-giants-roster-moves-db-223335848.html"
+    },
+    {
       "date": "2026-12-21",
       "team": "PIT",
       "kind": "qb_change",
@@ -131,17 +188,6 @@
       "url": "https://www.profootballrumors.com/2026/12/steelers-to-start-will-howard-in-week-16"
     },
     {
-      "date": "2026-12-20",
-      "team": "PHI",
-      "kind": "qb_change",
-      "from": "Joe Milton",
-      "to": "Tanner McKee",
-      "headline": "Eagles QB Joe Milton reported likely done for season; McKee next up",
-      "summary": "NFL Network and ESPN report that an MRI found a high ankle sprain for Joe Milton, hurt in Saturday's loss to Seattle, and that he will probably miss the last three regular-season games. Tanner McKee is in line to start Thursday against Houston; the team has not confirmed it.",
-      "source": "NFL.com",
-      "url": "https://www.nfl.com/news/eagles-qb-joe-milton-high-ankle-sprain-out-2026-season-tanner-mckee"
-    },
-    {
       "date": "2026-12-21",
       "team": "ARI",
       "kind": "qb_change",
@@ -151,6 +197,17 @@
       "summary": "Kedon Slovis is day to day with an abdominal injury from the Week 15 loss to the Jets, so rookie Carson Beck will make his second start Sunday against New Orleans.",
       "source": "Pro Football Rumors",
       "url": "https://www.profootballrumors.com/2026/12/cardinals-qb-carson-beck-to-start-week-16"
+    },
+    {
+      "date": "2026-12-20",
+      "team": "PHI",
+      "kind": "qb_change",
+      "from": "Joe Milton",
+      "to": "Tanner McKee",
+      "headline": "Eagles QB Joe Milton reported likely done for season; McKee next up",
+      "summary": "NFL Network and ESPN report that an MRI found a high ankle sprain for Joe Milton, hurt in Saturday's loss to Seattle, and that he will probably miss the last three regular-season games. Tanner McKee is in line to start Thursday against Houston; the team has not confirmed it.",
+      "source": "NFL.com",
+      "url": "https://www.nfl.com/news/eagles-qb-joe-milton-high-ankle-sprain-out-2026-season-tanner-mckee"
     }
   ]
 }
