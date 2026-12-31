@@ -26,7 +26,7 @@ jobs:
       - run: node scripts/always-on.js install
       - run: node scripts/always-on.js status
       - name: Page is served
-        run: curl -fsS http://localhost:3000/ | grep -q "NFL Universe"
+        run: curl -fsS http://localhost:3000/ -o page.tmp && grep -q "NFL Universe" page.tmp
       - name: Restarts after the server is killed
         run: |
           node -e '
