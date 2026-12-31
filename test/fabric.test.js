@@ -143,7 +143,7 @@ test("CSV parser handles quotes, commas and blank lines", () => {
   const r = util.parseCsv('a,b\n"x, y","he said ""hi"""\n\n1,2\n');
   assert.deepStrictEqual(r, [{ a: "x, y", b: 'he said "hi"' }, { a: "1", b: "2" }]);
 });
-test("CSV read a piece at a time gives what parseCsv gives, wherever the pieces break (DEC-044)", () => {
+test("CSV read a piece at a time gives what parseCsv gives, wherever the pieces break (DEC-049)", () => {
   const text = 'a,b,c\r\n"x, y","he said ""hi""",3\n\n1,"two\nlines",\n"q""",,"end"\r\nlast,row,"no newline at end"';
   const want = util.parseCsv(text).map((o) => [o.a, o.b, o.c]);
   for (const size of [1, 2, 3, 5, 7, 64]) {
@@ -591,7 +591,7 @@ test("weekly rosters: the newest week of the season, indexed by nflverse and Sle
   assert.ok(!r.bySleeper["333"] && r.bySleeper["222"].team === "BUF" && r.byGsis["00-0000002"].sleeperId === null, "no Sleeper id: indexed by nflverse id only");
   assert.throws(() => pub.normalizeRosters(ROSTER_CSV, 2030), /no roster rows/);
 });
-test("season files are read as they arrive: the same result as reading them whole, and a bad file stops the download (DEC-044)", async () => {
+test("season files are read as they arrive: the same result as reading them whole, and a bad file stops the download (DEC-049)", async () => {
   const { Readable } = require("stream");
   // a real streamed body, in small pieces that break records, quotes and line ends
   const streamed = (text, size = 7) => async () => new Response(Readable.toWeb(Readable.from((function* () { const b = Buffer.from(text); for (let i = 0; i < b.length; i += size) yield b.subarray(i, i + size); })())), { status: 200 });

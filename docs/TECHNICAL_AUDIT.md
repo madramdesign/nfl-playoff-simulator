@@ -59,7 +59,7 @@ Not checked: Safari and Firefox, a live game window, load under many visitors, t
 **Planned, not built**
 - F02, F03, F05 to F16 and others in [FEATURE_BACKLOG.md](FEATURE_BACKLOG.md). The observation and conflict tables in `research/nfl-data-universe/NFL_DATA_ARCHITECTURE.md` §4 and §5 are designs only.
 
-**Broken or failing today** (as found; T1 to T5 are worked on in Phase 0, see DEC-044 to DEC-048)
+**Broken or failing today** (as found; T1 to T5 are worked on in Phase 0, see DEC-045 to DEC-049)
 
 | # | Finding | Evidence |
 |---|---|---|

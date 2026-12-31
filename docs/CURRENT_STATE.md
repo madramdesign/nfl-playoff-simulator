@@ -4,7 +4,7 @@
 
 ## Dec. 31, 2026 (branch `claude/modest-ritchie-h5y8hw`): Phase 0, repairs (NU-021)
 - Merged into `main` on the owner's word. Phases 1 to 8 are not approved.
-- Memory (DEC-044): the fix is merged here; a full start peaks at 195 MB instead of 653 MB with the same output.
+- Memory (DEC-049): the fix is merged here; a full start peaks at 195 MB instead of 653 MB with the same output.
 - Tests no longer crash when the regular season is over (about Jan. 10); every rebuild and refresh would have stopped then.
 - Time machine (DEC-045): the archive is back in a trial build (564 events).
 - Publish guard (DEC-046): report-only. Alerts, run watch, tests on every change (DEC-047). Weekly copy of the history (DEC-048).
@@ -27,7 +27,7 @@
 
 ## Dec. 31, 2026 (branch `claude/fix-memory-restarts`): hosted server going over its memory
 - Render has restarted `nfl-universe` for exceeding its 512 MB since Dec. 22 (latest notice Dec. 30 07:24 UTC; a health-check timeout during a start on Dec. 31 07:20 UTC). Cause: a start loads the depth-chart file (94 MB, growing daily), the weekly rosters, and since Dec. 30 the player list and season totals, each parsed whole. A local start on Dec. 31's files peaks at 738 MB on `main`.
-- Fix (DEC-044): those files are read a record at a time and only the rows and columns used are kept; the same start peaks at 183 MB, with identical output (including the `/api/pool` payload). Checked: `npm test`.
+- Fix (DEC-049): those files are read a record at a time and only the rows and columns used are kept; the same start peaks at 183 MB, with identical output (including the `/api/pool` payload). Checked: `npm test`.
 - Not yet merged; after merge, the next deploy is the test (no memory notice from Render after it).
 
 ## Dec. 31, 2026 (branch `claude/affectionate-edison-09ee2u`): depth chart, playoff race and trade deadline on the free agents page
