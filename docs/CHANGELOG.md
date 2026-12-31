@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-31 (roster moves, F59)
+- Free agents page: "Recent moves" (joined, released, promoted, moved to a practice squad) and a label for signings a headline reports before the roster file shows them (DEC-038).
+
 ## 2026-12-31 (free agents, F59)
 - New Free agents page: every quarterback on a practice squad, released this season, or unsigned all season, with where he stands, when he last threw a pass, three-season totals and the newest headline naming him. Search, group filter and five sorts.
 - It says what the roster files cannot show, and marks sources that disagree. 4 new fabric tests (107) and 24 page checks (557).

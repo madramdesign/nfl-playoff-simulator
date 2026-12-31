@@ -14,11 +14,18 @@ const { validatePublicSnapshot } = require(path.join(root, "lib", "contract.js")
 const { ABBRS } = require(path.join(root, "lib", "fabric", "entities.js"));
 const { carryForward } = require(path.join(root, "lib", "fabric", "carry.js"));
 const { mergeLines } = require(path.join(root, "lib", "fabric", "lines.js"));
+const { stampMoves, poolHeadlines } = require(path.join(root, "lib", "fabric", "pool.js"));
 const { snapshotMedia } = require(path.join(root, "lib", "fabric", "adapters", "media.js"));
 
 // The previous published snapshot, when it is a valid public one; null otherwise.
 function previous(file) {
   try { const p = JSON.parse(fs.readFileSync(file, "utf8")); return validatePublicSnapshot(p, ABBRS).length ? null : p; } catch (_) { return null; }
+}
+
+// The events in the newest n files of the point-in-time record; an unreadable file is skipped.
+function archived(evDir, n) {
+  let files = []; try { files = fs.readdirSync(evDir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().slice(-n); } catch (_) {}
+  return files.flatMap((f) => { try { const d = JSON.parse(fs.readFileSync(path.join(evDir, f), "utf8")); return Array.isArray(d.events) ? d.events : []; } catch (_) { return []; } });
 }
 
 // fabric: a public-scope fabric; dir: where latest.json, events/ and runs.json live; now: () => ms.
@@ -34,6 +41,8 @@ async function writeSnapshot({ fabric, dir, now = () => Date.now(), log = consol
     const ids = new Set(u.games.map((g) => g.id)), merged = mergeLines(prev.lines, u.lines);
     u.lines = Object.fromEntries(Object.entries(merged).filter(([id]) => ids.has(id)));
   }
+  if (u.pool) u.pool = stampMoves(prev && prev.pool, u.pool, new Date(t).toISOString());   // roster moves: when each was first seen (DEC-038)
+  if (u.pool) u.pool = Object.assign({}, u.pool, { headlines: poolHeadlines(u.pool, u.events.concat(archived(evDir, 9)), t) });
   const errs = validatePublicSnapshot(u, ABBRS);
   if (errs.length) { warn("fabric snapshot NOT written; contract problems:\n  " + errs.slice(0, 10).join("\n  ")); return null; }
   fs.mkdirSync(evDir, { recursive: true });
