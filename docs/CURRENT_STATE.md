@@ -2,6 +2,14 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Dec. 31, 2026 (branch `claude/affectionate-edison-09ee2u`): every position, and who a team might sign
+- New (F59): the Free agents page covers all eleven position groups, each with its own columns; each player has his team's (or last team's) helmet. Fixed: a team on its bye had its whole roster counted as released.
+- New (F60, DEC-039): `?view=pool&fit=NYG&pos=QB`, an ordered list of who a team might sign, with the reasons: coaching ties, earlier time with the team, playing time, and headlines. `src/universe/21-fit.js` (score), `22-fitview.js` (view), `scripts/pool-fit.js` (fit and test).
+- Tested on 2026 signings the fit had not seen: signed player in the top 5 48% of the time for active-roster signings (chance 7%), 42% for practice squads (chance 3%).
+- The list has its own address, `/api/pool`; `/api/universe` no longer carries `pool`.
+- Upkeep: `shared/staff.json` (coordinators, quarterbacks coaches) is researched by hand and dated; it must be updated after a staff change. `npm run pool-fit` rebuilds `shared/nfl_history.json` and `shared/pool_fit.json` once a year; change `FIT` and `TEST` in the script first.
+- Not checked: Safari and Firefox. Missing posts: Chargers quarterbacks coach, Buccaneers defensive coordinator (Todd Bowles calls it).
+
 ## Dec. 31, 2026 (branch `claude/affectionate-edison-09ee2u`): roster moves and reported signings on the Free agents page
 - New (F59, DEC-038): a "Recent moves" section (who joined, was released, or changed lists, by roster week, with the date a published snapshot first showed it) and a "Reported signing" label on a listed player whose name is in a headline that says he signed.
 - `seasonMoves` and `stampMoves` in `lib/fabric/pool.js`; `claimsSigning`, `reportedSigning`, `poolMoves` in `src/universe/20-pool.js`; payload field `pool.moves`.
