@@ -16,7 +16,24 @@ npm start
 
 Then open http://localhost:3000. The server listens on this machine only. To open it to your network, set `HOST=0.0.0.0` and list the names you will use in `ALLOWED_HOSTS` (for example `ALLOWED_HOSTS=192.168.1.20`); the API refuses other host names.
 
+## Keep it running on your own computer (Mac or Windows)
+
+Needs Node 18 or newer and Git. On a Mac, keep the folder out of Desktop, Documents and Downloads: macOS blocks background programs from reading those.
+
+```
+git clone https://github.com/madramdesign/nfl-playoff-simulator.git nfl-universe
+cd nfl-universe
+node scripts/always-on.js install
+```
+
+It then runs at http://localhost:3000 whenever you are signed in and the computer is awake, restarts after a crash, and takes updates from `main` every 30 minutes (never over your own edits, and only on the `main` branch). Do the same on each computer: every one runs its own copy, reachable from that computer only. `node scripts/always-on.js status` shows how it is doing and `uninstall` removes it. API keys set in your terminal are not passed to it.
+
+`install --keep-awake` also asks the hosted copy below for its health every 10 minutes, so it does not go to sleep while a computer is on. Render's free plan allows 750 hours a month for all free services together, and one service awake all month uses up to 744. Leave this off if your Render account has another free service: passing 750 suspends all of them until the next month.
+
 ## Host it (Render)
+
+It is live at https://nfl-universe.onrender.com.
+
 
 `render.yaml` deploys `server.js` as a free Render web service with public sources only (`FABRIC_SCOPES=public`), so the hosted site has no ESPN data and no live scores. Open https://render.com/deploy?repo=https://github.com/madramdesign/nfl-playoff-simulator, sign in with GitHub and apply. Free services sleep after 15 minutes without traffic and take about a minute to wake. See `docs/DECISIONS.md` DEC-018.
 
@@ -105,6 +122,7 @@ Start with `docs/PLAYOFF_PREDICTOR_AUDIT.md` and `docs/ROADMAP.md` for what exis
 | `scripts/qb_starter.py` | Who is likely to start at quarterback: rates from past seasons' injury reports and starters (`npm run qb-starter` rebuilds `data/qb_starter_model.json`). Shown on the page, not used in the win chances. |
 | `scripts/calibration.py` | Scores this season's saved forecasts (`data/snapshots/`) against results: `npm run calibration`. See `docs/CALIBRATION.md`. |
 | `docs/` | Audit, research, models, backtesting, red team, roadmap, changelog. |
+| `scripts/always-on.js` | Keeps the server running on a Mac or Windows computer. |
 | `test/run.js` | Checks for the engine and the feed parser (`npm test`); also runs `test/fabric.test.js`. |
 | `lib/contract.js`, `lib/fabric/` | NFL Universe data contract and data fabric. |
 | `shared/teams.json` | Canonical teams: provider ids, stadiums, aliases. |

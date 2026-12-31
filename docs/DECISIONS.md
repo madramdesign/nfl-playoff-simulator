@@ -354,6 +354,13 @@ Record significant decisions with date, status, context, options, decision, rati
 - Three workouts of Dec. 22 and 29, 2026 were added by hand to `data/news.json` (kind `workout`, `players`), read from the linked articles, because the feed no longer held them.
 - Checked by hand on five real articles: every listed player they named was found and none was wrong. Examples of both outcomes: Minnesota worked out Darius Slayton on Dec. 15 and has him on its practice squad; the Giants worked out Adrian Martinez on Dec. 22 and Philadelphia has him.
 
+### DEC-044 — A copy on each of the owner's computers, beside the free hosted one
+- Date: 2026-12-31. Status: Accepted (owner approved the merge; asked for the project always on, from whichever Mac or PC is on, and for free hosting).
+- Decision: `scripts/always-on.js` runs the server at sign-in (LaunchAgent on a Mac, Startup folder on Windows), restarts it after a crash and fast-forwards to `main`. Each computer serves itself only. The free public address stays Render (DEC-018); `--keep-awake`, off by default, stops it sleeping while a computer is on.
+- Not chosen: one public address served from the owner's computers through a tunnel. Home copies read ESPN, which DEC-006 keeps local, and the address would go down when both computers sleep, which Render does not.
+- Render's limits checked Dec. 31, 2026 (render.com/docs/free): sleeps after 15 minutes without traffic, 750 free hours a month per workspace, all free services suspended past that.
+- Consequence: code merged into `main` runs on these computers within 30 minutes.
+
 ### DEC-049 — The large nflverse files are read a record at a time, and only what is kept is held
 - Date: 2026-12-31 (first drafted Dec. 23 as the branch's DEC-037, a number main has since used). Status: Accepted (Phase 0, approved Dec. 31, 2026).
 - Context: Render has restarted the hosted service (`nfl-universe`, free plan, 512 MB) for going over its memory limit since Dec. 22, most often a minute or two after a commit to `main` redeployed it, and on Dec. 31 at 07:20 UTC its health check timed out during a start. A start reads every source at once (DEC-025). The depth-chart season file grows by a snapshot of every chart every day (80 MB on Nov. 23, 94 MB on Dec. 31) and was read whole; the weekly-roster file (14 MB) became one object per player per week with all 40-odd columns; since Dec. 30 the player list and three seasons of totals (F59) are parsed the same way. Measured on Dec. 31's files with every other source refused: a start on `main` peaks at 738 MB (576 MB on Dec. 23, before the player pool).

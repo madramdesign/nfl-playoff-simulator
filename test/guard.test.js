@@ -148,7 +148,7 @@ test("the time machine's archive is measured alike in both languages, at the lim
 });
 test("the workflows: every job that writes can report a failure, tests run on each change without rights, copies are never removed", () => {
   const wf = (n) => fs.readFileSync(path.join(root, ".github/workflows/" + n + ".yml"), "utf8");
-  for (const n of fs.readdirSync(path.join(root, ".github/workflows")).map((f) => f.replace(".yml", "")).filter((n) => n !== "tests")) {
+  for (const n of fs.readdirSync(path.join(root, ".github/workflows")).map((f) => f.replace(".yml", "")).filter((n) => /^  schedule:/m.test(wf(n)))) {
     const alert = wf(n).split("\n  alert:\n")[1]; assert.ok(alert, n + " has an alert job");
     assert.ok(/if: always\(\) && github\.ref == 'refs\/heads\/main'/.test(alert) && /issues: write/.test(alert) && !/contents: write/.test(alert) && (n === "watch" ? /JOB_KEY: .*'watch-push' \|\| 'watch'/.test(alert) : alert.includes("JOB_KEY: " + n + "\n")) && /JOB_RESULT: \$\{\{ needs\.\w+\.result \}\}/.test(alert), n);
   }

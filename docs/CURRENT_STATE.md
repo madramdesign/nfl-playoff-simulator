@@ -2,6 +2,11 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Dec. 31, 2026 (branch `claude/beautiful-darwin-8l90ih`): keep it running on the owner's computers
+- Added (DEC-044): `scripts/always-on.js` (install, status, uninstall) for Mac and Windows, its test, and a GitHub check that installs it on both systems when it changes.
+- Checked on GitHub's Mac and Windows machines: install, page, crash restart, uninstall. Not checked: a real reboot and sign-in.
+- To do: the owner runs the install on each computer. Not installed on either yet.
+
 ## Dec. 31, 2026 (branch `claude/modest-ritchie-h5y8hw`): Phase 0, repairs (NU-021)
 - Merged into `main` on the owner's word. Phases 1 to 8 are not approved.
 - Memory (DEC-049): the fix is merged here; a full start peaks at 195 MB instead of 653 MB with the same output.
