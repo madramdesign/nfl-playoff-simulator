@@ -990,4 +990,92 @@ eq([U.podcastAction(pPlay, false), U.podcastAction(pPlay, true), U.podcastAction
 }
 // ==== end S-D ====
 
+// ==== the Free agents page (F59) ====
+{
+  const at = Date.parse("2026-12-31T15:00:00Z"), i = (a) => E.TM.findIndex((t) => t.a === a);
+  const P = (o) => Object.assign({ gsisId: o.name, pos: "QB", group: "free", team: "PIT", born: "1990-12-31", exp: 5, college: "Tech", squad: null, last: "cut", lastWeek: 12, lastSeason: 2026, conflict: null, depthRank: null, stats: [] }, o);
+  const s1 = { season: 2026, games: 2, att: 40, cmp: 30, yds: 300, td: 3, int: 0, sacks: 0, epa: 20 }, s2 = { season: 2025, games: 9, att: 200, cmp: 120, yds: 1400, td: 8, int: 6, sacks: 20, epa: -22 };
+  const raw = { season: 2026, pool: { positions: ["QB"], rosterWeek: 17, seasonsBack: 2, retired: [], players: [P({ name: "Small Sample", stats: [s1] }), P({ name: "Big Sample", team: "NYG", stats: [s2] }), P({ name: "No Passes", group: "unsigned", last: null, lastSeason: 2025 }), { name: 5 }, null, P({ name: "Odd", group: "constructor" })] } };
+  const pool = U.normPool(raw);
+  eq(pool.players.length, 3, "malformed players are left out"); ok(U.normPool({}) === null && U.normPool({ pool: { players: 1 } }) === null && U.normPool(null) === null, "no usable block: null");
+  const t = U.poolTotals([s1, s2]); ok(t.att === 240 && t.ypa === 1700 / 240 && Math.abs(t.epaPlay + 2 / 260) < 1e-12, "totals add up; EPA is per pass or sack");
+  const z = U.poolTotals([]); ok(z.ypa === null && z.epaPlay === null && z.cmpPct === null, "no passes: no rates");
+  ok(U.ageOn("1990-12-31", at) === 36 && U.ageOn("1991-01-01", at) === 35 && U.ageOn(null, at) === null, "age turns over on the birthday");
+  const names = (f) => U.poolRows(pool, f, at).map((r) => r.p.name);
+  eq(names({ sort: "att" }), ["Big Sample", "Small Sample", "No Passes"], "most passes first"); eq(names({ sort: "recent" }), ["Small Sample", "Big Sample", "No Passes"], "newest season first");
+  eq(names({ sort: "epaPlay" }), ["Big Sample", "Small Sample", "No Passes"], "a small sample never leads a rate"); eq(names({ q: "giants" }), ["Big Sample"], "search by team name"); eq(names({ group: "unsigned" }), ["No Passes"], "group filter");
+  const games = [{ state: "pre", away: i("DET"), home: i("ATL"), kickoff: "2027-01-03T18:00:00Z" }, { state: "post", away: i("ATL"), home: i("NO"), kickoff: "2026-12-27T18:00:00Z" }];
+  eq(U.nextOppRule("ATL", games, Date.parse("2026-12-28T20:59:00Z")), { opp: "DET", blocked: false }, "before 4 p.m. Eastern six days ahead: still allowed");
+  eq(U.nextOppRule("ATL", games, Date.parse("2026-12-28T21:00:00Z")), { opp: "DET", blocked: true }, "from 4 p.m.: the next opponent may not sign him");
+  ok(U.nextOppRule("KC", games, at) === null && U.nextOppRule("XX", games, at) === null, "no next game known: no claim");
+  const st = U.poolStatus(P({ name: "S", group: "practice", team: "ATL", squad: "veteran", last: null, depthRank: 1 }), pool, games, at);
+  ok(st.status === "ATL practice squad" && st.notes.length === 2 && /depth chart/.test(st.notes[0].text) && /^DET cannot/.test(st.notes[1].text), "practice squad: chart place and the opponent rule");
+  ok(/waivers/.test(U.poolStatus(P({ name: "F", newest: true }), pool, [], at).notes[0].text) && /No release/.test(U.poolStatus(P({ name: "G", last: "reserve list" }), pool, [], at).notes[0].text), "doubts are said");
+  ok(/disagree/.test(U.poolStatus(P({ name: "C", conflict: { kind: "depth chart", team: "SEA" } }), pool, [], at).notes[0].text), "a conflict is named");
+  const evs = [{ type: "news", title: "Big Samples of data", ts: "2026-12-30T00:00:00Z" }, { type: "news", title: "Team signs Big Sample", ts: "2026-12-29T00:00:00Z" }, { type: "odds_move", title: "Big Sample", ts: "2026-12-31T00:00:00Z" }];
+  eq(U.headlineFor("Big Sample", evs).title, "Team signs Big Sample", "only a headline with the whole name"); ok(U.headlineFor("A.J. (x", evs) === null, "odd characters in a name are harmless");
+  // reported signings (DEC-038): real headlines from the project's own archive, and what they must not be read as
+  [["Falcons sign Daniel Jones to 53-man roster", "Daniel Jones"], ["Giants sign QB Jake Haener to their active roster", "Jake Haener"], ["Clayton Tune joins practice squad of Buffalo Bills", "Clayton Tune"], ["Bears sign former All-Pro linebacker Matt Milano ahead of playoffs", "Matt Milano"],
+    ["Joe Mixon signing with the Seahawks' practice squad", "Joe Mixon"], ["Von Miller claimed by NY Giants after being waived by Dallas Cowboys", "Von Miller"], ["Tyrique Stevenson signs with Dolphins after Bears release", "Tyrique Stevenson"], ["Aaron Rodgers agrees to one-year deal with Giants", "Aaron Rodgers"]]
+    .forEach((x) => ok(U.claimsSigning(x[0], x[1]), "a signing: " + x[0]));
+  [["Could Browns sign Aaron Rodgers after Deshaun Watson injury?", "Aaron Rodgers"], ["Giants won't sign Aaron Rodgers, per report. Which QBs could they target?", "Aaron Rodgers"], ["Giants looking into signing Aaron Rodgers", "Aaron Rodgers"], ["Reports: Aaron Rodgers is not expected to join the Giants", "Aaron Rodgers"],
+    ["Aaron Rodgers claims he was \u2018barred\u2019 from Steelers facility", "Aaron Rodgers"], ["Jerry Jones defends Mike McCarthy's Cowboys tenure after Aaron Rodgers claims", "Aaron Rodgers"], ["Seahawks sign safety following Ty Okada injury", "Ty Okada"], ["Keenan Allen unleashes on refs after loss, Kyle Shanahan agrees", "Kyle Shanahan"],
+    ["Ashton Jeanty joins Christian McCaffrey in remarkably exclusive NFL company", "Ashton Jeanty"], ["Patriots add QB Tommy DeVito to injury report as full participant", "Tommy DeVito"], ["Giants sign Big Samples", "Big Sample"], ["", "Big Sample"]]
+    .forEach((x) => ok(!U.claimsSigning(x[0], x[1]), "not a signing: " + x[0]));
+  const ne = (title, ts, teams) => ({ type: "news", title: title, ts: ts, teams: teams || [] }), pr = P({ name: "Big Sample", group: "practice", team: "ATL" }), rp = { rostersAt: "2026-12-31T12:00:00Z" };
+  ok(U.reportedSigning(P({ name: "Big Sample" }), rp, [ne("Giants sign Big Sample", "2026-12-31T10:00:00Z")], at).late === false, "a fresh report");
+  ok(U.reportedSigning(P({ name: "Big Sample" }), rp, [ne("Giants sign Big Sample", "2026-12-28T10:00:00Z")], at).late === true, "a report the file has had time to show");
+  ok(U.reportedSigning(P({ name: "Big Sample" }), rp, [ne("Giants sign Big Sample", "2026-12-20T10:00:00Z"), ne("Giants sign Big Sample", "2027-01-05T10:00:00Z")], at) === null, "too old, or dated in the future");
+  ok(U.reportedSigning(pr, rp, [ne("Falcons sign Big Sample to the practice squad", "2026-12-30T10:00:00Z", [i("ATL")])], at) === null, "already shown on that practice squad");
+  ok(U.reportedSigning(pr, rp, [ne("Falcons sign Big Sample to active roster", "2026-12-30T10:00:00Z", [i("ATL")])], at), "a promotion would be news");
+  // the team view (F60)
+  [["Giants looking into signing Aaron Rodgers", "interest"], ["Aaron Rodgers in contact with Giants", "interest"], ["Giants won't sign Aaron Rodgers, per report. Which QBs could they target?", "denied"], ["Giants reportedly considered adding Aaron Rodgers but a signing doesn't appear likely", "denied"],
+    ["Reports: Aaron Rodgers is not expected to join the Giants", "denied"], ["Could Browns sign Aaron Rodgers after Deshaun Watson injury?", "talk"], ["John Harbaugh has telling response to Giants-Aaron Rodgers speculation", "talk"], ["Giants sign QB Aaron Rodgers", "signing"], ["Aaron Rodgers beats Giants with three touchdowns", null]]
+    .forEach((x) => eq(U.linkKind(x[0], "Aaron Rodgers"), x[1], "headline: " + x[0]));
+  const fp = (o) => P(Object.assign({ active: 0, teams: [], was: "" }, o)), fpool = { season: 2026, rostersAt: "2026-12-31T12:00:00Z", fit: { weights: { active: { squad: 3.5, free: 3.5, exThis: 2.4, exPast: 1.6, coach: 2, weeks: 2.6, games: 1.6 }, squad: { free: 4 } } },
+    staff: { NYG: [{ role: "HC", name: "Head Man", was: "BAL:2019-2025" }, { role: "DC", name: "Def Man", was: "DET:2020-2025" }] }, players: [fp({ name: "Plain" }), fp({ name: "Coached", was: "BAL:2021-2022,DET:2023" }), fp({ name: "Ours", group: "practice", team: "NYG" }), fp({ name: "Starter", group: "practice", team: "ATL", depthRank: 1, active: 12, was: "NYG:2024" }),
+      fp({ name: "Talked About" }), fp({ name: "Gone Man" }), fp({ name: "Blocked", group: "practice", team: "DET", was: "BAL:2021" }), fp({ name: "Lineman", pos: "DL", was: "DET:2021" })] };
+  const fev = [ne("Giants looking into signing Talked About", "2026-12-31T10:00:00Z", [i("NYG")]), ne("Bears sign Gone Man", "2026-12-31T10:00:00Z", [i("CHI")]), ne("Giants QB options after the injury", "2026-12-31T09:00:00Z", [i("NYG")])], fg = [{ state: "pre", away: i("DET"), home: i("NYG"), kickoff: "2027-01-03T18:00:00Z" }];
+  const fl = U.fitList(fpool, "NYG", "QB", "active", fev, fg, at);
+  eq(fl.filter((x) => !x.down).map((x) => x.p.name), ["Coached", "Talked About", "Plain"], "a coaching tie, then a report, then nothing known; the team's own squad is not listed");
+  eq(fl.filter((x) => x.down).map((x) => x.p.name).sort(), ["Blocked", "Gone Man", "Starter"], "another club's starter, a player reported signed, and this week's opponent's player go last"); ok(fl.slice(0, 3).every((x) => !x.down), "last means last");
+  eq(fl[0].reasons, ["Played for Head Man (head coach) on the Ravens, 2021\u20132022"], "the defensive coordinator does not count for a quarterback"); eq(U.fitList(fpool, "NYG", "DL", "active", [], [], at)[0].ties, 1);
+  ok(U.fitList(fpool, "NYG", "QB", "squad", [], [], at).every((x) => x.p.group !== "practice") && U.fitList({ players: [] }, "NYG", "QB", "active", [], [], at).length === 0 && U.fitList(fpool, "XXX", "QB", "active", [], [], at).length === 0, "one squad cannot take from another; nothing without the weights or the team");
+  // the other way round (DEC-040): the teams most likely to sign one player
+  const nd = {}; U.TEAMS.forEach((t) => { nd[t.a] = { QB: { active: 3, squad: 1 } }; }); nd.CLE = { QB: { active: 1, squad: 1, hurt: ["Hurt Man"], out: ["Out Man"] } }; nd.SEA = { QB: { active: 2, squad: 0, lost: ["Gone QB"] } };
+  const tw = { exThis: 2.6, exPast: 1, coach: 1, short: 0.1, squadShort: 0.3, out: 0.2, hurt: 0.4, lost: 0.3 }, tp = Object.assign({}, fpool, { needs: nd, fit: { weights: fpool.fit.weights, teams: { free: { weights: tw }, practice: { weights: tw } } } }), who = (n) => tp.players.find((p) => p.name === n), ft = (n, e, g) => U.fitTeams(who(n), tp, e || [], g || [], at);
+  eq(ft("Plain").map((x) => x.team), ["CLE", "SEA"], "no ties: only teams with a need, the hurt one first"); eq(ft("Plain")[0].reasons, ["Newly on a reserve list: Hurt Man", "Ruled out or doubtful: Out Man", "Fewer active at the position than most teams (1)"]);
+  eq(ft("Coached")[0].team, "DET", "time with a team counts within three seasons"); ok(ft("Coached").some((x) => x.team === "NYG" && /Head Man/.test(x.reasons[0])), "and so does a coach now elsewhere");
+  eq(ft("Talked About", fev)[0].team, "NYG", "reported interest moves a team up"); eq(ft("Gone Man", fev), [], "reported signed: no list"); eq(ft("Starter"), [], "another club's No. 1: no list");
+  ok(!ft("Blocked", [], fg).some((x) => x.team === "NYG" || x.team === "DET") && ft("Blocked", [], []).some((x) => x.team === "NYG"), "not his own club, nor its next opponent while the rule holds");
+  eq(ft("Coached").filter((x) => x.old).map((x) => x.team), ["DET"], "teams he has played for are marked, to be listed apart (DEC-041)"); ok(ft("Plain").every((x) => !x.old));
+  { const w2 = Object.assign({}, tw, { vetBack: -0.6, lateBack: -0.6 }), pl = (o) => fp(Object.assign({ name: "Vet", group: "free", team: "ATL", teams: ["ATL"], lastWeek: 12, last: "cut", active: 10, stats: [{ season: 2025, games: 17 }] }, o)), sc = (p) => Math.round(100 * U.fitTeams(p, Object.assign({}, tp, { rosterWeek: 17, fit: { teams: { free: { weights: w2 }, practice: { weights: w2 } } } }), [], [], at).find((x) => x.team === "ATL").score) / 100;
+    eq([sc(pl({})), sc(pl({ active: 3 })), sc(pl({ lastWeek: 17 })), sc(pl({ active: 3, lastWeek: 17 }))], [1.4, 2, 2, 2.6], "going back counts for less for an established player, and after weeks on no team"); }
+  // workouts (DEC-043)
+  { const wk = (ts, l) => ({ type: "news", title: "Seahawks work out two passers", ts: ts, teams: [i("SEA")], data: { workouts: l } }), pool2 = Object.assign({}, tp, { players: [fp({ name: "Tried Out", gsisId: "00-9" }), fp({ name: "Other", gsisId: "00-8" })] }), look = wk("2026-12-22T10:00:00Z", [{ id: "00-9", name: "Tried Out", team: "SEA" }, { id: "00-7", name: "X", team: "ZZ" }]), t2 = (p, e) => U.fitTeams(p, pool2, e, [], at);
+    eq(t2(pool2.players[0], [look])[0].team, "SEA", "a workout ten days ago puts the team first, though the headline names nobody"); eq(t2(pool2.players[0], [look])[0].links[0].kind, "workout"); eq(t2(pool2.players[1], [look])[0].team, "CLE", "for him only");
+    eq(U.poolWorkouts([look, wk("2026-12-30T10:00:00Z", look.data.workouts), wk("2026-12-10T10:00:00Z", [{ id: "00-6", name: "Old", team: "SEA" }])], at).map((w) => [w.name, w.event.ts.slice(8, 10)]), [["Tried Out", "30"]], "newest, once; not after two weeks; an unknown team is dropped");
+    eq(U.fitList(pool2, "SEA", "QB", "active", [look], [], at)[0].p.name, "Tried Out", "and in the team view");
+    [["Vikings worked out Darius Slayton", "workout"], ["Could Vikings work out Darius Slayton?", "talk"], ["Vikings not planning Darius Slayton workout", "denied"]].forEach((x) => eq(U.linkKind(x[0], "Darius Slayton"), x[1], x[0])); }
+  // the playoff race and the depth chart (DEC-042)
+  { const rc = (o) => Object.assign({ w: 5, l: 11, t: 0, left: 1, behind: 4, out: true }, o), sc = (p, week, w) => U.fitTeams(p, Object.assign({}, tp, { rosterWeek: week, race: { CLE: rc({}) }, fit: { teams: { free: { weights: Object.assign({ behind: w }, tw) } } } }), [], [], at).find((x) => x.team === "CLE");
+    const pl = fp({ name: "Depth", group: "free", team: "ATL", teams: ["ATL"], lastWeek: 17, last: "cut", active: 2 }), vet = fp({ name: "Vet", group: "free", team: "ATL", teams: ["ATL"], lastWeek: 17, last: "cut", active: 10, stats: [{ season: 2025, games: 17 }] }), d = (p, week) => Math.round(100 * (sc(p, week, 0.1).score - sc(p, week, 0).score)) / 100;
+    eq([d(pl, 17), d(pl, 7), d(vet, 17)], [0.2, 0, 0], "a team out of the race moves up for a depth player, not early in the season and not for an established one"); ok(sc(pl, 17, 0.1).out === true && ft("Plain")[0].out === false, "out is marked; an unknown race is not");
+    eq(U.raceText(rc({}), 0.2), "Out of the playoff race (5\u201311)"); eq(U.raceText(rc({ out: false, t: 1 }), 0.2), "5\u201311\u20131, 20% to make the playoffs in our forecast"); eq([U.raceText(rc({ out: false }), null), U.raceText(null, 0.5)], ["5\u201311", null], "no simulation yet, or no records");
+    const cp = { charts: { CLE: { QB: { first: ["Hurt Man"], next: ["Next Man"] } } }, needs: nd, rooms: {} }; eq(U.chartGaps(cp, "CLE", "QB"), ["Hurt Man"]); eq([U.chartGaps(cp, "SEA", "QB"), U.chartGaps({}, "CLE", "QB")], [[], []], "no chart: nothing said");
+    ok(U.fitTeams(who("Plain"), Object.assign({}, tp, cp), [], [], at)[0].reasons.some((r) => r === "First on its depth chart but not available: Hurt Man"));
+    ok(U.deadlineText(2026, Date.parse("2026-11-10T20:59:00Z")) === null && /passed on Nov\. 10|passed on Nov 10/.test(U.deadlineText(2026, at)) && U.deadlineText(2031, at) === null, "the deadline is mentioned only once it has passed, and only for a season it was looked up for"); }
+  eq(U.fitTeams(who("Plain"), Object.assign({}, tp, { needs: null }), [], [], at), [], "needs not known: nothing is guessed");
+  eq(U.fitStories("NYG", "QB", fl, fev, at).map((e) => e.title), ["Giants QB options after the injury"], "stories about the opening that name no listed player");
+  eq(U.parseUrlState("?view=pool&fit=nyg&pos=OL", { teams: ["NYG"] }), { view: "pool", pos: "OL", fit: "NYG" }); eq(U.parseUrlState("?fit=ZZZ&pos=XX", { teams: ["NYG"] }), {}, "unknown team or position: ignored");
+  const pn = U.poolNews([ne("Live", "2026-12-31T10:00:00Z")], [{ headlines: [{ id: "h1", title: "Falcons sign Big Sample to active roster", ts: "2026-12-30T10:00:00Z", teams: ["ATL", "XX"], url: "javascript:x" }, null] }, { headlines: [{ id: "h1", title: "again", ts: "2026-12-30T10:00:00Z" }] }, null]);
+  ok(pn.length === 2 && pn[1].url === null && pn[1].teams.length === 1 && U.reportedSigning(pr, rp, pn, at).event.id === "h1", "a headline the feed has dropped still counts, once, and only with a web address");
+  const mv = (o) => Object.assign({ id: o.name, pos: "QB", kind: "joined", team: "SEA", week: 17, from: null, fromPlace: null, to: "squad", seen: null }, o), live = { moves: [mv({ name: "Old", week: 3 }), mv({ name: "Known" }), mv({ name: "New" }), mv({ name: "Wide", pos: "WR" })] };
+  const pm = U.poolMoves(live, { moves: [{ id: "Known", seen: "2026-12-30T00:00:00Z" }, { id: "Old", seen: null }] }, "QB");
+  eq(pm.map((x) => [x.name, x.fresh, x.seen]), [["New", true, null], ["Known", false, "2026-12-30T00:00:00Z"], ["Old", false, null]], "newest first; the saved copy gives the dates");
+  ok(U.poolMoves(live, { players: [] }, "QB").every((x) => !x.fresh) && U.poolMoves({}, null, "QB").length === 0, "no saved moves: nothing is called new");
+  eq(U.moveText(mv({ name: "A", from: "IND" })), "Joined SEA's practice squad (last with IND)"); eq(U.moveText(mv({ name: "A", kind: "released", fromPlace: "active" })), "Released by SEA from the active roster"); eq(U.moveText(mv({ name: "A", kind: "unlisted" })), "No longer listed by SEA; no release on file");
+  eq(U.parseUrlState("?view=pool", {}), { view: "pool" }, "the page has its own address");
+}
+
 console.log("ok: command center logic passes (" + n + " checks)");

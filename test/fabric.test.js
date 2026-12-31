@@ -143,7 +143,7 @@ test("CSV parser handles quotes, commas and blank lines", () => {
   const r = util.parseCsv('a,b\n"x, y","he said ""hi"""\n\n1,2\n');
   assert.deepStrictEqual(r, [{ a: "x, y", b: 'he said "hi"' }, { a: "1", b: "2" }]);
 });
-test("CSV read a piece at a time gives what parseCsv gives, wherever the pieces break (DEC-037)", () => {
+test("CSV read a piece at a time gives what parseCsv gives, wherever the pieces break (DEC-044)", () => {
   const text = 'a,b,c\r\n"x, y","he said ""hi""",3\n\n1,"two\nlines",\n"q""",,"end"\r\nlast,row,"no newline at end"';
   const want = util.parseCsv(text).map((o) => [o.a, o.b, o.c]);
   for (const size of [1, 2, 3, 5, 7, 64]) {
@@ -389,6 +389,8 @@ function fakeFetch(broken = new Set()) {
     if (host.includes("injuries_")) return body(null, INJ_CSV);
     if (host.includes("depth_charts_")) return body(null, DEPTH_CSV);
     if (host.includes("roster_weekly_")) return body(null, ROSTER_CSV);
+    if (host.endsWith("/players/players.csv")) return body(null, POOL_PLAYERS);
+    if (host.includes("stats_player_reg_")) return body(null, poolStats(Number(host.match(/_(\d{4})\.csv/)[1])));
     if (host.endsWith("api.sleeper.app/v1/state/nfl")) return body(SLEEPER_STATE);
     if (host.endsWith("/trending/add")) return body(SLEEPER_ADD);
     if (host.endsWith("/trending/drop")) return body(SLEEPER_DROP);
@@ -589,7 +591,7 @@ test("weekly rosters: the newest week of the season, indexed by nflverse and Sle
   assert.ok(!r.bySleeper["333"] && r.bySleeper["222"].team === "BUF" && r.byGsis["00-0000002"].sleeperId === null, "no Sleeper id: indexed by nflverse id only");
   assert.throws(() => pub.normalizeRosters(ROSTER_CSV, 2030), /no roster rows/);
 });
-test("season files are read as they arrive: the same result as reading them whole, and a bad file stops the download (DEC-037)", async () => {
+test("season files are read as they arrive: the same result as reading them whole, and a bad file stops the download (DEC-044)", async () => {
   const { Readable } = require("stream");
   // a real streamed body, in small pieces that break records, quotes and line ends
   const streamed = (text, size = 7) => async () => new Response(Readable.toWeb(Readable.from((function* () { const b = Buffer.from(text); for (let i = 0; i < b.length; i += size) yield b.subarray(i, i + size); })())), { status: 200 });
@@ -2022,6 +2024,172 @@ test("a named reporter's items are marked as reports, by byline or by credit, wi
   assert.ok(c && c.subtype === null && !c.data.report && d && !d.data.report, "other writers' items are left as they were");
   assert.ok(a.importance >= 70 && a.importance > c.importance, "a report is raised: " + a.importance + " against " + c.importance);
   assert.strictEqual(a.title, "Giants quarterback to miss Sunday's game with ankle injury", "the headline is shown as published");
+});
+
+// ---- the player pool (F59, DEC-037) ----
+const POOL = require(path.join(root, "lib/fabric/pool.js"));
+const POOL_PLAYERS = ["gsis_id,display_name,position,birth_date,college_name,years_of_experience,last_season,latest_team,status,ngs_status",
+  '00-0000101,Squad Arm,QB,2000-01-02,"State, North",2,2026,NYG,DEV,DEV', "00-0000110,Unsigned Vet,QB,1990-05-06,Tech,12,2025,NYJ,ACT,ACT", "00-0000111,Retired Vet,QB,1988-05-06,Tech,14,2024,NO,ACT,RET",
+  "00-0000112,Long Gone,QB,1980-05-06,Tech,9,2020,NO,CUT,CUT", "00-0000113,Old Wideout,WR,1995-05-06,Tech,5,2025,NYJ,CUT,CUT", "00-0000114,Gap Man,QB,,,1,2026,DAL,ACT,ACT"].join("\n");
+const poolStats = (y) => ["player_id,position,season,season_type,games,completions,attempts,passing_yards,passing_tds,passing_interceptions,sacks_suffered,passing_epa,rushing_yards,rushing_tds",
+  "00-0000102,QB," + y + ",REG,4,60,100,700,5,2,8,-3.456,20,1", "00-0000102,QB," + y + ",POST,1,9,9,99,9,9,9,9,9,9", "00-0000113,WR," + y + ",REG,4,0,0,0,0,0,0,,0,0"].join("\n");
+const poolRoster = (rows) => ["season,week,team,position,status,full_name,gsis_id,status_description_abbr,birth_date,years_exp,college"].concat(rows).join("\n");
+const POOL_ROSTER = poolRoster([
+  "2026,11,NYG,QB,DEV,Squad Arm,00-0000101,P01,2000-01-02,2,State",
+  "2026,3,DAL,QB,ACT,Cut Arm,00-0000102,A01,1995-01-02,8,Tech", "2026,5,DAL,QB,CUT,Cut Arm,00-0000102,W03,1995-01-02,8,Tech",
+  "2026,11,BUF,QB,CUT,Moved Arm,00-0000103,W03,,1,", "2026,11,MIA,QB,ACT,Moved Arm,00-0000103,A01,,1,",
+  "2026,11,BUF,QB,CUT,Fresh Cut,00-0000104,W03,,1,", "2026,11,BUF,QB,RES,Hurt Arm,00-0000105,R01,,1,",
+  "2026,2,KC,QB,RES,Faded Arm,00-0000106,R01,,1,", "2026,11,KC,QB,RET,Quit Arm,00-0000107,R02,,1,",
+  "2026,11,KC,QB,DEV,Hurt Squad,00-0000108,P02,,1,", "2026,5,KC,QB,CUT,Back Arm,00-0000109,W03,,1,", "2026,11,LV,QB,DEV,Back Arm,00-0000109,Z99,,1,",
+  "2026,11,LV,WR,DEV,Squad Wideout,00-0000120,P01,,1,"]);
+const poolOf = (extra) => POOL.buildPool(Object.assign({ season: 2026, roster: pub.normalizeRosters(POOL_ROSTER, 2026), players: POOL.normalizePlayers(POOL_PLAYERS, 2026), stats: { 2026: POOL.normalizeStats(poolStats(2026), 2026) }, depth: null }, extra));
+test("player pool: each player's newest listing decides, and only tracked positions count", () => {
+  const p = poolOf(), by = Object.fromEntries(p.players.map((x) => [x.name, x]));
+  assert.deepStrictEqual(p.players.filter((x) => x.group === "practice").map((x) => [x.name, x.team, x.squad]), [["Back Arm", "LV", "other"], ["Hurt Squad", "KC", "injured"], ["Squad Arm", "NYG", "standard"], ["Squad Wideout", "LV", "standard"]], "a player cut in week 5 and now on a squad is on the squad; an unknown code is not guessed at");
+  assert.deepStrictEqual(p.players.filter((x) => x.group === "free").map((x) => [x.name, x.last, x.lastWeek, x.newest]), [["Cut Arm", "cut", 5, false], ["Faded Arm", "reserve list", 2, false], ["Fresh Cut", "cut", 11, true]]);
+  assert.ok(!by["Moved Arm"] && !by["Hurt Arm"], "on another roster the same week or on a reserve list: not in the pool");
+  assert.deepStrictEqual(p.players.filter((x) => x.group === "unsigned").map((x) => x.name).sort(), ["Gap Man", "Old Wideout", "Unsigned Vet"], "last on a roster within two seasons (one for other positions); older ones are left out");
+  assert.deepStrictEqual(p.retired, ["Quit Arm", "Retired Vet"], "retired in either file: named, not offered");
+});
+test("player pool: disagreements between files are kept, not resolved", () => {
+  const depth = { asOf: { SEA: "2026-11-22T10:00:00Z", NYG: "2026-11-22T10:00:00Z" }, teams: { SEA: [{ gsisId: "00-0000102", rank: 3 }], NYG: [{ gsisId: "00-0000101", rank: 2 }] } };
+  const by = Object.fromEntries(poolOf({ depth }).players.map((x) => [x.name, x]));
+  assert.deepStrictEqual(by["Cut Arm"].conflict, { kind: "depth chart", team: "SEA", asOf: "2026-11-22T10:00:00Z" });
+  assert.ok(by["Squad Arm"].conflict === null && by["Squad Arm"].depthRank === 2, "his own team's chart is not a conflict");
+  assert.deepStrictEqual(by["Gap Man"].conflict, { kind: "player file", team: "DAL", asOf: null }, "in the league by one file, on no roster by the other");
+});
+test("player pool: season totals are regular season only; missing files are said, not shown as zero", () => {
+  const p = poolOf(), cut = p.players.find((x) => x.name === "Cut Arm");
+  assert.deepStrictEqual(cut.stats, [{ season: 2026, games: 4, att: 100, cmp: 60, yds: 700, td: 5, int: 2, sacks: 8, epa: -3.5, rushYds: 20, rushTd: 1 }]);
+  const none = poolOf({ players: null, stats: null });
+  assert.ok(!none.unsignedKnown && !none.statsKnown && none.players.every((x) => x.group !== "unsigned" && !x.stats.length));
+  assert.strictEqual(poolOf({ roster: null }), null); assert.strictEqual(poolOf({ roster: { week: 11 } }), null, "a cached roster from before the pool existed");
+  assert.throws(() => POOL.normalizePlayers("a,b\n1,2", 2026), /missing column/); assert.throws(() => POOL.normalizeStats("", 2026), /missing column/);
+  assert.throws(() => POOL.normalizePlayers(POOL_PLAYERS.split("\n")[0], 2026), /no recent players/);
+});
+const movesOf = (rows) => POOL.seasonMoves(rows.map(([week, team, status, full_name, position]) => ({ week, team, status, full_name, position: position || "QB", gsis_id: full_name })));
+test("player pool: a team on its bye still has its players, and each team's rooms, staff and shared names are given", () => {
+  const F = require(path.join(root, "src/universe/21-fit.js"));
+  const ro = pub.normalizeRosters(poolRoster(["2026,10,DAL,QB,ACT,Bye Starter,00-1,A01,,1,", "2026,10,DAL,QB,DEV,Bye Squad,00-2,P01,,1,", "2026,9,DAL,WR,ACT,Bye Gone,00-3,A01,,1,", "2026,11,NYG,QB,RES,Same Name,00-4,R01,,1,", "2026,10,SEA,DB,DEV,Same Name,00-5,P01,,1,",
+    "2026,11,SEA,WR,ACT,Sea Man,00-6,A01,,1,", "2026,9,NYG,WR,ACT,Sea Man,00-6,A01,,1,"]), 2026);
+  const p = POOL.buildPool({ season: 2026, roster: ro, players: null, stats: null, depth: null, coaches: { DAL: "Head One", NYG: "Head Two" }, fit: null,
+    history: { from: 2016, coaches: { "Head One": "GB:2016-2018" }, players: { "00-2": "GB:2018" } }, staff: { asOf: "2026-12-31", staff: [{ team: "DAL", role: "OC", name: "Coord One", past: [{ team: "LV", from: 2019, to: 2020 }, { team: "LV", from: 2021, to: 2021 }] }] } });
+  const by = Object.fromEntries(p.players.map((x) => [x.gsisId, x]));
+  assert.ok(!by["00-1"] && by["00-2"].group === "practice" && by["00-3"].group === "free" && by["00-3"].newest === false, "week 11 has no Dallas rows: Dallas is on its bye, not empty");
+  assert.deepStrictEqual(p.rooms.DAL, { QB: { active: ["Bye Starter"], squad: ["Bye Squad"] } }); assert.deepStrictEqual(p.rooms.NYG, { QB: { reserve: ["Same Name"] } });
+  assert.deepStrictEqual(p.staff.DAL, [{ role: "HC", name: "Head One", was: "GB:2016-2018" }, { role: "OC", name: "Coord One", was: "LV:2019-2021" }]);
+  assert.ok(by["00-5"].namesake && !by["00-2"].namesake && by["00-2"].was === "GB:2018" && p.fit === null);
+  assert.deepStrictEqual(ro.pool.find((x) => x.gsisId === "00-6").teams, ["SEA", "NYG"]);
+  assert.deepStrictEqual(F.readSpans("BAL:2019-2021,NYG:2022,bad"), [["BAL", 2019, 2021], ["NYG", 2022, 2022]]); assert.strictEqual(F.writeSpans([["NYG", 2022], ["BAL", 2020], ["BAL", 2019], ["BAL", 2022]]), "BAL:2019-2020,BAL:2022,NYG:2022");
+  assert.deepStrictEqual(F.sharedSeasons([["BAL", 2019, 2021], ["NYG", 2022, 2022]], [["BAL", 2021, 2025], ["NYG", 2022, 2022]], "NYG"), [["BAL", 2021, 2021]], "time at the team itself is not a coaching tie");
+});
+test("workouts: who was called in, from a feed item's own text (DEC-043)", () => {
+  const { workoutsIn, tagWorkouts } = require(path.join(root, "lib/fabric/workouts.js"));
+  const pool = { players: ["Al Arm", "R.J. Tight", "Bo Kick", "Cy Boot", "Pat Line Jr.", "Dee Back"].map((name, i) => ({ gsisId: "00-" + i, name, group: i === 5 ? "practice" : "free" })).concat({ gsisId: "00-9", name: "Two Names", group: "free", namesake: true }) };
+  const got = (title, html) => { const e = [{ data: { workouts: workoutsIn(title, html) } }]; tagWorkouts(e, pool); return (e[0].data.workouts || []).map((w) => w.name + ">" + w.team); };
+  assert.deepStrictEqual(got("Steelers host players for workouts", "<p>The Steelers brought in three players for workouts:</p><ul><li><div><p>QB Al Arm</p></div></li><li>TE R.J. Tight</li></ul><p>Bo Kick was not there.</p>"), ["Al Arm>PIT", "R.J. Tight>PIT"], "a list");
+  assert.deepStrictEqual(got("Steelers host 3 kickers", "<p>Pittsburgh brought in two kickers for a visit.</p><p>According to a report, the two kickers are Bo Kick and Cy Boot.</p><p>Al Arm threw.</p>"), ["Bo Kick>PIT", "Cy Boot>PIT"], "named in the next paragraph");
+  assert.deepStrictEqual(got("Notes", "<p>Pat Line Jr. had a tryout with the New York Jets on Monday.</p>"), ["Pat Line Jr.>NYJ"]); assert.deepStrictEqual(got("Steelers worked out Al Arm", null), ["Al Arm>PIT"], "the headline alone");
+  for (const [t, h] of [["Steelers could work out Al Arm", "<p>Al Arm would be an ideal workout for the Steelers.</p>"], ["Notes", "<p>Al Arm worked out for the Jets last season.</p>"], ["Notes", "<p>Al Arm worked out for a team.</p>"], ["Jets host Bills", "<p>The Jets host the Bills. Al Arm is out.</p>"], ["Steelers work out Dee Back", "<p>Two Names had a tryout.</p>"], ["Steelers worked out players", "<figcaption>Al Arm works out for the Steelers</figcaption>"], ["", ""], ["Steelers workouts", "<p>Unclosed <li>"]]) assert.deepStrictEqual(got(t, h), [], "nothing from: " + t + " " + h);
+  const it = pub.normalizeRss('<rss><channel><item><title>Steelers work out a passer</title><link>https://x.example/a</link><content:encoded><![CDATA[<p>The Steelers worked out Al Arm.</p>]]></content:encoded></item></channel></rss>', "rss-yahoo", "Y")[0]; assert.ok(it.workouts.some((w) => w.name === "Al Arm") && !("body" in it) && !JSON.stringify(it).includes("worked out"), "the article text is not kept");
+  const now = Date.parse("2026-12-31T12:00:00Z"), ev = (id, ts, w) => ({ id, type: "news", title: "Steelers news", ts, teams: ["PIT"], url: "https://x.example/" + id, data: w ? { workouts: w } : {} }), w = [{ id: "00-0", name: "Al Arm", team: "PIT" }];
+  assert.deepStrictEqual(POOL.poolHeadlines(pool, [ev("a", "2026-12-20T12:00:00Z", w), ev("b", "2026-12-30T12:00:00Z"), ev("c", "2026-12-10T12:00:00Z", w)], now).map((h) => [h.id, h.workouts]), [["a", w]], "kept two weeks");
+});
+test("playoff race and depth chart on the free agents page (DEC-042)", () => {
+  const F = require(path.join(root, "src/universe/21-fit.js")), T = require(path.join(root, "shared/teams.json")).teams, afc = T.filter((t) => t.conf === "AFC"), div = afc.filter((t) => t.div === afc[0].div), rest = afc.filter((t) => t.div !== afc[0].div), info = Object.fromEntries(T.map((t) => [t.a, t]));
+  const rec = {}; afc.forEach((t) => { rec[t.a] = { w: 8, l: 8, t: 0, left: 1 }; }); rest.slice(0, 7).forEach((t) => { rec[t.a] = { w: 11, l: 5, t: 0, left: 1 }; }); div.forEach((t, i) => { rec[t.a] = { w: [7, 6, 5, 5][i], l: 10 - i, t: i === 3 ? 1 : 0, left: 1 }; });
+  const r = F.raceTable(rec, info); assert.deepStrictEqual(div.map((t) => r[t.a].out), [false, false, true, true], "a weak division keeps a team alive until a rival is out of reach"); assert.strictEqual(r[div[3].a].behind, 5.5, "a tie is half a win");
+  assert.deepStrictEqual(F.raceTable({ [afc[0].a]: rec[afc[0].a] }, info), {}, "too few teams known: nothing said"); assert.deepStrictEqual(F.raceTable(null, info), {});
+  assert.deepStrictEqual([F.raceBehind(r[div[2].a], 17, false), F.raceBehind(r[div[2].a], 8, false), F.raceBehind(r[div[2].a], 17, true), F.raceBehind(undefined, 17, false)], [2, 0, 0, 0]);
+  const g = pub.normalizeGames(GAMES_CSV, 2026, Date.parse("2026-11-21T16:00:00Z")); assert.ok(Object.keys(g.records).length && Object.values(g.records).every((x) => x.w + x.l + x.t + x.left > 0), "records come with the schedule");
+  const row = (st, n, id) => "2026,10,NYG,QB," + st + "," + n + "," + id + ",A01,,1,", ro = pub.normalizeRosters(poolRoster([row("RES", "First One", "00-1"), row("ACT", "Second One", "00-2")]), 2026), ch = (name, gsisId, slot, rank) => ({ name, gsisId, espnId: null, group: null, slot, rank });
+  const p = POOL.buildPool({ season: 2026, roster: ro, players: null, stats: null, records: rec, depth: { asOf: { NYG: "2026-11-20T00:00:00Z" }, teams: { NYG: [ch("Second One", "00-2", "QB", 2), ch("First One", "00-1", "QB", 1), ch("Second One", "00-2", "H", 1), ch("No Id", null, "QB", 1)] } } });
+  assert.deepStrictEqual(p.charts, { NYG: { QB: { first: ["First One"], next: ["Second One"] } } }, "by id, holders ignored"); assert.strictEqual(p.race[div[2].a].out, true);
+  const none = POOL.buildPool({ season: 2026, roster: ro, players: null, stats: null, depth: null }); assert.ok(none.charts === null && none.race === null, "a missing source is unknown");
+});
+test("team needs: who is active, newly hurt or gone at a position, with byes, and players the injury report rules out (DEC-040)", () => {
+  const F = require(path.join(root, "src/universe/21-fit.js"));
+  const row = (w, t, st, n, id) => "2026," + w + "," + t + ",QB," + st + "," + n + "," + id + ",A01,,1,";
+  const ro = pub.normalizeRosters(poolRoster([row(9, "NYG", "ACT", "Hurt One", "00-1"), row(10, "NYG", "RES", "Hurt One", "00-1"), row(9, "NYG", "ACT", "Cut One", "00-2"), row(10, "NYG", "CUT", "Cut One", "00-2"), row(9, "NYG", "ACT", "Claimed", "00-3"), row(10, "DAL", "ACT", "Claimed", "00-3"),
+    row(10, "NYG", "ACT", "Out One", "00-4"), row(7, "NYG", "RES", "Long Hurt", "00-5"), row(10, "NYG", "RES", "Long Hurt", "00-5"), row(9, "SEA", "ACT", "Bye One", "00-6"), row(8, "SEA", "ACT", "Bye Gone", "00-7")]), 2026);
+  const at10 = ro.needs; assert.deepStrictEqual(at10.NYG.QB, { active: 1, squad: 0, hurt: ["Hurt One"], lost: ["Cut One", "Claimed"] }, "a long-term injury is not news"); assert.deepStrictEqual(at10.SEA.QB, { active: 1, squad: 0, lost: ["Bye Gone"] }, "a team on its bye keeps its last list");
+  const inj = { NYG: { players: [{ name: "Out One", gsisId: "00-4", status: "Out" }, { name: "Hurt One", gsisId: "00-1", status: "Out" }, { name: "No Id", gsisId: null, status: "Out" }] }, DAL: { players: [{ name: "Claimed", gsisId: "00-3", status: "Questionable" }] } };
+  const p = POOL.buildPool({ season: 2026, roster: ro, players: null, stats: null, depth: null, injuries: inj });
+  assert.deepStrictEqual(p.needs.NYG.QB.out, ["Out One"], "by id, once, not someone already on a reserve list"); assert.ok(!p.needs.DAL.QB.out && !ro.needs.NYG.QB.out, "questionable does not count; the cached roster data is not changed");
+  const t = F.needTable(p.needs, "QB"); assert.deepStrictEqual(t.NYG, { short: 0, squadShort: 0, out: 1, hurt: 1, lost: 2 }); assert.deepStrictEqual(F.needTable(null, "QB"), {});
+  assert.strictEqual(POOL.buildPool({ season: 2026, roster: Object.assign({}, ro, { needs: undefined }), players: null, stats: null, depth: null }).needs, null, "an older cached roster: unknown, not no need");
+});
+test("the player pool is served at its own address, not with every poll of the main feed", async () => {
+  const srv = require(path.join(root, "server.js")), u = { generatedAt: "2026-12-31T00:00:00Z", season: 2026, sources: { "nflverse-rosters": { status: "ok" }, "rss-yahoo": { status: "ok" } }, events: [], pool: { players: [] } };
+  srv.setFabric({ universe: async () => u }); await new Promise((ok) => srv.server.listen(0, "127.0.0.1", ok));
+  try {
+    const at = "http://127.0.0.1:" + srv.server.address().port, a = await (await fetch(at + "/api/universe")).json(), b = await (await fetch(at + "/api/pool")).json();
+    assert.ok(!("pool" in a) && a.season === 2026 && u.pool, "left out of the answer, not removed from the shared payload");
+    assert.deepStrictEqual([b.pool, Object.keys(b.sources), b.season], [{ players: [] }, ["nflverse-rosters"], 2026]);
+    u.pool = undefined; assert.strictEqual((await (await fetch(at + "/api/pool")).json()).pool, null, "rosters not read yet");
+  } finally { await new Promise((ok) => { srv.server.close(ok); if (srv.server.closeAllConnections) srv.server.closeAllConnections(); }); srv.setFabric(null); }
+});
+test("the free agents files under shared/ are whole: known teams, sources, sane years, tested weights (F60)", () => {
+  const st = require(path.join(root, "shared/staff.json")), h = require(path.join(root, "shared/nfl_history.json")), fit = require(path.join(root, "shared/pool_fit.json")), F = require(path.join(root, "src/universe/21-fit.js")), seen = new Set();
+  for (const s of st.staff) {
+    assert.ok(T.includes(s.team) && ["OC", "DC", "QB"].includes(s.role) && s.name && /^https:\/\//.test(s.source) && !seen.has(s.team + s.role), s.team + " " + s.role); seen.add(s.team + s.role);
+    for (const p of s.past) assert.ok(T.includes(p.team) && p.from >= 2016 && p.from <= p.to && p.to <= h.through, s.name);
+  }
+  assert.strictEqual(seen.size + st.missing.length, 96, "every post is filled or named as missing");
+  for (const v of Object.values(h.players).concat(Object.values(h.coaches))) for (const x of F.readSpans(v)) if (!T.includes(x[0])) assert.fail(v);
+  assert.ok(!fit.fit.includes(fit.test)); for (const to of ["active", "squad"]) { assert.deepStrictEqual(Object.keys(fit.weights[to]), F.FIT_KEYS); assert.ok(fit.report[to].test.top5 > 3 * fit.report[to].test.chance5, "the order beats chance on the season it was not fitted on"); }
+  for (const g of ["practice", "free"]) { const t = fit.teams[g]; assert.deepStrictEqual(Object.keys(t.weights), F.TEAM_KEYS); assert.ok(Object.entries(t.weights).every(([k, w]) => (/Back$/.test(k) ? w <= 0 : w > 0)) && t.newTeams.top3 > t.newTeams.chance3 && t.test.top5 > t.tiesOnly.top5 && t.tiesOnly.top5 > t.test.chance5, "needs add to ties, ties beat chance (DEC-040)"); }
+});
+test("player moves: signed, released, promoted and unlisted, from week-to-week listings", () => {
+  const every = [1, 2, 3, 4].flatMap((w) => ["ATL", "SEA", "KC"].filter((t) => !(t === "KC" && w === 3)).map((t) => [w, t, "ACT", "Filler " + t]));
+  const m = movesOf(every.concat([
+    [1, "ATL", "DEV", "Up"], [2, "ATL", "ACT", "Up"], [3, "ATL", "INA", "Up"], [4, "ATL", "DEV", "Up"],
+    [1, "ATL", "ACT", "Cutter"], [2, "ATL", "CUT", "Cutter"], [3, "ATL", "CUT", "Cutter"], [4, "SEA", "DEV", "Cutter"],
+    [1, "SEA", "ACT", "Swap"], [2, "SEA", "CUT", "Swap"], [2, "ATL", "ACT", "Swap"], [3, "ATL", "ACT", "Swap"], [4, "ATL", "ACT", "Swap"],
+    [1, "SEA", "ACT", "Gone"], [2, "SEA", "ACT", "Gone"],
+    [1, "KC", "ACT", "Bye"], [2, "KC", "ACT", "Bye"], [4, "KC", "ACT", "Bye"],
+    [3, "SEA", "ACT", "Late"], [4, "SEA", "ACT", "Late"], [2, "SEA", "ACT", "Wideout", "WR"], [2, "SEA", "ZZZ", "Oddcode"],
+  ]));
+  const of = (n) => m.filter((x) => x.name === n).map((x) => [x.week, x.kind, x.team, x.from, x.to]);
+  assert.deepStrictEqual(of("Up"), [[4, "to squad", "ATL", null, "squad"], [2, "promoted", "ATL", null, "active"]], "inactive on game day is not a move");
+  assert.deepStrictEqual(of("Cutter"), [[4, "joined", "SEA", "ATL", "squad"], [2, "released", "ATL", null, null]]);
+  assert.deepStrictEqual(of("Swap"), [[2, "joined", "ATL", "SEA", "active"]], "the team that still has him wins over the one that let him go");
+  assert.deepStrictEqual(of("Gone"), [[3, "unlisted", "SEA", null, null]]);
+  assert.deepStrictEqual(of("Bye"), [], "a bye week is not a departure");
+  assert.deepStrictEqual(of("Late"), [[3, "joined", "SEA", null, "active"]]);
+  assert.deepStrictEqual(of("Wideout"), [[3, "unlisted", "SEA", null, null], [2, "joined", "SEA", null, "active"]], "every position"); assert.ok(!of("Oddcode").length && !of("Filler KC").length); assert.strictEqual(new Set(m.map((x) => x.id)).size, m.length);
+  assert.deepStrictEqual(movesOf([]), []);
+});
+test("player moves: first-seen dates come only from the previous published list", () => {
+  const T1 = "2026-12-31T00:00:00.000Z", T2 = "2027-01-01T00:00:00.000Z", pool = { moves: [{ id: "a", seen: null }, { id: "b", seen: null }] };
+  assert.deepStrictEqual(POOL.stampMoves(null, pool, T1).moves.map((x) => x.seen), [null, null], "nothing to compare with: no date is claimed");
+  assert.deepStrictEqual(POOL.stampMoves({ players: [] }, pool, T1).moves.map((x) => x.seen), [null, null], "a list from before moves existed");
+  const one = POOL.stampMoves({ moves: [{ id: "a", seen: null }] }, pool, T1); assert.deepStrictEqual(one.moves.map((x) => x.seen), [null, T1]);
+  assert.deepStrictEqual(POOL.stampMoves(one, pool, T2).moves.map((x) => x.seen), [null, T1], "the first date stays");
+  assert.strictEqual(POOL.stampMoves(one, null, T2), null);
+  const old = Object.assign({}, pub.normalizeRosters(POOL_ROSTER, 2026)); delete old.moves;
+  assert.strictEqual(poolOf({ roster: old }).moves, null, "a roster cached before moves existed: unknown, not none");
+  assert.deepStrictEqual(POOL.stampMoves({ moves: null }, pool, T1).moves.map((x) => x.seen), [null, null]);
+});
+test("player pool: the past week's headlines naming a listed player are kept from the archive", () => {
+  const now = Date.parse("2026-12-31T12:00:00Z"), e = (id, title, ts, o) => Object.assign({ id, type: "news", title, ts, teams: ["ATL"], url: "https://x.test/" + id, publisher: "P" }, o), p = { players: [{ name: "Cut Arm" }] };
+  const h = POOL.poolHeadlines(p, [e("a", "Falcons sign Cut Arm", "2026-12-30T12:00:00Z"), e("a", "Falcons sign Cut Arm", "2026-12-30T12:00:00Z"), e("b", "CUT ARM works out", "2026-12-31T11:00:00Z", { url: "ftp://x" }), e("c", "Cut Arm in the past", "2026-12-20T12:00:00Z"),
+    e("d", "Cut Arm in the future", "2027-01-02T12:00:00Z"), e("f", "Somebody else", "2026-12-30T12:00:00Z"), e("g", "Cut Arm move", "2026-12-30T12:00:00Z", { type: "odds_move" }), null], now);
+  assert.deepStrictEqual(h.map((x) => [x.id, x.url]), [["b", null], ["a", "https://x.test/a"]]);
+});
+test("player pool: in the payload, valid against the contract, public, and carried forward when the rosters fail", async () => {
+  const base = fakeFetch(), withPool = async (url, o) => (url.includes("roster_weekly_") ? { ok: true, status: 200, text: async () => POOL_ROSTER, json: async () => ({}) } : base(url, o));
+  const mk = (f) => createFabric({ scopes: ["public"], cacheDir: null, season: 2026, now: NOW, fetchImpl: f }).universe();
+  const u = await mk(withPool);
+  assert.strictEqual(u.pool.players.length, 10); assert.deepStrictEqual(C.validatePublicSnapshot(u, T), []);
+  const bad = JSON.parse(JSON.stringify(u)); bad.pool.players[0].group = "available"; bad.pool.moves = [{ id: "x", name: "N", kind: "traded", week: 1, team: "ZZZ", seen: "soon" }]; bad.pool.players[1].gsisId = bad.pool.players[2].gsisId;
+  assert.ok(C.validateUniverse(bad, T).length >= 2, "an unknown group and a repeated player are refused");
+  const early = await mk(async (url, o) => (url.includes("stats_player_reg_2026") ? { ok: false, status: 404, text: async () => "", json: async () => ({}) } : withPool(url, o)));
+  assert.ok(early.pool.statsKnown && early.pool.players.find((x) => x.name === "Cut Arm").stats[0].season === 2025, "before the season's first totals file, the earlier seasons still show");
+  const down = await mk(fakeFetch(new Set(["roster_weekly_"])));
+  assert.ok(!down.pool, "no rosters: no pool");
+  const { u: c, carried } = require(path.join(root, "lib/fabric/carry.js")).carryForward(u, down, NOW() + 3600000);
+  assert.ok(carried.includes("nflverse-rosters") && c.pool.players.length === 10 && c.sources["nflverse-rosters"].status === "stale", "the last published list stays, marked stale");
 });
 
 // ---- the forecast rebuild workflow (DEC-036): same build and tests as the refresh, the page only, main only ----

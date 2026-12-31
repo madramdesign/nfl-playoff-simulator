@@ -1,6 +1,158 @@
 {
-  "_note": "League news that can change team strength. Maintained by the daily scheduled run; items older than 10 days are dropped. `headline` is a short ticker line and `summary` one or two sentences, both in our own words, with a link to the source. For kind qb_change, `to` becomes the team's current starter in the build. `lineBefore` is optional: the home team's win chance for a game as observed before the news, keyed by game id.",
+  "_note": "League news that can change team strength. Maintained by the daily scheduled run; items older than 10 days are dropped. `headline` is a short ticker line and `summary` one or two sentences, both in our own words, with a link to the source. For kind qb_change, `to` becomes the team's current starter in the build. `lineBefore` is optional: the home team's win chance for a game as observed before the news, keyed by game id. For kind workout, `players` names who was there; the free agents page shows it and moves the team up his list.",
   "items": [
+    {
+      "date": "2026-12-30",
+      "team": "NO",
+      "kind": "injury",
+      "headline": "Saints put QB Tyler Shough on injured reserve; Spencer Rattler stays in",
+      "summary": "New Orleans placed Tyler Shough on injured reserve Wednesday, ending his season; he has been out since spraining the AC joint in his throwing shoulder in Week 12. Spencer Rattler, who has started in his place, remains the quarterback for the last two games.",
+      "source": "Saints On SI (via Yahoo Sports)",
+      "url": "https://sports.yahoo.com/nfl/articles/saints-place-tyler-shough-injured-230221153.html"
+    },
+    {
+      "date": "2026-12-30",
+      "team": "IND",
+      "kind": "injury",
+      "headline": "Colts LT Bernhard Raimann to injured reserve; hip surgery ends season",
+      "summary": "The Colts placed left tackle Bernhard Raimann on injured reserve Wednesday. RotoWire reports he is having season-ending surgery on a torn hip labrum suffered against Cincinnati; Luke Tenuta and Wanya Morris are the candidates to replace him.",
+      "source": "RotoWire",
+      "url": "https://www.rotowire.com/football/headlines/bernhard-raimann-injury-moved-to-injured-reserve-656083"
+    },
+    {
+      "date": "2026-12-30",
+      "team": "TB",
+      "kind": "injury",
+      "headline": "Bucs put S Antoine Winfield Jr. and LB Josiah Trotter on injured reserve",
+      "summary": "Tampa Bay moved safety Antoine Winfield Jr., who has missed six games with an ankle injury, and rookie linebacker Josiah Trotter to injured reserve on Wednesday, ending both seasons. ESPN's Adam Schefter reported that Trotter tore an ACL in Sunday's win over Atlanta.",
+      "source": "Buccaneers Wire (via Yahoo Sports)",
+      "url": "https://sports.yahoo.com/nfl/articles/buccaneers-place-trotter-winfield-jr-172028806.html"
+    },
+    {
+      "date": "2026-12-29",
+      "team": "NYG",
+      "kind": "qb_change",
+      "from": "J.J. McCarthy",
+      "to": "Jameis Winston",
+      "headline": "Giants QB J.J. McCarthy fractures thumb; Jameis Winston to start vs. Cowboys",
+      "summary": "J.J. McCarthy broke the thumb on his throwing hand late in Monday night's loss to Detroit and will miss Week 17 and probably more, with surgery possible. ESPN's Adam Schefter reports Jameis Winston will start Sunday against Dallas; the team has not formally named him.",
+      "source": "Sports Illustrated",
+      "url": "https://www.si.com/nfl/jj-mccarthy-injury-update-giants-qb-has-fractured-thumb"
+    },
+    {
+      "date": "2026-12-29",
+      "team": "PIT",
+      "kind": "workout",
+      "players": [
+        "James Brockermeyer",
+        "Joshua Gray",
+        "Darian Kinnard",
+        "Tomas Rimac",
+        "Layden Robinson",
+        "Keeshawn Silver",
+        "Aamil Wagner"
+      ],
+      "headline": "Steelers work out six offensive linemen and a defensive tackle",
+      "summary": "The Steelers reportedly worked out seven free agents on Tuesday, six of them offensive linemen, including Darian Kinnard.",
+      "source": "Yahoo Sports",
+      "url": "https://sports.yahoo.com/nfl/articles/steelers-host-7-players-workouts-113123561.html"
+    },
+    {
+      "date": "2026-12-28",
+      "team": "MIA",
+      "kind": "qb_change",
+      "from": "Malik Willis",
+      "to": "Kyle McCord",
+      "headline": "Dolphins QB Malik Willis reported out for season; Kyle McCord next up",
+      "summary": "The Miami Herald and other outlets report that Malik Willis will have core muscle surgery and miss the last two games. Coach Jeff Hafley said Monday only that surgery is needed and a shutdown was being discussed; Kyle McCord is in line to start against Buffalo, though the team has not announced it.",
+      "source": "Miami Herald (via Yahoo Sports)",
+      "url": "https://sports.yahoo.com/nfl/articles/dolphins-qb-malik-willis-final-224603998.html"
+    },
+    {
+      "date": "2026-12-28",
+      "team": "BAL",
+      "kind": "injury",
+      "headline": "Ravens rule QB Lamar Jackson out for the rest of the season",
+      "summary": "Coach Jesse Minter confirmed Monday night that Lamar Jackson will not play in either of Baltimore's last two games. Jackson hurt his thumb against Buffalo in Week 8, had surgery and has been on injured reserve since.",
+      "source": "AP (via WBAL-TV)",
+      "url": "https://www.wbaltv.com/article/baltimore-ravens-lamar-jackson-out-rest-of-2026-season/74806994"
+    },
+    {
+      "date": "2026-12-28",
+      "team": "LV",
+      "kind": "injury",
+      "headline": "Raiders C Tyler Linderbaum out for season with biceps injury",
+      "summary": "Tyler Linderbaum, who had started every game at center, hurt his biceps in Sunday's win over Tennessee and will miss the rest of the season, coach Klint Kubiak said. Rookie Trey Zuhn III is expected to take over.",
+      "source": "Las Vegas Review-Journal",
+      "url": "https://www.reviewjournal.com/sports/raiders/raiders-lose-top-offensive-lineman-to-season-ending-surgery-3932237/"
+    },
+    {
+      "date": "2026-12-28",
+      "team": "CLE",
+      "kind": "injury",
+      "headline": "Browns DT Maliek Collins reported out for season with torn Achilles",
+      "summary": "ESPN's Adam Schefter reports that Maliek Collins tore an Achilles tendon in Sunday's overtime loss to Baltimore and will miss the rest of the season. He had 6.5 sacks in 14 games.",
+      "source": "NFL.com",
+      "url": "https://www.nfl.com/news/nfl-news-roundup-latest-league-updates-from-monday-dec-28"
+    },
+    {
+      "date": "2026-12-27",
+      "team": "PIT",
+      "kind": "qb_change",
+      "from": "Will Howard",
+      "to": "Drew Allar",
+      "headline": "Steelers bench Will Howard; rookie Drew Allar to start vs. Titans",
+      "summary": "Will Howard threw four interceptions in his first start and was pulled in the fourth quarter of Sunday's 16-6 loss to Carolina. Coach Mike McCarthy said afterward that rookie Drew Allar will start in Week 17 against Tennessee.",
+      "source": "ESPN",
+      "url": "https://www.espn.com/nfl/story/_/id/50896428/steelers-stick-drew-allar-qb1-week-17"
+    },
+    {
+      "date": "2026-12-26",
+      "team": "BAL",
+      "kind": "injury",
+      "headline": "Ravens put sack leader Mike Green on injured reserve; season over",
+      "summary": "Baltimore placed outside linebacker Mike Green on injured reserve Saturday with a foot injury, ending his 2026 season. The second-year pass rusher had 10 sacks in 14 games.",
+      "source": "RotoWire",
+      "url": "https://www.rotowire.com/football/headlines/mike-green-injury-done-for-2026-655353"
+    },
+    {
+      "date": "2026-12-24",
+      "team": "JAX",
+      "kind": "qb_change",
+      "from": "Quinn Ewers",
+      "to": "Trevor Lawrence",
+      "headline": "Jaguars QB Trevor Lawrence clears concussion protocol, starts vs. Cowboys",
+      "summary": "The Jaguars announced that Trevor Lawrence has cleared the concussion protocol and will start Sunday night against Dallas. He missed the Week 15 win over Houston, which Quinn Ewers started.",
+      "source": "Pro Football Rumors",
+      "url": "https://www.profootballrumors.com/2026/12/jaguars-qb-trevor-lawrence-to-start-in-week-16"
+    },
+    {
+      "date": "2026-12-24",
+      "team": "DEN",
+      "kind": "injury",
+      "headline": "Broncos LB Alex Singleton has ankle surgery; out until playoffs",
+      "summary": "9News' Mike Klis reports that Alex Singleton, the NFL's leading tackler, had cleanup surgery on a high ankle sprain from the win over the Raiders. He is expected to miss the last three regular-season games and could return for the playoffs; the team has not put him on injured reserve.",
+      "source": "Pro Football Rumors",
+      "url": "https://www.profootballrumors.com/2026/12/broncos-lb-alex-singleton-undergoes-ankle-surgery-likely-out-until-playoffs"
+    },
+    {
+      "date": "2026-12-23",
+      "team": "PHI",
+      "kind": "injury",
+      "headline": "Eagles put RB Saquon Barkley on injured reserve; season over",
+      "summary": "The Eagles placed Saquon Barkley on injured reserve Wednesday after a series of neck stingers, the latest in the Week 15 loss to Seattle. ESPN reports he will sit out the last three regular-season games after seeing specialists this week.",
+      "source": "ESPN",
+      "url": "https://www.espn.com/nfl/story/_/id/50868781/sources-eagles-put-saquon-barkley-season-ending-ir"
+    },
+    {
+      "date": "2026-12-23",
+      "team": "TB",
+      "kind": "injury",
+      "headline": "Bucs place LT Tristan Wirfs and DT Vita Vea on injured reserve",
+      "summary": "Tampa Bay moved left tackle Tristan Wirfs (knee) and defensive tackle Vita Vea to injured reserve on Wednesday. With three games left and a four-game minimum stay, both will miss the rest of the regular season.",
+      "source": "NFL.com",
+      "url": "https://www.nfl.com/news/nfl-news-roundup-latest-league-updates-from-wednesday-dec-23"
+    },
     {
       "date": "2026-12-22",
       "team": "ATL",
@@ -11,6 +163,45 @@
       "summary": "The Falcons plan to start Daniel Jones on Sunday against Tampa Bay, according to UPI and other outlets, making him their fourth starting quarterback of the season. Andy Dalton had started the last two games after Michael Penix Jr. sprained his shoulder; Jones was claimed after the Colts waived him in November.",
       "source": "UPI (via Yahoo Sports)",
       "url": "https://sports.yahoo.com/nfl/articles/falcons-start-quarterback-daniel-jones-193320659.html"
+    },
+    {
+      "date": "2026-12-22",
+      "team": "PIT",
+      "kind": "workout",
+      "players": [
+        "Mark Gronowski",
+        "Seth Henigan",
+        "Gavin Gerhardt",
+        "Caullin Lacy",
+        "Jared Wayne",
+        "Tyson Philpot",
+        "Tahj Washington",
+        "Max Tomczak",
+        "R.J. Maryland"
+      ],
+      "headline": "Steelers work out nine players, two of them quarterbacks",
+      "summary": "The Steelers reportedly worked out nine players on Tuesday, including quarterbacks Mark Gronowski and Seth Henigan.",
+      "source": "Yahoo Sports",
+      "url": "https://sports.yahoo.com/nfl/articles/steelers-two-qbs-following-mason-232218424.html"
+    },
+    {
+      "date": "2026-12-22",
+      "team": "NYG",
+      "kind": "workout",
+      "players": [
+        "Don Callis",
+        "Daleveon Campbell",
+        "Jahmeer Carter",
+        "Joshua Cephus",
+        "Michael Fletcher",
+        "Adrian Martinez",
+        "Cameron Mitchell",
+        "Keir Thomas"
+      ],
+      "headline": "Giants work out eight players, including quarterback Adrian Martinez",
+      "summary": "The Giants worked out eight players on Tuesday, including quarterback Adrian Martinez and cornerback Cameron Mitchell.",
+      "source": "Yahoo Sports",
+      "url": "https://sports.yahoo.com/nfl/articles/ny-giants-roster-moves-db-223335848.html"
     },
     {
       "date": "2026-12-21",
@@ -24,17 +215,6 @@
       "url": "https://www.profootballrumors.com/2026/12/steelers-to-start-will-howard-in-week-16"
     },
     {
-      "date": "2026-12-20",
-      "team": "PHI",
-      "kind": "qb_change",
-      "from": "Joe Milton",
-      "to": "Tanner McKee",
-      "headline": "Eagles QB Joe Milton reported likely done for season; McKee next up",
-      "summary": "NFL Network and ESPN report that an MRI found a high ankle sprain for Joe Milton, hurt in Saturday's loss to Seattle, and that he will probably miss the last three regular-season games. Tanner McKee is in line to start Thursday against Houston; the team has not confirmed it.",
-      "source": "NFL.com",
-      "url": "https://www.nfl.com/news/eagles-qb-joe-milton-high-ankle-sprain-out-2026-season-tanner-mckee"
-    },
-    {
       "date": "2026-12-21",
       "team": "ARI",
       "kind": "qb_change",
@@ -44,24 +224,6 @@
       "summary": "Kedon Slovis is day to day with an abdominal injury from the Week 15 loss to the Jets, so rookie Carson Beck will make his second start Sunday against New Orleans.",
       "source": "Pro Football Rumors",
       "url": "https://www.profootballrumors.com/2026/12/cardinals-qb-carson-beck-to-start-week-16"
-    },
-    {
-      "date": "2026-12-14",
-      "team": "GB",
-      "kind": "injury",
-      "headline": "Packers TE Tucker Kraft has torn MCL; season reported likely over",
-      "summary": "NFL Network's Ian Rapoport reports that tight end Tucker Kraft tore the MCL in his knee in Sunday night's loss to Buffalo and will probably need surgery. He is expected to miss months, which would likely end his season.",
-      "source": "NFL.com",
-      "url": "https://www.nfl.com/news/nfl-news-roundup-latest-league-updates-from-monday-dec-14"
-    },
-    {
-      "date": "2026-12-14",
-      "team": "CHI",
-      "kind": "injury",
-      "headline": "Bears LB Devin Bush reported to have torn ACL; season over",
-      "summary": "Multiple reports say imaging found a torn ACL and meniscus damage in linebacker Devin Bush's knee after Sunday's win over Miami, ending his season. He is second on the Bears in tackles with 68.",
-      "source": "Yahoo Sports",
-      "url": "https://sports.yahoo.com/nfl/article/bears-lb-devin-bush-reportedly-tears-acl-expected-to-be-sidelined-remainder-of-the-season-162902719.html"
     }
   ]
 }

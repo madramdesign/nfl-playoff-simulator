@@ -2,10 +2,43 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
-## Dec. 23, 2026 (branch `claude/fix-memory-restarts`): hosted server going over its memory
-- Render restarted `nfl-universe` for exceeding its 512 MB three times (Dec. 22 19:42 UTC, Dec. 23 09:40 and 11:00 UTC), each right after a deploy. Cause: a fresh start loads the nflverse depth-chart file (90 MB and growing daily) and the weekly-roster file whole, which peaked at 576 MB in a local warm-up on Dec. 23's files.
-- Fix (DEC-037): both files are read as they arrive and only what is kept is held; the warm-up now peaks at 150 MB, with identical results. Checked: `npm test` (105 fabric tests), and old-versus-new output on the real files.
+## Dec. 31, 2026 (branch `claude/fix-memory-restarts`): hosted server going over its memory
+- Render has restarted `nfl-universe` for exceeding its 512 MB since Dec. 22 (latest notice Dec. 30 07:24 UTC; a health-check timeout during a start on Dec. 31 07:20 UTC). Cause: a start loads the depth-chart file (94 MB, growing daily), the weekly rosters, and since Dec. 30 the player list and season totals, each parsed whole. A local start on Dec. 31's files peaks at 738 MB on `main`.
+- Fix (DEC-044): those files are read a record at a time and only the rows and columns used are kept; the same start peaks at 183 MB, with identical output (including the `/api/pool` payload). Checked: `npm test`.
 - Not yet merged; after merge, the next deploy is the test (no memory notice from Render after it).
+
+## Dec. 31, 2026 (branch `claude/affectionate-edison-09ee2u`): depth chart, playoff race and trade deadline on the free agents page
+- Added (F60, DEC-042): each suggested team shows its record and playoff chance, and is marked "out" when eliminated; the team view shows its depth chart at the position; the page says the trade deadline has passed. Only the playoff race moves the order, a little, and only for depth players.
+- Added (F61, DEC-043): a "Called in for a workout" list, read from the Yahoo feed's own text, and a workout moves that team up his list. The weight is judgement; coverage is partial.
+- To do each season: look up the trade deadline and add it to `TRADE_DEADLINE` in `src/universe/20-pool.js`.
+
+## Dec. 31, 2026 (merged as PR #19): new teams and possible returns listed apart
+- Changed (F60, DEC-041): "Most likely teams" lists teams the player has not played for, then "Or back to" old ones. Going back counts for less for established players and after four weeks on no team.
+
+## Dec. 31, 2026 (merged as PR #18): the teams most likely to sign each player
+- New (F60, DEC-040): the free agent list has a "Most likely teams" column: up to three teams per player with their reasons, from injuries and roster gaps at his position, coaches and past teams, and headlines. A team opens its own view, which now shows signs of need.
+- `teamNeeds` in `lib/fabric/pool.js` works it out from the roster files and injury report; it updates whenever those do. The same code is used by the test.
+- Tested on 2026: the signing team was in the top 5 51% of the time for free agents (46% without needs, 16% by chance), 33% for practice-squad players (26%, 16%).
+
+## Dec. 31, 2026 (merged as PR #17): every position, and who a team might sign
+- New (F59): the Free agents page covers all eleven position groups, each with its own columns; each player has his team's (or last team's) helmet. Fixed: a team on its bye had its whole roster counted as released.
+- New (F60, DEC-039): `?view=pool&fit=NYG&pos=QB`, an ordered list of who a team might sign, with the reasons: coaching ties, earlier time with the team, playing time, and headlines. `src/universe/21-fit.js` (score), `22-fitview.js` (view), `scripts/pool-fit.js` (fit and test).
+- Tested on 2026 signings the fit had not seen: signed player in the top 5 48% of the time for active-roster signings (chance 7%), 42% for practice squads (chance 3%).
+- The list has its own address, `/api/pool`; `/api/universe` no longer carries `pool`.
+- Upkeep: `shared/staff.json` (coordinators, quarterbacks coaches) is researched by hand and dated; it must be updated after a staff change. `npm run pool-fit` rebuilds `shared/nfl_history.json` and `shared/pool_fit.json` once a year; change `FIT` and `TEST` in the script first.
+- Not checked: Safari and Firefox. Missing posts: Chargers quarterbacks coach, Buccaneers defensive coordinator (Todd Bowles calls it).
+
+## Dec. 31, 2026 (branch `claude/affectionate-edison-09ee2u`): roster moves and reported signings on the Free agents page
+- New (F59, DEC-038): a "Recent moves" section (who joined, was released, or changed lists, by roster week, with the date a published snapshot first showed it) and a "Reported signing" label on a listed player whose name is in a headline that says he signed.
+- `seasonMoves` and `stampMoves` in `lib/fabric/pool.js`; `claimsSigning`, `reportedSigning`, `poolMoves` in `src/universe/20-pool.js`; payload field `pool.moves`.
+- First-seen dates start with the second data snapshot after this reaches `main`; earlier moves have only their roster week.
+- The page of the entry below is on the hosted site (checked Dec. 31: 61 quarterbacks).
+
+## Dec. 31, 2026 (branch `claude/affectionate-edison-09ee2u`): the Free agents page, quarterbacks first
+- New (F59, DEC-037): `?view=pool`, a third view beside the command center and simulator. It lists quarterbacks on practice squads, released this season, or unsigned all season (`lib/fabric/pool.js`, `src/universe/20-pool.js`; payload block `pool`; sources `nflverse-players` and `nflverse-player-stats`).
+- Checked: all test suites; the real nflverse files through the local server (61 quarterbacks: 15 practice squad, 9 released, 37 unsigned); in the browser at 1280 px and phone width.
+- Not checked: Safari and Firefox; the page on the hosted site. The static page has no list until the first data fetch and rebuild after this reaches `main`; the hosted server builds it itself.
+- Next: other positions. Add the position to `POSITIONS` and `STATS` in `pool.js`; the page's stat columns are the passing ones, so they need a set per position.
 
 ## Dec. 5, 2026 (branch `claude/kind-bohr-75erpe`, pull request #10): a follow-up headline was being hidden
 - Found from the owner's question about Brock Purdy: Yahoo's later headline ("...announcement puts 49ers plans on hold", Dec. 5 00:23 UTC) was folded by `clusterNews` into its earlier one ("...to start at QB for the 49ers"), so the feed showed only the outdated headline. Fix: two headlines from the same publisher are never grouped (`lib/fabric/score.js`), with a test.

@@ -113,11 +113,29 @@ Checked by `validateGameDetail`; the server serves it through `cleanGameDetail`,
 
 Fixtures: `node test/fixtures/make-fixtures.js` writes `universe.sample.json` (all sources), `universe.public.json` (public only) and `game.sample.json`. Matchups are real; every other value is invented.
 
+### `pool` (optional): players a team could sign (F59, DEC-037)
+```
+pool: { source, rostersAt, rosterWeek, positions: ["QB"], seasonsBack, unsignedKnown, statsKnown, retired: [name],
+        moves: [{ id, name, pos, kind: joined|promoted|to squad|released|unlisted|retired, week, team, to, from, fromPlace,
+                  seen /* when a published snapshot first had it, or null */ }] | null /* not known */,
+  headlines: [{ id, title, url, publisher, ts, teams }] /* published snapshots only: the past week's news naming a listed player, from the event archive */,
+  players: [{ gsisId, name, pos, group: practice|free|unsigned, team, born, exp, college,
+    squad: standard|injured|international|exception|veteran|other (practice only),
+    last: cut|left practice squad|practice squad|reserve list|active roster|other (free only), lastWeek, lastSeason, newest (free: moved in the newest week),
+    depthRank (own team's chart), conflict: {kind: depth chart|player file, team, asOf} | null, stats: [{season, games, att, cmp, yds, td, int, sacks, epa, rushYds, rushTd}] }] }
+```
+F60 adds: `players[].teams` (this season's teams), `active` (weeks on an active roster), `was` (earlier teams, `"BAL:2019-2021,NYG:2022"`), `namesake` (shares a name; no headline is tied to him); `rooms: {team: {pos: {active, squad, reserve: [name]}}}`; `staff: {team: [{role: HC|OC|DC|QB, name, was}]}`, `staffAsOf`; `needs: {team: {pos: {active, squad: counts, out, hurt, lost: [name]}}}` or null when unknown (DEC-040); `fit: {weights, fit, test, active, squad, teams: {practice, free}}` from `shared/pool_fit.json`. A zero in `stats` is left out. On a server the block is at `/api/pool`, not in `/api/universe`.
+DEC-042 adds: `charts: {team: {pos: {first, next: [name]}}}` (depth chart by roster position, matched by id), `chartsAsOf` (the oldest team chart), `race: {team: {w, l, t, left, behind, out}}` (`behind`: wins short of the seventh-best record in the conference; `out`: surely eliminated). All null when the source is missing.
+
+DEC-043 adds: `events[].data.workouts` and `pool.headlines[].workouts: [{id, name, team}]` (reported workouts of listed players without a team).
+`unsignedKnown` and `statsKnown` are false when that file was not read: missing, not zero. `team` is the squad's team, or the last team.
+
 ## Other endpoints
 
 | Path | Returns |
 |---|---|
 | `/api/universe` | The payload above. `?since=ISO` trims events to those seen after that time |
+| `/api/pool` | `{v, season, generatedAt, sources, pool}`: the player pool (F59, F60) |
 | `/api/health` | `{generatedAt, sources}` only |
 | `/api/game/<espnId>` | The game detail above |
 | `/api/team/<abbr>` | Team slice: events, injuries, transactions and the current depth chart |
