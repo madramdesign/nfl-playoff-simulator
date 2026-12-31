@@ -426,7 +426,7 @@ Record significant decisions with date, status, context, options, decision, rati
 - Depth charts: every rank may be kept, credited "ESPN via nflverse" (the recommendation was starters only).
 
 ### DEC-054 — A permanent record: one line for each change, one manifest for each run
-- Date: 2026-12-31. Status: built on `claude/modest-ritchie-h5y8hw` (owner started Phase 2); reaches `main` only on the owner's word.
+- Date: 2026-12-31. Status: Accepted (owner started Phase 2 and approved the merge).
 - Where: `data/fabric/log/<season>/<date>/<time>.obs.ndjson` (changes) and `.run.json` (manifest), not the `data/obs` and `data/runs` of the plan: inside `data/fabric` the fetch already commits it and Render already ignores it. A line is `{entity, field, week?, value, src, seen, by?}`; the run, method and hash stand once in the manifest, not on every line.
 - Recorded: kickoffs, final scores, both sources' lines, head coaches, injury status, practice and body part, roster team and status, names and positions, depth-chart order. Taken from what the source sent, not from the page's shorter copy. Only sources marked `yes`, `part` or `derived` in `shared/sources.json` that answered in that run; never Sleeper, ESPN's JSON, nfelo, FantasyPros, or another company's player number.
 - `value: null` means the source stopped saying it. When half or more of 20 or more values vanish at once the file is taken to be short: nothing is recorded as gone, and the manifest and the log say so. A player whose whole team is missing from the roster file (a bye, or out of the playoffs) is not recorded as gone. An answer older than the recorded one never replaces it.
