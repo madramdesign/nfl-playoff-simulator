@@ -26,7 +26,7 @@ cd nfl-universe
 node scripts/always-on.js install
 ```
 
-It then runs at http://localhost:3000 whenever you are signed in and the computer is awake, restarts after a crash, and takes updates from `main` every 30 minutes (never over your own edits, and only on the `main` branch). Do the same on each computer: every one runs its own copy, reachable from that computer only. `node scripts/always-on.js status` shows how it is doing and `uninstall` removes it. API keys set in your terminal are not passed to it.
+It then runs at http://localhost:3000 (or the next free port when another program has 3000; the install prints the address, and `--port=3100` chooses one) whenever you are signed in and the computer is awake, restarts after a crash, and takes updates from `main` every 30 minutes (never over your own edits, and only on the `main` branch). Do the same on each computer: every one runs its own copy, reachable from that computer only. `node scripts/always-on.js status` shows how it is doing and `uninstall` removes it. API keys set in your terminal are not passed to it.
 
 `install --keep-awake` also asks the hosted copy below for its health every 10 minutes, so it does not go to sleep while a computer is on. Render's free plan allows 750 hours a month for all free services together, and one service awake all month uses up to 744. Leave this off if your Render account has another free service: passing 750 suspends all of them until the next month.
 

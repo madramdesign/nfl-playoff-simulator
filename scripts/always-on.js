@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // Keeps NFL Universe running on this computer (Mac or Windows): starts at sign-in, restarts after a crash, and follows
 // GitHub's main. No packages, no administrator rights (docs/DECISIONS.md DEC-044).
-//   node scripts/always-on.js install [--keep-awake]   start now and at every sign-in
+//   node scripts/always-on.js install [--keep-awake] [--port=3001]   start now and at every sign-in
 //   node scripts/always-on.js status | uninstall
+// Without --port it takes 3000, or the next free port when another program has that one.
 // --keep-awake also asks the hosted copy for its health every 10 minutes, so Render's free plan does not put it to sleep.
 // The server keeps its default of listening on this computer only: it reads ESPN, which is for local use (DEC-006).
 const fs = require("fs");
 const http = require("http");
+const net = require("net");
 const os = require("os");
 const path = require("path");
 const { spawn, execFile, execFileSync } = require("child_process");
@@ -16,7 +18,7 @@ const SELF = path.join(ROOT, "scripts", "always-on.js");
 const LOG = path.join(ROOT, ".cache", "always-on.log");
 const LABEL = "com.nfl-universe.server";
 const HOSTED = "https://nfl-universe.onrender.com/api/health";
-const PORT = Number(process.env.PORT || 3000);
+const DEFAULT_PORT = Number(process.env.PORT || 3000);
 const CONTROL_PORT = Number(process.env.ALWAYS_ON_PORT || 39417);
 const UPDATE_MS = Number(process.env.ALWAYS_ON_UPDATE_MS || 30 * 60000);
 const AWAKE_MS = 10 * 60000;   // Render sleeps after 15 minutes without a request
@@ -66,6 +68,22 @@ function stableNode(exec = process.execPath, envPath = process.env.PATH || "") {
 const NO_RESTART = /^(public|docs|test|data\/(fabric|fantasypros|snapshots)|\.github|\.claude)\//;
 const needsRestart = (files) => files.some((f) => !NO_RESTART.test(f));
 
+const portArg = (args) => { const a = args.find((x) => /^--port=\d+$/.test(x)); return a ? Number(a.slice(7)) : null; };
+// Free means nothing answers on either address "localhost" can mean, and this computer lets us listen there. Listening
+// alone is not proof: macOS allows it beside a program that holds the same port on all addresses.
+const taken = (port, host) => new Promise((resolve) => {
+  const s = net.connect({ port, host }), end = (v) => { s.destroy(); resolve(v); };
+  s.setTimeout(1000, () => end(true)); s.on("connect", () => end(true)); s.on("error", () => end(false));
+});
+const canListen = (port) => new Promise((resolve) => {
+  const s = net.createServer(); s.on("error", () => resolve(false)); s.listen(port, "127.0.0.1", () => s.close(() => resolve(true)));
+});
+const portFree = async (port) => !(await taken(port, "127.0.0.1")) && !(await taken(port, "::1")) && canListen(port);
+async function pickPort(from, tries = 50) {
+  for (let p = from; p < from + tries && p < 65536; p++) if (await portFree(p)) return p;
+  throw new Error(`no free port found from ${from} on; choose one with --port=NUMBER`);
+}
+
 let quiet = false;
 function log(msg) {
   const line = new Date().toISOString() + " " + msg + "\n";
@@ -105,14 +123,14 @@ function control(method, route) {
 }
 
 function run(args) {
-  const keepAwake = args.includes("--keep-awake");
-  const state = { app: "nfl-universe", pid: process.pid, serverPid: null, startedAt: new Date().toISOString(), restarts: 0, lastUpdate: null, keepAwake };
+  const keepAwake = args.includes("--keep-awake"), port = portArg(args) || DEFAULT_PORT;
+  const state = { app: "nfl-universe", pid: process.pid, serverPid: null, port, startedAt: new Date().toISOString(), restarts: 0, lastUpdate: null, keepAwake };
   let child = null, stopping = false, failures = 0;
 
   const start = () => {
     if (stopping) return;
     const began = Date.now();
-    child = spawn(process.execPath, [path.join(ROOT, "server.js")], { cwd: ROOT, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
+    child = spawn(process.execPath, [path.join(ROOT, "server.js")], { cwd: ROOT, windowsHide: true, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, PORT: String(port) } });
     const me = child;
     state.serverPid = me.pid || null;
     me.stdout.on("data", (d) => log("server: " + String(d).trim()));
@@ -169,7 +187,7 @@ function run(args) {
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const answers = () => fetch(`http://127.0.0.1:${PORT}/api/health`, { signal: AbortSignal.timeout(3000) }).then((r) => r.ok, () => false);
+const answers = (port) => fetch(`http://127.0.0.1:${port}/api/health`, { signal: AbortSignal.timeout(3000) }).then((r) => r.ok, () => false);
 const launchctl = (...a) => execFileSync("launchctl", a, { stdio: "pipe" });
 
 async function stopRunning() {
@@ -188,8 +206,12 @@ async function install(args) {
     if (["Desktop", "Documents", "Downloads"].some((d) => ROOT.startsWith(path.join(home, d) + path.sep)))
       throw new Error("macOS does not let background programs read Desktop, Documents or Downloads. Keep the project in " + path.join(home, "nfl-universe") + " and run this again there.");
   } else if (process.platform !== "win32") throw new Error("install supports Mac and Windows; on Linux run: node scripts/always-on.js run");
+  const before = await control("GET", "/status"), asked = portArg(args);
   await stopRunning();
-  if (await answers()) throw new Error(`something is already answering on port ${PORT} (perhaps "npm start" in another window). Close it, then run this again.`);
+  if (asked && !(await portFree(asked))) throw new Error(`another program is using port ${asked}. Choose a different one, or leave --port out to have one chosen.`);
+  const want = asked || (before && before.port) || DEFAULT_PORT, port = asked || await pickPort(want);
+  if (port !== want) console.log(`Another program is using port ${want}, so NFL Universe will use ${port}.`);
+  args = args.filter((a) => !a.startsWith("--port=")).concat("--port=" + port);
   if (process.platform === "darwin") {
     const file = plistFile(), domain = "gui/" + process.getuid();
     fs.mkdirSync(path.dirname(file), { recursive: true }); fs.mkdirSync(path.dirname(LOG), { recursive: true });
@@ -202,7 +224,7 @@ async function install(args) {
     background(args);
   }
   for (let i = 0; i < 40; i++) {
-    if ((await control("GET", "/status")) && (await answers())) return console.log(`NFL Universe is running at http://localhost:${PORT} and will start whenever you sign in to this computer.`);
+    if ((await control("GET", "/status")) && (await answers(port))) return console.log(`NFL Universe is running at http://localhost:${port} and will start whenever you sign in to this computer.`);
     await sleep(500);
   }
   throw new Error("installed, but the server did not answer within 20 seconds. See " + LOG);
@@ -220,18 +242,19 @@ async function uninstall() {
 async function status() {
   const s = await control("GET", "/status");
   if (!s) { console.log("Not running."); process.exitCode = 1; return; }
-  console.log(`Running since ${s.startedAt}. http://localhost:${PORT} ${(await answers()) ? "answers" : "does NOT answer"}. Restarts: ${s.restarts}.`);
+  const port = s.port || DEFAULT_PORT;
+  console.log(`Running since ${s.startedAt}. http://localhost:${port} ${(await answers(port)) ? "answers" : "does NOT answer"}. Restarts: ${s.restarts}.`);
   console.log("Updates from GitHub: " + (s.lastUpdate ? `${s.lastUpdate.result} (${s.lastUpdate.at})` : "not checked yet"));
   console.log("Keeping the hosted copy awake: " + (s.keepAwake ? "yes" : "no") + "\nLog: " + LOG);
 }
 
 if (require.main === module) {
   const [cmd, ...rest] = process.argv.slice(2);
-  const args = rest.filter((a) => a === "--keep-awake");
+  const known = (a) => a === "--keep-awake" || /^--port=\d+$/.test(a), args = rest.filter(known);
   quiet = rest.includes("--quiet");
-  const bad = [...rest].find((a) => a !== "--keep-awake" && a !== "--quiet");
+  const bad = rest.find((a) => !known(a) && a !== "--quiet") || (portArg(args) !== null && !(portArg(args) > 0 && portArg(args) < 65536));
   const fn = !bad && { run: () => run(args), start: () => background(args), install: () => install(args), uninstall, status }[cmd];
-  if (!fn) { console.error("usage: node scripts/always-on.js install [--keep-awake] | status | uninstall"); process.exit(2); }
+  if (!fn) { console.error("usage: node scripts/always-on.js install [--keep-awake] [--port=3001] | status | uninstall"); process.exit(2); }
   Promise.resolve().then(fn).catch((e) => { console.error(e.message); process.exit(1); });
 }
-module.exports = { plist, startupCmd, stableNode, needsRestart };
+module.exports = { plist, startupCmd, stableNode, needsRestart, pickPort, portFree };

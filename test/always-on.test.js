@@ -6,7 +6,7 @@ const path = require("path");
 const http = require("http");
 const { spawn, spawnSync, execFileSync } = require("child_process");
 const SRC = path.join(__dirname, "..", "scripts", "always-on.js");
-const { plist, startupCmd, stableNode, needsRestart } = require(SRC);
+const { plist, startupCmd, stableNode, needsRestart, pickPort, portFree } = require(SRC);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(what, fn, ms = 20000) {
   const end = Date.now() + ms;
@@ -26,6 +26,17 @@ const freePort = () => new Promise((r) => { const s = http.createServer().listen
   assert.strictEqual(fs.realpathSync(stableNode()), fs.realpathSync(process.execPath));
   assert.strictEqual(stableNode("/nowhere/node", ""), "/nowhere/node");
 
+  // a port another program holds is passed over, whichever local address it holds it on
+  for (const host of ["127.0.0.1", "0.0.0.0", "::1"]) {
+    const other = http.createServer(), up1 = await new Promise((ok) => { other.on("error", () => ok(false)); other.listen(0, host, () => ok(true)); });
+    if (!up1) { assert.strictEqual(host, "::1"); continue; }   // no IPv6 on this machine
+    const held = other.address().port;
+    assert.strictEqual(await portFree(held), false, host);
+    assert((await pickPort(held)) > held, host);
+    await new Promise((r) => other.close(r));
+    assert.strictEqual(await portFree(held), true, host);
+  }
+
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "always-on-"));
   const up = path.join(tmp, "up"), co = path.join(tmp, "my copy");
   const g = (cwd, ...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", ...a], { cwd, stdio: "pipe" }).toString().trim();
@@ -36,11 +47,11 @@ const freePort = () => new Promise((r) => { const s = http.createServer().listen
   g(up, "init", "-q", "-b", "main"); g(up, "add", "."); g(up, "commit", "-qm", "1");
   g(tmp, "clone", "-q", up, co);
   const PORT = await freePort(), CTL = await freePort();
-  const env = { ...process.env, PORT: String(PORT), ALWAYS_ON_PORT: String(CTL), ALWAYS_ON_UPDATE_MS: "500" };
+  const env = { ...process.env, ALWAYS_ON_PORT: String(CTL), ALWAYS_ON_UPDATE_MS: "500" };
   const get = (u = "/") => fetch(`http://127.0.0.1:${PORT}${u}`).then((r) => r.text(), () => null);
   const ctl = (method, route, headers = { "x-nfl-universe": "1" }) => fetch(`http://127.0.0.1:${CTL}${route}`, { method, headers }).then(async (r) => ({ code: r.status, body: await r.json() }), () => null);
   const script = path.join(co, "scripts", "always-on.js");
-  const sup = spawn(process.execPath, [script, "run", "--quiet"], { env, stdio: "ignore" });
+  const sup = spawn(process.execPath, [script, "run", "--quiet", "--port=" + PORT], { env, stdio: "ignore" });
   const done = new Promise((r) => sup.on("exit", r));
   try {
     await until("server up", async () => (await get()) === "v1");
