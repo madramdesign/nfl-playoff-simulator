@@ -392,3 +392,11 @@ Record significant decisions with date, status, context, options, decision, rati
 - Date: 2026-12-31. Status: Accepted (Phase 0, item 0.6), in part.
 - `history-copy.yml` saves `main` as a git bundle on a dated release (6.7 MB today) and never deletes one. How to restore: `docs/RESTORE.md`. It is the same GitHub account, so it does not cover losing the account.
 - Forced pushes and deletion of `main` are not blocked yet: that is a repository setting, refused to this session, for the owner to make.
+
+### DEC-050 — When Open-Meteo refuses the server, it uses the forecast the data fetch saved
+- Date: 2026-12-31. Status: Accepted (owner said yes to it).
+- Context: Open-Meteo answers the hosted site with 429 (daily limit per network address; Render's is shared). GitHub's data fetch gets its forecast normally. The National Weather Service backup has no gusts and no rain or snow amounts.
+- Decision: the server reads the published `data/fabric/latest.json` from GitHub, only while refused, and prefers its Open-Meteo forecast to the backup when it is under 12 hours old, newer than the server's own and made for the same kickoff. The page says "saved forecast, 5h old"; Open-Meteo is still reported down.
+- Read from GitHub, not from disk: Render does not redeploy on data commits (DEC-025), so its own copy can be older.
+- A saved forecast must never be saved again as new: the snapshot script does not read it, and `validatePublicSnapshot` refuses it.
+- Consequence: such a forecast can be up to 12 hours older than the backup's.

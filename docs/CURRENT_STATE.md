@@ -2,6 +2,9 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Dec. 31, 2026 (branch `claude/beautiful-darwin-8l90ih`): saved weather when Open-Meteo refuses the hosted site
+- Added (DEC-050): `lib/fabric/saved-weather.js`, source `open-meteo-saved`, on the server only. To check after the merge: the hosted site's games carry gusts with a "saved forecast" age.
+
 ## Dec. 31, 2026 (branch `claude/beautiful-darwin-8l90ih`): keep it running on the owner's computers
 - Added (DEC-044): `scripts/always-on.js` (install, status, uninstall) for Mac and Windows, its test, and a GitHub check that installs it on both systems when it changes.
 - Checked on GitHub's Mac and Windows machines: install, page, crash restart, uninstall. Not checked: a real reboot and sign-in.
