@@ -1,0 +1,21 @@
+{
+ "schema": 1,
+ "run": "2026-11-23/174622-backfill",
+ "season": 2026,
+ "method": "backfill",
+ "snapshots": [
+  "3785ab3dcdcb"
+ ],
+ "published": true,
+ "sources": [],
+ "held": [],
+ "observations": {
+  "count": 67,
+  "file": true,
+  "sha256": "dadb6db7b98187f085e61b0ee014bfbbcaa32cc446447d6d20cee243dadffd1d"
+ },
+ "previous": {
+  "run": "2026-11-21/174755-backfill",
+  "sha256": "780f124813943bfc35bcaa6e237cb48865d40d4d73aa30e5ff8ad6c1291f9484"
+ }
+}

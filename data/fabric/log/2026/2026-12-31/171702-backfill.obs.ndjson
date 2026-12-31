@@ -1,0 +1,93 @@
+{"entity":"game:2026_17_BAL_CIN","field":"line.homeProb","value":0.8203,"src":"nflverse-games","seen":"2026-12-31T06:37:36.594Z"}
+{"entity":"game:2026_17_KC_LAC","field":"line.homeProb","value":0.2311,"src":"nflverse-games","seen":"2026-12-31T06:37:36.594Z"}
+{"entity":"game:2026_17_SEA_CAR","field":"line.homeProb","value":0.3784,"src":"nflverse-games","seen":"2026-12-31T06:37:36.594Z"}
+{"entity":"game:2026_17_IND_CLE","field":"line.homeProb","value":0.7034,"src":"nflverse-games","seen":"2026-12-31T06:37:36.594Z"}
+{"entity":"game:2026_17_NYG_DAL","field":"line.homeProb","value":0.589,"src":"nflverse-games","seen":"2026-12-31T06:37:36.594Z"}
+{"entity":"game:2026_17_BUF_MIA","field":"line.homeProb","value":0.0952,"src":"nflverse-games","seen":"2026-12-31T06:37:36.594Z"}
+{"entity":"game:2026_17_MIN_NYJ","field":"line.homeProb","value":0.3626,"src":"nflverse-games","seen":"2026-12-31T06:37:36.594Z"}
+{"entity":"game:2026_17_LA_TB","field":"line.homeProb","value":0.3656,"src":"nflverse-games","seen":"2026-12-31T06:37:36.594Z"}
+{"entity":"game:2026_17_PIT_TEN","field":"line.homeProb","value":0.4486,"src":"nflverse-games","seen":"2026-12-31T06:37:36.594Z"}
+{"entity":"game:2026_17_LV_ARI","field":"line.spread","value":6,"src":"nflverse-games","seen":"2026-12-31T06:37:36.594Z"}
+{"entity":"game:2026_17_LV_ARI","field":"line.homeProb","value":0.3003,"src":"nflverse-games","seen":"2026-12-31T06:37:36.594Z"}
+{"entity":"game:2026_17_DEN_NE","field":"line.homeProb","value":0.4311,"src":"nflverse-games","seen":"2026-12-31T06:37:36.594Z"}
+{"entity":"game:2026_17_BAL_CIN","field":"line.spread","value":-10.5,"src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"game:2026_17_BAL_CIN","field":"line.homeProb","value":0.8134,"src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"game:2026_17_KC_LAC","field":"line.homeProb","value":0.2317,"src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"game:2026_17_NO_ATL","field":"line.homeProb","value":0.4513,"src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"game:2026_17_SEA_CAR","field":"line.homeProb","value":0.3665,"src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"game:2026_17_IND_CLE","field":"line.spread","value":-6.5,"src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"game:2026_17_IND_CLE","field":"line.total","value":41.5,"src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"game:2026_17_IND_CLE","field":"line.homeProb","value":0.7165,"src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"game:2026_17_NYG_DAL","field":"line.homeProb","value":0.5874,"src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"game:2026_17_BUF_MIA","field":"line.homeProb","value":0.1002,"src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"game:2026_17_MIN_NYJ","field":"line.homeProb","value":0.363,"src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"game:2026_17_LA_TB","field":"line.homeProb","value":0.3639,"src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"game:2026_17_PIT_TEN","field":"line.homeProb","value":0.4421,"src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"game:2026_17_LV_ARI","field":"line.spread","value":5.5,"src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"game:2026_17_LV_ARI","field":"line.homeProb","value":0.3081,"src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"game:2026_17_DET_CHI","field":"line.total","value":49.5,"src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"game:2026_17_DET_CHI","field":"line.homeProb","value":0.6778,"src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"game:2026_17_PHI_SF","field":"line.homeProb","value":0.911,"src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"game:2026_17_DEN_NE","field":"line.homeProb","value":0.4365,"src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:CAR","field":"coach.head","value":"Dave Canales","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:CIN","field":"coach.head","value":"Zac Taylor","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:BAL","field":"coach.head","value":"Jesse Minter","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:ARI","field":"coach.head","value":"Mike LaFleur","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:LAR","field":"coach.head","value":"Sean McVay","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:TEN","field":"coach.head","value":"Robert Saleh","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:SF","field":"coach.head","value":"Kyle Shanahan","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:NYG","field":"coach.head","value":"John Harbaugh","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:NO","field":"coach.head","value":"Kellen Moore","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:PIT","field":"coach.head","value":"Mike McCarthy","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:ATL","field":"coach.head","value":"Kevin Stefanski","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:GB","field":"coach.head","value":"Matt LaFleur","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:LAC","field":"coach.head","value":"Jim Harbaugh","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:CHI","field":"coach.head","value":"Ben Johnson","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:DET","field":"coach.head","value":"Dan Campbell","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:KC","field":"coach.head","value":"Andy Reid","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:MIN","field":"coach.head","value":"Kevin O'Connell","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:NYJ","field":"coach.head","value":"Aaron Glenn","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:NE","field":"coach.head","value":"Mike Vrabel","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:DAL","field":"coach.head","value":"Brian Schottenheimer","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:PHI","field":"coach.head","value":"Nick Sirianni","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:WAS","field":"coach.head","value":"Dan Quinn","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:HOU","field":"coach.head","value":"DeMeco Ryans","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:SEA","field":"coach.head","value":"Mike Macdonald","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:BUF","field":"coach.head","value":"Joe Brady","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:CLE","field":"coach.head","value":"Todd Monken","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:DEN","field":"coach.head","value":"Sean Payton","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:TB","field":"coach.head","value":"Todd Bowles","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:MIA","field":"coach.head","value":"Jeff Hafley","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:JAX","field":"coach.head","value":"Liam Coen","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:IND","field":"coach.head","value":"Shane Steichen","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"team:LV","field":"coach.head","value":"Klint Kubiak","src":"nflverse-games","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0032965","field":"injury.status","week":17,"value":"Out","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0032965","field":"injury.practice","week":17,"value":"DNP","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0032965","field":"injury.part","week":17,"value":"Ankle","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0032965","field":"name","value":"Ronnie Stanley","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0033281","field":"injury.status","week":17,"value":"Out","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0033281","field":"injury.practice","week":17,"value":"DNP","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0033281","field":"injury.part","week":17,"value":"Stinger","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0033548","field":"injury.status","week":17,"value":"Out","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0033548","field":"injury.practice","week":17,"value":"Limited","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0033548","field":"injury.part","week":17,"value":"Neck","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0033548","field":"name","value":"Chidobe Awuzie","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0038038","field":"injury.status","week":17,"value":"Out","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0038038","field":"injury.practice","week":17,"value":"DNP","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0038038","field":"injury.part","week":17,"value":"Groin","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0035702","field":"injury.status","week":17,"value":"Out","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0035702","field":"injury.practice","week":17,"value":"DNP","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0035702","field":"injury.part","week":17,"value":"Illness","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0037743","field":"injury.status","week":17,"value":"Out","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0037743","field":"injury.practice","week":17,"value":"DNP","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0037743","field":"injury.part","week":17,"value":"Concussion","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0039313","field":"injury.status","week":17,"value":"Out","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0039313","field":"injury.practice","week":17,"value":"DNP","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0039313","field":"injury.part","week":17,"value":"Neck","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0039752","field":"injury.status","week":17,"value":"Out","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0039752","field":"injury.practice","week":17,"value":"DNP","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0039752","field":"injury.part","week":17,"value":"Shoulder","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0040756","field":"injury.status","week":17,"value":"Out","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0040756","field":"injury.practice","week":17,"value":"DNP","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0040756","field":"injury.part","week":17,"value":"Knee","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}
+{"entity":"player:00-0040756","field":"name","value":"Shemar Stewart","src":"nflverse-injuries","seen":"2026-12-31T17:17:02.292Z"}

@@ -9,7 +9,7 @@ Three ratings come out of this, all in the same units:
   rate2  results rating: opponent-adjusted scoring margin (80%) and opponent-adjusted EPA margin (20%)
 The weights, the ridge strengths and SHRINK come from scripts/backtest.py on the 2021-2025 seasons.
 """
-import argparse, csv, datetime, io, json, math, os, subprocess, tempfile, urllib.request, sys
+import argparse, csv, datetime, hashlib, io, json, math, os, subprocess, tempfile, urllib.request, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"
@@ -390,23 +390,41 @@ def reuse():
     open(os.path.join(ROOT, "public", "index.html"), "w").write(assemble(page, data))
     print("rebuilt public/index.html from the template, keeping data built", data.get("built"))
 
+DOWNLOADS = os.path.join(ROOT, ".cache", "downloads")   # what this run's data fetch received (scripts/fabric-snapshot.js, DEC-054)
+def fetch_input(inputs, name, url, timeout=120, path=None, max_age_min=60, folder=None, now=None):
+    """The text of one input file, noting in `inputs` where it came from, when, and its hash. A file the same run's data
+    fetch has just received is used instead of asking twice: only for the same address, unchanged, and under an hour old."""
+    now = now or datetime.datetime.now(datetime.timezone.utc); stamp = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ")
+    raw, how, at = None, "download", now
+    if path: raw, how = open(path, "rb").read(), "file"
+    else:
+        try:
+            base = os.path.join(folder or DOWNLOADS, name); meta = json.load(open(base + ".json")); got = datetime.datetime.fromisoformat(meta["at"].replace("Z", "+00:00"))
+            kept = open(base + ".csv", "rb").read()
+            if meta["address"] == url and 0 <= (now - got).total_seconds() <= max_age_min * 60 and hashlib.sha256(kept).hexdigest() == meta["sha256"]: raw, how, at = kept, "data fetch", got
+        except (OSError, ValueError, KeyError, TypeError, AttributeError): pass
+        if raw is None: raw = urllib.request.urlopen(url, timeout=timeout).read()
+    inputs.append({"id": name, "at": stamp(at), "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw), "how": how})
+    return raw.decode()
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--csv"); ap.add_argument("--team-stats"); ap.add_argument("--injuries"); ap.add_argument("--qb"); ap.add_argument("--season", type=int, default=2026)
     ap.add_argument("--reuse", action="store_true", help="re-render the page with the data already in public/index.html"); a = ap.parse_args()
     if a.reuse: return reuse()
-    text =open(a.csv, newline="").read() if a.csv else urllib.request.urlopen(SOURCE, timeout=60).read().decode()
-    if a.team_stats: stats = open(a.team_stats, newline="").read()
+    inputs = []
+    text = fetch_input(inputs, "nflverse-games", SOURCE, 60, a.csv)
+    if a.team_stats: stats = fetch_input(inputs, "nflverse-team-stats", None, path=a.team_stats)
     else:
-        try: stats = urllib.request.urlopen(TEAM_STATS.format(season=a.season), timeout=120).read().decode()
+        try: stats = fetch_input(inputs, "nflverse-team-stats", TEAM_STATS.format(season=a.season))
         except Exception as err: print("team stats unavailable, results rating will use scoring margin only:", err); stats = None
     data = build(text, a.season, stats)
     news_path = os.path.join(ROOT, "data", "news.json"); news = []
     if os.path.exists(news_path):
         cutoff = (datetime.date.today() - datetime.timedelta(days=10)).isoformat()
         news = [n for n in json.load(open(news_path)).get("items", []) if n.get("date", "") >= cutoff]
-    if a.qb: qb_text = open(a.qb, newline="").read()
+    if a.qb: qb_text = fetch_input(inputs, "nfelo-qb", None, path=a.qb)
     else:
-        try: qb_text = urllib.request.urlopen(QB_VALUES, timeout=120).read().decode()
+        try: qb_text = fetch_input(inputs, "nfelo-qb", QB_VALUES)
         except Exception as err: print("quarterback values unavailable, no quarterback adjustment:", err); qb_text = None
     shift, data["qbShift"] = qb_shift(text, a.season, qb_text, news=news)
     data["rate2"] = [round(v + s, 1) for v, s in zip(data["rate2"], shift)]     # results rating only; the backtest found no gain on the spread rating
@@ -415,9 +433,9 @@ def main():
     data["news"] = [dict(n, team=order.index(n["team"]), before=lines_before(n)) for n in news if n.get("team") in order]
     data["prev"] = previous_snapshot()
     data["lineTrail"] = line_trail(data)
-    if a.injuries: inj = open(a.injuries, newline="").read()
+    if a.injuries: inj = fetch_input(inputs, "nflverse-injuries", None, path=a.injuries)
     else:
-        try: inj = urllib.request.urlopen(INJURIES.format(season=a.season), timeout=120).read().decode()
+        try: inj = fetch_input(inputs, "nflverse-injuries", INJURIES.format(season=a.season))
         except Exception as err: print("injury report unavailable, quarterback flags skipped:", err); inj = None
     data["qb"], data["qbWeek"] = qb_flags(text, a.season, inj)
     data["qbStart"] = qb_start(text, a.season, inj)
@@ -433,6 +451,7 @@ def main():
         raw = json.load(open(owners_path)); order = [t for ts in DIV.values() for t in ts]
         data["owners"] = [order.index(raw[t]) if t in raw else None for t in order]
         data["ownersAsOf"] = datetime.date.fromtimestamp(os.path.getmtime(owners_path)).strftime("%b. ") + str(datetime.date.fromtimestamp(os.path.getmtime(owners_path)).day)
+    data["inputs"] = inputs   # which files this forecast was made from (DEC-054)
     data["fabric"] = fabric_bootstrap()
     data["eventArchive"] = event_archive()   # [S-C time machine]
     os.makedirs(os.path.join(ROOT, "public"), exist_ok=True)

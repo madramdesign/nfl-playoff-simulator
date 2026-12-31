@@ -15,6 +15,7 @@ const { ABBRS } = require(path.join(root, "lib", "fabric", "entities.js"));
 const { carryForward } = require(path.join(root, "lib", "fabric", "carry.js"));
 const { mergeLines } = require(path.join(root, "lib", "fabric", "lines.js"));
 const { stampMoves, poolHeadlines } = require(path.join(root, "lib", "fabric", "pool.js"));
+const H = require(path.join(root, "lib", "record.js"));
 const { snapshotMedia } = require(path.join(root, "lib", "fabric", "adapters", "media.js"));
 
 // The previous published snapshot, when it is a valid public one; null otherwise.
@@ -28,9 +29,40 @@ function archived(evDir, n) {
   return files.flatMap((f) => { try { const d = JSON.parse(fs.readFileSync(path.join(evDir, f), "utf8")); return Array.isArray(d.events) ? d.events : []; } catch (_) { return []; } });
 }
 
+// The run's manifest and the lines for what changed (DEC-054). `published`: whether the snapshot was written. A failure
+// here never costs the snapshot: it is reported, and the next run records what changed since the last good one.
+const KEEP_DIR = path.join(root, ".cache", "downloads");
+function recordRun({ fabric, dir, u, published, started, now, log, warn, keepDir = null }) {
+  try {
+    const registry = JSON.parse(fs.readFileSync(path.join(root, "shared", "sources.json"), "utf8")), may = H.recordable(registry), rec = fabric.record ? fabric.record() : {};
+    const logDir = path.join(dir, "log"), before = H.stateAt(logDir, u.season), all = H.runs(logDir, u.season), t = now();
+    const raw = fabric.record ? Object.fromEntries(Object.entries(rec).filter(([id, r]) => r.data && u.sources[id] && u.sources[id].status === "ok" && !u.sources[id].carriedFrom).map(([id, r]) => [id, r.data])) : null;
+    const { lines, held } = published ? H.changes(before, H.factsOf(u, raw, may), (id) => u.sources[id].lastOk) : { lines: [], held: [] };
+    const lastHash = {}; for (const r of all) for (const s of r.manifest.sources || []) if (s.sha256) lastHash[s.id] = s.sha256;
+    const wrote = {}; for (const o of lines) wrote[o.src] = (wrote[o.src] || 0) + 1;
+    const sources = Object.values(u.sources).map((s) => {
+      const r = rec[s.id] || { received: [] }, good = r.received.filter((x) => x.ok), bad = r.received.filter((x) => !x.ok), asked = r.tried >= started - 1000, one = good.length === 1 ? good[0] : null;
+      const hash = one ? one.sha256 : good.length ? H.sha(good.map((x) => x.sha256).sort().join("\n")) : null;
+      const result = s.status === "disabled" ? "off" : !asked && r.at ? "not asked" : s.fails || !r.at || s.status === "down" || s.status === "pending" ? "failed" : hash && lastHash[s.id] ? (hash === lastHash[s.id] ? "unchanged" : "changed") : "ok";
+      return Object.assign({ id: s.id, result, tried: asked ? new Date(r.tried).toISOString() : null, good: s.lastOk, records: s.records, lines: wrote[s.id] || 0 },
+        good.length ? { files: good.length, bytes: good.reduce((n, x) => n + x.bytes, 0), sha256: hash } : {}, one ? { address: one.address, etag: one.etag, fileDated: one.modified } : {},
+        bad.length ? { refused: bad.length } : {}, result === "failed" || s.lastError ? { error: s.lastError } : {}, result === "off" && s.note ? { note: s.note } : {}, s.carriedFrom ? { carriedFrom: s.carriedFrom } : {});
+    });
+    if (keepDir) for (const id of ["nflverse-games", "nflverse-injuries"]) { const s = sources.find((x) => x.id === id); if (s && s.sha256 && s.address) try { fs.writeFileSync(path.join(keepDir, id + ".json"), JSON.stringify({ address: s.address, sha256: s.sha256, at: s.good })); } catch (_) {} }
+    const m = H.write(logDir, u.season, t, { method: "fetch", job: process.env.GITHUB_WORKFLOW || "by hand", commit: process.env.GITHUB_SHA || null, started: new Date(started).toISOString(), published, week: u.week, sources, held }, lines);
+    // read back from the files: does the record now say what the page says?
+    let check = null; if (published) { const page = JSON.parse(fs.readFileSync(path.join(dir, "latest.json"), "utf8")); check = H.compare(H.stateAt(logDir, u.season), H.factsOf(page, null, may).facts); }
+    log("record: " + lines.length + " changes from " + sources.filter((s) => !["off", "failed", "not asked"].includes(s.result)).length + " sources" + (check ? "; " + (check.compared - check.count) + " of " + check.compared + " page values match" : ""));
+    for (const x of held) warn("::warning::not recorded as gone, too many at once: " + x);
+    if (check && check.count) warn("::warning::the record differs from the page: " + check.different.join("; "));
+    return { manifest: m, check };
+  } catch (err) { warn("::warning::this run could not be recorded: " + (err && err.message)); return null; }
+}
+
 // fabric: a public-scope fabric; dir: where latest.json, events/ and runs.json live; now: () => ms.
 // Returns the run report, or null when nothing was written.
-async function writeSnapshot({ fabric, dir, now = () => Date.now(), log = console.log, warn = console.warn }) {
+async function writeSnapshot({ fabric, dir, now = () => Date.now(), log = console.log, warn = console.warn, keepDir = null }) {
+  const started = now();
   const fresh = await fabric.universe({ fresh: true });   // fetch every source now; never publish yesterday's cache as today's
   if (fresh.media) fresh.media = snapshotMedia(fresh.media);   // keep the page small: 3 videos and 1 Short per channel
   const evDir = path.join(dir, "events"), latest = path.join(dir, "latest.json"), t = now();
@@ -44,7 +76,7 @@ async function writeSnapshot({ fabric, dir, now = () => Date.now(), log = consol
   if (u.pool) u.pool = stampMoves(prev && prev.pool, u.pool, new Date(t).toISOString());   // roster moves: when each was first seen (DEC-038)
   if (u.pool) u.pool = Object.assign({}, u.pool, { headlines: poolHeadlines(u.pool, u.events.concat(archived(evDir, 16)), t) });
   const errs = validatePublicSnapshot(u, ABBRS);
-  if (errs.length) { warn("fabric snapshot NOT written; contract problems:\n  " + errs.slice(0, 10).join("\n  ")); return null; }
+  if (errs.length) { warn("fabric snapshot NOT written; contract problems:\n  " + errs.slice(0, 10).join("\n  ")); recordRun({ fabric, dir, u, published: false, started, now, log, warn }); return null; }
   fs.mkdirSync(evDir, { recursive: true });
   fs.writeFileSync(latest, JSON.stringify(u));
 
@@ -67,6 +99,7 @@ async function writeSnapshot({ fabric, dir, now = () => Date.now(), log = consol
   const runsFile = path.join(dir, "runs.json");
   let runs = []; try { runs = JSON.parse(fs.readFileSync(runsFile, "utf8")); if (!Array.isArray(runs)) runs = []; } catch (_) {}
   fs.writeFileSync(runsFile, JSON.stringify(runs.concat([run]).slice(-60), null, 1));
+  recordRun({ fabric, dir, u, published: true, started, now, log, warn, keepDir });
   const degraded = run.stale.concat(run.down.map((id) => id + " (down)"));
   log("fabric snapshot saved: week " + u.week + ", " + u.games.length + " games, " + u.events.length + " events (" + added.length + " new today)" +
     (carried.length ? "; carried from the previous snapshot, shown stale: " + carried.join(", ") : "") + (tooOld.length ? "; too old to carry: " + tooOld.join(", ") : "") +
@@ -91,7 +124,7 @@ function isFresh(latest, hours, now) {
 // repository ("live-only" in shared/sources.json, DEC-053). They are off here, so not asked, not saved and not carried.
 const liveOnly = () => JSON.parse(fs.readFileSync(path.join(root, "shared", "sources.json"), "utf8")).sources.filter((s) => s.keep === "live-only").map((s) => s.id);
 function savedFabric(opts = {}) {
-  return createFabric(Object.assign({ scopes: ["public"], liveScores: "", off: String(process.env.FABRIC_OFF || "").split(",").concat(liveOnly()) }, opts));
+  return createFabric(Object.assign({ scopes: ["public"], liveScores: "", receipts: true, keepDir: KEEP_DIR, off: String(process.env.FABRIC_OFF || "").split(",").concat(liveOnly()) }, opts));
 }
 // The command: keeps a fresh enough snapshot when asked to, else fetches and writes a new one. The fabric is made
 // only when it is needed. Returns {kept, at} or writeSnapshot's report (null when nothing was written).
@@ -108,7 +141,7 @@ async function main({ argv = process.argv.slice(2), dir = path.join(root, "data"
       return { kept: true, at: prev.generatedAt, down, stale };
     }
   }
-  return writeSnapshot({ fabric: makeFabric(), dir, now, log, warn });
+  return writeSnapshot({ fabric: makeFabric(), dir, now, log, warn, keepDir: KEEP_DIR });
 }
 
 module.exports = { writeSnapshot, main, savedFabric, keepHours, isFresh };

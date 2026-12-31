@@ -1,0 +1,10 @@
+{"entity":"game:2026_14_LAC_LV","field":"score.final","value":{"away":41,"home":18},"src":"nflverse-games","seen":"2026-12-14T08:04:21.239Z"}
+{"entity":"game:2026_14_NYG_SEA","field":"score.final","value":{"away":10,"home":38},"src":"nflverse-games","seen":"2026-12-14T08:04:21.239Z"}
+{"entity":"game:2026_14_LA_SF","field":"score.final","value":{"away":12,"home":27},"src":"nflverse-games","seen":"2026-12-14T08:04:21.239Z"}
+{"entity":"game:2026_14_BUF_GB","field":"score.final","value":{"away":40,"home":37},"src":"nflverse-games","seen":"2026-12-14T08:04:21.239Z"}
+{"entity":"game:2026_14_PIT_JAX","field":"line.spread","value":-6,"src":"nflverse-games","seen":"2026-12-14T08:04:21.239Z"}
+{"entity":"game:2026_14_PIT_JAX","field":"line.homeProb","value":0.708,"src":"nflverse-games","seen":"2026-12-14T08:04:21.239Z"}
+{"entity":"game:2026_14_PIT_JAX","field":"line.spread","value":-6,"src":"odds-api","seen":"2026-12-14T08:04:21.239Z"}
+{"entity":"game:2026_14_PIT_JAX","field":"line.homeProb","value":0.71,"src":"odds-api","seen":"2026-12-14T08:04:21.239Z"}
+{"entity":"game:2026_14_PIT_JAX","field":"line.homeProb","value":0.7122,"src":"nflverse-games","seen":"2026-12-14T14:21:42.732Z"}
+{"entity":"game:2026_14_PIT_JAX","field":"line.homeProb","value":0.705,"src":"odds-api","seen":"2026-12-14T14:21:42.732Z"}
