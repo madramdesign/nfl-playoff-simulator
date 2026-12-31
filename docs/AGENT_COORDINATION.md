@@ -101,6 +101,9 @@ Shared files (`99-boot.js`, `15-shell.js`, `00-universe.css`, `test/universe.tes
 ## Dec. 31, 2026 (F62): TV screen and casting (branch `claude/optimistic-sagan-k4k0c9`)
 One session, no parallel editing.
 
+## Dec. 31, 2026 (NU-022): Phase 1 data rules (branch `claude/modest-ritchie-h5y8hw`)
+One session, no parallel edits. Owns `docs/DATA_RULES.md`, `shared/sources.json`, `test/sources.test.js`, and small changes in `scripts/fabric-snapshot.js` and `lib/fabric/index.js`.
+
 ## Dec. 31, 2026 (NU-021): Phase 0 repairs (branch `claude/modest-ritchie-h5y8hw`)
 One session, no parallel editing. Merges `claude/fix-memory-restarts`; takes only `test/run.js` from `claude/kind-bohr-75erpe`, which is otherwise superseded (left in place; deleting it is the owner's call). An independent read-only review (qa) follows the implementation.
 

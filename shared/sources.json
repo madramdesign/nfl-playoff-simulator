@@ -1,0 +1,857 @@
+{
+ "about": "Every outside source this project uses. The rules are in docs/DATA_RULES.md, the terms in docs/NFL_DATA_SOURCE_REGISTRY.md. test/sources.test.js fails when the code uses a source or address that is not here.",
+ "keepMeans": {
+  "yes": "may be kept for good in the public repository",
+  "part": "some fields only, see keepNote",
+  "derived": "only what is computed from it, see keepNote",
+  "headline": "title, link and time only",
+  "links": "links only, not in the permanent record",
+  "live-only": "shown live, never saved to the repository",
+  "never": "never in a public file"
+ },
+ "labelMeans": {
+  "reported": "one provider's word; 'verified' is worked out later from evidence, never typed in here",
+  "claim": "news, not confirmed",
+  "estimate": "computed or modelled",
+  "link": "a link to media, not a fact"
+ },
+ "facts": {
+  "schedule": {
+   "lead": "nflverse-games",
+   "then": [
+    "odds-api"
+   ],
+   "flag": "kickoffs over 10 minutes apart",
+   "show": "both"
+  },
+  "final-score": {
+   "lead": "nflverse-games",
+   "then": [
+    "odds-scores"
+   ],
+   "flag": "any difference",
+   "show": "leader, flagged"
+  },
+  "injury-status": {
+   "lead": "nflverse-injuries",
+   "then": [
+    "fantasypros"
+   ],
+   "flag": "a different designation for the same week",
+   "show": "leader, with the other beside it"
+  },
+  "roster-status": {
+   "lead": "nflverse-rosters",
+   "then": [
+    "nflverse-players"
+   ],
+   "flag": "a different team or status",
+   "show": "leader, flagged"
+  },
+  "depth-chart": {
+   "lead": null,
+   "then": [
+    "nflverse-depth"
+   ],
+   "flag": null,
+   "show": "one outlet's view, always labelled"
+  },
+  "betting-line": {
+   "lead": null,
+   "then": [
+    "odds-api",
+    "nflverse-games"
+   ],
+   "flag": "3 points or more apart",
+   "show": "both"
+  },
+  "season-totals": {
+   "lead": "nflverse-player-stats",
+   "then": [],
+   "flag": null,
+   "show": "leader"
+  },
+  "team-totals": {
+   "lead": "nflverse-team-stats",
+   "then": [],
+   "flag": null,
+   "show": "leader"
+  },
+  "quarterback-value": {
+   "lead": "nfelo-qb",
+   "then": [],
+   "flag": null,
+   "show": "always an estimate"
+  },
+  "weather": {
+   "lead": "open-meteo",
+   "then": [
+    "open-meteo-saved",
+    "nws"
+   ],
+   "flag": "over 10 mph of wind or 15 degrees F apart",
+   "show": "leader, flagged"
+  },
+  "weather-alert": {
+   "lead": "nws-alerts",
+   "then": [],
+   "flag": null,
+   "show": "leader"
+  },
+  "news": {
+   "lead": null,
+   "then": [
+    "curated-news",
+    "rss-yahoo",
+    "rss-espn"
+   ],
+   "flag": "a claim against the official report",
+   "show": "both, labelled claim and report"
+  }
+ },
+ "sources": [
+  {
+   "id": "nflverse-games",
+   "name": "nflverse schedule, results and lines",
+   "provider": "nflverse (nfldata)",
+   "origin": "NFL results; the betting lines' origin is not stated",
+   "used": "fabric",
+   "scope": "public",
+   "addresses": [
+    "https://raw.githubusercontent.com/nflverse/nfldata/"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://github.com/nflverse/nflverse-data/blob/HEAD/LICENSE.md",
+    "read": "2026-11-25",
+    "note": "The nfldata repository itself has no licence (checked Dec. 31, 2026); nflverse re-releases its schedules under CC BY 4.0."
+   },
+   "keep": "yes",
+   "keepNote": "Lines are kept labelled 'origin not stated'.",
+   "credit": "Data: nflverse (CC BY 4.0)",
+   "limits": {
+    "everyH": 3,
+    "checkedH": 26,
+    "factsH": 36,
+    "note": "Facts: 36 hours after a game day; 7 days in the off-season."
+   }
+  },
+  {
+   "id": "nflverse-injuries",
+   "name": "NFL injury report",
+   "provider": "nflverse",
+   "origin": "The clubs' reports to the NFL",
+   "used": "fabric",
+   "scope": "public",
+   "addresses": [
+    "https://github.com/nflverse/nflverse-data/releases/download/injuries/"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://github.com/nflverse/nflverse-data/blob/HEAD/LICENSE.md",
+    "read": "2026-11-25"
+   },
+   "keep": "yes",
+   "keepNote": "Designation and practice status, credited 'NFL via nflverse'.",
+   "credit": "Data: nflverse (CC BY 4.0)",
+   "limits": {
+    "everyH": 3,
+    "checkedH": 26,
+    "factsH": 30,
+    "note": "Facts: judged from Wednesday to game day only."
+   }
+  },
+  {
+   "id": "nflverse-depth",
+   "name": "Depth charts",
+   "provider": "nflverse",
+   "origin": "ESPN (since August 2025)",
+   "used": "fabric",
+   "scope": "public",
+   "addresses": [
+    "https://github.com/nflverse/nflverse-data/releases/download/depth_charts/"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://github.com/nflverse/nflverse-data/blob/HEAD/LICENSE.md",
+    "read": "2026-11-25"
+   },
+   "keep": "yes",
+   "keepNote": "Every rank, credited 'ESPN via nflverse' (owner's decision, Dec. 31, 2026).",
+   "credit": "Depth charts: ESPN via nflverse",
+   "limits": {
+    "everyH": 12,
+    "checkedH": 30,
+    "factsH": 72,
+    "note": "Facts: 14 days in the off-season."
+   }
+  },
+  {
+   "id": "nflverse-rosters",
+   "name": "Weekly rosters",
+   "provider": "nflverse",
+   "origin": "NFL",
+   "used": "fabric",
+   "scope": "public",
+   "addresses": [
+    "https://github.com/nflverse/nflverse-data/releases/download/weekly_rosters/"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://github.com/nflverse/nflverse-data/blob/HEAD/LICENSE.md",
+    "read": "2026-11-25"
+   },
+   "keep": "part",
+   "keepNote": "Name, team, position and status; not other companies' player ids.",
+   "credit": "Data: nflverse (CC BY 4.0)",
+   "limits": {
+    "everyH": 12,
+    "checkedH": 30,
+    "factsH": 168,
+    "note": "Facts: 14 days in the off-season."
+   }
+  },
+  {
+   "id": "nflverse-players",
+   "name": "Player list",
+   "provider": "nflverse",
+   "origin": "NFL",
+   "used": "fabric",
+   "scope": "public",
+   "addresses": [
+    "https://github.com/nflverse/nflverse-data/releases/download/players/"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://github.com/nflverse/nflverse-data/blob/HEAD/LICENSE.md",
+    "read": "2026-11-25"
+   },
+   "keep": "part",
+   "keepNote": "Name, team, position and status; not other companies' player ids.",
+   "credit": "Data: nflverse (CC BY 4.0)",
+   "limits": {
+    "everyH": 24,
+    "checkedH": 72,
+    "factsH": null,
+    "note": "Today's limit in the code; not among the rules of Dec. 31, 2026."
+   }
+  },
+  {
+   "id": "nflverse-player-stats",
+   "name": "Player season totals",
+   "provider": "nflverse",
+   "origin": "NFL play-by-play, computed by nflverse",
+   "used": "fabric",
+   "scope": "public",
+   "addresses": [
+    "https://github.com/nflverse/nflverse-data/releases/download/stats_player/"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://github.com/nflverse/nflverse-data/blob/HEAD/LICENSE.md",
+    "read": "2026-11-25"
+   },
+   "keep": "yes",
+   "keepNote": null,
+   "credit": "Data: nflverse (CC BY 4.0)",
+   "limits": {
+    "everyH": 12,
+    "checkedH": 72,
+    "factsH": null,
+    "note": "Today's limit in the code; not among the rules of Dec. 31, 2026."
+   }
+  },
+  {
+   "id": "nflverse-team-stats",
+   "name": "Team weekly totals",
+   "provider": "nflverse",
+   "origin": "NFL play-by-play, computed by nflverse",
+   "used": "build",
+   "scope": "public",
+   "addresses": [
+    "https://github.com/nflverse/nflverse-data/releases/download/stats_team/"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://github.com/nflverse/nflverse-data/blob/HEAD/LICENSE.md",
+    "read": "2026-11-25"
+   },
+   "keep": "yes",
+   "keepNote": null,
+   "credit": "Data: nflverse (CC BY 4.0)",
+   "limits": null
+  },
+  {
+   "id": "nfelo-qb",
+   "name": "Quarterback values",
+   "provider": "nfelo",
+   "origin": "One analyst's model",
+   "used": "build",
+   "scope": "public",
+   "addresses": [
+    "https://raw.githubusercontent.com/greerreNFL/nfeloqb/"
+   ],
+   "label": "estimate",
+   "terms": {
+    "url": "https://github.com/greerreNFL/nfeloqb",
+    "read": "2026-12-31",
+    "note": "No licence in this repository."
+   },
+   "keep": "derived",
+   "keepNote": "Results computed from the values, not the values themselves.",
+   "credit": "Quarterback values: nfelo (nfeloapp.com)",
+   "limits": null
+  },
+  {
+   "id": "odds-api",
+   "name": "US sportsbooks' lines",
+   "provider": "The Odds API",
+   "origin": "Bookmakers",
+   "used": "fabric",
+   "scope": "public",
+   "addresses": [
+    "https://api.the-odds-api.com/v4/sports/americanfootball_nfl/odds/"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://the-odds-api.com/terms-and-conditions.html",
+    "read": "2026-11-25"
+   },
+   "keep": "derived",
+   "keepNote": "The consensus only; each bookmaker's price stays on the owner's computer (DEC-019).",
+   "credit": "Odds: The Odds API",
+   "limits": {
+    "everyH": 11,
+    "checkedH": 26,
+    "factsH": 26,
+    "note": "Only while games are open."
+   }
+  },
+  {
+   "id": "odds-scores",
+   "name": "Live scores (switched off)",
+   "provider": "The Odds API",
+   "origin": "The Odds API",
+   "used": "fabric",
+   "scope": "public",
+   "addresses": [
+    "https://api.the-odds-api.com/v4/sports/americanfootball_nfl/scores/"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://the-odds-api.com/terms-and-conditions.html",
+    "read": "2026-11-26"
+   },
+   "keep": "live-only",
+   "keepNote": "Never put in a saved snapshot; nflverse's result is the one recorded.",
+   "credit": "Scores: The Odds API",
+   "limits": null
+  },
+  {
+   "id": "fantasypros",
+   "name": "Quarterback projections and status",
+   "provider": "FantasyPros",
+   "origin": "FantasyPros's analysts and model",
+   "used": "build",
+   "scope": "public",
+   "addresses": [
+    "https://api.fantasypros.com/public/v2/json/nfl"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://api.fantasypros.com/public/v2/terms-of-use",
+    "read": "2026-11-25"
+   },
+   "keep": "derived",
+   "keepNote": "data/fantasypros/qb_top.json and qb_status.json only; never the raw answer.",
+   "credit": "Based on data obtained from FantasyPros",
+   "limits": null
+  },
+  {
+   "id": "open-meteo",
+   "name": "Stadium forecasts",
+   "provider": "Open-Meteo",
+   "origin": "National weather services' models",
+   "used": "fabric",
+   "scope": "public",
+   "addresses": [
+    "https://api.open-meteo.com/v1/forecast"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://open-meteo.com/en/terms",
+    "read": "2026-11-21"
+   },
+   "keep": "yes",
+   "keepNote": "With the time of the forecast.",
+   "credit": "Weather data by Open-Meteo.com",
+   "limits": {
+    "everyH": 0.5,
+    "checkedH": 12,
+    "factsH": 12,
+    "note": "Outdoor games within 7 days."
+   }
+  },
+  {
+   "id": "open-meteo-saved",
+   "name": "Open-Meteo forecast from our last data fetch",
+   "provider": "Open-Meteo",
+   "origin": "National weather services' models",
+   "used": "fabric",
+   "scope": "public",
+   "addresses": [
+    "https://raw.githubusercontent.com/madramdesign/nfl-playoff-simulator/main/data/fabric/latest.json"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://open-meteo.com/en/terms",
+    "read": "2026-11-21"
+   },
+   "keep": "live-only",
+   "keepNote": "A saved forecast is never saved again as new (DEC-051).",
+   "credit": "Weather data by Open-Meteo.com",
+   "limits": {
+    "everyH": 0.5,
+    "checkedH": 12,
+    "factsH": 12
+   }
+  },
+  {
+   "id": "nws",
+   "name": "Stadium forecasts, backup",
+   "provider": "National Weather Service",
+   "origin": "National Weather Service",
+   "used": "fabric",
+   "scope": "public",
+   "addresses": [
+    "https://api.weather.gov"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://www.weather.gov/documentation/services-web-api",
+    "read": "2026-11-21"
+   },
+   "keep": "yes",
+   "keepNote": "With the time of issue.",
+   "credit": "National Weather Service",
+   "limits": {
+    "everyH": 1,
+    "checkedH": 12,
+    "factsH": 12
+   }
+  },
+  {
+   "id": "nws-alerts",
+   "name": "Weather alerts",
+   "provider": "National Weather Service",
+   "origin": "National Weather Service",
+   "used": "fabric",
+   "scope": "public",
+   "addresses": [
+    "https://api.weather.gov"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://www.weather.gov/documentation/services-web-api",
+    "read": "2026-11-21"
+   },
+   "keep": "yes",
+   "keepNote": "With the time of issue.",
+   "credit": "National Weather Service",
+   "limits": {
+    "everyH": 0.5,
+    "checkedH": 3,
+    "factsH": 3
+   }
+  },
+  {
+   "id": "rss-yahoo",
+   "name": "NFL headlines",
+   "provider": "Yahoo Sports",
+   "origin": "Yahoo Sports and its partner publishers",
+   "used": "fabric",
+   "scope": "public",
+   "addresses": [
+    "https://sports.yahoo.com/nfl/rss.xml"
+   ],
+   "label": "claim",
+   "terms": {
+    "url": "https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html",
+    "read": "2026-11-21"
+   },
+   "keep": "headline",
+   "keepNote": "Title, link and time only.",
+   "credit": "Yahoo Sports",
+   "limits": {
+    "everyH": 0.2,
+    "checkedH": 12,
+    "factsH": null
+   }
+  },
+  {
+   "id": "rss-espn",
+   "name": "NFL headlines",
+   "provider": "ESPN",
+   "origin": "ESPN",
+   "used": "fabric",
+   "scope": "public",
+   "addresses": [
+    "https://www.espn.com/espn/rss/nfl/news"
+   ],
+   "label": "claim",
+   "terms": {
+    "url": "https://www.espn.com/espn/news/story?page=rssinfo",
+    "read": "2026-11-21"
+   },
+   "keep": "headline",
+   "keepNote": "Title, link and time only.",
+   "credit": "ESPN",
+   "limits": {
+    "everyH": 0.2,
+    "checkedH": 12,
+    "factsH": null
+   }
+  },
+  {
+   "id": "curated-news",
+   "name": "Hand-checked news",
+   "provider": "This project",
+   "origin": "The publisher each item links",
+   "used": "fabric",
+   "scope": "public",
+   "files": [
+    "data/news.json"
+   ],
+   "label": "claim",
+   "terms": null,
+   "keep": "yes",
+   "keepNote": "Written in our own words, with a link.",
+   "credit": "The publisher each item links",
+   "limits": null
+  },
+  {
+   "id": "coaching-staff",
+   "name": "Coordinators and quarterbacks coaches",
+   "provider": "This project",
+   "origin": "Club sites, news and Wikipedia, linked per entry",
+   "used": "manual",
+   "scope": "public",
+   "files": [
+    "shared/staff.json"
+   ],
+   "label": "reported",
+   "terms": null,
+   "keep": "yes",
+   "keepNote": null,
+   "credit": "The page each entry links",
+   "limits": null
+  },
+  {
+   "id": "sleeper-trending",
+   "name": "Most added and dropped players",
+   "provider": "Sleeper",
+   "origin": "Sleeper's users",
+   "used": "fabric",
+   "scope": "public",
+   "addresses": [
+    "https://api.sleeper.app/v1"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://support.sleeper.com/en/articles/5486620-general-terms-of-use",
+    "read": "2026-11-25",
+    "changed": "2026-12-22",
+    "note": "The terms of Dec. 22, 2026 have not been read."
+   },
+   "keep": "live-only",
+   "keepNote": "Shown on the live site, not saved, until someone reads the new terms (owner's decision, Dec. 31, 2026).",
+   "credit": "Trending data: Sleeper",
+   "limits": {
+    "everyH": 1,
+    "checkedH": 6,
+    "factsH": null,
+    "note": "Today's limit in the code; not among the rules of Dec. 31, 2026."
+   }
+  },
+  {
+   "id": "youtube-official",
+   "name": "Official NFL and club videos",
+   "provider": "YouTube",
+   "origin": "The NFL and its clubs",
+   "used": "fabric",
+   "scope": "public",
+   "addresses": [
+    "https://www.youtube.com/feeds/videos.xml"
+   ],
+   "label": "link",
+   "terms": {
+    "url": "https://www.youtube.com/static?template=terms",
+    "read": "2026-11-21"
+   },
+   "keep": "links",
+   "keepNote": "In the latest snapshot as links; not in the permanent record.",
+   "credit": "The channel, on YouTube",
+   "limits": {
+    "everyH": 0.5,
+    "checkedH": 6,
+    "factsH": null,
+    "note": "Today's limit in the code; not among the rules of Dec. 31, 2026."
+   }
+  },
+  {
+   "id": "youtube-reel",
+   "name": "Videos that may be embedded",
+   "provider": "YouTube",
+   "origin": "The NFL and its clubs",
+   "used": "fabric",
+   "scope": "public",
+   "addresses": [
+    "https://www.youtube.com/oembed"
+   ],
+   "label": "link",
+   "terms": {
+    "url": "https://www.youtube.com/static?template=terms",
+    "read": "2026-11-21"
+   },
+   "keep": "links",
+   "keepNote": "In the latest snapshot as links; not in the permanent record.",
+   "credit": "The channel, on YouTube",
+   "limits": {
+    "everyH": 0.5,
+    "checkedH": 6,
+    "factsH": null,
+    "note": "Today's limit in the code; not among the rules of Dec. 31, 2026."
+   }
+  },
+  {
+   "id": "podcasts-nfl",
+   "name": "Official NFL podcasts",
+   "provider": "NFL and iHeartMedia, on Omny",
+   "origin": "NFL and iHeartMedia",
+   "used": "fabric",
+   "scope": "public",
+   "addresses": [
+    "https://www.omnycontent.com/d/playlist/"
+   ],
+   "label": "link",
+   "terms": {
+    "url": null,
+    "read": "2026-11-25",
+    "note": "The feeds' own copyright line: no text and data mining, no AI training."
+   },
+   "keep": "links",
+   "keepNote": "In the latest snapshot as links; not in the permanent record. Transcripts are never used.",
+   "credit": "NFL and iHeartMedia",
+   "limits": {
+    "everyH": 6,
+    "checkedH": 48,
+    "factsH": null,
+    "note": "Today's limit in the code; not among the rules of Dec. 31, 2026."
+   }
+  },
+  {
+   "id": "espn-scoreboard",
+   "name": "Live scoreboard",
+   "provider": "ESPN",
+   "origin": "ESPN",
+   "used": "fabric",
+   "scope": "local",
+   "addresses": [
+    "https://site.api.espn.com/apis/site/v2/sports/football/nfl"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://disneytermsofuse.com/english/",
+    "read": "2026-11-21",
+    "note": "Automated access is barred; for the owner's own computer only (DEC-006)."
+   },
+   "keep": "never",
+   "keepNote": "Never in a public file.",
+   "credit": "ESPN",
+   "limits": null
+  },
+  {
+   "id": "espn-news",
+   "name": "News",
+   "provider": "ESPN",
+   "origin": "ESPN",
+   "used": "fabric",
+   "scope": "local",
+   "addresses": [
+    "https://site.api.espn.com/apis/site/v2/sports/football/nfl"
+   ],
+   "label": "claim",
+   "terms": {
+    "url": "https://disneytermsofuse.com/english/",
+    "read": "2026-11-21",
+    "note": "Automated access is barred; for the owner's own computer only (DEC-006)."
+   },
+   "keep": "never",
+   "keepNote": "Never in a public file.",
+   "credit": "ESPN",
+   "limits": null
+  },
+  {
+   "id": "espn-injuries",
+   "name": "Injury list",
+   "provider": "ESPN",
+   "origin": "ESPN",
+   "used": "fabric",
+   "scope": "local",
+   "addresses": [
+    "https://site.api.espn.com/apis/site/v2/sports/football/nfl"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://disneytermsofuse.com/english/",
+    "read": "2026-11-21",
+    "note": "Automated access is barred; for the owner's own computer only (DEC-006)."
+   },
+   "keep": "never",
+   "keepNote": "Never in a public file.",
+   "credit": "ESPN",
+   "limits": null
+  },
+  {
+   "id": "espn-transactions",
+   "name": "Transactions",
+   "provider": "ESPN",
+   "origin": "ESPN",
+   "used": "fabric",
+   "scope": "local",
+   "addresses": [
+    "https://site.api.espn.com/apis/site/v2/sports/football/nfl"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://disneytermsofuse.com/english/",
+    "read": "2026-11-21",
+    "note": "Automated access is barred; for the owner's own computer only (DEC-006)."
+   },
+   "keep": "never",
+   "keepNote": "Never in a public file.",
+   "credit": "ESPN",
+   "limits": null
+  },
+  {
+   "id": "espn-summary",
+   "name": "One game in detail",
+   "provider": "ESPN",
+   "origin": "ESPN",
+   "used": "fabric",
+   "scope": "local",
+   "addresses": [
+    "https://site.api.espn.com/apis/site/v2/sports/football/nfl"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://disneytermsofuse.com/english/",
+    "read": "2026-11-21",
+    "note": "Automated access is barred; for the owner's own computer only (DEC-006)."
+   },
+   "keep": "never",
+   "keepNote": "Never in a public file.",
+   "credit": "ESPN",
+   "limits": null
+  },
+  {
+   "id": "natural-earth",
+   "name": "State outlines for the map",
+   "provider": "Natural Earth",
+   "origin": "Natural Earth",
+   "used": "manual",
+   "scope": "public",
+   "addresses": [
+    "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://www.naturalearthdata.com/",
+    "read": null,
+    "note": "Public domain (docs/OPEN_SOURCE_LICENSE_DECISION.md); no reading date on file."
+   },
+   "keep": "yes",
+   "keepNote": null,
+   "credit": "Made with Natural Earth",
+   "limits": null
+  }
+ ],
+ "notData": [
+  {
+   "address": "https://api.github.com/",
+   "why": "GitHub's own service, for alerts and the run watch"
+  },
+  {
+   "address": "https://hc-ping.com/",
+   "why": "Healthchecks.io, missed-run alerts"
+  },
+  {
+   "address": "https://nfl-universe.onrender.com",
+   "why": "This project's hosted site"
+  },
+  {
+   "address": "http://localhost",
+   "why": "This computer"
+  },
+  {
+   "address": "http://127.0.0.1",
+   "why": "This computer"
+  },
+  {
+   "address": "https://fonts.googleapis.com",
+   "why": "Fonts"
+  },
+  {
+   "address": "https://fonts.gstatic.com",
+   "why": "Fonts"
+  },
+  {
+   "address": "http://www.w3.org/",
+   "why": "SVG name, not fetched"
+  },
+  {
+   "address": "http://www.apple.com/DTDs/",
+   "why": "File format name, not fetched"
+  },
+  {
+   "address": "https://www.youtube-nocookie.com",
+   "why": "Official video player"
+  },
+  {
+   "address": "https://www.youtube.com",
+   "why": "Links to videos and channels, and the player"
+  },
+  {
+   "address": "https://i.ytimg.com",
+   "why": "Video pictures"
+  },
+  {
+   "address": "https://policies.google.com",
+   "why": "Link"
+  },
+  {
+   "address": "https://forecast.weather.gov/",
+   "why": "Link"
+  },
+  {
+   "address": "https://www.weather.gov",
+   "why": "Link"
+  },
+  {
+   "address": "https://open-meteo.com",
+   "why": "Link"
+  },
+  {
+   "address": "https://www.nfl.com",
+   "why": "Link"
+  },
+  {
+   "address": "https://overthecap.com",
+   "why": "Link"
+  },
+  {
+   "address": "https://www.naturalearthdata.com/",
+   "why": "Link"
+  }
+ ]
+}

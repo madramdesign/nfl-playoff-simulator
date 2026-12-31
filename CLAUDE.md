@@ -3,7 +3,7 @@
 ## Mission
 Build NFL Universe as an intelligence command center by extending this repository's working NFL playoff simulator rather than replacing it. The product combines reliable NFL data, live game intelligence, news, rosters, injuries, analytics, forecasting, simulations, media analysis, and an AI assistant in a World Monitor-inspired interface.
 
-This repository reads only Sleeper's public trending adds and drops (`sleeper-trending`); it has no league access (see `docs/NFL_UNIVERSE_AUDIT.md`). Further Sleeper work starts from the source registry, not from existing code.
+This repository reads only Sleeper's public trending adds and drops (`sleeper-trending`, shown live and never saved: DEC-052); it has no league access (see `docs/NFL_UNIVERSE_AUDIT.md`). Further Sleeper work starts from the source registry, not from existing code.
 
 ## Mandatory startup procedure
 At the start of every substantial task:
@@ -110,4 +110,5 @@ Milestone 1 (squash commit `8bd0cff`) and the M8 media center (`0523d28`) were m
 - New NFL Universe work happens on an integration branch (currently `worktree-nfl-universe`) with agents in their own worktrees; it reaches `main` only after review, passing tests and the owner's approval. The daily refresh commits to `main` and now also runs `scripts/fabric-snapshot.js` and the full test suite.
 - Free agents page (F59 to F61; DEC-037 to DEC-043): `?view=pool`, `lib/fabric/pool.js`, `src/universe/20-pool.js`, `21-fit.js` (also loaded by node) and `22-fitview.js`; data at `/api/pool`. It reports what roster files show, never that a player is available as fact, and orders who a team might sign, never with a chance. `shared/staff.json` is researched by hand: update it after a coordinator change. Change the fit only by rerunning `npm run pool-fit`.
 - TV screen and Cast button (F62, DEC-050): `?view=tv`, `src/universe/23-cast.js`; not the NFL TV video panel (`16-tv.js`). It only shows what the page already has.
+- Data rules (DEC-052): `docs/DATA_RULES.md`. A new outside source or address needs an entry in `shared/sources.json` first, or `test/sources.test.js` fails.
 - Publish guard and alerts (DEC-046, DEC-047): `lib/guard.js` checks new data and pages against the published ones; it only reports until `shared/publish-guard.json` says `block`, which needs the owner's yes. Every scheduled workflow ends with an `alert` job; a new one needs it too (a test checks) and a line in `scripts/run-watch.js`.

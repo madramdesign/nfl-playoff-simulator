@@ -409,3 +409,10 @@ Record significant decisions with date, status, context, options, decision, rati
 - Read from GitHub, not from disk: Render does not redeploy on data commits (DEC-025), so its own copy can be older.
 - A saved forecast must never be saved again as new: the snapshot script does not read it, and `validatePublicSnapshot` refuses it.
 - Consequence: such a forecast can be up to 12 hours older than the backup's.
+
+### DEC-052 — Data rules, and a source list the code is tested against
+- Date: 2026-12-31. Status: Accepted (owner started Phase 1 and approved the starting rules); the public repository as the permanent record is still open.
+- `docs/DATA_RULES.md` says who leads for each fact, when data is stale, the labels and what may be kept. The code does not apply the new freshness limits or labels yet.
+- `shared/sources.json` lists every outside source. `test/sources.test.js` fails when the fabric has a source, or the code an outside address, that is not listed. It cannot see an address put together from parts.
+- Sleeper's list is shown on the live site and no longer saved: sources marked "live-only" are switched off in the saved snapshot, so the static page loses its "Fantasy trends" section. Its terms changed on Dec. 22 and are unread.
+- Depth charts: every rank may be kept, credited "ESPN via nflverse" (the recommendation was starters only).

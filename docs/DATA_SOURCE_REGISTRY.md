@@ -15,7 +15,7 @@ Two sources count as independent only if their **origin** differs.
 | `nflverse-games` | NFL results; lines of unknown origin | Reported result; market line | Schedule, kickoff, final score | Yes for results. Lines: yes, labelled "origin not stated" |
 | `nflverse-injuries` | Clubs' report through the NFL | Official designation, second-hand | Injury and practice status | Yes, with "NFL via nflverse" |
 | `nflverse-rosters`, `nflverse-players` | NFL | Official status, second-hand | Team, position, status | Yes for name, team, position, status. Not other companies' ids |
-| `nflverse-depth` | ESPN since Aug. 2025 | One outlet's view | Nothing alone | Starter labels only, as the registry recommends; **your decision** |
+| `nflverse-depth` | ESPN since Aug. 2025 | One outlet's view | Nothing alone | Yes, every rank, credited (owner, Dec. 31) |
 | `nflverse-player-stats` | NFL play-by-play, computed | Statistic | Season totals | Yes |
 | nfelo quarterback values | One analyst's model | Estimate | Quarterback adjustment | **Your decision**: that repository has no licence |
 | `odds-api` | Bookmakers | Market price | Consensus line | Consensus yes; each book's price local only (DEC-019) |
@@ -23,7 +23,7 @@ Two sources count as independent only if their **origin** differs.
 | `open-meteo`, `nws`, `nws-alerts` | Weather services | Forecast | Weather | Yes, with credit and issue time |
 | `rss-yahoo`, `rss-espn` | Journalists | Claim | Nothing; claims only | Title, link and time, as today |
 | `curated-news` | Written here, linked | Claim | Nothing | Yes |
-| `sleeper-trending` | Sleeper users | Activity count | Trends only | **Not until its Dec. 22 terms are read** |
+| `sleeper-trending` | Sleeper users | Activity count | Trends only | No: live site only until its Dec. 22 terms are read (owner, Dec. 31) |
 | `youtube-official`, `youtube-reel`, `podcasts-nfl` | NFL, clubs | Link to media | Nothing | Not needed in the log |
 | `espn-*` JSON | ESPN | Mixed | Live view on your computer | **Never** (DEC-006) |
 
@@ -31,7 +31,7 @@ Two sources count as independent only if their **origin** differs.
 
 `id, provider, origin, tier, scope, class, leads[], termsUrl, termsChecked, storage (yes, derived, no), attribution, method, link pattern, expected check, checked limit, as-of limit, budget, fallback, contact note`
 
-One file, `shared/sources.json`, read by the fabric, the build, the checks and the health page. A test fails when the code uses a source that is not in it, or when `termsChecked` is over 180 days old.
+**Built Dec. 31** in a simpler form ([DATA_RULES.md](DATA_RULES.md) §5); old terms do not fail the test, because a test that fails by date would stop every rebuild. The first design: one file, `shared/sources.json`, read by the fabric, the build, the checks and the health page. A test fails when the code uses a source that is not in it, or when `termsChecked` is over 180 days old.
 
 ## 3. Rows in the registry that are now out of date
 

@@ -87,10 +87,16 @@ function isFresh(latest, hours, now) {
   const t = latest && typeof latest.generatedAt === "string" ? Date.parse(latest.generatedAt) : NaN;
   return Number.isFinite(t) && t - now <= 5 * 60000 && now - t < hours * 3600000;
 }
+// The fabric behind the saved snapshot: public sources, without those that may be shown but not saved to this public
+// repository ("live-only" in shared/sources.json, DEC-052). They are off here, so not asked, not saved and not carried.
+const liveOnly = () => JSON.parse(fs.readFileSync(path.join(root, "shared", "sources.json"), "utf8")).sources.filter((s) => s.keep === "live-only").map((s) => s.id);
+function savedFabric(opts = {}) {
+  return createFabric(Object.assign({ scopes: ["public"], liveScores: "", off: String(process.env.FABRIC_OFF || "").split(",").concat(liveOnly()) }, opts));
+}
 // The command: keeps a fresh enough snapshot when asked to, else fetches and writes a new one. The fabric is made
 // only when it is needed. Returns {kept, at} or writeSnapshot's report (null when nothing was written).
 async function main({ argv = process.argv.slice(2), dir = path.join(root, "data", "fabric"), now = () => Date.now(),
-  makeFabric = () => createFabric({ scopes: ["public"], liveScores: "" }), log = console.log, warn = console.warn } = {}) {
+  makeFabric = () => savedFabric(), log = console.log, warn = console.warn } = {}) {
   const h = keepHours(argv);
   if (h != null) {
     const prev = previous(path.join(dir, "latest.json"));
@@ -105,7 +111,7 @@ async function main({ argv = process.argv.slice(2), dir = path.join(root, "data"
   return writeSnapshot({ fabric: makeFabric(), dir, now, log, warn });
 }
 
-module.exports = { writeSnapshot, main, keepHours, isFresh };
+module.exports = { writeSnapshot, main, savedFabric, keepHours, isFresh };
 if (require.main === module) {
   main().catch((err) => console.warn("fabric snapshot skipped:", err && err.message));
 }

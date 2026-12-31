@@ -110,6 +110,19 @@ The strongest new candidates for this project. Records, prices and terms: `docs/
 | CollegeFootballData.com | College stats and draft data (key; 1,000 calls a month free) | **Conditions** (no redistribution of raw data) | Only if a draft feature is planned |
 | Neil Paine NFL Elo | Results and ratings 1920–2024, MIT | **Yes** | Seed and check for our own Elo |
 
+## Depth charts from other sites (owner's question, Dec. 31, 2026), none wired
+
+| Site | What it is | Usable? |
+|---|---|---|
+| Ourlads | Its own editors' charts | **No.** Terms (read Nov. 25) forbid robots, scrapers and AI, and name monitoring depth-chart changes to build another product. A written licence could be asked for |
+| giants.com and the other clubs | Each club's own chart | **No** automated reading. The Giants' terms allow links only to the home page without permission (see the club table below) |
+| NFL.com roster | A roster, not a depth chart | **No**: systematic retrieval barred (§1.3), links only to the home page (§8). nflverse's rosters already come from the NFL |
+| FantasyPros | Its editors' chart, on its website | **Not through our key**: the documented API lists rankings, projections, player points, players and injuries, no depth charts (docs page read Dec. 31). Copying the web page was not considered; its site terms are unread |
+| CBS Sports | Its editors' chart | **No**: terms bar unauthorised scraping and redistribution |
+| Big Blue View (SB Nation, Vox Media) | A fan site's chart, Giants only | **No** for now: terms could not be read, and it covers one team |
+
+**A better second check:** nflverse's `snap_counts_new_<season>.csv`, built from the NFL's game books (2026 weeks 1 to 16 present on Dec. 31; a different file from the Pro Football Reference one, which stays "No"). It shows who actually played, so it can test the chart after each game. It does not say who will start next. Not wired; needs its own verdict.
+
 ## Official media
 
 | Source | What | Access | Usable? | Last verified |

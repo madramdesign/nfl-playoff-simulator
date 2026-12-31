@@ -1572,8 +1572,8 @@ test("ESPN's feed: an empty 202 is named, and a source switched off where it can
     finally { delete process.env.FABRIC_OFF; }
     const both = await createFabric({ scopes: ["public"], cacheDir: null, season: 2026, now: NOW, fetchImpl, off: ["odds-api"] }).universe();
     assert.ok(both.sources["odds-api"].status === "disabled" && /^Off here \(FABRIC_OFF\): set on the hosted server, whose restarts would forget/.test(both.sources["odds-api"].note), "a source with a note of its own still says why it is switched off");
-    const other = await createFabric({ scopes: ["public"], cacheDir: null, season: 2026, now: NOW, fetchImpl, off: ["sleeper-trending"] }).universe();
-    assert.strictEqual(other.sources["sleeper-trending"].note, "Off here (FABRIC_OFF)", "a source without a reason on file gets the plain one");
+    const other = await createFabric({ scopes: ["public"], cacheDir: null, season: 2026, now: NOW, fetchImpl, off: ["podcasts-nfl"] }).universe();
+    assert.strictEqual(other.sources["podcasts-nfl"].note, "Off here (FABRIC_OFF)", "a source without a reason on file gets the plain one");
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 test("a quick answer leaves slow sources out as pending, always waits for the schedule, and never serves a full caller (DEC-025)", async () => {
