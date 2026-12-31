@@ -80,7 +80,7 @@ function weatherText(w) {
   if (savedWxNote(w.savedAt)) p.push(savedWxNote(w.savedAt));
   return p.join(", ");
 }
-// DEC-050: a forecast the data fetch saved, shown when Open-Meteo refuses the server, says how old it is.
+// DEC-051: a forecast the data fetch saved, shown when Open-Meteo refuses the server, says how old it is.
 function savedWxNote(iso, now) {
   var t = iso ? Date.parse(iso) : NaN;
   return isFinite(t) ? "saved forecast, " + fmtAge(((now || Date.now()) - t) / 1000) + " old" : "";

@@ -3,7 +3,15 @@
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
 ## Dec. 31, 2026 (branch `claude/beautiful-darwin-8l90ih`): saved weather when Open-Meteo refuses the hosted site
-- Added (DEC-050): `lib/fabric/saved-weather.js`, source `open-meteo-saved`, on the server only. To check after the merge: the hosted site's games carry gusts with a "saved forecast" age.
+- Added (DEC-051): `lib/fabric/saved-weather.js`, source `open-meteo-saved`, on the server only. To check after the merge: the hosted site's games carry gusts with a "saved forecast" age.
+
+## Dec. 31, 2026 (branch `claude/optimistic-sagan-k4k0c9`): a TV screen and a Cast button
+- Added (F62, DEC-050): `?view=tv`, scores, both playoff races and headlines in large type, one page every 15 seconds; and a "Cast" button that sends it to a Chromecast from Chrome on a computer, or says how to mirror it (`src/universe/23-cast.js`).
+- Fixed on the way: between 1100 and 1366 px wide the top bar's second row covered the Focus bar.
+- Checked: all test suites; in Chromium at 1280x720, 1920x1080 and phone size, with today's public data and with the live-game fixture; the cast start and stop with a stand-in TV.
+- Not checked: a real Chromecast or any real TV (none reachable here), Safari, Firefox, TV browsers. Not independently reviewed.
+- Merged into `main` on the owner's word, before a try on a real TV.
+- Next: the owner tries it on the TV.
 
 ## Dec. 31, 2026 (branch `claude/beautiful-darwin-8l90ih`): keep it running on the owner's computers
 - Added (DEC-044): `scripts/always-on.js` (install, status, uninstall) for Mac and Windows, its test, and a GitHub check that installs it on both systems when it changes.

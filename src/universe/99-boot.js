@@ -45,6 +45,7 @@ function boot() {
   buildGamesPanel(byId("uGamesHost"));
   renderFooter(byId("uFoot"));
   buildPool();   // the Free agents page (20-pool.js)
+  buildCast();   // the TV screen and the Cast button (23-cast.js)
   initLayout();   // the viewer's panel arrangement (17-layout.js), once every panel exists
 
   byId("uAsk").addEventListener("click", openBrief);
@@ -91,6 +92,7 @@ function boot() {
     if (has("model", "timeRange", "search", "team", "focus", "mediaTab", "mediaKind", "mediaShorts", "payload", "mediaBlocked")) renderMedia();
     if (has("model", "mediaBlocked")) renderTv();
     if (has("model", "payload", "origin", "pollFails", "pos", "fit", "view", "sim")) renderPool();   // draws only while that page is open
+    if (has("model", "payload", "origin", "pollFails", "sim", "simError", "focus")) renderCast();   // the same
   });
 
   applyView(); renderRail(); renderTabs(); renderStatus(); renderFocusBar(); fitFocus(); renderHistory();   // renderHistory: [S-C time machine]

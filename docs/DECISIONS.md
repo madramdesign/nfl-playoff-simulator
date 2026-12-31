@@ -393,7 +393,14 @@ Record significant decisions with date, status, context, options, decision, rati
 - `history-copy.yml` saves `main` as a git bundle on a dated release (6.7 MB today) and never deletes one. How to restore: `docs/RESTORE.md`. It is the same GitHub account, so it does not cover losing the account.
 - Forced pushes and deletion of `main` are not blocked yet: that is a repository setting, refused to this session, for the owner to make.
 
-### DEC-050 — When Open-Meteo refuses the server, it uses the forecast the data fetch saved
+### DEC-050 — Casting uses the browser's own Presentation API and a screen made for a TV
+- Date: 2026-12-31. Status: Accepted (owner asked to cast the page to a TV).
+- Decision: `?view=tv` is a read-only screen that turns its own pages. The Cast button opens it on a Chromecast through `PresentationRequest`: Chrome on a computer draws the address off screen and streams it to the TV, so the copy at `localhost` works too and ends when the sending tab closes (w3.org/wiki/Second_Screen/Implementation_Status, read Dec. 31, 2026).
+- Not chosen: Google's Cast SDK with our own receiver. It needs a registered app, a Google script on every page (a wider content policy) and a public address, and the TV could not reach a home copy.
+- Limits: Chrome on Android sends only registered Cast apps this way, and Safari has no such call, so phones are told how to mirror their screen.
+- The screen adds no data and no model: the games, simulation and headlines are the page's own, with the same words for pregame, live and out-of-date chances. A home copy's ESPN data stays on the owner's computer and TV (DEC-006).
+
+### DEC-051 — When Open-Meteo refuses the server, it uses the forecast the data fetch saved
 - Date: 2026-12-31. Status: Accepted (owner said yes to it).
 - Context: Open-Meteo answers the hosted site with 429 (daily limit per network address; Render's is shared). GitHub's data fetch gets its forecast normally. The National Weather Service backup has no gusts and no rain or snow amounts.
 - Decision: the server reads the published `data/fabric/latest.json` from GitHub, only while refused, and prefers its Open-Meteo forecast to the backup when it is under 12 hours old, newer than the server's own and made for the same kickoff. The page says "saved forecast, 5h old"; Open-Meteo is still reported down.

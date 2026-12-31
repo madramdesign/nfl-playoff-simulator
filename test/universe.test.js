@@ -1078,4 +1078,28 @@ eq([U.podcastAction(pPlay, false), U.podcastAction(pPlay, true), U.podcastAction
   eq(U.parseUrlState("?view=pool", {}), { view: "pool" }, "the page has its own address");
 }
 
+// ---- the TV screen and casting (F62, DEC-050) ----
+{
+  const g = (id, state, kickoff) => ({ key: id, state, kickoff, away: 0, home: 1 }), at = Date.parse("2026-12-31T20:00:00Z");
+  const list = [g("f", "post", "2026-12-27T18:00:00Z"), g("late", "pre", "2027-01-03T21:00:00Z"), g("tbd", "pre", null), g("early", "pre", "2027-01-03T18:00:00Z"), g("live", "in", "2027-01-03T18:00:00Z")];
+  eq(U.castGames(list).map((x) => x.key), ["live", "early", "late", "tbd", "f"], "live first, then by kickoff (no time last), finals at the end");
+  eq(U.castGames(null), [], "no games");
+  const seven = Array.from({ length: 7 }, (_, i) => g("g" + i, "pre", null)), ids = (...a) => U.castSlides(...a).map((s) => s.id);
+  eq(ids(seven, null, [{}]), ["games-0", "games-1", "race-AFC", "race-NFC", "news"], "six games a page, both races, headlines");
+  eq(ids([], null, []), ["race-AFC", "race-NFC"], "no games and no headlines: never an empty round");
+  eq([ids([], "NYG", []), ids([], "AFC-EAST", null)], [["race-NFC"], ["race-AFC"]], "a focus leaves the other conference out");
+  const ev = (id, h, o) => Object.assign({ id, type: "news", origin: "feed", ts: at - h * H, importance: 50, teams: [], title: id }, o);
+  eq(U.castNews([ev("a", 1), ev("b", 2, { importance: 90 }), ev("old", 60), ev("model", 1, { origin: "model" }), ev("odds", 1, { type: "odds_move" }), ev("undated", 1, { before: at })], at).map((e) => e.id), ["b", "a"], "dated headlines of two days, most important first");
+  eq(U.castNews([ev("old", 60), ev("older", 24 * 8)], at).map((e) => e.id), ["old"], "a quiet spell reaches back a week, not further");
+  eq(U.castNews(null, at), [], "no feed");
+  const loc = (u) => new URL(u), HOSTED = "https://nfl-universe.onrender.com/?view=tv";
+  eq(U.castUrl(loc("http://localhost:3000/?view=universe&team=NYG&utm=x#y"), "NYG"), "http://localhost:3000/?view=tv&focus=NYG", "the TV gets only the view and the focus");
+  eq(U.parseUrlState("?view=tv&focus=NYG", fAllow), { view: "tv", focus: "NYG" }, "the TV screen has its own address");
+  eq([U.castTypedUrl(loc("http://localhost:3000/"), null, false), U.castTypedUrl(loc("https://x.example/p"), null, true)], [HOSTED, HOSTED], "an address no other device can open is never suggested");
+  eq(U.castTypedUrl(loc("https://x.example/p"), "AFC", false), "https://x.example/p?view=tv&focus=AFC");
+  eq([U.castWay("Mozilla (Windows NT 10.0)", true, true, 0), U.castWay("Mozilla (Windows NT 10.0)", true, false, 0), U.castWay("Mozilla (Linux; Android 16)", true, true, 5), U.castWay("Mozilla (iPhone)", false, true, 5), U.castWay("Mozilla (Macintosh)", false, true, 5), U.castWay("Mozilla (Macintosh)", false, true, 0), U.castWay()],
+    ["send", "other", "android", "apple", "apple", "other", "other"], "sending is offered only where the browser can do it (an iPad calls itself a Mac)");
+  ok(/no TV was chosen/.test(U.castError("NotAllowedError")) && /same Wi-Fi/.test(U.castError("NotFoundError")) && /could not be reached/.test(U.castError(undefined)), "a cast that did not start says why");
+}
+
 console.log("ok: command center logic passes (" + n + " checks)");

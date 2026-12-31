@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-31 (TV screen and Cast button, F62)
+- New: a screen for the TV (`?view=tv`) with scores, the playoff race and headlines in large type, and a Cast button that sends it to a Chromecast or explains screen mirroring (DEC-050).
+- Fixed: on laptops the top bar's second row covered the Focus bar.
+
 ## 2026-12-31 (depth chart, playoff race, trade deadline, F60)
 - Free agents page: suggested teams show their playoff standing, the team view shows the depth chart, and the passed trade deadline is explained (DEC-042).
 - Free agents page: players reported to have worked out for a team, which moves that team up (DEC-043).

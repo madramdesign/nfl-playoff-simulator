@@ -440,7 +440,7 @@ test("weather falls back to the National Weather Service when Open-Meteo refuses
   assert.ok(ev && ev.source === "nws" && ev.publisher === "National Weather Service" && ev.sources[0].url === "https://www.weather.gov/", "weather events credit the source that gave them");
   assert.ok(seen.filter((x) => x.includes("api.weather.gov")).every((x) => /^https:\/\/api\.weather\.gov\/(points|gridpoints|alerts)\//.test(x)), "only the documented addresses are called (forecast points and grids, and the alerts source)");
 });
-test("a refused Open-Meteo is replaced by the forecast the data fetch saved, with its own age (DEC-050)", async () => {
+test("a refused Open-Meteo is replaced by the forecast the data fetch saved, with its own age (DEC-051)", async () => {
   const SW = require(path.join(root, "lib/fabric/saved-weather.js")), H = 3600000, savedMs = NOW() - 5 * H;
   const prev = JSON.parse(JSON.stringify(await createFabric({ scopes: ["public"], cacheDir: null, season: 2026, now: () => savedMs, fetchImpl: fakeFetch() }).universe()));
   const run = async (snap, broken = ["open-meteo"], extra = { savedWeather: true }) => {
