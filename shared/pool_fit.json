@@ -146,29 +146,30 @@
  "teams": {
   "practice": {
    "weights": {
-    "exThis": 2.619,
+    "exThis": 2.674,
     "vetBack": 0,
     "lateBack": 0,
-    "exPast": 1.584,
-    "coach": 2.762,
+    "exPast": 1.58,
+    "coach": 2.811,
     "short": 0.056,
-    "squadShort": 0.093,
-    "out": 0.268,
-    "hurt": 0.475,
-    "lost": 0.2
+    "squadShort": 0.088,
+    "out": 0.249,
+    "hurt": 0.411,
+    "lost": 0.201,
+    "behind": 0.319
    },
    "fitted": 151,
    "test": {
     "n": 93,
-    "top1": 0.102,
-    "top3": 0.26,
+    "top1": 0.113,
+    "top3": 0.27,
     "chance3": 0.097,
-    "top5": 0.33,
-    "top10": 0.557,
+    "top5": 0.386,
+    "top10": 0.558,
     "chance1": 0.032,
     "chance5": 0.161,
     "chance10": 0.323,
-    "meanRank": 0.383
+    "meanRank": 0.347
    },
    "tiesOnly": {
     "n": 93,
@@ -185,26 +186,26 @@
    "testQB": {
     "n": 6,
     "top1": 0,
-    "top3": 0.179,
+    "top3": 0,
     "chance3": 0.097,
-    "top5": 0.386,
-    "top10": 0.695,
+    "top5": 0.222,
+    "top10": 0.722,
     "chance1": 0.032,
     "chance5": 0.161,
     "chance10": 0.323,
-    "meanRank": 0.319
+    "meanRank": 0.283
    },
    "newTeams": {
     "n": 81,
-    "top1": 0.101,
-    "top3": 0.217,
+    "top1": 0.124,
+    "top3": 0.237,
     "chance3": 0.102,
-    "top5": 0.306,
-    "top10": 0.541,
+    "top5": 0.338,
+    "top10": 0.515,
     "chance1": 0.034,
     "chance5": 0.169,
     "chance10": 0.339,
-    "meanRank": 0.413
+    "meanRank": 0.372
    },
    "wentBack": {
     "all": {
@@ -222,25 +223,26 @@
   },
   "free": {
    "weights": {
-    "exThis": 2.75,
-    "vetBack": -0.621,
-    "lateBack": -0.627,
-    "exPast": 0.686,
-    "coach": 0.621,
-    "short": 0.102,
-    "squadShort": 0.268,
-    "out": 0.187,
-    "hurt": 0.349,
-    "lost": 0.291
+    "exThis": 2.76,
+    "vetBack": -0.631,
+    "lateBack": -0.615,
+    "exPast": 0.678,
+    "coach": 0.656,
+    "short": 0.105,
+    "squadShort": 0.265,
+    "out": 0.176,
+    "hurt": 0.334,
+    "lost": 0.291,
+    "behind": 0.138
    },
    "fitted": 1014,
    "test": {
     "n": 403,
-    "top1": 0.303,
-    "top3": 0.44,
+    "top1": 0.305,
+    "top3": 0.442,
     "chance3": 0.094,
-    "top5": 0.51,
-    "top10": 0.622,
+    "top5": 0.501,
+    "top10": 0.631,
     "chance1": 0.031,
     "chance5": 0.156,
     "chance10": 0.313,
@@ -261,26 +263,26 @@
    "testQB": {
     "n": 12,
     "top1": 0.25,
-    "top3": 0.5,
+    "top3": 0.417,
     "chance3": 0.094,
     "top5": 0.542,
-    "top10": 0.696,
+    "top10": 0.667,
     "chance1": 0.031,
     "chance5": 0.156,
     "chance10": 0.313,
-    "meanRank": 0.261
+    "meanRank": 0.289
    },
    "newTeams": {
     "n": 245,
-    "top1": 0.086,
-    "top3": 0.182,
+    "top1": 0.078,
+    "top3": 0.183,
     "chance3": 0.101,
     "top5": 0.299,
-    "top10": 0.464,
+    "top10": 0.452,
     "chance1": 0.034,
     "chance5": 0.168,
     "chance10": 0.336,
-    "meanRank": 0.424
+    "meanRank": 0.425
    },
    "wentBack": {
     "all": {

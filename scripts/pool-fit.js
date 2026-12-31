@@ -10,6 +10,7 @@ const root = path.join(__dirname, ".."), F = require(path.join(root, "src/univer
 const POOL = require(path.join(root, "lib/fabric/pool.js")), POS = POOL.POSITIONS;
 // It also fits the other direction (DEC-040): which of the 32 teams signed the player, by his ties and the team's needs
 // after the roster week and injury report before the signing.
+const INFO = Object.fromEntries(require(path.join(root, "shared/teams.json")).teams.map((t) => [t.a, t]));
 const FIT = [2024, 2025], TEST = 2026, FIRST = 2016;
 const PLACE = (s) => (/^(ACT|INA|EXE)$/.test(s) ? "active" : s === "DEV" ? "squad" : /^(RES|PUP|RSN|SUS|NWT)$/.test(s) ? "reserve" : s === "RET" ? "retired" : "out");
 
@@ -62,6 +63,11 @@ function teamEvents(db, y, evs) {
   const tableAt = (w, pos) => { if (!cache[w]) { cache[w] = { n: POOL.teamNeeds(L, w) }; for (const [a, q, name] of inj[w] || []) if (cache[w].n[a]) { const o = (cache[w].n[a][q] = cache[w].n[a][q] || { active: 0, squad: 0 }); (o.out = o.out || []).push(name); } }
     return (cache[w][pos] = cache[w][pos] || F.needTable(cache[w].n, pos)); };
   const gm = {}; for (const k of [y - 1, y - 2]) for (const r of db.read("s" + k + ".csv")) if (r.season_type === "REG") gm[r.player_id] = (gm[r.player_id] || 0) + (num(r.games) || 0);
+  // the playoff race before week w: finished games of earlier weeks only
+  const games = db.read("games.csv").filter((g) => +g.season === y && g.game_type === "REG"), races = {};
+  const raceAt = (w) => { if (races[w]) return races[w]; const r = {};
+    for (const g of games) for (const [s, o] of [["away", "home"], ["home", "away"]]) { const t = teamAbbr(g[s + "_team"]), q = (r[t] = r[t] || { w: 0, l: 0, t: 0, left: 0 }), a = num(g[s + "_score"]), b = num(g[o + "_score"]); if (+g.week >= w || a == null || b == null) q.left++; else q[a > b ? "w" : a < b ? "l" : "t"]++; }
+    races[w] = F.raceTable(r, INFO); if (Object.keys(races[w]).length !== 32) throw new Error("playoff race: not every team is known"); return races[w]; };
   for (const e of evs) {
     if (e.pick < 0) continue;
     const id = e.who[e.pick], w = e.week - 1, l = L.by[id] ? L.by[id].l : {}, ks = Object.keys(l).map(Number).filter((x) => x <= w), pt = (db.rosters[id] || []).filter((x) => x[1] < y).map((x) => [x[0], x[1], x[1]]);
@@ -70,7 +76,7 @@ function teamEvents(db, y, evs) {
     // how long he has been on no team, and whether he is established: only for players no team has now
     const on = ks.filter((x) => l[x][1] === "active" || l[x][1] === "squad"), gap = g === "free" && on.length ? e.week - Math.max(...on) : 0, vet = g === "free" && F.isVet(ks.filter((x) => l[x][1] === "active").length, gm[id] || 0);
     const old = ts.map((t) => ks.some((x) => l[x][0] === t) || pt.some((x) => x[0] === t));
-    out.push({ g, to: e.to, pos: e.pos, pick, vet, old, cands: ts.map((t) => F.teamFeatures({ vet, gap, exThis: ks.some((x) => l[x][0] === t), exPast: pt.some((x) => x[0] === t && x[1] >= y - 3), coach: F.sharedSeasons(pt, stintsOf(headAt(t, e.week)), t).length > 0 }, need[t])) });
+    out.push({ g, to: e.to, pos: e.pos, pick, vet, old, cands: ts.map((t) => F.teamFeatures({ behind: F.raceBehind(raceAt(e.week)[t], e.week, vet), vet, gap, exThis: ks.some((x) => l[x][0] === t), exPast: pt.some((x) => x[0] === t && x[1] >= y - 3), coach: F.sharedSeasons(pt, stintsOf(headAt(t, e.week)), t).length > 0 }, need[t])) });
   }
   return out;
 }

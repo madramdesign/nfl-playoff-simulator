@@ -2,7 +2,12 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
-## Dec. 31, 2026 (branch `claude/affectionate-edison-09ee2u`): new teams and possible returns listed apart
+## Dec. 31, 2026 (branch `claude/affectionate-edison-09ee2u`): depth chart, playoff race and trade deadline on the free agents page
+- Added (F60, DEC-042): each suggested team shows its record and playoff chance, and is marked "out" when eliminated; the team view shows its depth chart at the position; the page says the trade deadline has passed. Only the playoff race moves the order, a little, and only for depth players.
+- Added (F61, DEC-043): a "Called in for a workout" list, read from the Yahoo feed's own text, and a workout moves that team up his list. The weight is judgement; coverage is partial.
+- To do each season: look up the trade deadline and add it to `TRADE_DEADLINE` in `src/universe/20-pool.js`.
+
+## Dec. 31, 2026 (merged as PR #19): new teams and possible returns listed apart
 - Changed (F60, DEC-041): "Most likely teams" lists teams the player has not played for, then "Or back to" old ones. Going back counts for less for established players and after four weeks on no team.
 
 ## Dec. 31, 2026 (merged as PR #18): the teams most likely to sign each player

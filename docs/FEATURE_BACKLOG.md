@@ -947,3 +947,6 @@ Next: phase 2 with nflverse play-by-play (check the season file's size and the r
 
 ## FEATURE-F60 — Who a team might sign
 - Status: built Dec. 31, 2026, both by team (DEC-039) and by player (DEC-040). Remaining: past-season coordinators to fit on, and headline weights once a season of the archive exists.
+
+## FEATURE-F61 — Who a team has called in for a workout
+- Status: built Dec. 31, 2026 (DEC-043) from the Yahoo feed. Remaining: measure the weight once a season of workouts is archived; a fuller source if a permitted one appears.

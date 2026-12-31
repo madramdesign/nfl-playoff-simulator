@@ -130,7 +130,7 @@ function poolNews(events, pools) {
   var out = (events || []).slice(), have = dict(); out.forEach(function (e) { if (e.id) have[e.id] = 1; });
   pools.forEach(function (x) { ((x && Array.isArray(x.headlines)) ? x.headlines : []).forEach(function (h) {
     if (!h || typeof h.title !== "string" || typeof h.ts !== "string" || have[h.id]) return; have[h.id] = 1;
-    out.push({ id: h.id, type: "news", title: h.title, ts: h.ts, publisher: h.publisher, url: /^https?:\/\//.test(h.url || "") ? h.url : null, teams: (h.teams || []).map(function (a) { return TIDX[a]; }).filter(function (i) { return i != null; }) });
+    out.push({ id: h.id, type: "news", title: h.title, ts: h.ts, publisher: h.publisher, url: /^https?:\/\//.test(h.url || "") ? h.url : null, teams: (h.teams || []).map(function (a) { return TIDX[a]; }).filter(function (i) { return i != null; }), data: Array.isArray(h.workouts) ? { workouts: h.workouts } : {} });
   }); });
   return out;
 }
@@ -247,7 +247,7 @@ function renderPool() {
         el("li", { text: "Moves come from one roster listing a week: two moves inside a week show as one, a game-day call-up can look like a move to the active roster, and the file does not say whether a player signed, was claimed or was traded. A reported signing is read from a headline's wording and is not confirmed." }),
         el("li", { text: "Totals are regular season, " + first + " to " + pool.season + "." + (pos === "QB" ? " EPA per dropback is expected points added on passes and sacks; under " + POOL_MIN_ATT + " passes it says little." : pos === "OL" || pos === "LS" ? " There are almost no statistics for this position, so the list counts weeks on an active roster instead; that is not the same as playing." : "") }),
         el("li", { text: "Unsigned all season means on no roster this season and on one in the last " + (pos === "QB" ? "two seasons." : "season.") + (inPos.some(function (p) { return p.namesake; }) ? " Headlines are not matched for players who share a name with another current player." : "") }),
-        fitTeamsNote(pool),
+        deadlineNote(pool.season, now), fitTeamsNote(pool),
         el("li", { text: "The helmet is his team, or his last one, in its colours: this project's own drawing, not a club logo." }),
         pos === "QB" && pool.retired.length ? el("li", { text: "Left out as retired, all positions: " + pool.retired.join(", ") + "." }) : null]),
       el("p", { class: "u-credit", text: "Rosters, player list and season totals: NFL data via nflverse. Depth charts: ESPN via nflverse. Not part of the forecast." })]));
@@ -257,7 +257,15 @@ function newsLink(ev, now) { return [ev.url ? el("a", { href: ev.url, target: "_
 function drawMoves(box, pool, inPos, evs, pos, now) {
   var moves = poolMoves(pool, D.fabric && D.fabric.pool, pos), first = pool.rosterWeek - MOVE_WEEKS + 1, recent = moves.filter(function (m) { return m.week >= first; }).slice(0, MOVE_ROWS), shown = poolF.allMoves ? moves : recent;
   var reps = inPos.map(function (p) { return { p: p, r: reportedSigning(p, pool, evs, now) }; }).filter(function (x) { return x.r; });
-  if (!moves.length && !reps.length) { box.hidden = true; return; }
+  var ids = dict(); inPos.forEach(function (p) { ids[p.gsisId] = 1; });
+  var looks = poolWorkouts(evs, now).filter(function (w) { return ids[w.id]; });
+  if (!moves.length && !reps.length && !looks.length) { box.hidden = true; return; }
+  if (looks.length) {
+    box.appendChild(el("h2", { text: "Called in for a workout" }));
+    box.appendChild(el("ul", { class: "u-list u-looks" }, looks.slice(0, MOVE_ROWS).map(function (w) { return el("li", {}, [helmetIcon(TIDX[w.team], false, 22), " ", el("b", { text: w.name }), " by the " + TEAMS[TIDX[w.team]].nick + ": ", newsLink(w.event, now)]); })));
+    box.appendChild(el("p", { class: "u-note", text: "Reported in the last " + WORKOUT_DAYS + " days, not confirmed by a team. Many workouts are not reported, and one does not mean a signing." }));
+  }
+  if (!moves.length && !reps.length) return;
   box.appendChild(el("h2", { text: "Recent moves" }));
   if (reps.length) box.appendChild(el("ul", { class: "u-list" }, reps.map(function (x) { return el("li", {}, [el("span", { class: "u-chip is-report", text: "Reported, not confirmed" }), el("b", { text: x.p.name }), ": ", newsLink(x.r.event, now)]); })));
   if (shown.length) box.appendChild(el("ul", { class: "u-list" }, shown.map(function (m) {
@@ -266,10 +274,18 @@ function drawMoves(box, pool, inPos, evs, pos, now) {
   else if (!reps.length) box.appendChild(el("p", { class: "u-note", text: "None in the last " + MOVE_WEEKS + " roster weeks." }));
   if (moves.length > recent.length) box.appendChild(el("button", { type: "button", class: "u-btn u-small", "data-fk": "pool-moves", "aria-expanded": poolF.allMoves ? "true" : "false", text: poolF.allMoves ? "Show fewer" : "Show " + (pos === "QB" ? "the whole season" : "the last " + (pool.rosterWeek - moves[moves.length - 1].week + 1) + " weeks") + " (" + moves.length + ")", onclick: function () { poolF.allMoves = !poolF.allMoves; renderPool(); } }));
 }
+// Trade deadlines, 4 p.m. Eastern: looked up each season (docs/NFL_DATA_SOURCE_REGISTRY.md); a season not listed says nothing.
+var TRADE_DEADLINE = { 2026: "2026-11-10T21:00:00Z" };
+function deadlineText(season, now) {
+  var d = TRADE_DEADLINE[season]; if (!d || now < Date.parse(d)) return null;
+  return "The trade deadline passed on " + new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }) + ", so teams can no longer trade for a player: they add one by signing or claiming him. Players released since then, veterans included, go through waivers first. It is the same for every team, so it does not change the order.";
+}
+function deadlineNote(season, now) { var t = deadlineText(season, now); return t ? el("li", { text: t }) : null; }
+Object.assign(NFLU, { deadlineText: deadlineText });
 function fitTeamsNote(pool) {
   var t = pool.fit && pool.fit.teams, pc = function (v) { return Math.round(v * 100) + "%"; }; if (!t || !pool.needs) return null;
   var b = t.free.wentBack, n = t.free.newTeams;
-  return el("li", { text: "Most likely teams: an order, not a chance of signing. It uses injuries and roster gaps at his position, past coaches and past teams, weighted by the in-season signings of " + pool.fit.fit.join(" and ") + ". Teams he has played for are listed apart as ones he could go back to: " + pc((b.all.thisSeason + b.all.before) / b.all.n) + " of released or unsigned players who signed did that, but only " + pc((b.vets.thisSeason + b.vets.before) / b.vets.n) + " of established ones. Tested on " + pool.fit.test + " signings it had not seen: of the players who joined a new team, it had that team in its first three " + pc(n.top3) + " of the time, against " + pc(n.chance3) + " by chance, so it is usually wrong. Headlines then move a team by a set amount we chose. It updates as rosters, injury reports and news do; coordinators and quarterbacks coaches are kept by hand (" + (pool.staffAsOf || "date unknown") + ")." });
+  return el("li", { text: "Most likely teams: an order, not a chance of signing. It uses injuries and roster gaps at his position, past coaches, past teams and, from week 9, the playoff race, weighted by the in-season signings of " + pool.fit.fit.join(" and ") + ". Teams he has played for are listed apart as ones he could go back to: " + pc((b.all.thisSeason + b.all.before) / b.all.n) + " of released or unsigned players who signed did that, but only " + pc((b.vets.thisSeason + b.vets.before) / b.vets.n) + " of established ones. Tested on " + pool.fit.test + " signings it had not seen: of the players who joined a new team, it had that team in its first three " + pc(n.top3) + " of the time, against " + pc(n.chance3) + " by chance, so it is usually wrong. Teams further out of the race have signed more depth players, so they move up a little; established players did not follow that, so for them it does not count. Teams marked out cannot make the playoffs. The depth chart is shown but not counted, because it added nothing to the injury and roster signals. Reported workouts and headlines then move a team by a set amount we chose: a workout counts more than reported interest. There is no record of past workouts to measure it on. It updates as rosters, injury reports and news do; coordinators and quarterbacks coaches are kept by hand (" + (pool.staffAsOf || "date unknown") + ")." });
 }
 // A team's helmet (07-helmets.js) as a small picture beside a name; faded when it is the team he used to be with.
 function helmetIcon(ti, faded, size) {
