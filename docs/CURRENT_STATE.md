@@ -3,7 +3,7 @@
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
 ## Dec. 31, 2026 (branch `claude/modest-ritchie-h5y8hw`): Phase 1, the data rules (NU-022)
-- Added (DEC-053): `docs/DATA_RULES.md`, `shared/sources.json`, `test/sources.test.js`. Sleeper's trending list is no longer saved, only shown live. Not merged.
+- Added (DEC-053): `docs/DATA_RULES.md`, `shared/sources.json`, `test/sources.test.js`. Sleeper's trending list is no longer saved, only shown live. Merged into `main` on the owner's word.
 - Checked: all test suites. Not checked: a real data fetch with the change. Not independently reviewed.
 - Decided: the public repository is the permanent record. All Phase 1 decisions are made. Phases 2 to 8 are not approved.
 - Depth charts from six other sites were asked about: none can be read automatically (see the source registry).
