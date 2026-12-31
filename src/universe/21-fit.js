@@ -35,7 +35,9 @@ function fitScore(f, w) { return FIT_KEYS.reduce(function (s, k) { return s + (w
 
 // needs: {team: {pos: {active, squad: counts, out, hurt, lost: [names]}}} (lib/fabric/pool.js teamNeeds). Counts are
 // measured against the league's middle team at the position. Answers {team: {short, squadShort, out, hurt, lost}}.
-var TEAM_KEYS = ["exThis", "exPast", "coach", "short", "squadShort", "out", "hurt", "lost"];
+// vetBack, lateBack (DEC-041): going back to a team he was with this season is less likely for an established player
+// (6 active weeks this season, 17 games in the two before) and for one on no team for four weeks or more.
+var TEAM_KEYS = ["exThis", "vetBack", "lateBack", "exPast", "coach", "short", "squadShort", "out", "hurt", "lost"];
 function needTable(needs, pos) {
   var ts = Object.keys(needs || {}), at = function (t) { return needs[t][pos] || {}; }, out = {};
   var mid = function (k) { var l = ts.map(function (t) { return at(t)[k] || 0; }).sort(function (a, b) { return a - b; }), n = l.length; return n ? (l[(n - 1) >> 1] + l[n >> 1]) / 2 : 0; };
@@ -43,8 +45,9 @@ function needTable(needs, pos) {
   ts.forEach(function (t) { var n = at(t); out[t] = { short: lim(ma - (n.active || 0)), squadShort: lim(ms - (n.squad || 0)), out: len(n.out), hurt: len(n.hurt), lost: len(n.lost) }; });
   return out;
 }
-function teamFeatures(x, need) { return Object.assign({ exThis: x.exThis ? 1 : 0, exPast: x.exPast && !x.exThis ? 1 : 0, coach: x.coach ? 1 : 0 }, need); }
+function isVet(weeks, games) { return weeks >= 6 && games >= 17; }
+function teamFeatures(x, need) { return Object.assign({ exThis: x.exThis ? 1 : 0, vetBack: x.exThis && x.vet ? 1 : 0, lateBack: x.exThis && x.gap >= 4 ? 1 : 0, exPast: x.exPast && !x.exThis ? 1 : 0, coach: x.coach ? 1 : 0 }, need); }
 function teamScore(f, w) { return TEAM_KEYS.reduce(function (s, k) { return s + (w[k] || 0) * (f[k] || 0); }, 0); }
 
-if (typeof module !== "undefined" && module.exports) module.exports = { TEAM_KEYS: TEAM_KEYS, needTable: needTable, teamFeatures: teamFeatures, teamScore: teamScore, FIT_KEYS: FIT_KEYS, roleFits: roleFits, readSpans: readSpans, writeSpans: writeSpans, sharedSeasons: sharedSeasons, fitFeatures: fitFeatures, fitScore: fitScore };
-if (typeof NFLU !== "undefined") Object.assign(NFLU, { needTable: needTable, teamFeatures: teamFeatures, teamScore: teamScore, roleFits: roleFits, readSpans: readSpans, sharedSeasons: sharedSeasons, fitFeatures: fitFeatures, fitScore: fitScore });
+if (typeof module !== "undefined" && module.exports) module.exports = { isVet: isVet, TEAM_KEYS: TEAM_KEYS, needTable: needTable, teamFeatures: teamFeatures, teamScore: teamScore, FIT_KEYS: FIT_KEYS, roleFits: roleFits, readSpans: readSpans, writeSpans: writeSpans, sharedSeasons: sharedSeasons, fitFeatures: fitFeatures, fitScore: fitScore };
+if (typeof NFLU !== "undefined") Object.assign(NFLU, { isVet: isVet, needTable: needTable, teamFeatures: teamFeatures, teamScore: teamScore, roleFits: roleFits, readSpans: readSpans, sharedSeasons: sharedSeasons, fitFeatures: fitFeatures, fitScore: fitScore });

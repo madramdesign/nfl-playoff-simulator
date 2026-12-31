@@ -2082,7 +2082,7 @@ test("the free agents files under shared/ are whole: known teams, sources, sane 
   assert.strictEqual(seen.size + st.missing.length, 96, "every post is filled or named as missing");
   for (const v of Object.values(h.players).concat(Object.values(h.coaches))) for (const x of F.readSpans(v)) if (!T.includes(x[0])) assert.fail(v);
   assert.ok(!fit.fit.includes(fit.test)); for (const to of ["active", "squad"]) { assert.deepStrictEqual(Object.keys(fit.weights[to]), F.FIT_KEYS); assert.ok(fit.report[to].test.top5 > 3 * fit.report[to].test.chance5, "the order beats chance on the season it was not fitted on"); }
-  for (const g of ["practice", "free"]) { const t = fit.teams[g]; assert.deepStrictEqual(Object.keys(t.weights), F.TEAM_KEYS); assert.ok(Object.values(t.weights).every((w) => w > 0) && t.test.top5 > t.tiesOnly.top5 && t.tiesOnly.top5 > t.test.chance5, "needs add to ties, ties beat chance (DEC-040)"); }
+  for (const g of ["practice", "free"]) { const t = fit.teams[g]; assert.deepStrictEqual(Object.keys(t.weights), F.TEAM_KEYS); assert.ok(Object.entries(t.weights).every(([k, w]) => (/Back$/.test(k) ? w <= 0 : w > 0)) && t.newTeams.top3 > t.newTeams.chance3 && t.test.top5 > t.tiesOnly.top5 && t.tiesOnly.top5 > t.test.chance5, "needs add to ties, ties beat chance (DEC-040)"); }
 });
 test("player moves: signed, released, promoted and unlisted, from week-to-week listings", () => {
   const every = [1, 2, 3, 4].flatMap((w) => ["ATL", "SEA", "KC"].filter((t) => !(t === "KC" && w === 3)).map((t) => [w, t, "ACT", "Filler " + t]));
