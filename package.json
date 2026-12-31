@@ -4,10 +4,11 @@
   "private": true,
   "description": "Pick-the-games NFL playoff simulator with sportsbook-based win odds and live scores",
   "scripts": {
+    "always-on": "node scripts/always-on.js",
     "start": "node server.js",
     "build": "python3 scripts/build.py",
     "pool-fit": "node scripts/pool-fit.js --write",
-    "test": "node test/run.js && node test/universe.test.js && node test/layout.test.js && python3 test/calibration.test.py && python3 test/qb_starter.test.py && python3 test/fantasypros_status.test.py",
+    "test": "node test/run.js && node test/universe.test.js && node test/layout.test.js && node test/always-on.test.js && python3 test/calibration.test.py && python3 test/qb_starter.test.py && python3 test/fantasypros_status.test.py",
     "qb-starter": "python3 scripts/qb_starter.py",
     "test:calibration": "python3 test/calibration.test.py",
     "calibration": "python3 scripts/calibration.py",
