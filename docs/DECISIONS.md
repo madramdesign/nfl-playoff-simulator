@@ -371,6 +371,7 @@ Record significant decisions with date, status, context, options, decision, rati
 - Date: 2026-12-31. Status: Accepted (Phase 0, item 0.4), report-only.
 - `lib/guard.js` compares a new snapshot or page with the published one: older data, finished games that no longer are, missing games, a source empty or cut by about half, impossible values. `scripts/publish-guard.js` runs in the data fetch, the rebuild and `npm run refresh`; `watch.yml` runs it after any other push to `main`. A finding opens an issue labelled `publish-guard`, which stays open until someone decides whether it was a false alarm.
 - `shared/publish-guard.json` is the switch. It says `report`, so nothing is held back yet. `block` needs a full live week without a false stop, and the owner's yes.
+- Before `block`: a stopped snapshot leaves the published one as the yardstick, so a wrong stop would repeat until its cause passes. Agree on an override first. The alert job reports a guard that crashed, so a silent week really is a clean one.
 - Tried: all 12 damaged snapshots of the audit are stopped; replayed over the 109 snapshots and 136 pages published so far, no stop. The first version gave six false stops, because the injury report restarts empty in the middle of the page's week; it is now compared only within one report week.
 - Only sources that are never rightly small are counted (`COUNTS`). In block mode a stop holds the whole snapshot back, not one source; holding single sources is Phase 3.
 

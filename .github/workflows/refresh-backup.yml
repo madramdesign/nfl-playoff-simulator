@@ -31,6 +31,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
+      ran: ${{ steps.refresh.outcome }}
+      checked: ${{ steps.refresh.outputs.checked }}
       stops: ${{ steps.refresh.outputs.stops }}
       report: ${{ steps.refresh.outputs.report }}
       degraded: ${{ steps.after.outputs.degraded }}
@@ -101,6 +103,8 @@ jobs:
           JOB_KEY: refresh-backup
           JOB_NAME: Backup data refresh
           JOB_RESULT: ${{ needs.backup.result }}
+          GUARD_RAN: ${{ needs.backup.outputs.ran }}
+          GUARD_CHECKED: ${{ needs.backup.outputs.checked }}
           GUARD_STOPS: ${{ needs.backup.outputs.stops }}
           GUARD_REPORT: ${{ needs.backup.outputs.report }}
           DEGRADED: ${{ needs.backup.outputs.degraded }}

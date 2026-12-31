@@ -4,6 +4,7 @@
 # Run: bash scripts/history-copy.sh FILE
 set -euo pipefail
 out="${1:?give the file to write}"
+case "$out" in /*) ;; *) out="$PWD/$out" ;; esac
 if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then echo "This checkout holds only part of the history." >&2; exit 1; fi
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 head="$(git rev-parse HEAD)"

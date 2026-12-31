@@ -19,7 +19,7 @@ function mode(file = path.join(root, "shared", "publish-guard.json")) { try { re
 const plain = (x) => String(x).replace(/[\r\n]+/g, " ").replace(/[`<>|]/g, "'").replace(/@/g, "(at)").slice(0, 240);
 
 function report(found, m, base) {
-  const lines = [(m === "block" ? "The publish guard stopped this from being published." : "The publish guard found something it would have stopped. It only reports for now, so this **was published**.") + " Compared with `" + plain(base) + "`.", ""];
+  const lines = [(m === "block" ? "The publish guard stopped this from being published." : "The publish guard found something it would have stopped. It only reports for now, so the job went on to publish this (unless something newer had arrived meanwhile).") + " Compared with `" + plain(base) + "`.", ""];
   for (const f of found) lines.push("- " + (f.level === "stop" ? "**stop**" : "note") + ", " + f.part + ", " + f.rule + ": " + plain(f.detail));
   lines.push("", "Rules: `lib/guard.js`. If this was right and the guard is wrong, say so here: false alarms decide whether it may block.");
   return lines.join("\n");

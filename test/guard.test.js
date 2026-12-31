@@ -31,8 +31,8 @@ test("the twelve damaged snapshots of the audit are all stopped; an ordinary one
 });
 test("older data, games no longer final, and halved or empty sources are stopped", () => {
   const prev = snap(), is = (f, rule) => { const u = Object.assign(snap(), { generatedAt: iso(NOW) }); f(u); const r = rules(G.checkSnapshot(prev, u, NOW)); assert.ok(r.includes(rule), rule + " in " + r); };
-  is((u) => { u.generatedAt = iso(NOW - 5 * H); }, "stop older"); is((u) => { u.week = 16; }, "stop older"); is((u) => { u.generatedAt = iso(NOW + H); }, "stop future"); is((u) => { delete u.generatedAt; }, "stop older");
-  is((u) => { u.games[0].state = "pre"; }, "stop fewer-finished"); is((u) => { u.games.splice(8, 1); }, "stop games-missing"); is((u) => { u.games[10].state = "post"; }, "stop impossible");
+  is((u) => { u.generatedAt = iso(NOW - 5 * H); }, "stop older"); is((u) => { u.week = 16; }, "note older"); is((u) => { u.week = null; u.games = []; }, "stop games-missing"); is((u) => { u.generatedAt = iso(NOW + H); }, "stop future"); is((u) => { delete u.generatedAt; }, "stop older");
+  is((u) => { u.games[0].state = "pre"; }, "stop fewer-finished"); is((u) => { u.games.splice(8, 1); }, "note games-missing"); is((u) => { u.games.splice(8, 3); }, "stop games-missing"); is((u) => { u.games[10].state = "post"; }, "stop impossible");
   is((u) => { u.sources["nflverse-rosters"].records = 1200; }, "stop source-cut"); is((u) => { u.sources["nflverse-depth"].records = 0; }, "stop source-cut"); is((u) => { u.sources["youtube-official"].records = 15; }, "note source-cut");
   is((u) => { Object.values(u.injuries).forEach((t, i) => { if (i > 9) t.players = []; }); }, "stop source-cut"); is((u) => { Object.values(u.injuries).forEach((t) => { t.reportWeek = 16; }); }, "stop older");
   is((u) => { u.games[1].away = u.games[0].away; }, "stop impossible");
@@ -44,6 +44,12 @@ test("what is normal in a season raises nothing: a new report week, a week chang
   quiet((u) => { u.week = 18; u.games = u.games.slice(0, 13).map((g, i) => Object.assign(g, { id: "n" + i, state: "pre", awayScore: 0, homeScore: 0, kickoff: iso(NOW + 90 * H) })); }, "a new week with six teams off");
   quiet((u) => { u.week = 20; u.games = u.games.slice(6, 9).map((g, i) => Object.assign(g, { id: "p" + i })); }, "a playoff round with one pairing open");
   quiet((u) => { u.sources["nflverse-depth"].status = "stale"; u.sources["nflverse-depth"].records = 0; u.sources["nws-alerts"].records = 0; }, "a source already shown as stale; no weather alerts");
+  // March 1: the season number moves on, last season's final game and list are carried, and a week later dropped
+  const sb = Object.assign(snap(), { week: 22 }); sb.games = [Object.assign(sb.games[0], { kickoff: "2027-02-14T23:30:00Z" })]; sb.generatedAt = "2027-02-28T12:00:00Z"; sb.injuries = {};
+  const m1 = Date.parse("2027-03-01T12:00:00Z"), mar = copy(sb); mar.season = 2027; mar.generatedAt = iso(m1);
+  for (const x of Object.values(mar.sources)) x.lastOk = iso(m1 - H); for (const k of ["nflverse-games", "nflverse-rosters", "nflverse-injuries"]) Object.assign(mar.sources[k], { status: "stale", carriedFrom: sb.generatedAt });
+  assert.deepStrictEqual(G.checkSnapshot(sb, mar, m1), []); const mar8 = copy(mar); mar8.generatedAt = iso(m1 + 170 * H); mar8.week = 22; delete mar8.pool; for (const x of Object.values(mar8.sources)) x.lastOk = iso(m1 + 169 * H); mar8.sources["nflverse-rosters"].status = "down";
+  assert.deepStrictEqual(G.checkSnapshot(mar, mar8, m1 + 170 * H), []);
   const s = Object.assign(snap(), { generatedAt: iso(NOW), season: 2027, week: 1 }); s.games.forEach((g) => { g.state = "pre"; g.kickoff = "2027-09-12T17:00:00Z"; }); s.injuries = {}; s.sources["nflverse-injuries"].records = 0;
   assert.deepStrictEqual(G.checkSnapshot(prev, s, NOW), [], "a new season");
 });
@@ -64,7 +70,7 @@ test("the command reports first and blocks only when told to; its report is safe
     const bad = snap(); bad.games = bad.games.slice(0, 3); bad.generatedAt = iso(NOW); put(bad, page());
     const set = (m) => { fs.writeFileSync(dir + "/s.json", m); return dir + "/s.json"; }, out = dir + "/out", run = (m, argv = []) => P.main({ argv, cwd: dir, now: NOW, env: { GITHUB_OUTPUT: out }, log: () => {}, settings: set(m) });
     const r = run('{"mode":"report"}'); assert.ok(r.stops >= 1 && r.exit === 0 && r.base === "HEAD", "reported, still published");
-    const o = fs.readFileSync(out, "utf8"); assert.ok(/^checked=true\nstops=[1-9]/.test(o) && /was published/.test(o));
+    const o = fs.readFileSync(out, "utf8"); assert.ok(/^checked=true\nstops=[1-9]/.test(o) && /only reports for now/.test(o));
     assert.strictEqual(run('{"mode":"block"}').exit, 1); assert.strictEqual(run('{"mode":"block"}', ["page"]).exit, 0, "the page itself is fine"); assert.strictEqual(run("not json").exit, 0, "a damaged settings file cannot stop publishing");
     assert.strictEqual(run('{"mode":"report"}', ["--base", "0000000000000000000000000000000000000000"]).base, "HEAD", "an unknown revision falls back"); assert.throws(() => run("{}", ["--base", "--output=x"]), /not a revision/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
@@ -105,6 +111,15 @@ test("guard findings, a degraded refresh and a missed run each get their own iss
   assert.deepStrictEqual(await go({ LATE: "true", LATE_REPORT: "- last worked 31 hours ago" }), ["opened 4"]); assert.deepStrictEqual(await go({ LATE: "true", LATE_REPORT: "- last worked 35 hours ago" }), ["already told in 4"]);
   assert.deepStrictEqual(await go({ LATE: "" }), [], "a run that did not look says nothing"); assert.deepStrictEqual(await go({ LATE: "false" }), ["closed 4"]);
 });
+test("a guard that crashed is reported; one that was not due is not", async () => {
+  const h = hub(), go = (o) => A.alert(env(o), { fetchImpl: h.fetch, now: h.now, log: () => {} });
+  assert.deepStrictEqual(await go({ GUARD_RAN: "skipped", GUARD_CHECKED: "" }), []); assert.deepStrictEqual(await go({ GUARD_RAN: "success", GUARD_CHECKED: "" }), ["opened 1"]); assert.deepStrictEqual(await go({ GUARD_RAN: "success", GUARD_CHECKED: "true", GUARD_STOPS: "0" }), ["closed 1"]);
+});
+test("a stray quote in a large file fails at once instead of freezing the server", () => {
+  const { csvReader } = require("../lib/fabric/util.js"), t = Date.now(), c = csvReader(() => {}); c.push("a,b\n1,2\n");
+  assert.throws(() => c.push('3,"x\n' + "4,5\n".repeat(500000)), /never closed/); assert.ok(Date.now() - t < 2000);
+  const got = [], d = csvReader((f) => got.push(f)); d.push('a,b\n1,"two\nli""nes\nhere"\n3,4'); d.end(); assert.deepStrictEqual(got, [["a", "b"], ["1", 'two\nli"nes\nhere'], ["3", "4"]]);
+});
 test("Healthchecks is told only when a key is set, and the key is never printed", async () => {
   const h = hub(), lines = []; await A.alert(env({}), { fetchImpl: h.fetch, log: () => {} }); assert.strictEqual(h.pings.length, 0);
   await A.alert(env({ HC_PING_KEY: "sekret" }), { fetchImpl: h.fetch, log: () => {} }); await A.alert(env({ HC_PING_KEY: "sekret", JOB_RESULT: "failure" }), { fetchImpl: h.fetch, log: () => {} });
@@ -135,7 +150,7 @@ test("the workflows: every job that writes can report a failure, tests run on ea
   const wf = (n) => fs.readFileSync(path.join(root, ".github/workflows/" + n + ".yml"), "utf8");
   for (const n of fs.readdirSync(path.join(root, ".github/workflows")).map((f) => f.replace(".yml", "")).filter((n) => n !== "tests")) {
     const alert = wf(n).split("\n  alert:\n")[1]; assert.ok(alert, n + " has an alert job");
-    assert.ok(/if: always\(\) && github\.ref == 'refs\/heads\/main'/.test(alert) && /issues: write/.test(alert) && !/contents: write/.test(alert) && alert.includes("JOB_KEY: " + n + "\n") && /JOB_RESULT: \$\{\{ needs\.\w+\.result \}\}/.test(alert), n);
+    assert.ok(/if: always\(\) && github\.ref == 'refs\/heads\/main'/.test(alert) && /issues: write/.test(alert) && !/contents: write/.test(alert) && (n === "watch" ? /JOB_KEY: .*'watch-push' \|\| 'watch'/.test(alert) : alert.includes("JOB_KEY: " + n + "\n")) && /JOB_RESULT: \$\{\{ needs\.\w+\.result \}\}/.test(alert), n);
   }
   const t = wf("tests"); assert.ok(/pull_request:\n/.test(t) && !/pull_request_target/.test(t) && /permissions:\n  contents: read\n/.test(t) && !/secrets\.|: write/.test(t) && /run: npm test/.test(t));
   for (const n of ["data-fetch", "rebuild"]) assert.ok(wf(n).indexOf("publish-guard.js") > 0 && wf(n).indexOf("publish-guard.js") < wf(n).indexOf("git commit"), n + ": checked before it is committed");

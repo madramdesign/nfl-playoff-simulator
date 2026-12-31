@@ -34,6 +34,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
+      ran: ${{ steps.guard.outcome }}
+      checked: ${{ steps.guard.outputs.checked }}
       stops: ${{ steps.guard.outputs.stops }}
       report: ${{ steps.guard.outputs.report }}
     steps:
@@ -93,6 +95,8 @@ jobs:
           JOB_KEY: data-fetch
           JOB_NAME: Daily data fetch
           JOB_RESULT: ${{ needs.fetch.result }}
+          GUARD_RAN: ${{ needs.fetch.outputs.ran }}
+          GUARD_CHECKED: ${{ needs.fetch.outputs.checked }}
           GUARD_STOPS: ${{ needs.fetch.outputs.stops }}
           GUARD_REPORT: ${{ needs.fetch.outputs.report }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

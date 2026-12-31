@@ -2,6 +2,7 @@
 // each workflow's main job (`needs`, `if: always()`), so a failure, a time-out or a broken checkout there cannot skip it.
 // One open issue per fault: a repeat adds a comment only when it says something new or a day has passed; a success
 // closes it. Reads the environment only: JOB_KEY, JOB_NAME, JOB_RESULT, RUN_URL, GH_TOKEN, GITHUB_REPOSITORY; optional
+//   GUARD_RAN, GUARD_CHECKED   the guard step's outcome ("skipped" when it was not due) and its own "true" once it finished
 //   GUARD_STOPS, GUARD_REPORT  the publish guard's outputs (scripts/publish-guard.js)
 //   DEGRADED, SUMMARY          refresh-status.js's outputs (the backup refresh)
 //   LATE, LATE_REPORT          run-watch.js's outputs
@@ -19,6 +20,9 @@ function plan(env) {
     raise: "**" + name + "** " + (res === "failure" ? "failed." : "was stopped before it finished (it ran out of time, or someone cancelled it).") + run + " What was published before stays as it was. This issue closes by itself after the next run that works.", id: res });
   else if (res === "success") out.push({ label: "job-failure", fault: key, close: "**" + name + "** worked again." + run });
   if (Number(env.GUARD_STOPS) > 0) out.push({ label: "publish-guard", fault: null, title: "Something published looked wrong", raise: String(env.GUARD_REPORT || "") + "\n\nFound by **" + name + "**." + run, id: String(env.GUARD_REPORT) });
+  // a guard that crashes finds nothing, which must not pass for a clean week
+  if (env.GUARD_RAN === "success" && env.GUARD_CHECKED !== "true") out.push({ label: "job-failure", fault: "guard", title: "The publish guard is not working", raise: "The publish guard ran in **" + name + "** but did not finish, so nothing was checked." + run, id: "guard" });
+  else if (env.GUARD_CHECKED === "true") out.push({ label: "job-failure", fault: "guard", close: "The publish guard finished its check again." });
   if (env.DEGRADED === "true") out.push({ label: "data-refresh", fault: null, title: "Daily data refresh degraded", raise: String(env.SUMMARY || ""), id: String(env.SUMMARY) });
   else if (env.DEGRADED === "false" && res === "success") out.push({ label: "data-refresh", fault: null, close: "Today's refresh had no such problem. " + String(env.SUMMARY || "") });
   if (env.LATE === "true") out.push({ label: "job-failure", fault: "late", title: "A scheduled job has not run", raise: String(env.LATE_REPORT || ""), id: String(env.LATE_REPORT).replace(/\d+(\.\d+)? hours/g, "") });

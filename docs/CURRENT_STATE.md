@@ -9,7 +9,8 @@
 - Time machine (DEC-045): the archive is back in a trial build (564 events).
 - Publish guard (DEC-046): report-only. Alerts, run watch, tests on every change (DEC-047). Weekly copy of the history (DEC-048).
 - For the owner: merge to `main`; block forced pushes and deletion of `main`; a Healthchecks.io key as the secret `HEALTHCHECKS_PING_KEY`.
-- Not checked: the new workflows have never run on GitHub (they start only from `main`, except `tests.yml`); Render after the merge.
+- Independent review: nothing blocking; its eight smaller findings are fixed. `tests.yml` ran on GitHub and passed.
+- Not checked: the other new workflows and alert jobs have never run on GitHub (they start only from `main`); Render after the merge.
 - Next: after a full live week, read the `publish-guard` issues and decide whether it may block. After 14 days, check Render for memory notices.
 
 ## Dec. 31, 2026 (branch `claude/modest-ritchie-h5y8hw`): technical audit and data-foundation plan (NU-020), documents only

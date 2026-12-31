@@ -23,6 +23,8 @@ jobs:
       contents: read
       actions: read
     outputs:
+      ran: ${{ steps.guard.outcome }}
+      checked: ${{ steps.guard.outputs.checked }}
       stops: ${{ steps.guard.outputs.stops }}
       report: ${{ steps.guard.outputs.report }}
       late: ${{ steps.late.outputs.late }}
@@ -61,9 +63,12 @@ jobs:
       - name: Tell the owner about a failure, or that it is over
         run: node scripts/job-alert.js
         env:
-          JOB_KEY: watch
+          # apart, so a push that goes well cannot close (or hide from Healthchecks) a fault of the scheduled check
+          JOB_KEY: ${{ github.event_name == 'push' && 'watch-push' || 'watch' }}
           JOB_NAME: Watch
           JOB_RESULT: ${{ needs.watch.result }}
+          GUARD_RAN: ${{ needs.watch.outputs.ran }}
+          GUARD_CHECKED: ${{ needs.watch.outputs.checked }}
           GUARD_STOPS: ${{ needs.watch.outputs.stops }}
           GUARD_REPORT: ${{ needs.watch.outputs.report }}
           LATE: ${{ needs.watch.outputs.late }}
