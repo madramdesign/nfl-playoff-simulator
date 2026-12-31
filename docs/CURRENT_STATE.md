@@ -2,7 +2,12 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
-## Dec. 31, 2026 (branch `claude/affectionate-edison-09ee2u`): every position, and who a team might sign
+## Dec. 31, 2026 (branch `claude/affectionate-edison-09ee2u`): the teams most likely to sign each player
+- New (F60, DEC-040): the free agent list has a "Most likely teams" column: up to three teams per player with their reasons, from injuries and roster gaps at his position, coaches and past teams, and headlines. A team opens its own view, which now shows signs of need.
+- `teamNeeds` in `lib/fabric/pool.js` works it out from the roster files and injury report; it updates whenever those do. The same code is used by the test.
+- Tested on 2026: the signing team was in the top 5 51% of the time for free agents (46% without needs, 16% by chance), 33% for practice-squad players (26%, 16%).
+
+## Dec. 31, 2026 (merged as PR #17): every position, and who a team might sign
 - New (F59): the Free agents page covers all eleven position groups, each with its own columns; each player has his team's (or last team's) helmet. Fixed: a team on its bye had its whole roster counted as released.
 - New (F60, DEC-039): `?view=pool&fit=NYG&pos=QB`, an ordered list of who a team might sign, with the reasons: coaching ties, earlier time with the team, playing time, and headlines. `src/universe/21-fit.js` (score), `22-fitview.js` (view), `scripts/pool-fit.js` (fit and test).
 - Tested on 2026 signings the fit had not seen: signed player in the top 5 48% of the time for active-roster signings (chance 7%), 42% for practice squads (chance 3%).

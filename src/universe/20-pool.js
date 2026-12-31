@@ -159,7 +159,7 @@ Object.assign(NFLU, { poolTotals: poolTotals, ageOn: ageOn, nextOppRule: nextOpp
 // ---- the page ----
 var MOVE_WEEKS = 2, MOVE_ROWS = 10;   // roster weeks, and rows, of moves shown before the button for the rest
 var POOL_ROWS = 60;   // rows drawn before "Show all"
-var poolF = { allMoves: false, allRows: false, group: null, sort: "att", q: "", to: "active", allFits: false };
+var poolF = { allMoves: false, allRows: false, group: null, sort: "att", q: "", to: "active", allFits: false, why: dict() };
 var POOL_SOURCES = ["nflverse-rosters", "nflverse-players", "nflverse-player-stats", "nflverse-depth"];
 // The list is large, so a server gives it at its own address, asked only while this page is open: at once, every 5
 // minutes after that, and within 15 seconds while the server is still loading its sources. Until then: the saved copy.
@@ -247,6 +247,7 @@ function renderPool() {
         el("li", { text: "Moves come from one roster listing a week: two moves inside a week show as one, a game-day call-up can look like a move to the active roster, and the file does not say whether a player signed, was claimed or was traded. A reported signing is read from a headline's wording and is not confirmed." }),
         el("li", { text: "Totals are regular season, " + first + " to " + pool.season + "." + (pos === "QB" ? " EPA per dropback is expected points added on passes and sacks; under " + POOL_MIN_ATT + " passes it says little." : pos === "OL" || pos === "LS" ? " There are almost no statistics for this position, so the list counts weeks on an active roster instead; that is not the same as playing." : "") }),
         el("li", { text: "Unsigned all season means on no roster this season and on one in the last " + (pos === "QB" ? "two seasons." : "season.") + (inPos.some(function (p) { return p.namesake; }) ? " Headlines are not matched for players who share a name with another current player." : "") }),
+        fitTeamsNote(pool),
         el("li", { text: "The helmet is his team, or his last one, in its colours: this project's own drawing, not a club logo." }),
         pos === "QB" && pool.retired.length ? el("li", { text: "Left out as retired, all positions: " + pool.retired.join(", ") + "." }) : null]),
       el("p", { class: "u-credit", text: "Rosters, player list and season totals: NFL data via nflverse. Depth charts: ESPN via nflverse. Not part of the forecast." })]));
@@ -265,6 +266,10 @@ function drawMoves(box, pool, inPos, evs, pos, now) {
   else if (!reps.length) box.appendChild(el("p", { class: "u-note", text: "None in the last " + MOVE_WEEKS + " roster weeks." }));
   if (moves.length > recent.length) box.appendChild(el("button", { type: "button", class: "u-btn u-small", "data-fk": "pool-moves", "aria-expanded": poolF.allMoves ? "true" : "false", text: poolF.allMoves ? "Show fewer" : "Show " + (pos === "QB" ? "the whole season" : "the last " + (pool.rosterWeek - moves[moves.length - 1].week + 1) + " weeks") + " (" + moves.length + ")", onclick: function () { poolF.allMoves = !poolF.allMoves; renderPool(); } }));
 }
+function fitTeamsNote(pool) {
+  var t = pool.fit && pool.fit.teams, pc = function (v) { return Math.round(v * 100) + "%"; }; if (!t || !pool.needs) return null;
+  return el("li", { text: "Most likely teams: an order, not a chance of signing. It uses injuries and roster gaps at his position, past coaches and past teams, weighted by the in-season signings of " + pool.fit.fit.join(" and ") + ". On " + pool.fit.test + " signings it had not seen, the team that signed him was in its top 5 " + pc(t.free.test.top5) + " of the time for free agents and " + pc(t.practice.test.top5) + " for practice squad players (by chance: 16%), so it is often wrong. Headlines then move a team by a set amount we chose. It updates as rosters, injury reports and news do; coordinators and quarterbacks coaches are kept by hand (" + (pool.staffAsOf || "date unknown") + ")." });
+}
 // A team's helmet (07-helmets.js) as a small picture beside a name; faded when it is the team he used to be with.
 function helmetIcon(ti, faded, size) {
   var s = svgEl("svg", { viewBox: "0 0 24 20", width: size || 28, height: Math.round((size || 28) * 20 / 24), class: "u-hicon" + (faded ? " is-past" : ""), "aria-hidden": "true" });
@@ -275,7 +280,7 @@ function poolBio(p, age) { return [age != null ? "Age " + age : null, p.exp === 
 function poolTable(evs, rows, pool, M, now, pos) {
   var cols = POOL_COLS[pos] || COL_GAMES, main = poolMain(pos);
   var tb = el("tbody"), cell = function (label, text, cls) { return el("td", { class: "u-num" + (cls ? " " + cls : ""), "data-l": label, text: text }); };
-  var known = pool.statsKnown, dash = "–";
+  var known = pool.statsKnown, dash = "–", tables = dict();
   rows.forEach(function (r) {
     var p = r.p, t = r.t, s = poolStatus(p, pool, M ? M.games : [], now), rep = reportedSigning(p, pool, evs, now), ev = rep ? rep.event : p.namesake ? null : headlineFor(p.name, evs);
     var last = p.stats.filter(function (x) { return x[main[0]] > 0; })[0], ti = p.team != null ? TIDX[p.team] : null;
@@ -284,10 +289,11 @@ function poolTable(evs, rows, pool, M, now, pos) {
       el("td", { class: "u-poolst" }, [el("span", {}, [s.status, ti != null ? el("button", { type: "button", class: "u-tlink", "data-fk": "pool-t-" + p.gsisId, "aria-label": "Open " + TEAMS[ti].name + " team center", text: "Team", onclick: function () { openTeam(ti); } }) : null])].concat(
         s.notes.map(function (n) { return el("span", { class: n.warn ? "u-poolwarn" : "u-note", text: n.text }); }),
         ev ? [el("span", { class: rep ? "u-poolrep" : "u-note" }, [rep ? (rep.late ? "Reported signing the roster file still does not show: " : "Reported signing, not in the roster file yet: ") : "In the news: "].concat(newsLink(ev, now)))] : [])),
-      el("td", { "data-l": pos === "QB" ? "Last threw a pass" : "Last played", text: main[0] === "act" ? (t.act ? pool.season + ": " + t.act + (t.act === 1 ? " week" : " weeks") + " on an active roster" : "No active-roster week in " + pool.season) : last ? last.season + ": " + (main[0] === "games" ? "" : last[main[0]] + " " + main[1] + " in ") + last.games + (last.games === 1 ? " game" : " games") : known ? "No " + main[1] + " since " + (pool.season - pool.seasonsBack) : dash })].concat(
+      fitTeamsCell(p, pool, evs, M ? M.games : [], now, tables, poolF.why),
+      el("td", { class: "u-last", "data-l": pos === "QB" ? "Last threw a pass" : "Last played", text: main[0] === "act" ? (t.act ? pool.season + ": " + t.act + (t.act === 1 ? " week" : " weeks") + " on an active roster" : "No active-roster week in " + pool.season) : last ? last.season + ": " + (main[0] === "games" ? "" : last[main[0]] + " " + main[1] + " in ") + last.games + (last.games === 1 ? " game" : " games") : known ? "No " + main[1] + " since " + (pool.season - pool.seasonsBack) : dash })].concat(
       cols.map(function (c) { var v = known || c[0] === "Active weeks" ? c[2](t) : null; return cell(c[0], v == null ? dash : String(v), c[0] === "EPA/db" && t.att < POOL_MIN_ATT ? "is-thin" : null); }))));
   });
   var span = (pool.season - pool.seasonsBack) + "–" + String(pool.season).slice(2);
-  return el("table", { class: "u-table u-pool" }, [el("thead", {}, el("tr", {}, [el("th", { text: "Player" }), el("th", { text: "Where he stands" }), el("th", { text: pos === "QB" ? "Last threw a pass" : "Last played" })].concat(
+  return el("table", { class: "u-table u-pool" }, [el("thead", {}, el("tr", {}, [el("th", { text: "Player" }), el("th", { text: "Where he stands" }), el("th", { text: "Most likely teams" }), el("th", { text: pos === "QB" ? "Last threw a pass" : "Last played" })].concat(
     cols.map(function (h) { return el("th", { class: "u-num", title: h[1] + ", " + span, text: h[0] }); })))), tb]);
 }

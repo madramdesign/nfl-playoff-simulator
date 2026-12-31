@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-31 (most likely teams, F60)
+- Free agents page: each player shows the teams most likely to sign him, by roster needs, injuries, coaches, past teams and news (DEC-040).
+
 ## 2026-12-31 (every position and the team view, F59, F60)
 - Free agents page: all positions, helmets beside players, and a team view that orders who a club might sign, with reasons (DEC-039).
 - Fixed: players of a team on its bye were counted as released.

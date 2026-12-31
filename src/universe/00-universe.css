@@ -710,9 +710,9 @@ html.u-view-pool .u-ask,html.u-view-pool #uSearch,html.u-view-pool .u-pmenu,html
   .u-pool thead{display:none}
   .u-pool tr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 8px;background:var(--u-panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px}
   .u-pool td,.u-pool tbody th{padding:0;border:0}
-  .u-pool tbody th,.u-pool .u-poolst,.u-pool td:nth-child(3){grid-column:1/-1;max-width:none}
+  .u-pool tbody th,.u-pool .u-poolst,.u-pool .u-fitteams,.u-pool .u-last{grid-column:1/-1;max-width:none}
   .u-pool td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted)}
-  .u-pool td:nth-child(3)::before{display:inline;margin-right:6px}
+  .u-pool .u-last::before{display:inline;margin-right:6px}
   .u-pool td.u-num{text-align:left}
 }
 .u-poolmoves{background:var(--u-panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px}
@@ -746,3 +746,9 @@ html.u-view-pool .u-ask,html.u-view-pool #uSearch,html.u-view-pool .u-pmenu,html
 .u-fitlist .is-down{opacity:.8}
 .u-fitwarn{color:var(--u-warn)}
 .u-fitnews h3{font-size:14px;margin:14px 0 4px}
+.u-fitrow{display:flex;gap:4px;flex-wrap:nowrap}
+.u-fitteam{display:inline-flex;align-items:center;gap:4px;font:600 12px var(--body);color:var(--ink);background:var(--u-panel2);border:1px solid var(--line);border-radius:6px;padding:4px 6px;cursor:pointer}
+.u-fitteam:hover{border-color:var(--ink)}
+.u-fitwhy{font-size:12px;margin-top:4px;white-space:normal;max-width:300px}
+.u-fitwhy summary{cursor:pointer;color:var(--muted);padding:2px 0}
+.u-fitwhy .u-list{margin:2px 0 6px}
