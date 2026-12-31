@@ -61,3 +61,8 @@ Each is one squash commit of the integration branch on top of the latest `main`,
 | 3 | S-D intelligence depth | `worktree-agent-ab81df869f212a854` (`c29dbb6`) | shared-file diffs read by the orchestrator; conflicts in CSS and tests resolved by keeping both; `npm test` and a browser check after merge | yes, Nov. 23 (last) |
 | 4 | S-C time machine | `worktree-agent-aad54c9f774786bcb` (`552d48f`) | shared-file diffs read by the orchestrator; `npm test` and a browser check after merge | yes, Nov. 23 (before S-D, which was still running) |
 
+
+## Dec. 31, 2026
+| Work | Branch | Review | Merged |
+|---|---|---|---|
+| F62 TV screen and casting | `claude/optimistic-sagan-k4k0c9` | self-review, all tests; no independent review; not tried on a real TV | yes, Dec. 31, on the owner's word |
