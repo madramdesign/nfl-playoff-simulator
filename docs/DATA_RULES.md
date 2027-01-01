@@ -31,6 +31,7 @@ Two clocks: when we last got a full answer, and how old the facts are. Either ca
 | Schedule and results | 3 h | 26 h | 36 h after a game day; off-season 7 days | 26 h |
 | Injury report | 3 h | 26 h | 30 h, Wednesday to game day | 30 h |
 | Rosters | 12 h | 30 h | 7 days; off-season 14 | 48 h |
+| Transactions (added by NU-030, not yet approved as a rule) | 6 h | 30 h | 5 days; off-season 21 | 30 h |
 | Depth charts | 12 h | 30 h | 3 days; off-season 14 | 48 h |
 | Consensus line | 11 h | 26 h | 26 h, while games are open | 26 h |
 | Weather | 30 min | 12 h | 12 h, outdoor games within 7 days | 3 h Open-Meteo, 6 h NWS |

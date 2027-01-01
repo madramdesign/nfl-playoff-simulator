@@ -82,6 +82,11 @@ const DEPTH_CSV = [
   "2026-11-21T09:00:00Z,KC,Fixture Tackle,,00-0000005,2,3WR 1TE,4,Left Tackle,LT,1,1",
   "2026-11-22T09:00:00Z,XXX,Nobody,,,2,3WR 1TE,1,Quarterback,QB,1,1",
 ].join("\n");
+// nflverse's transaction file (test/transactions.test.js has the cases)
+const TXN_CSV = [
+  "season,date,transaction_type,transaction_code,description,gsis_id,esb_id,full_name,first_name,last_name,from_team,to_team",
+  '2026,2026-11-18,waivers,AW01,Assigned via Waivers,00-0000001,FIX1,Fixture Passer,Fixture,Passer,MIN,NYG',
+].join("\n");
 const ROSTER_CSV = [
   "season,team,position,status,full_name,gsis_id,espn_id,sleeper_id,week",
   "2026,NYG,QB,ACT,Fixture Passer,00-0000001,123,111,10",
@@ -398,6 +403,7 @@ function fakeFetch(broken = new Set()) {
     if (host.includes("injuries_")) return body(null, INJ_CSV);
     if (host.includes("depth_charts_")) return body(null, DEPTH_CSV);
     if (host.includes("roster_weekly_")) return body(null, ROSTER_CSV);
+    if (host.includes("/transactions/transactions_")) return body(null, TXN_CSV);
     if (host.endsWith("/players/players.csv")) return body(null, POOL_PLAYERS);
     if (host.includes("stats_player_reg_")) return body(null, poolStats(Number(host.match(/_(\d{4})\.csv/)[1])));
     if (host.endsWith("api.sleeper.app/v1/state/nfl")) return body(SLEEPER_STATE);

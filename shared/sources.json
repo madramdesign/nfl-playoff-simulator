@@ -199,6 +199,33 @@
    "by": "ESPN's depth charts via nflverse"
   },
   {
+   "id": "nflverse-transactions",
+   "name": "Transactions",
+   "provider": "nflverse",
+   "origin": "NFL",
+   "used": "fabric",
+   "scope": "public",
+   "addresses": [
+    "https://github.com/nflverse/nflverse-data/releases/download/transactions/"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://github.com/nflverse/nflverse-data/blob/HEAD/LICENSE.md",
+    "read": "2027-01-01"
+   },
+   "keep": "yes",
+   "keepNote": "Player, teams, kind and day.",
+   "credit": "Data: nflverse (CC BY 4.0)",
+   "limits": {
+    "everyH": 6,
+    "checkedH": 30,
+    "factsH": 120,
+    "note": "Facts: the day of the newest transaction, 21 days in the off-season.",
+    "offSeasonH": 504
+   },
+   "by": "NFL transactions via nflverse"
+  },
+  {
    "id": "nflverse-rosters",
    "name": "Weekly rosters",
    "provider": "nflverse",

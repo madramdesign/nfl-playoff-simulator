@@ -93,7 +93,7 @@ function normPool(P) {
 // The newest headline that has the player's full name.
 function headlineFor(name, events) {
   var re = new RegExp("(^|[^A-Za-z])" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![A-Za-z])", "i");
-  return (events || []).filter(function (e) { return (e.type === "news" || e.type === "transaction") && re.test(e.title || ""); }).sort(function (a, b) { return itemTime(b) - itemTime(a); })[0] || null;
+  return (events || []).filter(function (e) { return (e.type === "news" || (e.type === "transaction" && e.source !== TX_SOURCE)) && re.test(e.title || ""); }).sort(function (a, b) { return itemTime(b) - itemTime(a); })[0] || null;
 }
 // ---- reported signings (DEC-038): what a headline claims, never a roster fact ----
 // True when the headline says a team signed, claimed or added this player. Questions, denials, maybes and other uses of
@@ -112,12 +112,25 @@ function claimsSigning(title, name) {
   // "joins" needs a team or a roster after it ("joins Christian McCaffrey in exclusive company" is not a signing)
   return /^,?\s+(?:(?:is|has|will|be|officially|reportedly|set|expected|to)\s+)*(?:joins?|joined|joining)\b/i.test(after) && (/practice squad|active roster|53-man/i.test(after) || TEAMS.some(function (t) { return after.indexOf(t.nick) >= 0; }));
 }
+// A signing, claim or trade of this player on nflverse's transaction list that the weekly rosters do not show yet
+// (DEC-063): matched by his id, never his name. Only his newest transaction counts, and not one a roster move already has.
+var TX_SOURCE = "nflverse-transactions";
+function filedSigning(p, pool, events, now) {
+  if (!pool || !pool.txDay) return null;   // the list and the rosters could not be compared
+  var ti = TIDX[p.team], hit = (events || []).filter(function (e) {
+    var d = e.data || {}; if (e.source !== TX_SOURCE || !p.gsisId || d.gsisId !== p.gsisId || !d.latest || d.move || ["signed", "claimed", "traded"].indexOf(d.kind) < 0) return false;
+    return e.ts <= now + FUTURE_SKEW_MS && now - e.ts <= (REPORT_DAYS + 1) * 86400000 && !((p.group === "practice" || p.last === "left practice squad") && d.list === "squad" && (e.teams || [])[0] === ti);
+  })[0];
+  return hit ? { event: hit, late: false, filed: true } : null;
+}
 var REPORT_DAYS = 7, REPORT_LAG_MS = 2 * 86400000;
 // The newest such headline about a listed player that his listing does not already show, or null.
 // late: two days or more have passed and the roster file, read since, still does not show it.
 function reportedSigning(p, pool, events, now) {
+  var onList = filedSigning(p, pool, events, now); if (onList) return onList;
   if (p.namesake) return null;
   var ti = TIDX[p.team], hit = (events || []).filter(function (e) {
+    if (e.source === TX_SOURCE) return false;   // those are matched by id, above
     var t = itemTime(e); if ((e.type !== "news" && e.type !== "transaction") || !(t <= now + FUTURE_SKEW_MS && now - t <= REPORT_DAYS * 86400000) || !claimsSigning(e.title, p.name)) return false;
     // already on that team's practice squad: only a move to its active roster would be news
     return !(p.group === "practice" && (e.teams || []).indexOf(ti) >= 0 && !/active roster|53-man/i.test(e.title));
@@ -136,7 +149,17 @@ function poolNews(events, pools) {
 }
 // ---- moves ----
 var PLACE_WORDS = { active: "active roster", squad: "practice squad", reserve: "reserve list" };
+// What the transaction list says happened, for a move the rosters show or one they do not yet. x: {kind, from, waivedOn}.
+function txText(x, team, to, fromPlace) {
+  var nick = function (a) { return TIDX[a] != null ? "the " + TEAMS[TIDX[a]].nick : a; }, day = function (d) { return fmtDateUTC(Date.parse(d + "T12:00:00Z")); };
+  if (x.kind === "claimed") return "Claimed off waivers by " + nick(team) + (x.from ? " from " + nick(x.from) : "") + (x.waivedOn ? ", who waived him on " + day(x.waivedOn) : "");
+  if (x.kind === "traded") return "Traded to " + nick(team) + (x.from ? " by " + nick(x.from) : "");
+  if (x.kind === "signed") return to === "squad" ? "Signed to " + nick(team) + "\u2019 practice squad" : "Signed by " + nick(team) + (fromPlace === "squad" && !x.from ? " from the practice squad" : "") + (x.from ? ", last with " + nick(x.from) : "");
+  if (x.kind === "waived" || x.kind === "released") return (x.kind === "waived" ? "Waived by " : "Released by ") + nick(team);
+  return null;
+}
 function moveText(m) {
+  var filed = m.tx && txText(m.tx, m.team, m.to, m.kind === "promoted" ? "squad" : null); if (filed) return filed + (m.kind === "joined" && m.from && !m.tx.from ? " (last with " + m.from + ")" : "");
   if (m.kind === "joined") return "Joined " + m.team + "'s " + (PLACE_WORDS[m.to] || "roster") + (m.from ? " (last with " + m.from + ")" : m.fromPlace === "out" ? " again after being released" : "");
   if (m.kind === "promoted") return "Moved from " + m.team + "'s practice squad to its active roster";
   if (m.kind === "to squad") return "Moved to " + m.team + "'s practice squad" + (m.fromPlace ? " from its " + PLACE_WORDS[m.fromPlace] : "");
@@ -153,14 +176,21 @@ function poolMoves(pool, saved, pos) {
     return Object.assign({}, m, { seen: m.seen || (known[m.id] && known[m.id].seen) || null, fresh: have && !known[m.id] });
   }).sort(function (a, b) { return b.week - a.week || (b.fresh ? 1 : 0) - (a.fresh ? 1 : 0) || (Date.parse(b.seen) || 0) - (Date.parse(a.seen) || 0) || a.name.localeCompare(b.name); });
 }
-Object.assign(NFLU, { poolNews: poolNews, claimsSigning: claimsSigning, reportedSigning: reportedSigning, moveText: moveText, poolMoves: poolMoves });
+// Transactions at a position that no roster move has yet, newest first: what happened since the last weekly rosters.
+function filedMoves(pool, events, pos, now) {
+  if (!pool || !pool.txDay) return [];
+  return (events || []).filter(function (e) {
+    var d = e.data || {}; return e.source === TX_SOURCE && !d.move && e.teams.length && e.players[0] && e.players[0].pos === pos && ["claimed", "traded", "signed", "waived", "released"].indexOf(d.kind) >= 0 && e.ts <= now + FUTURE_SKEW_MS && now - e.ts <= (REPORT_DAYS + 1) * 86400000;
+  }).sort(function (a, b) { return b.ts - a.ts || a.players[0].name.localeCompare(b.players[0].name); });
+}
+Object.assign(NFLU, { poolNews: poolNews, claimsSigning: claimsSigning, reportedSigning: reportedSigning, filedMoves: filedMoves, moveText: moveText, poolMoves: poolMoves });
 Object.assign(NFLU, { poolTotals: poolTotals, ageOn: ageOn, nextOppRule: nextOppRule, poolStatus: poolStatus, poolRows: poolRows, normPool: normPool, headlineFor: headlineFor });
 
 // ---- the page ----
 var MOVE_WEEKS = 2, MOVE_ROWS = 10;   // roster weeks, and rows, of moves shown before the button for the rest
 var POOL_ROWS = 60;   // rows drawn before "Show all"
 var poolF = { allMoves: false, allRows: false, group: null, sort: "att", q: "", to: "active", allFits: false, why: dict() };
-var POOL_SOURCES = ["nflverse-rosters", "nflverse-players", "nflverse-player-stats", "nflverse-depth"];
+var POOL_SOURCES = ["nflverse-rosters", "nflverse-players", "nflverse-player-stats", "nflverse-depth", "nflverse-transactions"];
 // The list is large, so a server gives it at its own address, asked only while this page is open: at once, every 5
 // minutes after that, and within 15 seconds while the server is still loading its sources. Until then: the saved copy.
 var POOL_POLL_MS = 5 * 60e3, POOL_SOON_MS = 15e3, poolLive = { data: null, at: 0, tried: 0, busy: false, failed: false };
@@ -244,36 +274,44 @@ function renderPool() {
       factLabel("roster-status", "nflverse-rosters"),
       el("ul", { class: "u-list" }, [
         el("li", {}, ["A team can take a player from another team's practice squad only onto its own active roster, and not once his team is its next opponent that week (from 4 p.m. Eastern six days before the game; ten days after a bye, which is not worked out here). ", el("a", { href: "https://overthecap.com/collective-bargaining-agreement/article/33/section/2/(b)/", target: "_blank", rel: "noopener", text: "League labor agreement, Article 33" }), "."]),
-        el("li", { text: "The files do not show waiver claims, limits a team has placed on its practice-squad players, injuries of unsigned players, or whether a player wants to sign. A signing since the last roster file will be missing." }),
-        el("li", { text: "Moves come from one roster listing a week: two moves inside a week show as one, a game-day call-up can look like a move to the active roster, and the file does not say whether a player signed, was claimed or was traded. A reported signing is read from a headline's wording and is not confirmed." }),
+        el("li", { text: "The files do not show limits a team has placed on its practice-squad players, injuries of unsigned players, or whether a player wants to sign. A signing since the last transaction list, which comes out once a day, will be missing." }),
+        el("li", { text: "Moves come from one roster listing a week: two moves inside a week show as one, and a game-day call-up can look like a move to the active roster. Where the league's transaction list, through nflverse, has the same player, team and days, the move says what happened (signed, claimed, traded, waived) and when; that list leaves out practice-squad releases, call-ups and returns from a reserve list. Without a match the move says only what the rosters show. A reported signing is read from a headline's wording and is not confirmed." }),
         el("li", { text: "Totals are regular season, " + first + " to " + pool.season + "." + (pos === "QB" ? " EPA per dropback is expected points added on passes and sacks; under " + POOL_MIN_ATT + " passes it says little." : pos === "OL" || pos === "LS" ? " There are almost no statistics for this position, so the list counts weeks on an active roster instead; that is not the same as playing." : "") }),
         el("li", { text: "Unsigned all season means on no roster this season and on one in the last " + (pos === "QB" ? "two seasons." : "season.") + (inPos.some(function (p) { return p.namesake; }) ? " Headlines are not matched for players who share a name with another current player." : "") }),
         deadlineNote(pool.season, now), fitTeamsNote(pool),
         el("li", { text: "The helmet is his team, or his last one, in its colours: this project's own drawing, not a club logo." }),
         pos === "QB" && pool.retired.length ? el("li", { text: "Left out as retired, all positions: " + pool.retired.join(", ") + "." }) : null]),
-      el("p", { class: "u-credit", text: "Rosters, player list and season totals: NFL data via nflverse. Depth charts: ESPN via nflverse. Not part of the forecast." })]));
+      el("p", { class: "u-credit", text: "Rosters, transactions, player list and season totals: NFL data via nflverse. Depth charts: ESPN via nflverse. Not part of the forecast." })]));
   });
 }
+function lowerFirst(s) { return String(s).replace(/^./, function (c) { return c.toLowerCase(); }); }
 function newsLink(ev, now) { return [ev.url ? el("a", { href: ev.url, target: "_blank", rel: "noopener", text: ev.title }) : ev.title, " (" + (ev.publisher || "source") + ", " + fmtRel(itemTime(ev), now, ev.dateOnly) + ")"]; }
 function drawMoves(box, pool, inPos, evs, pos, now) {
   var moves = poolMoves(pool, D.fabric && D.fabric.pool, pos), first = pool.rosterWeek - MOVE_WEEKS + 1, recent = moves.filter(function (m) { return m.week >= first; }).slice(0, MOVE_ROWS), shown = poolF.allMoves ? moves : recent;
-  var reps = inPos.map(function (p) { return { p: p, r: reportedSigning(p, pool, evs, now) }; }).filter(function (x) { return x.r; });
+  var reps = inPos.map(function (p) { return { p: p, r: reportedSigning(p, pool, evs, now) }; }).filter(function (x) { return x.r && !x.r.filed; }), filed = filedMoves(pool, evs, pos, now);
   var ids = dict(); inPos.forEach(function (p) { ids[p.gsisId] = 1; });
   var looks = poolWorkouts(evs, now).filter(function (w) { return ids[w.id]; });
-  if (!moves.length && !reps.length && !looks.length) { box.hidden = true; return; }
+  if (!moves.length && !reps.length && !looks.length && !filed.length) { box.hidden = true; return; }
   if (looks.length) {
     box.appendChild(el("h2", { text: "Called in for a workout" }));
     box.appendChild(el("ul", { class: "u-list u-looks" }, looks.slice(0, MOVE_ROWS).map(function (w) { return el("li", {}, [helmetIcon(TIDX[w.team], false, 22), " ", el("b", { text: w.name }), " by the " + TEAMS[TIDX[w.team]].nick + ": ", newsLink(w.event, now)]); })));
     box.appendChild(el("p", { class: "u-note", text: "Reported in the last " + WORKOUT_DAYS + " days, not confirmed by a team. Many workouts are not reported, and one does not mean a signing." }));
   }
-  if (!moves.length && !reps.length) return;
+  if (!moves.length && !reps.length && !filed.length) return;
   box.appendChild(el("h2", { text: "Recent moves" }));
   if (reps.length) box.appendChild(el("ul", { class: "u-list" }, reps.map(function (x) { return el("li", {}, [el("span", { class: "u-chip is-report", text: "Reported, not confirmed" }), el("b", { text: x.p.name }), ": ", newsLink(x.r.event, now)]); })));
+  if (filed.length) {
+    box.appendChild(el("p", { class: "u-note", text: "On the transaction list, with no matching change in the weekly rosters:" }));
+    box.appendChild(el("ul", { class: "u-list u-filed" }, filed.slice(0, poolF.allMoves ? filed.length : MOVE_ROWS).map(function (e) {
+      return el("li", {}, [el("b", { text: e.players[0].name }), " " + lowerFirst(txText({ kind: e.data.kind, from: e.teams[1] != null ? TEAMS[e.teams[1]].a : null, waivedOn: e.data.waivedOn }, TEAMS[e.teams[0]].a, e.data.list)), el("span", { class: "u-note", text: " \u00b7 " + fmtDateUTC(e.ts) })]);
+    })));
+    if (moves.length) box.appendChild(el("p", { class: "u-note", text: "In the weekly rosters:" }));
+  }
   if (shown.length) box.appendChild(el("ul", { class: "u-list" }, shown.map(function (m) {
-    return el("li", {}, [el("b", { text: m.name }), " " + moveText(m).replace(/^./, function (c) { return c.toLowerCase(); }), el("span", { class: "u-note", text: " week " + m.week + (m.fresh ? " \u00b7 new since the last saved copy" : m.seen ? " \u00b7 first seen " + new Date(m.seen).toLocaleDateString([], { month: "short", day: "numeric" }) : "") })]);
+    return el("li", {}, [el("b", { text: m.name }), " " + lowerFirst(moveText(m)), el("span", { class: "u-note", text: " week " + m.week + (m.tx ? " \u00b7 " + fmtDateUTC(Date.parse(m.tx.date + "T12:00:00Z")) : m.fresh ? " \u00b7 new since the last saved copy" : m.seen ? " \u00b7 first seen " + new Date(m.seen).toLocaleDateString([], { month: "short", day: "numeric" }) : "") })]);
   })));
-  else if (!reps.length) box.appendChild(el("p", { class: "u-note", text: "None in the last " + MOVE_WEEKS + " roster weeks." }));
-  if (moves.length > recent.length) box.appendChild(el("button", { type: "button", class: "u-btn u-small", "data-fk": "pool-moves", "aria-expanded": poolF.allMoves ? "true" : "false", text: poolF.allMoves ? "Show fewer" : "Show " + (pos === "QB" ? "the whole season" : "the last " + (pool.rosterWeek - moves[moves.length - 1].week + 1) + " weeks") + " (" + moves.length + ")", onclick: function () { poolF.allMoves = !poolF.allMoves; renderPool(); } }));
+  else if (!reps.length && !filed.length) box.appendChild(el("p", { class: "u-note", text: "None in the last " + MOVE_WEEKS + " roster weeks." }));
+  if (moves.length > recent.length || filed.length > MOVE_ROWS) box.appendChild(el("button", { type: "button", class: "u-btn u-small", "data-fk": "pool-moves", "aria-expanded": poolF.allMoves ? "true" : "false", text: poolF.allMoves ? "Show fewer" : "Show " + (pos === "QB" ? "the whole season" : "the last " + (pool.rosterWeek - moves[moves.length - 1].week + 1) + " weeks") + " (" + moves.length + ")", onclick: function () { poolF.allMoves = !poolF.allMoves; renderPool(); } }));
 }
 // Trade deadlines, 4 p.m. Eastern: looked up each season (docs/NFL_DATA_SOURCE_REGISTRY.md); a season not listed says nothing.
 var TRADE_DEADLINE = { 2026: "2026-11-10T21:00:00Z" };
@@ -306,7 +344,7 @@ function poolTable(evs, rows, pool, M, now, pos) {
       el("th", { scope: "row" }, el("div", { class: "u-who" }, [helmetIcon(ti, p.group !== "practice"), el("div", {}, [el("b", { text: p.name }), el("span", { class: "u-note", text: poolBio(p, r.age) })])])),
       el("td", { class: "u-poolst" }, [el("span", {}, [s.status, ti != null ? el("button", { type: "button", class: "u-tlink", "data-fk": "pool-t-" + p.gsisId, "aria-label": "Open " + TEAMS[ti].name + " team center", text: "Team", onclick: function () { openTeam(ti); } }) : null])].concat(
         s.notes.map(function (n) { return el("span", { class: n.warn ? "u-poolwarn" : "u-note", text: n.text }); }),
-        ev ? [el("span", { class: rep ? "u-poolrep" : "u-note" }, [rep ? (rep.late ? "Reported signing the roster file still does not show: " : "Reported signing, not in the roster file yet: ") : "In the news: "].concat(newsLink(ev, now)))] : [])),
+        ev ? [el("span", { class: rep ? "u-poolrep" : "u-note" }, [rep ? (rep.filed ? "On the transaction list, not in the weekly rosters: " : rep.late ? "Reported signing the roster file still does not show: " : "Reported signing, not in the roster file yet: ") : "In the news: "].concat(newsLink(ev, now)))] : [])),
       fitTeamsCell(p, pool, evs, M ? M.games : [], now, tables, poolF.why),
       el("td", { class: "u-last", "data-l": pos === "QB" ? "Last threw a pass" : "Last played", text: main[0] === "act" ? (t.act ? pool.season + ": " + t.act + (t.act === 1 ? " week" : " weeks") + " on an active roster" : "No active-roster week in " + pool.season) : last ? last.season + ": " + (main[0] === "games" ? "" : last[main[0]] + " " + main[1] + " in ") + last.games + (last.games === 1 ? " game" : " games") : known ? "No " + main[1] + " since " + (pool.season - pool.seasonsBack) : dash })].concat(
       cols.map(function (c) { var v = known || c[0] === "Active weeks" ? c[2](t) : null; return cell(c[0], v == null ? dash : String(v), c[0] === "EPA/db" && t.att < POOL_MIN_ATT ? "is-thin" : null); }))));

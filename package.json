@@ -8,7 +8,7 @@
     "start": "node server.js",
     "build": "python3 scripts/build.py",
     "pool-fit": "node scripts/pool-fit.js --write",
-    "test": "node test/run.js && node test/universe.test.js && node test/layout.test.js && node test/guard.test.js && node test/sources.test.js && node test/record.test.js && node test/checks.test.js && node test/history.test.js && node test/health.test.js && node test/needs.test.js && node test/practice.test.js && node test/upkeep.test.js && node test/always-on.test.js && python3 test/calibration.test.py && python3 test/qb_starter.test.py && python3 test/fantasypros_status.test.py",
+    "test": "node test/run.js && node test/universe.test.js && node test/layout.test.js && node test/guard.test.js && node test/sources.test.js && node test/transactions.test.js && node test/record.test.js && node test/checks.test.js && node test/history.test.js && node test/health.test.js && node test/needs.test.js && node test/practice.test.js && node test/upkeep.test.js && node test/always-on.test.js && python3 test/calibration.test.py && python3 test/qb_starter.test.py && python3 test/fantasypros_status.test.py",
     "qb-starter": "python3 scripts/qb_starter.py",
     "test:calibration": "python3 test/calibration.test.py",
     "calibration": "python3 scripts/calibration.py",

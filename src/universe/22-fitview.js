@@ -104,7 +104,8 @@ function fitList(pool, abbr, pos, to, events, games, now) {
     var links = newsLinks(p, abbr, news, looks);
     var kinds = dict(); links.forEach(function (l) { kinds[l.kind] = 1; });
     var add = Object.keys(kinds).reduce(function (n, k) { return n + FIT_NEWS[k]; }, 0), down = null, rep = reportedSigning(p, pool, events, now), opp = p.group === "practice" ? nextOppRule(p.team, games, now) : null;
-    if (rep && !kinds.signing) down = "A headline says he has signed elsewhere: " + rep.event.title;
+    if (rep && rep.filed) down = (rep.event.teams[0] === TIDX[abbr] ? "Already theirs, by the transaction list: " : "No longer available, by the transaction list: ") + rep.event.title;
+    else if (rep && !kinds.signing) down = "A headline says he has signed elsewhere: " + rep.event.title;
     else if (p.conflict && p.conflict.team && p.conflict.team !== abbr) down = "Sources disagree: he may already be with " + p.conflict.team;
     else if (p.group === "practice" && p.depthRank === 1) down = "No. 1 on " + p.team + "'s depth chart, so they would likely keep him";
     else if (opp && opp.blocked && opp.opp === abbr) down = "Cannot be signed this week: the " + nick + " play his team next";
@@ -124,7 +125,7 @@ Object.assign(NFLU, { poolWorkouts: poolWorkouts, chartGaps: chartGaps, raceText
 var FIT_TEAMS = 3;
 function fitTeamsCell(p, pool, evs, games, now, tables, opened) {
   var all = fitTeams(p, pool, evs, games, now, tables), fresh = all.filter(function (x) { return !x.old; }), l = fresh.slice(0, FIT_TEAMS), back = all.filter(function (x) { return x.old; }).slice(0, 2), also = fresh.slice(FIT_TEAMS).filter(function (x) { return x.links.length; }).slice(0, 2), td = el("td", { class: "u-fitteams", "data-l": "Most likely teams" });
-  if (!all.length) { td.appendChild(el("span", { class: "u-note", text: !pool.needs || !pool.fit || !pool.fit.teams ? "Not known yet" : reportedSigning(p, pool, evs, now) ? "Reported signed" : p.conflict && p.conflict.team ? "May already be with " + p.conflict.team : p.group === "practice" && p.depthRank === 1 ? p.team + " likely keep him: No. 1 on their chart" : "No team stands out" })); return td; }
+  if (!all.length) { td.appendChild(el("span", { class: "u-note", text: !pool.needs || !pool.fit || !pool.fit.teams ? "Not known yet" : reportedSigning(p, pool, evs, now) ? (reportedSigning(p, pool, evs, now).filed ? "Signed, by the transaction list" : "Reported signed") : p.conflict && p.conflict.team ? "May already be with " + p.conflict.team : p.group === "practice" && p.depthRank === 1 ? p.team + " likely keep him: No. 1 on their chart" : "No team stands out" })); return td; }
   var row = function (list) { return el("div", { class: "u-fitrow" }, list.map(function (x) {
     return el("button", { type: "button", class: "u-fitteam", "data-fk": "ft-" + p.gsisId + x.team, "aria-label": "Who the " + TEAMS[TIDX[x.team]].name + " might sign", title: TEAMS[TIDX[x.team]].name, onclick: function () { poolF.allFits = false; store.set({ fit: x.team }); window.scrollTo(0, 0); } }, [helmetIcon(TIDX[x.team], false, 24), x.team, x.out ? el("i", { text: "out", title: "Out of the playoff race" }) : null]); })); };
   if (l.length) td.appendChild(row(l));

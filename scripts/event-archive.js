@@ -46,7 +46,9 @@ function compact(e) {
   if (isNum(e.sourceCount) && e.sourceCount > 1) { o.sourceCount = e.sourceCount; if (Array.isArray(e.sources)) o.sources = e.sources.map((s) => ({ publisher: s && s.publisher, url: s && s.url })); }
   if (Array.isArray(e.players) && e.players.length) o.players = e.players.map((p) => ({ name: p && p.name, pos: p && p.pos }));
   if (typeof e.gameId === "string") o.gameId = e.gameId;
-  if (e.data && typeof e.data === "object" && Object.keys(e.data).length) o.data = e.data;
+  // a transaction's working marks change from day to day (latest, move, cleared): replay needs only what it was
+  if (e.source === "nflverse-transactions" && e.data) { o.data = { kind: e.data.kind, dateOnly: true }; if (e.data.waivedOn) o.data.waivedOn = e.data.waivedOn; }
+  else if (e.data && typeof e.data === "object" && Object.keys(e.data).length) o.data = e.data;
   return o;
 }
 const sameBody = (a, b) => { const x = compact(a), y = compact(b); delete x.seenAt; delete y.seenAt; return JSON.stringify(x) === JSON.stringify(y); };

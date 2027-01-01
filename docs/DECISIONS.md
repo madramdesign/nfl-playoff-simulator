@@ -507,3 +507,12 @@ Record significant decisions with date, status, context, options, decision, rati
 - **Limits, said on the page**: two equal marks running can mean no new report; a dash means no practice line. Days exist from Dec. 30, 2026; earlier weeks show the last listing only. It is made at each page build (every three hours), so the live injury list above it can be newer.
 - **Checked** against FantasyPros's own daily lines for quarterbacks on Jan. 1: on Sunday teams all eight with both days match on both, and one more (New Orleans) on the only day FantasyPros had. Saturday teams' days are numbered from Tuesday there, so they were not counted.
 - Descriptive only: not in the forecast, the burden index or the starter estimate. Practice trends for the starter estimate need a season of days first.
+
+### DEC-063 — Roster moves from nflverse's transaction list (NU-030)
+- Date: 2027-01-01. Status: Built on the branch `nflverse-transactions` (owner: "Build nflverse"), not merged.
+- **What it adds**: the public site can say a player was claimed, signed, traded, waived or released, and on which day. The source is nflverse's `transactions` release (new Dec. 25, 2026), which takes it from the NFL. Before this, moves came only from weekly rosters, which cannot say "claimed" (DEC-038).
+- **The rosters still lead** for which team a player is on. The list adds words and a day to a roster move when player id, team and week agree. A move only on the list is shown apart, as having no matching change in the rosters. Players are matched by id, never by name. When the two could not be compared (no schedule, or rosters newer than the list), nothing is called missing (`pool.txDay` is absent).
+- **ESPN stays local** (DEC-006). The local server keeps showing ESPN's transactions; nflverse's are used where ESPN's are absent, never both.
+- **Label**: "Reported by NFL transactions via nflverse". It is not named as a leading source; that order is the owner's (DEC-053).
+- **Limits**: one file a day (about 17:00 UTC), days without times. nflverse says practice-squad releases, returns from reserve and reserve/future deals are missing. In March last season's file is used until the new one has rows.
+- Descriptive only: not in the forecast.
