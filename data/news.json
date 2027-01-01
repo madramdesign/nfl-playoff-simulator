@@ -30,6 +30,15 @@
     },
     {
       "date": "2026-12-29",
+      "team": "LV",
+      "kind": "injury",
+      "headline": "Raiders put TE Michael Mayer on injured reserve; knee ends his season",
+      "summary": "Las Vegas placed tight end Michael Mayer on injured reserve Tuesday with a knee injury, ending his season with two games left. He had 52 catches for 526 yards; Brock Bowers is in line for an even larger share of the tight end work.",
+      "source": "AP (via Yahoo Sports)",
+      "url": "https://sports.yahoo.com/nfl/articles/raiders-place-michael-mayer-season-004421097.html"
+    },
+    {
+      "date": "2026-12-29",
       "team": "NYG",
       "kind": "qb_change",
       "from": "J.J. McCarthy",
@@ -202,28 +211,6 @@
       "summary": "The Giants worked out eight players on Tuesday, including quarterback Adrian Martinez and cornerback Cameron Mitchell.",
       "source": "Yahoo Sports",
       "url": "https://sports.yahoo.com/nfl/articles/ny-giants-roster-moves-db-223335848.html"
-    },
-    {
-      "date": "2026-12-21",
-      "team": "PIT",
-      "kind": "qb_change",
-      "from": "Mason Rudolph",
-      "to": "Will Howard",
-      "headline": "Steelers turn to QB Will Howard; Mason Rudolph out with hamstring strain",
-      "summary": "Mason Rudolph suffered a severe hamstring strain in Sunday's tie with Baltimore and is reported likely to miss at least the rest of the regular season. Coach Mike McCarthy is going with second-year quarterback Will Howard, who makes his first NFL start in Week 16 against Carolina.",
-      "source": "Pro Football Rumors",
-      "url": "https://www.profootballrumors.com/2026/12/steelers-to-start-will-howard-in-week-16"
-    },
-    {
-      "date": "2026-12-21",
-      "team": "ARI",
-      "kind": "qb_change",
-      "from": "Kedon Slovis",
-      "to": "Carson Beck",
-      "headline": "Cardinals to start rookie QB Carson Beck vs. Saints; Slovis hurt",
-      "summary": "Kedon Slovis is day to day with an abdominal injury from the Week 15 loss to the Jets, so rookie Carson Beck will make his second start Sunday against New Orleans.",
-      "source": "Pro Football Rumors",
-      "url": "https://www.profootballrumors.com/2026/12/cardinals-qb-carson-beck-to-start-week-16"
     }
   ]
 }
