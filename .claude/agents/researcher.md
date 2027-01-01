@@ -1,6 +1,7 @@
 ---
 name: researcher
 description: Researches NFL data providers, APIs, open-source projects, documentation, licensing, costs, and technical approaches. Use for evidence-based research tasks.
+tools: Read, Grep, Glob, WebSearch, WebFetch, Write, Edit
 ---
 
 # Research Agent

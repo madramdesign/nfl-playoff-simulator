@@ -6,7 +6,7 @@
 
 ```
 agent ⇄ stdio (JSON-RPC 2.0, one message per line) ⇄ mcp/server.js      protocol: initialize, ping, tools/list, tools/call
-                                                       └ mcp/tools.js     14 tools, argument checks, the answer envelope
+                                                       └ mcp/tools.js     15 tools, argument checks, the answer envelope
                                                           ├ mcp/universe.js  lib/fabric createFabric({scopes, cacheDir: null}), or NFLU_FIXTURE
                                                           ├ mcp/engine.js    the page's engine from public/index.html, loaded once; 60 s result cache
                                                           └ data/snapshots/  saved daily forecasts (get_what_changed)
@@ -49,7 +49,8 @@ Paths inside the server are relative to its own file, so it works from any worki
 ## Protocol
 
 - JSON-RPC 2.0 over stdin and stdout, one JSON message per line. Only protocol messages are written to stdout; logs go to stderr (`console.log` is redirected there too).
-- `initialize`: the client's `protocolVersion` is echoed when it is `2025-06-18`, `2025-03-26` or `2024-11-05`; any other gets `2025-06-18`. Capabilities: `tools` only (`listChanged: false`). The answer includes short `instructions` for the agent.
+- Version `2026-07-28` (DEC-059) has no `initialize`: each request carries its version and the client's capabilities in `_meta`. `server/discover`, `tools/list` and `tools/call` are answered; an unknown version gets error -32022 with the versions supported. A request without that `_meta` is treated as an older client's.
+- `initialize`: the client's `protocolVersion` is echoed when it is `2025-11-25`, `2025-06-18`, `2025-03-26` or `2024-11-05`; any other gets `2025-11-25`. Capabilities: `tools` only (`listChanged: false`). The answer includes short `instructions` for the agent.
 - `notifications/initialized` and other notifications get no answer. `ping` answers `{}`. Batches (arrays) are answered as arrays, for older clients.
 - `tools/list` returns every tool with its JSON Schema (`additionalProperties: false`) and annotations `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`.
 - `tools/call` returns `{content: [{type: "text", text: <JSON>}], structuredContent: <the same object>, isError?}`.
@@ -80,7 +81,7 @@ Team arguments take the page's abbreviations (`BUF`, `NYG`, `LAR`, `WAS`, `JAX`,
 | `get_games` | `team?`, `state?` (pre, in, post) | This week's games: state, score (null before kickoff), period, clock, venue, line (`spreadHome`, `total`, `homeWinProbNoVig`, moneylines, each open/current/move, with source and provider), kickoff-hour weather with source, live situation and the source's win estimate, and `engine` (engine game id, the model's home chance, and a note when the feed shows a final the engine still simulates) |
 | `get_live_games` | none | Games in progress, the live source's status (ESPN's scoreboard locally, The Odds API's scores on a hosted server), counts by state; says when no live source is in scope or it is stale or down, and when a score comes without a clock (`clockKnown: false`, with `checkedAt`) |
 | `get_injuries` | `team?` | Per team: descriptive burden, counts, players with status, injury, source, and the other source's report where two disagree |
-| `get_news` | `team?`, `hours?` 1-720, `limit?` 1-100 (default 20) | Headlines and curated quarterback changes, newest first, with publisher, link, corroboration and rule-based importance and confidence |
+| `get_news` | `team?`, `hours?` 1-720, `limit?` 1-100 (default 20) | Headlines and curated quarterback changes, newest first, with publisher, link, corroboration and rule-based importance, a label (what kind of statement it is) and confidence in words |
 | `get_events` | `type?` (contract event types), `team?`, `hours?`, `minImportance?` 0-100, `limit?` | The unified event feed |
 | `get_odds` | `team?` | Lines with open, current and move, source and provider, plus the line the engine was built with |
 | `get_weather` | none | Forecasts for outdoor games, flags (wind, rain, snow, cold), indoor games marked, and why a game has no forecast |
@@ -89,7 +90,8 @@ Team arguments take the page's abbreviations (`BUF`, `NYG`, `LAR`, `WAS`, `JAX`,
 | `get_playoff_odds` | `team?`, `sims?` 1000-100000 (default 20000) | Playoffs, division, top seed, reach and win the Super Bowl, projected wins; with `team`, the chance of each seed; `monteCarloMargin95` |
 | `run_simulation` | `picks` {engine game id: winner}, `sims?`, `seed?` | The same chances with the picks applied, the chances without them (same sims and seed), and the change, for all 32 teams |
 | `get_what_changed` | none | Snapshot compared (file, date, build), playoff movers of 3 points or more (each with `why`: own results, other results, lines, ratings and the rest, when the snapshot is version 2; `explanation` says whether and how), line moves of 2 points of win chance or more, new lines, results added, and the largest moves even when under the thresholds |
-| `get_source_health` | none | Every source: status, scope, tier, breaker, age, last success, last error, failures, latency, records; plus `engine` and `forecast-snapshots` |
+| `get_source_health` | none | `attention` (worst first), `report` (jobs, corrections, gaps, trend; DEC-057) and every source: status, scope, tier, breaker, age, last success, last error, failures, latency, records; plus `engine` and `forecast-snapshots` |
+| `get_history` | `who?`, `date?` (UTC; needs `who`) | With a date: what had been seen of a team, player or game by then (`then`) and, for events already over by then, what is known today (`now`). Without: corrections, each `corrected` or `unclear` (DEC-056) |
 | `search` | `query` (1-200 characters) | Case-insensitive matches grouped as teams (names, nicknames, aliases, cities), events (titles), injured players and engine game ids |
 
 Engine game ids follow nflverse (`2026_12_NYG_IND`; the Rams are `LA` there). `run_simulation` rejects ids that are not among the engine's remaining games and winners that do not play in the game, and simulates nothing when any pick is invalid.

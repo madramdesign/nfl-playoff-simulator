@@ -110,9 +110,10 @@ function filterByTime(items, range, now) {
 }
 
 // ---- URL state ----
-var VIEWS = ["universe", "sim"];
+var VIEWS = ["universe", "pool", "sim", "tv"];   // pool: the Free agents page (20-pool.js); tv: the TV screen (23-cast.js)
 var MAP_MODES = ["geo", "div", "intel"];
-var URL_KEYS = ["view", "mode", "layers", "timeRange", "focus", "team", "game", "asOf"];   // asOf: [S-C time machine]
+var URL_KEYS = ["view", "mode", "layers", "timeRange", "focus", "team", "game", "asOf", "pos", "fit"];   // asOf: [S-C time machine]
+var POOL_POS = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB", "K", "P", "LS"];   // pos, fit: the Free agents page's position and team
 var GAME_ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
 var LAYER_ID_RE = /^[a-z][a-z0-9-]{0,23}$/;
 
@@ -147,6 +148,11 @@ function sanitizeState(raw, allow) {
   if (typeof raw.team === "string" && raw.team) {
     var t = raw.team.toUpperCase();
     if (allow.teams ? allow.teams.indexOf(t) >= 0 : /^[A-Z]{2,3}$/.test(t)) out.team = t;
+  }
+  if (POOL_POS.indexOf(raw.pos) >= 0) out.pos = raw.pos;
+  if (typeof raw.fit === "string" && raw.fit) {
+    var ft = raw.fit.toUpperCase();
+    if (allow.teams ? allow.teams.indexOf(ft) >= 0 : /^[A-Z]{2,3}$/.test(ft)) out.fit = ft;
   }
   if (typeof raw.focus === "string" && raw.focus) {
     var f = raw.focus.toUpperCase();
@@ -200,3 +206,5 @@ function writeUrlSoon(st, defaults) {
 Object.assign(NFLU, { TIME_RANGES: TIME_RANGES, RANGE_MS: RANGE_MS, DEFAULT_RANGE: DEFAULT_RANGE, filterByTime: filterByTime, parseQuery: parseQuery,
   sanitizeState: sanitizeState, parseUrlState: parseUrlState, serializeUrlState: serializeUrlState, VIEWS: VIEWS, MAP_MODES: MAP_MODES,
   createStore: createStore, fmtPct: fmtPct, fmtAge: fmtAge, fmtSigned: fmtSigned, setAttrs: setAttrs });
+// "Week 17", and from week 19 on the playoff round's name.
+function weekName(w) { return w > 18 && w < 23 ? ROUNDS[w - 18] : "Week " + w; }

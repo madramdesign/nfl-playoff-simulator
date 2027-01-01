@@ -15,7 +15,7 @@ process.env.NFLU_ENGINE_DATA = path.join(root, "test", "fixtures", "engine-data.
 const { validate } = require(path.join(root, "mcp", "validate.js"));
 const { createTools } = require(path.join(root, "mcp", "tools.js"));
 const TOOL_NAMES = ["get_games", "get_live_games", "get_injuries", "get_news", "get_events", "get_odds", "get_weather", "get_team", "get_standings",
-  "get_playoff_odds", "run_simulation", "get_what_changed", "get_source_health", "search"];
+  "get_playoff_odds", "run_simulation", "get_what_changed", "get_source_health", "get_history", "search"];
 const isIso = (x) => typeof x === "string" && !Number.isNaN(Date.parse(x));
 
 const children = [];
@@ -82,7 +82,7 @@ test("protocol and every tool over stdio (fixture, default scopes)", async () =>
     r = await c.request("initialize", { protocolVersion: "2024-11-05", capabilities: {} });
     assert.strictEqual(r.result.protocolVersion, "2024-11-05", "a supported older version is echoed");
     r = await c.request("initialize", { protocolVersion: "1999-01-01", capabilities: {} });
-    assert.strictEqual(r.result.protocolVersion, "2025-06-18", "an unknown version gets the latest");
+    assert.strictEqual(r.result.protocolVersion, "2025-11-25", "an unknown version gets the latest that has a handshake");
     c.notify("notifications/initialized");
     r = await c.request("ping");
     assert.deepStrictEqual(r.result, {}, "ping answers {} and the notification got no answer");
@@ -184,10 +184,15 @@ test("protocol and every tool over stdio (fixture, default scopes)", async () =>
       "each mover's change is split when the saved forecast allows it, and says why not otherwise");
 
     s = (await c.call("get_source_health", {})).structuredContent;
+    assert.ok(Array.isArray(s.attention) && s.attention.every((x) => x.text && (x.level === 1 || x.level === 2)) && s.report && s.report.v === 1 && s.report.trend.length === 30, "what needs attention, and the saved report");
     envelope("get_source_health", s);
     assert.ok(s.sources.some((x) => x.id === "espn-transactions" && x.status === "down" && x.breaker === "open"));
     assert.ok(s.sources.some((x) => x.id === "engine") && s.summary.down >= 1);
 
+    s = (await c.call("get_history", {})).structuredContent; assert.ok(s.corrections.some((x) => x.entity === "game:2026_11_PIT_PHI" && x.kind === "unclear"), "the known kickoff change");
+    s = (await c.call("get_history", { who: "2026_11_PIT_PHI", date: "2026-11-22" })).structuredContent;
+    { const f = s.facts.find((x) => x.field === "score.final"); assert.ok(f && f.knownThen === false && f.then === null && f.now.home === 19, "a score seen later was not known then"); }
+    assert.strictEqual((await c.call("get_history", { date: "2026-11-22" })).isError, true); assert.strictEqual((await c.call("get_history", { who: "PIT", date: "2026-02-31" })).isError, true);
     s = (await c.call("search", { query: "Giants" })).structuredContent;
     envelope("search", s);
     assert.ok(s.teams.some((t) => t.team === "NYG") && s.events.length >= 1 && s.games.length >= 1);
@@ -203,6 +208,15 @@ test("protocol and every tool over stdio (fixture, default scopes)", async () =>
       envelope(name + " (invalid)", res.structuredContent);
     }
 
+    // 2026-07-28 (DEC-059): no handshake; each request names its version and is answered on its own
+    const M = "io.modelcontextprotocol/", meta = (v) => ({ _meta: { [M + "protocolVersion"]: v, [M + "clientInfo"]: { name: "t", version: "0" }, [M + "clientCapabilities"]: {} } });
+    r = await c.request("server/discover", meta("2026-07-28")); assert.strictEqual(r.result.resultType, "complete"); assert.strictEqual(r.result.supportedVersions[0], "2026-07-28"); assert.ok(r.result.capabilities.tools && r.result.instructions && r.result._meta[M + "serverInfo"].name === "nfl-universe" && r.result.ttlMs >= 0 && r.result.cacheScope === "public");
+    r = await c.request("tools/list", meta("2026-07-28")); assert.strictEqual(r.result.tools.length, 15); assert.ok(r.result.resultType === "complete" && Number.isInteger(r.result.ttlMs) && r.result.cacheScope);
+    r = await c.request("tools/call", Object.assign({ name: "get_source_health", arguments: {} }, meta("2026-07-28"))); assert.ok(r.result.resultType === "complete" && r.result.structuredContent.sources.length && r.result._meta[M + "serverInfo"]);
+    r = await c.request("tools/list", meta("1900-01-01")); assert.strictEqual(r.error.code, -32022); assert.ok(r.error.data.supported.includes("2026-07-28") && r.error.data.requested === "1900-01-01");
+    r = await c.request("server/discover", {}); assert.strictEqual(r.error.code, -32602); r = await c.request("tools/list", { _meta: { [M + "protocolVersion"]: "2026-07-28" } }); assert.strictEqual(r.error.code, -32602, "capabilities are required");
+    for (const gone of ["ping", "initialize"]) { r = await c.request(gone, meta("2026-07-28")); assert.strictEqual(r.error.code, -32601, gone + " is not in this version"); }
+    r = await c.request("tools/list", {}); assert.ok(!("resultType" in r.result) && r.result.tools.length === 15, "an older client is answered as before");
     // protocol errors
     r = await c.request("tools/call", { name: "place_bet", arguments: {} });
     assert.strictEqual(r.error.code, -32602, "unknown tool");

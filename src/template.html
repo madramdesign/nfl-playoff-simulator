@@ -131,6 +131,13 @@ h3.pp:first-of-type{margin-top:0}
 .grid th:first-child,.grid td:first-child{text-align:left}
 .grid td:first-child{overflow:hidden;text-overflow:ellipsis}
 .grid td.hi{font-weight:600;background:var(--accent-soft)}
+.brg{border:1px solid var(--line);border-radius:8px;margin:6px 0;overflow:hidden}
+.brg button,.brg .tbd{display:flex;width:100%;gap:8px;align-items:center;min-height:38px;padding:6px 10px;font:500 14px var(--body);color:var(--ink);background:transparent;border:0;text-align:left}
+.brg button{cursor:pointer}.brg button:disabled{cursor:default;color:var(--ink)}
+.brg button+button,.brg .tbd+.tbd,.brg button+.tbd{border-top:1px solid var(--line)}
+.brg .sd{min-width:14px;color:var(--muted);font-size:12px}.brg .pr{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+.brg .tbd{color:var(--muted)}.brg button.won{font-weight:700;background:var(--accent-soft)}.brg button.lost{color:var(--muted)}.brg .me{box-shadow:inset 3px 0 0 var(--accent)}
+.brg .when{font-size:11px;color:var(--muted);padding:4px 10px 0}
 .tag{font-size:10px;font-weight:600;color:var(--muted);margin-left:4px;text-transform:uppercase;border:1px solid var(--line);border-radius:3px;padding:0 3px}
 #trend svg{display:block;width:100%;height:auto}
 .tr-grid{stroke:var(--line);stroke-width:1}
@@ -156,8 +163,9 @@ footer p{margin:0 0 8px}
     <button type="button" class="u-pill" id="uStatus" data-state="loading" aria-live="polite">Loading</button>
     <button type="button" class="u-ask" id="uAsk">What is happening in the NFL?</button>
     <input type="search" id="uSearch" class="u-search" placeholder="Search teams and events" aria-label="Search teams and events" autocomplete="off">
-    <div class="u-viewsw" role="group" aria-label="View"><button type="button" data-view="universe" aria-pressed="true">Command center</button><button type="button" data-view="sim" aria-pressed="false">Simulator</button></div>
+    <div class="u-viewsw" role="group" aria-label="View"><button type="button" data-view="universe" aria-pressed="true">Command center</button><button type="button" data-view="pool" aria-pressed="false">Free agents</button><button type="button" data-view="sim" aria-pressed="false">Simulator</button></div>
     <div class="u-pmenu"><button type="button" class="u-theme" id="uPanels" aria-expanded="false" aria-controls="uPanelsMenu">Panels</button><div class="u-menu" id="uPanelsMenu" role="group" aria-label="Show, hide and order panels" hidden></div></div>
+    <button type="button" class="u-theme u-castbtn" id="uCast" aria-haspopup="dialog" title="Show scores, the playoff race and headlines on your TV">Cast</button>
     <button type="button" class="u-theme" id="uTheme">Theme</button>
   </header>
   <nav class="u-focus" id="uFocus" aria-label="Focus: league, conference, division or team"></nav>
@@ -184,13 +192,18 @@ footer p{margin:0 0 8px}
   </div>
   <aside class="u-drawer" id="uDrawer" role="dialog" aria-labelledby="u-drawer-title" hidden><button type="button" class="u-x" aria-label="Close">&times;</button><div class="u-dbody"></div></aside>
   <div class="u-modal" id="uBrief" role="dialog" aria-modal="true" aria-labelledby="u-brief-title" hidden><div class="u-mbox"></div></div>
+  <div class="u-modal" id="uCastBox" role="dialog" aria-modal="true" aria-labelledby="u-cast-title" hidden><div class="u-mbox"></div></div>
   <p class="u-sr" id="uMoveHint">Arrow keys move this panel one place. On wide screens you can also drag the panel by its header.</p>
   <p class="u-sr" id="uLayoutLive" role="status" aria-live="polite"></p>
 </div>
+<!-- The Free agents page (?view=pool): filled by src/universe/20-pool.js -->
+<main id="poolView" hidden></main>
+<!-- The TV screen (?view=tv): filled by src/universe/23-cast.js -->
+<main id="tvView" hidden></main>
 <main id="simView" hidden>
   <header>
     <h1 id="title">Giants Playoff Odds Simulator</h1>
-    <p class="sub">Pick the winner of any remaining game in the league. Each team shows its chance to win, from sportsbook odds blended with results so far. Records, standings and playoff odds rebuild from your picks, and games you leave alone are simulated thousands of times. Data updated <span class="asof"></span>.</p>
+    <p class="sub" id="simSub">Pick the winner of any remaining game in the league. Each team shows its chance to win, from sportsbook odds blended with results so far. Records, standings and playoff odds rebuild from your picks, and games you leave alone are simulated thousands of times. Data updated <span class="asof"></span>.</p>
     <p class="sub" id="feed" hidden></p>
     <div class="ticker" id="ticker" hidden><div class="track" id="track"></div></div>
     <label class="pickteam" for="team">Follow <select id="team"></select></label>
@@ -204,6 +217,32 @@ footer p{margin:0 0 8px}
     <div class="tile"><b id="tRec">–</b><span id="tRecLab">Projected record</span></div>
   </section>
 
+  <section class="card" id="brCard">
+    <h2 id="brTitle">Playoff bracket</h2>
+    <p class="hint" id="brIntro"></p>
+    <div id="brBody">
+    <div class="tools" style="margin-top:8px"><span class="count" id="brCount" aria-live="polite"></span>
+      <div class="grp"><button class="btn" id="brFav" type="button">Pick the favorites</button><button class="btn quiet" id="brClr" type="button">Clear picks</button></div></div>
+    <div id="brGames"></div>
+    <h3 class="pp" style="padding-top:14px">Chance to reach each round</h3>
+    <div style="overflow-x:auto"><table><thead><tr><th>Team</th><th>Div. round</th><th>Conf. title</th><th>Super Bowl</th><th>Win it</th></tr></thead><tbody id="brOdds"></tbody></table></div>
+    <p class="hint" style="margin-top:8px" id="brNote"></p>
+    </div>
+  </section>
+
+  <section class="card pre" id="needCard">
+    <h2 id="needTitle">What do they need?</h2>
+    <div class="tabs" id="needGoals" role="group" aria-label="Goal" style="margin-top:6px"></div>
+    <p id="needHead" aria-live="polite"></p>
+    <div id="needOwn"><h3 class="pp">Their own games</h3>
+    <table><thead><tr><th>Result</th><th>How likely</th><th id="needCol">Playoffs</th></tr></thead><tbody id="needRows"></tbody></table></div>
+    <h3 class="pp" id="needHelpH" style="padding-top:14px"></h3>
+    <table><tbody id="needHelp"></tbody></table>
+    <h3 class="pp" id="needRootH">Who to root for</h3>
+    <div id="needRoots"></div>
+    <p class="hint" style="margin-top:8px" id="needNote"></p>
+  </section>
+
   <section class="card" id="chgCard">
     <h2>What changed</h2>
     <p class="hint" id="chgIntro"></p>
@@ -215,18 +254,18 @@ footer p{margin:0 0 8px}
     <p class="hint" style="margin-top:8px" id="chgNote"></p>
   </section>
 
-  <section class="two">
+  <section class="two pre">
     <div class="card"><h2>Playoff seed</h2><div id="seedBars"></div></div>
     <div class="card"><h2>Final record</h2><div id="hist"></div></div>
   </section>
 
-  <section class="card">
+  <section class="card pre">
     <h2>Playoff chance by week</h2>
     <div id="trend"></div>
     <p class="hint" id="trendHint"></p>
   </section>
 
-  <section class="card">
+  <section class="card pre">
     <h2>How far they go</h2>
     <div class="wide" id="run"></div>
     <h3 class="pp">Super Bowl favorites</h3>
@@ -234,7 +273,7 @@ footer p{margin:0 0 8px}
     <p class="hint" style="margin-top:10px">Each simulated season is played through the bracket. The better seed hosts, and the Super Bowl is at a neutral site.</p>
   </section>
 
-  <section class="card">
+  <section class="card pre">
     <div class="tools">
       <h2 style="margin:0">Pick the games</h2>
       <span class="count" id="count"></span>
@@ -253,7 +292,7 @@ footer p{margin:0 0 8px}
 
   <section class="card">
     <div class="tools">
-      <h2 style="margin:0">Standings with your picks</h2>
+      <h2 style="margin:0" id="standH">Standings with your picks</h2>
       <div class="tabs" id="confs" role="group" aria-label="Conference" style="margin:0;padding:0"></div>
     </div>
     <table>
@@ -264,7 +303,7 @@ footer p{margin:0 0 8px}
     <p class="hint" style="margin-top:6px">Record counts finished games plus your picks. Projected wins adds the simulated average for games you have not picked.</p>
   </section>
 
-  <section class="card">
+  <section class="card pre">
     <h2>Playoff picture</h2>
     <h3 class="pp">If the season ended today</h3>
     <p class="hint">Seeds from finished games only. Seed 1 gets a bye; 2 hosts 7, 3 hosts 6 and 4 hosts 5.</p>
@@ -274,7 +313,7 @@ footer p{margin:0 0 8px}
     <div class="seeds stack" id="seeds"></div>
   </section>
 
-  <section class="card">
+  <section class="card pre">
     <h2>What if they are better or worse than we think?</h2>
     <label class="hint" for="whatif" id="whatifLab"></label>
     <input type="range" id="whatif" min="-7" max="7" step="0.5" value="0">
@@ -284,7 +323,7 @@ footer p{margin:0 0 8px}
     <p class="hint" style="margin-top:8px">The slider moves this team's strength in every model, in points per game. As a rough guide, losing a starting quarterback is usually worth several points. The check reruns the season under different assumptions to show which ones the forecast depends on.</p>
   </section>
 
-  <section class="card">
+  <section class="card pre">
     <div class="tools">
       <h2 style="margin:0">Chance at each seed</h2>
       <div class="tabs" id="confs2" role="group" aria-label="Conference" style="margin:0;padding:0"></div>
@@ -293,7 +332,7 @@ footer p{margin:0 0 8px}
     <p class="hint" style="margin-top:10px">Figures are percentages. Seeds 1 to 4 go to division winners and 5 to 7 to wild cards. A blank cell is under half a percent.</p>
   </section>
 
-  <section class="card">
+  <section class="card pre">
     <div class="tools">
       <h2 style="margin:0">Remaining schedule</h2>
       <div class="tabs" id="confs3" role="group" aria-label="Conference" style="margin:0;padding:0"></div>
@@ -309,6 +348,17 @@ footer p{margin:0 0 8px}
     <h3 class="pp">Who holds the top of the draft</h3>
     <table><thead><tr><th>Team</th><th>First-round picks</th><th>Holds No. 1</th><th>Holds a top-5 pick</th></tr></thead><tbody id="holders"></tbody></table>
     <p class="hint" style="margin-top:10px" id="ownNote"></p>
+  </section>
+
+  <section class="card" id="accCard" hidden>
+    <h2>How have our forecasts done this season?</h2>
+    <p class="hint" id="accIntro"></p>
+    <div style="overflow-x:auto"><table style="margin-top:8px"><thead><tr><th>Forecast</th><th>Picked the winner</th><th>Brier score</th><th>Games</th></tr></thead><tbody id="acc"></tbody></table></div>
+    <p class="hint" style="margin-top:8px" id="accNote"></p>
+    <h3 class="pp">When our own estimate said X%, how often did it happen?</h3>
+    <table><thead><tr><th>Favorite rated</th><th>Favorite won</th></tr></thead><tbody id="accFav"></tbody></table>
+    <details style="margin-top:10px"><summary>Every game scored</summary><div style="overflow-x:auto"><table style="margin-top:8px"><thead><tr><th>Game</th><th>Our own estimate</th><th>Last forecast</th><th>Winner</th></tr></thead><tbody id="accGames"></tbody></table></div></details>
+    <p class="hint" style="margin-top:8px" id="accLeft"></p>
   </section>
 
   <section class="card" id="perfCard">
@@ -342,7 +392,10 @@ footer p{margin:0 0 8px}
 
 <script id="engine">
 var D=/*DATA*/;
-var NT=32,TM=D.teams,GAMES=D.games,HFA=D.hfa;
+var NT=32,TM=D.teams,HFA=D.hfa;
+// All six wild-card games in the schedule mean the regular season is over: a game still without a score then (called off,
+// or a late row) is not played again (DEC-063).
+var GAMES=[0,1].every(function(c){return(D.post||[]).filter(function(g){return g[1]===1&&TM[g[3]].c===c}).length===3})?[]:D.games;
 var BASE_PTS=new Float32Array(NT),BW=new Int16Array(NT),BL=new Int16Array(NT),BT=new Int16Array(NT),RES0=new Float32Array(NT*NT),CNT0=new Uint8Array(NT*NT),NET0=new Float32Array(NT*NT),PD=new Float32Array(NT),BPF=new Float32Array(NT),BPA=new Float32Array(NT);
 D.played.forEach(function(g){var a=g[0],h=g[1],x=g[2],y=g[3],s=x>y?1:x<y?0:.5;
   BASE_PTS[a]+=s;BASE_PTS[h]+=1-s;RES0[a*NT+h]+=s;RES0[h*NT+a]+=1-s;CNT0[a*NT+h]++;CNT0[h*NT+a]++;NET0[a*NT+h]+=x-y;NET0[h*NT+a]+=y-x;PD[a]+=x-y;PD[h]+=y-x;BPF[a]+=x;BPA[a]+=y;BPF[h]+=y;BPA[h]+=x;
@@ -423,7 +476,7 @@ function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15
 // pass different seeds so their draws do not repeat.
 function simulate(picks,focus,nOverride,liveP,now,watch,seed){
   var open=0,i;for(i=0;i<GAMES.length;i++)if(!picks[i])open++;
-  var N=now?1:nOverride||(open?8000:200),rnd=rng(seed==null?20261116:seed);
+  var N=now?1:nOverride||8000,rnd=rng(seed==null?20261116:seed);
   var po=new Float64Array(NT),dv=new Float64Array(NT),sw=new Float64Array(NT),seedC=[],hist={},lev=GAMES.map(function(){return[0,0,0,0]});
   for(i=0;i<NT;i++)seedC.push([0,0,0,0,0,0,0]);
   var first=[null,null],pts,res,cnt,adj=new Float32Array(NT),out=new Uint8Array(GAMES.length),inP=new Uint8Array(NT);
@@ -497,24 +550,35 @@ function simulate(picks,focus,nOverride,liveP,now,watch,seed){
       else nx=narrow(c,netPts);
       if(nx.length<c.length){c=nx;k=0}else k++}
     return c.length>1?c[Math.floor(rnd()*c.length)]:c[0]}
-  function pg(hi,lo,neutral){return rnd()<1/(1+Math.pow(10,-(SHRINK*(MR[hi]-MR[lo])+adj[hi]-adj[lo]+(neutral?0:HFA))/400))?hi:lo}
+  // A playoff game that is over, or has a line posted, comes from the schedule (D.post) once the field is official.
+  function pg(hi,lo,neutral){var k=FIELD&&FIELD.official?POST[pairKey(hi,lo)]:null;
+    if(k&&k.w!=null)return k.w;
+    if(k)return rnd()<1/(1+Math.pow(10,-(matchEdge(hi,lo,neutral)+adj[hi]-adj[lo])/400))?hi:lo;
+    return rnd()<1/(1+Math.pow(10,-(SHRINK*(MR[hi]-MR[lo])+adj[hi]-adj[lo]+(neutral?0:HFA))/400))?hi:lo}
   function play(hi,lo,neutral,round){var w=pg(hi,lo,neutral);elim[w===hi?lo:hi]=round;return w}
   function order(list,need){var pool=list.slice(),r=[],m,k,tied,p;
     while(pool.length&&r.length<need){m=-1;for(k=0;k<pool.length;k++)if(pts[pool[k]]>m)m=pts[pool[k]];
       tied=pool.filter(function(t){return pts[t]===m});p=tied.length>1?wildBreak(tied):tied[0];r.push(p);pool.splice(pool.indexOf(p),1)}
     return r}
+  // need: what the focus team needs (F02). c: its own open games' results ("WL", or the number of wins when more than two
+  // are open) -> [seasons, playoffs, division, No. 1 seed]; g: the same four counts for every game, home win then away win;
+  // w: the same as g, only in the seasons where the focus team wins all its open games. Draws nothing, so results are unchanged.
+  var OWN=[],ND={team:focus,own:OWN,c:{},g:new Float64Array(GAMES.length*8),w:new Float64Array(GAMES.length*8)};
+  for(i=0;i<GAMES.length;i++)if(!picks[i]&&(GAMES[i][2]===focus||GAMES[i][3]===focus))OWN.push(i);
   for(var n=0;n<N;n++){
     pts=BASE_PTS.slice();res=RES0.slice();cnt=CNT0.slice();
-    for(i=0;i<NT;i++){adj[i]=gauss();inP[i]=0;elim[i]=0}scored=0;var champs=[0,0];
+    for(i=0;i<NT;i++){adj[i]=gauss();inP[i]=0;elim[i]=0}scored=0;var champs=[0,0],mySeed=-1;
     if(now){for(i=0;i<NT;i++){var gp=BW[i]+BL[i]+BT[i];pts[i]=gp?BASE_PTS[i]/gp:0}}
     else for(i=0;i<GAMES.length;i++){var g=GAMES[i],a=g[2],h=g[3],hw=picks[i]===1?0:picks[i]===2?1:(liveP&&liveP[i]!=null)?(rnd()<liveP[i]?1:0):(rnd()<1/(1+Math.pow(10,-(GD[i]+adj[h]-adj[a])/400))?1:0);
       out[i]=hw;var w=hw?h:a,l=hw?a:h;pts[w]++;res[w*NT+l]++;cnt[w*NT+l]++;cnt[l*NT+w]++}
-    for(var c=0;c<2;c++){var winners=[],rest=[];
-      for(var d=c*4;d<c*4+4;d++){var ts=DIVT[d],m=Math.max(pts[ts[0]],pts[ts[1]],pts[ts[2]],pts[ts[3]]),tied=ts.filter(function(t){return pts[t]===m});
+    for(var c=0;c<2;c++){var winners=[],rest=[],fixed=FIELD&&FIELD.official?FIELD.seeds[c]:null;
+      if(fixed)for(i=0;i<4;i++){winners.push(fixed[i]);dv[fixed[i]]++}
+      else for(var d=c*4;d<c*4+4;d++){var ts=DIVT[d],m=Math.max(pts[ts[0]],pts[ts[1]],pts[ts[2]],pts[ts[3]]),tied=ts.filter(function(t){return pts[t]===m});
         var ch=tied.length>1?divBreak(tied):tied[0];winners.push(ch);dv[ch]++}
       CONFT[c].forEach(function(t){if(winners.indexOf(t)<0)rest.push(t)});
-      var seeds=order(winners,4).concat(order(rest,3));
+      var seeds=fixed||order(winners,4).concat(order(rest,3));
       if(n===0)first[c]=seeds;
+      if(TM[focus].c===c)mySeed=seeds.indexOf(focus);
       for(i=0;i<7;i++){seedC[seeds[i]][i]++;po[seeds[i]]++;inP[seeds[i]]=1}
       if(!now){
         // Bracket: 2 hosts 7, 3 hosts 6, 4 hosts 5; then the top seed hosts the lowest seed left; the better seed always hosts.
@@ -534,9 +598,129 @@ function simulate(picks,focus,nOverride,liveP,now,watch,seed){
     // lev[i] = [home wins, home wins and focus team in playoffs, away wins, away wins and focus team in playoffs]
     for(var wk in WT){var wt=WT[wk],arr=out[wk]?wt.H:wt.A;if(out[wk])wt.nH++;else wt.nA++;for(i=0;i<NT;i++)arr[i]+=inP[i]}
     var fin=inP[focus];for(i=0;i<GAMES.length;i++){if(out[i]){lev[i][0]++;lev[i][1]+=fin}else{lev[i][2]++;lev[i][3]+=fin}}
+    if(!now){var ow=0,ks="";for(i=0;i<OWN.length;i++){var mw=(GAMES[OWN[i]][3]===focus)===(out[OWN[i]]===1);if(mw)ow++;ks+=mw?"W":"L"}
+      if(OWN.length>2)ks=String(ow);
+      var s4=[1,fin,mySeed>=0&&mySeed<4?1:0,mySeed===0?1:0],cc=ND.c[ks]||(ND.c[ks]=[0,0,0,0]),k4,all=ow===OWN.length;for(k4=0;k4<4;k4++)cc[k4]+=s4[k4];
+      for(i=0;i<GAMES.length;i++){var o8=i*8+(out[i]?0:4);for(k4=0;k4<4;k4++)if(s4[k4]){ND.g[o8+k4]++;if(all)ND.w[o8+k4]++}}}
   }
-  return{n:N,open:open,po:po,dv:dv,sw:sw,seedC:seedC,hist:hist,lev:lev,first:first,rDiv:rDiv,rConf:rConf,rSB:rSB,wSB:wSB,draftSum:draftSum,draftN:draftN,pick1:pick1,top5:top5,watch:WT};
+  return{n:N,open:open,po:po,dv:dv,sw:sw,seedC:seedC,hist:hist,lev:lev,first:first,rDiv:rDiv,rConf:rConf,rSB:rSB,wSB:wSB,draftSum:draftSum,draftN:draftN,pick1:pick1,top5:top5,watch:WT,need:ND};
 }
+// Clinched and eliminated flags from certain results only: finished games plus picks. Every team ends on 17 games, so wins
+// can be compared directly. "z" division, "x" playoffs, "e" out, "" not settled by this simple arithmetic.
+function certain(picks){if(FIELD&&FIELD.official)return TM.map(function(x,t){var s=FIELD.seeds[x.c].indexOf(t);return s<0?"e":s<4?"z":"x"});
+  var cur=[],mx=[],t,out=[];for(t=0;t<NT;t++){cur[t]=BW[t]+.5*BT[t];mx[t]=cur[t]}
+  GAMES.forEach(function(g,i){if(!picks[i]){mx[g[2]]++;mx[g[3]]++}else{var w=g[picks[i]===2?3:2];cur[w]++;mx[w]++}});
+  for(t=0;t<NT;t++){var divIn=DM[t].every(function(o){return mx[o]<cur[t]}),divOut=DM[t].some(function(o){return cur[o]>mx[t]});
+    var canCatch=0,surelyAbove=0;CM[t].forEach(function(o){if(mx[o]>=cur[t])canCatch++;if(cur[o]>mx[t])surelyAbove++});
+    out[t]=divIn?"z":canCatch<=2?"x":(divOut&&surelyAbove>=7)?"e":""}
+  return out}
+// A simulated share in words. All or none of the simulated seasons is not a proof, so it is never written as 100% or 0%.
+function shareText(p){var v=p*100;return v<1?"<1%":v>99?">99%":Math.round(v)+"%"}
+var GOALS=[["playoffs","make the playoffs"],["division","win the division"],["top","get the No. 1 seed"]];
+// What a team needs (F02), from one simulation's `need`. goal: 0 playoffs, 1 division, 2 No. 1 seed, or null for the first
+// one still open. Returns data and plain sentences, no markup:
+//   goal, p, settled ("in" | "out" by arithmetic, "almost in" | "almost out" when nearly every simulated season agrees, or null)
+//   rows: the team's own results [{text, n, share, p, certain: "in" | "out" | null}], best first
+//   roots: other games that matter [{gi, winner, loser, up, with, without}], largest first; winner is the one to root for
+//   help: the same, counted only where the team wins all its own games (empty when that alone is enough)
+// A game is listed when its gap is 3 points or more and more than 3.5 times its simulation noise
+// (many games are tried at once, so a looser test would let chance in).
+// picked: some of the picks are the visitor's own, not finished games; the sentences then say so.
+function needView(nd,picks,goal,picked){
+  var t=nd.team,c=nd.c,keys=Object.keys(c),N=0,tot=[0,0,0],k,G;keys.forEach(function(x){N+=c[x][0];for(k=0;k<3;k++)tot[k]+=c[x][k+1]});
+  if(!N)return null;
+  var flag=certain(picks)[t],proof=function(f,g){return g===0?(f==="z"||f==="x"?"in":f==="e"?"out":null):g===1?(f==="z"?"in":f==="e"?"out":null):f==="e"?"out":null};
+  var state=function(g){var p=tot[g]/N;return proof(flag,g)||(p>.995?"almost in":p<.005?"almost out":null)};
+  var auto=0;if(/in$/.test(state(0)||""))auto=state(1)===null?1:state(2)===null?2:0;
+  G=goal==null?auto:goal;
+  var name=function(gi){var g=GAMES[gi],home=g[3]===t;return{opp:TM[home?g[2]:g[3]].a,wk:g[1],me:home?2:1,them:home?1:2}};
+  var own=nd.own,rows=keys.map(function(x){var r=c[x],txt,pk=picks.slice(),f=null,w=0,i;
+    if(own.length>2){w=+x;txt=w===own.length?"Win all "+w:w===0?"Lose all "+own.length:"Go "+w+"-"+(own.length-w);if(w===own.length||w===0)for(i=0;i<own.length;i++){var a=name(own[i]);pk[own[i]]=w?a.me:a.them}else pk=null}
+    else if(!own.length)txt="No games left to play";
+    else{txt=own.map(function(gi,j){var a=name(gi),win=x[j]==="W";pk[gi]=win?a.me:a.them;if(win)w++;return(win?"Beat ":"Lose to ")+a.opp}).join(", ");txt=txt.replace(", L",", l").replace(", B",", b")}
+    f=pk?proof(certain(pk)[t],G):null;
+    return{text:txt,wins:w,key:x,n:r[0],share:r[0]/N,p:r[G+1]/r[0],certain:f}}).sort(function(a,b){return b.wins-a.wins||(a.key<b.key?1:-1)});
+  var swings=function(A){var out=[];GAMES.forEach(function(g,i){if(picks[i]||own.indexOf(i)>=0)return;var o=i*8,nH=A[o],nA=A[o+4];if(nH<200||nA<200)return;
+      var h=A[o+G+1]/nH,a=A[o+4+G+1]/nA,d=h-a,se=Math.sqrt(h*(1-h)/nH+a*(1-a)/nA);if(Math.abs(d)<.03||Math.abs(d)<3.5*se)return;
+      out.push({gi:i,winner:g[d>0?3:2],loser:g[d>0?2:3],up:Math.abs(d),"with":Math.max(h,a),without:Math.min(h,a)})});
+    return out.sort(function(x,y){return y.up-x.up||x.gi-y.gi})};
+  // best: winning every open game, and only where enough seasons (or arithmetic) stand behind it
+  var best=own.length&&rows[0].wins===own.length&&(rows[0].n>=100||rows[0].certain)?rows[0]:null,enough=!best||best.certain==="in"||best.p>.995;
+  return{team:t,goal:G,n:N,p:tot[G]/N,settled:state(G),open:own.length,picked:!!picked,rows:rows,best:best,roots:swings(nd.g),help:enough?[]:swings(nd.w)}}
+// The headline for needView, one or two sentences.
+function needHead(v){var T=(v.picked?"With your picks, the ":"The ")+TM[v.team].n,g=GOALS[v.goal][1],s=v.settled,past=["made the playoffs","won the division","got the No. 1 seed"][v.goal];
+  if(s==="in")return T+(v.picked?" clinch ":" have clinched ")+(v.goal?"the division.":"a playoff spot.");
+  if(s==="out")return T+(v.goal===0?" are out of the playoff race.":" can no longer "+g+".");
+  if(s==="almost in")return T+" "+past+" in nearly every one of "+v.n.toLocaleString("en-US")+" simulated seasons. That is not the same as having clinched.";
+  if(s==="almost out")return T+" "+past+" in almost none of "+v.n.toLocaleString("en-US")+" simulated seasons. That is not the same as being eliminated.";
+  var b=v.best,h=T+" "+g+" in "+shareText(v.p)+" of simulated seasons.";
+  if(!v.open)return h+(v.picked?" None of their own games is still open, so it depends on the others.":" They have no games left, so it depends on the others.");
+  if(!b)return h;
+  var all=v.picked?(v.open===1?"win their open game":v.open===2?"win both of their open games":"win all "+v.open+" of their open games"):v.open===1?"win their last game":v.open===2?"win both of their last two":"win all "+v.open+" of their last games";
+  if(b.certain==="in")return h+" If they "+all+", it is certain.";
+  if(b.p>.995)return h+" If they "+all+", it happens nearly every time.";
+  return h+" If they "+all+", that becomes "+shareText(b.p)+(b.p<.9?", so they also need help.":".")}
+// ---- the playoff bracket (DEC-063) ----
+// D.post: the playoff games in the schedule file, [id, round 1-4, away, home, neutral, date label, away score, home score,
+// home chance]. POST: the same by pair of teams (two teams can meet only once in a postseason); w is the winner.
+var ROUNDS=["","Wild card","Divisional round","Conference title game","Super Bowl"],POST={},FIELD=null;
+function pairKey(a,b){return a<b?a+"-"+b:b+"-"+a}
+(D.post||[]).forEach(function(g){POST[pairKey(g[2],g[3])]={id:g[0],r:g[1],a:g[2],h:g[3],n:g[4],d:g[5],as:g[6],hs:g[7],p:g[8],w:g[6]==null||g[6]===g[7]?null:g[7]>g[6]?g[3]:g[2]}});
+function postWinner(a,b){var k=POST[pairKey(a,b)];return k?k.w:null}
+// Rating gap in favor of hi (at home unless neutral). A posted line replaces the rating estimate, as in the regular season.
+function matchEdge(hi,lo,neutral){var k=FIELD&&FIELD.official?POST[pairKey(hi,lo)]:null;
+  if(k&&k.p!=null&&MODE!==1){var d=400*Math.log10(k.p/(1-k.p));return(k.h===hi?d:-d)+TWEAK[hi]-TWEAK[lo]}
+  return SHRINK*(MR[hi]-MR[lo])+(neutral?0:HFA)}
+function matchProb(hi,lo,neutral){return 1/(1+Math.pow(10,-matchEdge(hi,lo,neutral)/400))}
+// The bracket as far as it is known. seeds: [AFC, NFC], seven teams each, best first. won(a,b): the winner, or null.
+// Returns 13 games {r, c: 0 AFC, 1 NFC, 2 Super Bowl, hi, lo, w}; hi is the better seed and the host; a team not known yet is null.
+function bracketOf(seeds,won){var out=[],champs=[];
+  function add(r,c,x,y){var s=seeds[c],t;if(s&&x!=null&&y!=null&&s.indexOf(y)<s.indexOf(x)){t=x;x=y;y=t}if(x==null&&y!=null){x=y;y=null}
+    var w=x!=null&&y!=null?won(x,y):null;if(w!==x&&w!==y)w=null;out.push({r:r,c:c,hi:x,lo:y,w:w});return w}
+  for(var c=0;c<2;c++){var s=seeds[c],l=[s[0],add(1,c,s[1],s[6]),add(1,c,s[2],s[5]),add(1,c,s[3],s[4])],f;
+    if(l.indexOf(null)<0){l.sort(function(a,b){return s.indexOf(a)-s.indexOf(b)});f=[add(2,c,l[0],l[3]),add(2,c,l[1],l[2])]}
+    else{   // some games are open: a place is filled only if every way they can end gives it to the same team
+      var ways=[[s[0]]];[[1,6],[2,5],[3,4]].forEach(function(q,i){var o=l[i+1]!=null?[l[i+1]]:[s[q[0]],s[q[1]]],n=[];ways.forEach(function(w){o.forEach(function(t){n.push(w.concat(t))})});ways=n});
+      ways.forEach(function(w){w.sort(function(a,b){return s.indexOf(a)-s.indexOf(b)})});
+      var at=function(k){return ways.every(function(w){return w[k]===ways[0][k]})?ways[0][k]:null};
+      f=[add(2,c,s[0],at(3)),add(2,c,at(1),at(2))]}
+    champs.push(add(3,c,f[0],f[1]))}
+  add(4,2,champs[0],champs[1]);return out}
+// The field once no regular-season game is left; null before that. official: the league's own wild-card matchups are in
+// the schedule, and they decide who plays whom; our tiebreakers only order the hosts, and any other order is tried when
+// the later rounds' matchups need it. clash: the schedule fits no order, so nothing from it is used.
+function playoffField(){if(GAMES.length)return null;
+  var mine=simulate([],0,1).first,L=(D.post||[]),seeds=[],sure={},c;
+  for(c=0;c<2;c++){var wc=L.filter(function(g){return g[1]===1&&TM[g[3]].c===c});if(wc.length<3)return{seeds:mine,official:false,clash:false}}
+  for(c=0;c<2;c++){var opp={},hosts=[],later=[],ok=null;
+    L.forEach(function(g){if(g[1]===4||TM[g[3]].c!==c)return;if(g[1]===1){opp[g[3]]=g[2];hosts.push(g[3])}else later.push(g)});
+    var busy=hosts.concat(hosts.map(function(h){return opp[h]})),rank=function(t){var k=mine[c].indexOf(t);return k<0?9:k};
+    var free=later.reduce(function(a,g){return a.concat([g[2],g[3]])},[]).concat(mine[c].slice(0,4)).filter(function(t){return busy.indexOf(t)<0}),bye=free.length?free[0]:null;
+    hosts.sort(function(a,b){return rank(a)-rank(b)});
+    [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]].forEach(function(o){if(ok||bye==null||hosts.length!==3)return;
+      var h=o.map(function(i){return hosts[i]}),s=[bye].concat(h,[opp[h[2]],opp[h[1]],opp[h[0]]]),pair=[null,null];pair[c]=s;pair[1-c]=mine[1-c];
+      if(!s.every(function(t,i){return t!=null&&TM[t].c===c&&s.indexOf(t)===i}))return;
+      // Every way the games without a score can end: the order stands if the later games listed fit at least one of them.
+      var fits=[];(function go(set){var won=function(a,b){var w=postWinner(a,b);return w!=null?w:set[pairKey(a,b)]==null?null:set[pairKey(a,b)]},B=bracketOf(pair,won),open=B.filter(function(b){return b.c===c&&b.hi!=null&&b.lo!=null&&b.w==null})[0];
+        if(open){[open.hi,open.lo].forEach(function(t){var n={},k;for(k in set)n[k]=set[k];n[pairKey(open.hi,open.lo)]=t;go(n)});return}
+        var champ=B.filter(function(b){return b.c===c&&b.r===3})[0].w;
+        if(later.every(function(g){return B.some(function(b){return b.r===g[1]&&b.hi===g[3]&&b.lo===g[2]})})&&L.every(function(g){return g[1]!==4||g[2]===champ||g[3]===champ}))fits.push(set)})({});
+      if(!fits.length)return;ok=s;
+      // A team listed in the next round has won, even where the score is late.
+      Object.keys(fits[0]).forEach(function(k){if(POST[k]&&fits.every(function(f){return f[k]===fits[0][k]}))sure[k]=fits[0][k]})});
+    if(!ok)return{seeds:mine,official:false,clash:true};seeds.push(ok)}
+  for(c in sure)POST[c].w=sure[c];
+  return{seeds:seeds,official:true,clash:false}}
+// Plays the rest of the bracket n times. won as in bracketOf: results and picks. Returns counts by team index: div, conf,
+// sb (reached that round) and win.
+function simBracket(seeds,won,n,seed){var rnd=rng(seed==null?20261116:seed),adj=new Float32Array(NT),all=seeds[0].concat(seeds[1]),o={n:n},i,k;
+  ["div","conf","sb","win"].forEach(function(x){o[x]=new Float64Array(NT)});
+  function draw(a,b,neutral){var w=won(a,b);return w===a||w===b?w:rnd()<1/(1+Math.pow(10,-(matchEdge(a,b,neutral)+adj[a]-adj[b])/400))?a:b}
+  for(k=0;k<n;k++){for(i=0;i<all.length;i++)adj[all[i]]=Math.sqrt(-2*Math.log(rnd()+1e-12))*Math.cos(6.283185307*rnd())*35;
+    var B=bracketOf(seeds,function(a,b){return draw(a,b,TM[a].c!==TM[b].c)});
+    B.forEach(function(g){if(g.r===1)return;var x=g.r===2?o.div:g.r===3?o.conf:o.sb;x[g.hi]++;x[g.lo]++;if(g.r===4)o.win[g.w]++})}
+  return o}
+FIELD=playoffField();
 // One game from /api/live, checked before the simulator uses it: known teams, whole non-negative scores, a known state,
 // period 0-6, minutes 0-15 and a short clock. Anything else gives null and the game is ignored. A game from a score
 // source with no clock (clockKnown false: The Odds API on the hosted server, DEC-027) is flagged noClock, so an
@@ -660,7 +844,7 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
   var sel=$("team");
   TM.map(function(t,i){return[t.n,i]}).sort(function(a,b){return a[0]<b[0]?-1:1}).forEach(function(x){var o=el("option","",x[0]);o.value=x[1];sel.appendChild(o)});
   sel.value=focus;
-  sel.addEventListener("change",function(){focus=+sel.value;conf=TM[focus].c;resetTweak();save();rerun()});
+  sel.addEventListener("change",function(){focus=+sel.value;conf=TM[focus].c;needGoal=null;resetTweak();save();rerun()});
 
   function tabs(box,items,cur,onPick,dot){box.textContent="";items.forEach(function(it){var b=el("button","",it[1]);b.type="button";b.setAttribute("aria-pressed",it[0]===cur?"true":"false");
     if(dot&&dot(it[0]))b.appendChild(el("span","dot"));b.addEventListener("click",function(){onPick(it[0])});box.appendChild(b)})}
@@ -735,7 +919,7 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     $("seedHint").textContent=r.open?"Your picks plus simulated results for the "+r.open+" games still open. Division favorites are seeded by projected wins, then the three likeliest wild cards. Shown: projected record and playoff chance.":"Final seeds with every game picked.";
     field($("seeds"),proj,function(t){return r.open?projW(t)+" \u00b7 "+pct(r.po[t]/r.n)+" in":recStr(locked(t))},r.open?"projected to miss":"miss the playoffs");
     // --- what changed since the previous saved forecast ---
-    (function(){var P=D.prev,news=D.news||[];if(!P&&!news.length){$("chgCard").hidden=true;return}
+    (function(){var P=FIELD?null:D.prev,news=D.news||[];if(!P&&!news.length){$("chgCard").hidden=true;return}
       var nb=$("chgNews");nb.textContent="";
       NEWS.forEach(function(n){var d=el("div","news");d.appendChild(el("strong","",TM[n.team].n+", "+n.date+". "));d.appendChild(document.createTextNode(n.summary+" "));
         if(safeHttpsUrl(n.url)){var a=el("a","",n.source||"Source");a.href=n.url;a.rel="noopener";d.appendChild(a)}
@@ -745,7 +929,7 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
         var e=newsEffect(n,r);
         if(e&&e.teams.length)d.appendChild(el("p","","Estimated change in playoff chance from the line move after this news (from "+p100(GAMES[n.gi][3]===n.team?e.was:1-e.was)+"), through this one game: "+e.teams.slice(0,10).map(function(x){return TM[x[0]].n+" "+signed(x[1])}).join(", ")+". Teams not listed move by less than 0.1."));
         else if(e)d.appendChild(el("p","","The line for this game has not moved since before the news, so no team's playoff chance changes yet."));
-        else d.appendChild(el("p","",n.gi>=0&&picks[n.gi]?"You have picked this game, so no estimate is shown.":"No estimate of the effect on playoff chances: there is no betting line from before the news to compare with."));
+        else if(!FIELD)d.appendChild(el("p","",n.gi>=0&&picks[n.gi]?"You have picked this game, so no estimate is shown.":"No estimate of the effect on playoff chances: there is no betting line from before the news to compare with."));
         nb.appendChild(d)});
       fillTicker(r);
       if(!P){$("chgIntro").textContent="News that can change team strength.";$("chgLinesH").hidden=$("chgMoveH").hidden=true;$("chgNote").textContent="";return}
@@ -804,16 +988,79 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     hold.filter(function(x){return x.k}).sort(function(a,b){return b.p1-a.p1||b.t5-a.t5}).slice(0,6).forEach(function(x){var tr=el("tr",x.o===focus?"me":"");
       tr.appendChild(el("td","",TM[x.o].n));tr.appendChild(el("td","",String(x.k)));tr.appendChild(el("td","",pct(x.p1)));tr.appendChild(el("td","",pct(x.t5)));hb.appendChild(tr)});
     $("ownNote").textContent=D.owners?"Pick ownership as of "+(D.ownersAsOf||"the last update")+". Conditions attached to a trade are not tracked, and the top-5 figure for a team with several picks is approximate.":"No traded-pick list was supplied, so every team is shown with its own pick.";
-    drawGames();
+    if(FIELD)postTiles(r);else{drawNeed(r);drawGames()}
+    drawBracket();
   }
-  // Clinched and eliminated flags from certain results only: finished games plus picks. Every team ends on 17 games, so wins can be compared directly.
-  function status(){var cur=[],mx=[],t,out=[];for(t=0;t<NT;t++){var k=locked(t);cur[t]=k.w+.5*k.t;mx[t]=cur[t]+k.left}
-    for(t=0;t<NT;t++){var divIn=DM[t].every(function(o){return mx[o]<cur[t]}),divOut=DM[t].some(function(o){return cur[o]>mx[t]});
-      var canCatch=0,surelyAbove=0;CM[t].forEach(function(o){if(mx[o]>=cur[t])canCatch++;if(cur[o]>mx[t])surelyAbove++});
-      out[t]=divIn?"z":canCatch<=2?"x":(divOut&&surelyAbove>=7)?"e":""}
-    return out}
+  // --- the bracket (DEC-063): the real one after the regular season, a preview from today's standings before it ---
+  var BKEY="nfl-bracket-2026",BR=FIELD?{seeds:FIELD.seeds,kind:FIELD.official?"official":"final"}:{seeds:TODAY,kind:"preview"},BPK={};
+  try{var bs=JSON.parse(localStorage.getItem(BKEY)||"null");if(bs&&bs.k===(FIELD?"real":"preview")&&bs.p&&typeof bs.p==="object")TM.forEach(function(x,a){TM.forEach(function(y,b){if(a<b){var w=bs.p[x.a+"-"+y.a];if(w===x.a)BPK[pairKey(a,b)]=a;else if(w===y.a)BPK[pairKey(a,b)]=b}})})}catch(e){}
+  function saveBr(){try{var p={};Object.keys(BPK).forEach(function(k){var q=k.split("-");p[TM[q[0]].a+"-"+TM[q[1]].a]=TM[BPK[k]].a});localStorage.setItem(BKEY,JSON.stringify({k:FIELD?"real":"preview",p:p}))}catch(e){}}
+  function brReal(a,b){return BR.kind==="official"?postWinner(a,b):null}
+  function brWon(a,b){var w=brReal(a,b);return w!=null?w:BPK[pairKey(a,b)]==null?null:BPK[pairKey(a,b)]}
+  // A pick whose two teams no longer meet in the bracket on screen is dropped, so nothing unseen counts in the odds.
+  function pruneBr(){var seen={};bracketOf(BR.seeds,brWon).forEach(function(g){if(g.hi!=null&&g.lo!=null)seen[pairKey(g.hi,g.lo)]=1});Object.keys(BPK).forEach(function(k){if(!seen[k])delete BPK[k]})}
+  function drawBracket(){pruneBr();
+    var S=BR.seeds,sd=function(t){return S[TM[t].c].indexOf(t)+1},G=bracketOf(S,brWon),B=$("brGames"),hold=document.activeElement&&document.activeElement.getAttribute("data-br");B.textContent="";
+    if(FIELD&&FIELD.clash){$("brBody").hidden=true;$("brIntro").textContent="The league's playoff schedule does not fit the seeds worked out here, so no bracket is shown rather than a wrong one. It should clear when the data is next corrected.";return}
+    var champ=G[12].w,over=champ!=null&&brReal(G[12].hi,G[12].lo)===champ;
+    $("brTitle").textContent=BR.kind==="preview"?"Playoff bracket preview":"Playoff bracket";
+    $("brIntro").textContent=BR.kind==="preview"?"The bracket if the season ended today, from finished games only. The real one replaces it when the regular season is over. Pick winners round by round; this does not change the forecast on the rest of the page.":
+      over?"The "+TM[champ].n+" won the Super Bowl.":"Pick winners round by round. Finished games are filled in"+(BR.kind==="official"?".":" once the league's schedule is posted; until then the seeds are worked out here from the final standings.");
+    var mine=0,left=0,cell=function(tr,x,c){tr.appendChild(el("td",c||"",x))};
+    for(var r=1;r<=4;r++){B.appendChild(el("h3","pp",ROUNDS[r]));var two=el("div",r<4?"two":"");
+      (r<4?[1,0]:[2]).forEach(function(c){var col=el("div");if(c<2)col.appendChild(el("h4","hint",c?"NFC":"AFC"));
+        if(r===1)col.appendChild(el("p","hint",TM[S[c][0]].n+" (1): bye"));
+        G.filter(function(g){return g.r===r&&g.c===c}).forEach(function(g,gk){var box=el("div","brg"),k=g.hi!=null&&g.lo!=null&&BR.kind==="official"?POST[pairKey(g.hi,g.lo)]:null,real=k?k.w:null,p=g.hi!=null&&g.lo!=null?matchProb(g.hi,g.lo,r===4):null;
+          if(g.hi!=null&&g.lo!=null&&real==null){left++;if(g.w!=null)mine++}
+          if(k)box.appendChild(el("div","when",(real!=null?k.as==null?"Won, score not in yet. ":"Final, ":"")+(k.d||"date not set")+(real==null&&k.p!=null&&MODE!==1?" \u00b7 from the betting line":"")));
+          [g.hi,g.lo].forEach(function(t,j){
+            if(t==null){box.appendChild(el("div","tbd",r===2?(g.hi!=null?"Lowest seed left":"Wild card winner"):r===3?"Divisional winner":(g.hi!=null?"Other conference's champion":(j?"NFC":"AFC")+" champion")));return}
+            var b=el("button",(t===focus?"me ":"")+(g.w===t?"won":g.w!=null?"lost":""));b.type="button";b.setAttribute("data-br",r+"-"+c+"-"+gk+"-"+j);
+            b.appendChild(el("span","sd",String(sd(t))));b.appendChild(el("span","",TM[t].n));
+            b.appendChild(el("span","pr",real!=null?k.as==null?"":String(t===k.h?k.hs:k.as):p==null?"":shareText(j?1-p:p)));
+            b.disabled=p==null||real!=null;if(!b.disabled){b.setAttribute("aria-pressed",g.w===t?"true":"false");b.addEventListener("click",function(){var q=pairKey(g.hi,g.lo);if(BPK[q]===t)delete BPK[q];else BPK[q]=t;pruneBr();saveBr();drawBracket()})}
+            box.appendChild(b)});
+          col.appendChild(box)});
+        two.appendChild(col)});
+      B.appendChild(two)}
+    $("brCount").textContent=over?"":mine?mine+" picked"+(champ!=null?". Your champion: "+TM[champ].n:""):"No picks yet";
+    $("brFav").hidden=$("brClr").hidden=over;
+    if(hold){var f=B.querySelector('[data-br="'+hold+'"]');if(f)f.focus()}
+    var o=simBracket(S,brWon,10000),tb=$("brOdds"),reach=function(x,t,sure){return sure===true?"Yes":sure===false?"Out":shareText(x[t]/o.n)};tb.textContent="";
+    var inR=function(t,r){return G.some(function(g){return g.r===r&&(g.hi===t||g.lo===t)||g.r===r-1&&g.w===t})},gone=function(t){return G.some(function(g){return g.w!=null&&g.w!==t&&(g.hi===t||g.lo===t)})};
+    S[0].concat(S[1]).sort(function(a,b){return o.win[b]-o.win[a]||o.sb[b]-o.sb[a]||o.conf[b]-o.conf[a]||o.div[b]-o.div[a]||sd(a)-sd(b)}).forEach(function(t){var tr=el("tr",t===focus?"me":""),x=gone(t),td=el("td","",TM[t].n+" ");td.appendChild(el("span","hint",(TM[t].c?"NFC ":"AFC ")+sd(t)));tr.appendChild(td);
+      cell(tr,reach(o.div,t,inR(t,2)?true:x?false:null));cell(tr,reach(o.conf,t,inR(t,3)?true:x?false:null));cell(tr,reach(o.sb,t,inR(t,4)?true:x?false:null));cell(tr,reach(o.win,t,champ===t?true:x?false:null));tb.appendChild(tr)});
+    $("brNote").textContent=(mine?"With your picks counted. \u201cYes\u201d and \u201cOut\u201d follow from results and your picks. ":"")+"Estimates from "+o.n.toLocaleString("en-US")+" simulated brackets; they can be off by a point or two. The better seed hosts, and the best seed left plays the lowest. A game with a betting line uses it; the others use the ratings chosen under \u201cOdds from\u201d."+(BR.kind==="preview"?"":" Results come with the page's own update, about every three hours, not live.")}
+  $("brFav").addEventListener("click",function(){for(var k=0;k<4;k++)bracketOf(BR.seeds,brWon).forEach(function(g){if(g.hi!=null&&g.lo!=null&&g.w==null)BPK[pairKey(g.hi,g.lo)]=matchProb(g.hi,g.lo,g.r===4)>=.5?g.hi:g.lo});saveBr();drawBracket()});
+  $("brClr").addEventListener("click",function(){BPK={};saveBr();drawBracket()});
+  // After the regular season: cards about games still to play make no sense, so they go, and the tiles say how far the team can get.
+  if(FIELD){Array.prototype.forEach.call(document.querySelectorAll("#simView .pre"),function(x){x.hidden=true});$("standH").textContent="Final standings";
+    $("simSub").firstChild.textContent="The regular season is over. Pick winners in the bracket, round by round; games you leave alone are simulated thousands of times. Data updated "}
+  else $("simView").insertBefore($("brCard"),$("standH").closest("section"));
+  function postTiles(r){var t=focus,set=function(id,v,lab){$(id).textContent=v;$(id).parentNode.querySelector("span").textContent=lab},s=(r.seedC[t]||[]).indexOf(r.n),inF=FIELD.seeds[TM[t].c].indexOf(t),G=bracketOf(FIELD.seeds,brReal),won=G[12].w===t,out=inF<0||G.some(function(g){return g.w!=null&&g.w!==t&&(g.hi===t||g.lo===t)});
+    var ch=function(x){return won?"Won":out?"Out":shareText(x[t]/r.n)};set("tPo",ch(r.wSB),"Win the Super Bowl");set("tDiv",won||G[12].hi===t||G[12].lo===t?"Yes":ch(r.rSB),"Reach the Super Bowl");set("tWc",inF<0?"\u2013":"No. "+(inF+1),inF<0?"Missed the playoffs":"Playoff seed");$("tRecLab").textContent="Final record"}
+  // --- what the followed team needs (F02): the sentences and figures come from needView in the engine ---
+  var needGoal=null;
+  function drawNeed(r){var mine=GAMES.some(function(g,i){var L=live[g[0]];return picks[i]&&!(L&&L.f)}),tie=GAMES.some(function(g){var L=live[g[0]];return L&&L.f&&L.a===L.h});
+    var v=needView(r.need,picks,needGoal,mine);if(!v)return;
+    var T=TM[focus],col=["Playoffs","Division","No. 1 seed"][v.goal],cell=function(tr,x){var d=el("td","",x);tr.appendChild(d);return d};
+    $("needTitle").textContent="What do the "+T.n+" need?";$("needCol").textContent=col;
+    tabs($("needGoals"),[[0,"Playoffs"],[1,"Division"],[2,"No. 1 seed"]],v.goal,function(g){needGoal=g;drawNeed(last)});
+    $("needHead").textContent=needHead(v);
+    var b=$("needRows");b.textContent="";$("needOwn").hidden=!v.open||v.rows.every(function(x){return x.certain===v.rows[0].certain&&x.certain});
+    v.rows.forEach(function(x){var tr=el("tr");cell(tr,x.text);cell(tr,shareText(x.share));var d=cell(tr,x.certain==="in"?"Certain":x.certain==="out"?"Out":x.n<100?"too rare to say":shareText(x.p));if(x.certain)d.className="hi";b.appendChild(tr)});
+    var line=function(box,x){var tr=el("tr"),d=cell(tr,"");d.appendChild(el("strong","",TM[x.winner].n));d.appendChild(document.createTextNode(" over "+TM[x.loser].n));cell(tr,shareText(x.without)+" \u2192 "+shareText(x["with"]));cell(tr,"+"+Math.round(x.up*100));box.appendChild(tr)};
+    var hb=$("needHelp"),hl=v.settled&&v.settled!=="almost in"?[]:v.help.slice(0,3);hb.textContent="";$("needHelpH").hidden=!hl.length;$("needHelpH").textContent=v.open===1?"Even if they win, this helps most":v.open===2?"Even if they win both, this helps most":"Even if they win out, this helps most";hl.forEach(function(x){line(hb,x)});
+    var rb=$("needRoots");rb.textContent="";var done=/^(in|out)$/.test(v.settled||"");$("needRootH").hidden=done;
+    if(!done){var any=0;WEEKS.forEach(function(w){var l=v.roots.filter(function(x){return GAMES[x.gi][1]===w});if(!l.length)return;any++;
+        var tb=el("table"),th=el("thead"),tr=el("tr"),bd=el("tbody");tr.appendChild(el("th","","Week "+w));tr.appendChild(el("th","","If they lose \u2192 win"));tr.appendChild(el("th","","Swing"));th.appendChild(tr);tb.appendChild(th);
+        l.slice(0,6).forEach(function(x){line(bd,x)});tb.appendChild(bd);rb.appendChild(tb);
+        if(l.length>6)rb.appendChild(el("p","hint",(l.length-6)+" more in week "+w+" matter less."))});
+      if(!any)rb.appendChild(el("p","hint","No other team's game changes this by 3 points or more."))}
+    $("needNote").textContent="Estimates from "+v.n.toLocaleString("en-US")+" simulated seasons, with your picks counted. Percentages can be off by a few points, and games worth under 3 points are left out. \u201cCertain\u201d and \u201cOut\u201d are simple arithmetic on wins; a team can be certain in ways this page does not work out, so check the league for official clinching."+(tie?" A game that just ended in a tie is still treated as open here until the next update.":"")}
+  function status(){return certain(picks)}
   var timer=0;
-  function rerun(){drawGames();clearTimeout(timer);timer=setTimeout(function(){last=simulate(picks,focus,0,liveArr(),false,WATCH);render(last)},20)}
+  function rerun(){if(!FIELD)drawGames();clearTimeout(timer);timer=setTimeout(function(){last=simulate(picks,focus,0,liveArr(),false,WATCH);render(last)},20)}
   $("fav").addEventListener("click",function(){GAMES.forEach(function(g,i){if(g[1]===week&&!picks[i])picks[i]=dispProb(i)>=.5?2:1});save();rerun()});
   $("clrW").addEventListener("click",function(){GAMES.forEach(function(g,i){if(g[1]===week){picks[i]=0;delete live[g[0]]}});save();rerun()});
   $("clrAll").addEventListener("click",function(){picks=GAMES.map(function(){return 0});live={};save();rerun()});
@@ -834,6 +1081,20 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
       var hd=el("tr");hd.appendChild(el("th","","Assumption"));hd.appendChild(el("th","","Playoffs"));hd.appendChild(el("th","","Change"));out.appendChild(hd);
       rows.forEach(function(x,k){var tr=el("tr",k===0?"me":""),dlt=Math.round((x[1]-base)*100);tr.appendChild(el("td","",x[0]));tr.appendChild(el("td","",pct(x[1])));tr.appendChild(el("td","",k===0?"":(dlt>0?"+":dlt<0?"−":"")+Math.abs(dlt)));out.appendChild(tr)});
       btn.disabled=false;btn.textContent="Run a sensitivity check"},30)});
+  // --- how this season's saved forecasts have done (scripts/calibration.py season_card, DEC-060) ---
+  (function(){var A=D.accuracy;if(!A||A.v!==1||!A.last)return;$("accCard").hidden=false;
+    var day=function(s){return new Date(s+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"})},P=function(v){return Math.round(v*100)+"%"};
+    var td=function(tr,t){tr.appendChild(el("td","",t))},row=function(name,c,me){if(!c)return;var tr=el("tr",me?"me":"");td(tr,name);td(tr,c.picked?c.right+" of "+c.picked+" ("+P(c.right/c.picked)+")":"no pick, all 50–50");td(tr,c.brier.toFixed(3));td(tr,String(c.n));$("acc").appendChild(tr)};
+    $("accIntro").textContent="One forecast a day is saved and never changed. Here are the ones since "+day(A.since)+", against the results through "+day(A.through)+". A forecast counts only if it was saved before the day of the game, and each game counts once.";
+    var s=A.same,o=A.own;row("Our own estimate, before a betting line was posted",o,true);
+    if(s&&s.books)row(s.books.n===o.n?"Sportsbooks on the same games, later":"Sportsbooks on "+s.books.n+" of those games, later",s.books);
+    row("The last forecast before the game",A.last);
+    $("accNote").textContent=(o?"Our own estimates were saved "+(o.ahead[0]===o.ahead[2]?o.ahead[0]:o.ahead[0]+" to "+o.ahead[2])+" days ahead. Once a line is posted the page uses the line itself, so the last row mostly measures the sportsbooks, not us. ":"")+"The Brier score measures the percentages, not just the pick: lower is better, and always saying 50% scores 0.250. "+(o&&o.range?(o.n<A.few?o.n+" games are too few to judge by: ":"Even over "+o.n+" games luck matters: ")+"with luck alone the "+P(o.right/o.picked)+" could stand for anything from "+P(o.range[0])+" to "+P(o.range[1])+".":"");
+    A.favorites.forEach(function(b){var tr=el("tr");td(tr,b.hi===1?"80% or more":Math.round(b.lo*100)+" to "+Math.round(b.hi*100)+"%");td(tr,b.won+" of "+b.n+" ("+P(b.won/b.n)+"); expected "+P(b.said));$("accFav").appendChild(tr)});
+    var fav=function(p,a,h){return p==null?"none saved":p===.5?"50–50":(p>.5?h+" "+P(p):a+" "+P(1-p))};
+    A.games.forEach(function(g){var q=g[0].split("_"),a=q[2],h=q[3],tr=el("tr");td(tr,a+" at "+h+", "+day(g[1]));td(tr,fav(g[3],a,h)+(g[4]?" ("+day(g[4])+")":""));td(tr,fav(g[5],a,h));td(tr,g[2]?h:a);$("accGames").appendChild(tr)});
+    var L=A.left,x=[];if(L.ties)x.push(L.ties+(L.ties>1?" ties":" tie"));if(L.other)x.push(L.other+" that could not be matched to a game");
+    $("accLeft").textContent="Games before "+day(A.since)+" are not scored: no game chances were saved then."+(x.length?" Left out: "+x.join(", ")+".":"")+" These numbers are shown only; they do not change the model."})();
   // --- model performance and tested claims: fixed content from the backtest report ---
   (function(){var R=D.report;if(!R){$("perfCard").hidden=true;$("claimCard").hidden=true;return}
     $("perfIntro").textContent="Replayed on the "+R.seasons[0]+" to "+R.seasons[1]+" seasons: "+R.models[0].n.toLocaleString()+" forecasts of "+R.horizon+", the games that have no betting line yet.";

@@ -1,6 +1,7 @@
 ---
 name: media
 description: Researches and implements legal NFL media discovery, authorized embeds, transcripts, captions, and claim tracking.
+tools: Read, Grep, Glob, Edit, Write, Bash, WebSearch, WebFetch
 isolation: worktree
 ---
 

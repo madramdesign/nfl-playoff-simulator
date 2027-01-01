@@ -44,11 +44,11 @@ Team index `i` in `shared/teams.json` equals the team's index in `D.teams`, so t
 }
 ```
 
-**Source**: `{id, label, tier 1-4, scope public|local, status ok|stale|down|disabled|pending, breaker closed|open|half-open, lastOk ISO|null, lastError, ageSec, latencyMs, fails, records, maxStaleSec}`. Status is `stale` when the last good answer is older than the source's `maxStaleSec`, `down` when it has never answered or the breaker is open with no usable cache. `scope` follows DEC-006: `local` sources (ESPN's JSON) are served only by the local server and never committed or published.
+**Source**: `{id, label, tier 1-4, scope public|local, status ok|stale|down|disabled|pending, breaker closed|open|half-open, lastOk ISO|null, lastError, ageSec, latencyMs, fails, records, maxStaleSec}`, and since DEC-055 `kind`, `by`, `leads[]`, `everySec` (from `shared/sources.json`), `facts {at ISO|null, from, state ok|old|unknown|none, why, leftSec?}` (how old the facts are), `checks[{rule, level hold|aside|note, detail}]` and `problem` (the first failed check that would hold the file). Status is `stale` when the last good answer is older than the source's `maxStaleSec`, `down` when it has never answered or the breaker is open with no usable cache. `scope` follows DEC-006: `local` sources (ESPN's JSON) are served only by the local server and never committed or published.
 
 **Game**: `{id, gid, week, kickoff, away, home, state pre|in|post, period, clock, awayScore, homeScore, situation, venue {name, city, indoor, neutral}, broadcast, odds, weather, winProb, source}`. `source` is the id of the source the game's state came from (nflverse schedule publicly; ESPN scoreboard locally, which overrides it).
 - `odds`: `{source, provider, spread {open, current}, total {open, current}, homeML {open, current}, awayML {open, current}, homeProb {open, current}}`. `spread` is from the home team's side (negative: home favored). `homeProb` is the moneyline with the bookmaker margin removed. Any value may be null; nflverse gives one current line and no open.
-- `weather`: `{source, tempF, windMph, gustMph, precipProb, precipIn, snowIn, summary, flags[]}` at the kickoff hour; `source` is a source id. Flags: `wind` (sustained 15 mph or more, or gusts 25 or more), `rain` (precipitation chance 60% or more), `snow`, `cold` (25°F or below). Indoor games get `null`. The flags are descriptions, not model inputs.
+- `weather`: `{source, tempF, windMph, gustMph, precipProb, precipIn, snowIn, summary, flags[]}` at the kickoff hour; `source` is a source id. `savedAt` (server only, refused in the public snapshot): the forecast was taken from the last data fetch, and this is when Open-Meteo gave it (DEC-051). Flags: `wind` (sustained 15 mph or more, or gusts 25 or more), `rain` (precipitation chance 60% or more), `snow`, `cold` (25°F or below). Indoor games get `null`. The flags are descriptions, not model inputs.
 - `situation` (live only): `{possession, down, distance, yardLine, text, redZone, awayTimeouts, homeTimeouts}`.
 - `winProb` (live only): `{home, source}`.
 
@@ -58,7 +58,9 @@ Team index `i` in `shared/teams.json` equals the team's index in `D.teams`, so t
 - `data.tsEstimated` (true, optional) and `data.between` ([ISO, ISO], optional): `ts` is an estimate. For kickoff and score events, `between` is the gap the change fell in: not in the data fetched at the first time, in the data fetched at the second. Kickoffs take the scheduled kickoff when it falls in the gap; gaps of two minutes or less are not marked. Final events are always estimates (kickoff plus a typical game length) and carry no gap.
 - `data.beforeWatch` (ISO time, optional): the item has no time of its own and was already in its source when this cache folder started watching that source, so its `ts` is only the start of watching and its real time is unknown and earlier. The fabric and the page list such items after every item with a real time, and the ticker and the brief leave them out. Game events (kickoffs, scores) are never marked.
 - `title` is a source headline or a sentence the fabric writes from structured fields. No article text is stored.
-- `importance` and `confidence` are rules, not judgments. Planned formula (adapted from World Monitor's published weighting): importance = 0.55 headline severity + 0.20 source tier + 0.15 corroboration (distinct publishers, capped at 5) + 0.10 recency (linear decay over 24 hours); confidence = the best source's tier value plus 0.04 per further independent publisher. The final rules and their tests arrive with milestone M1.
+- `importance` and `confidence` are rules, not judgments. `confidence` is no longer shown anywhere: the page and the assistant show a label and high, medium or low with the reason (`src/universe/04-labels.js`, DEC-055). Planned formula (adapted from World Monitor's published weighting): importance = 0.55 headline severity + 0.20 source tier + 0.15 corroboration (distinct publishers, capped at 5) + 0.10 recency (linear decay over 24 hours); confidence = the best source's tier value plus 0.04 per further independent publisher. The final rules and their tests arrive with milestone M1.
+
+**Conflict** (`conflicts[]`, DEC-055): `{id, kind line|schedule|score|injury|roster|news|weather, entity, field, title, week?, rule, shown, values[2]{src, value, at, url?}, timing?}`. `conflictsOver` (data fetch only): the record's open conflicts that were compared again and agreed. `shown` is a source id or `both`; `timing: true` means one was read well before the other (over three hours for lines), so it is not called a conflict. FantasyPros's value is always null (its own word stays in its one file); the page fills it in from `D.fpStatus`.
 
 **TeamInjuries**: `{burden, out, doubtful, questionable, ir, qbOut, reportWeek, depthAsOf, players[{name, pos, status, type, returnDate, date, espnId, gsisId, idMatch, starter, starterSource, depthRank, history}], reserve[{name, pos, status, since, gsisId, source, history}], rosterWeek}`. `burden` is a descriptive index (status weight times position weight times a starter factor, summed). It is not a model input: no injury factor has passed a backtest here yet.
 - `history` (F56, DEC-026, optional): official designations only, built by `lib/fabric/availability.js` from nflverse's weekly injury report and weekly rosters and joined by nflverse id: `{weeks, missed, teamGames, throughWeek, lastReport{week, practice, bodyPart}}`.
@@ -113,12 +115,30 @@ Checked by `validateGameDetail`; the server serves it through `cleanGameDetail`,
 
 Fixtures: `node test/fixtures/make-fixtures.js` writes `universe.sample.json` (all sources), `universe.public.json` (public only) and `game.sample.json`. Matchups are real; every other value is invented.
 
+### `pool` (optional): players a team could sign (F59, DEC-037)
+```
+pool: { source, rostersAt, rosterWeek, positions: ["QB"], seasonsBack, unsignedKnown, statsKnown, retired: [name],
+        moves: [{ id, name, pos, kind: joined|promoted|to squad|released|unlisted|retired, week, team, to, from, fromPlace,
+                  seen /* when a published snapshot first had it, or null */ }] | null /* not known */,
+  headlines: [{ id, title, url, publisher, ts, teams }] /* published snapshots only: the past week's news naming a listed player, from the event archive */,
+  players: [{ gsisId, name, pos, group: practice|free|unsigned, team, born, exp, college,
+    squad: standard|injured|international|exception|veteran|other (practice only),
+    last: cut|left practice squad|practice squad|reserve list|active roster|other (free only), lastWeek, lastSeason, newest (free: moved in the newest week),
+    depthRank (own team's chart), conflict: {kind: depth chart|player file, team, asOf} | null, stats: [{season, games, att, cmp, yds, td, int, sacks, epa, rushYds, rushTd}] }] }
+```
+F60 adds: `players[].teams` (this season's teams), `active` (weeks on an active roster), `was` (earlier teams, `"BAL:2019-2021,NYG:2022"`), `namesake` (shares a name; no headline is tied to him); `rooms: {team: {pos: {active, squad, reserve: [name]}}}`; `staff: {team: [{role: HC|OC|DC|QB, name, was}]}`, `staffAsOf`; `needs: {team: {pos: {active, squad: counts, out, hurt, lost: [name]}}}` or null when unknown (DEC-040); `fit: {weights, fit, test, active, squad, teams: {practice, free}}` from `shared/pool_fit.json`. A zero in `stats` is left out. On a server the block is at `/api/pool`, not in `/api/universe`.
+DEC-042 adds: `charts: {team: {pos: {first, next: [name]}}}` (depth chart by roster position, matched by id), `chartsAsOf` (the oldest team chart), `race: {team: {w, l, t, left, behind, out}}` (`behind`: wins short of the seventh-best record in the conference; `out`: surely eliminated). All null when the source is missing.
+
+DEC-043 adds: `events[].data.workouts` and `pool.headlines[].workouts: [{id, name, team}]` (reported workouts of listed players without a team).
+`unsignedKnown` and `statsKnown` are false when that file was not read: missing, not zero. `team` is the squad's team, or the last team.
+
 ## Other endpoints
 
 | Path | Returns |
 |---|---|
 | `/api/universe` | The payload above. `?since=ISO` trims events to those seen after that time |
-| `/api/health` | `{generatedAt, sources}` only |
+| `/api/pool` | `{v, season, generatedAt, sources, pool}`: the player pool (F59, F60) |
+| `/api/health` | `{generatedAt, attention[], sources}`; attention `{level 1 fault or 2 look, kind, text, why}`, worst first (DEC-057) |
 | `/api/game/<espnId>` | The game detail above |
 | `/api/team/<abbr>` | Team slice: events, injuries, transactions and the current depth chart |
 | `/api/live` | The original trimmed scoreboard, kept for the simulator view |

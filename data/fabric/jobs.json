@@ -1,0 +1,63 @@
+{
+ "at": "2027-01-01T23:47:45.709Z",
+ "jobs": [
+  {
+   "key": "data-fetch",
+   "name": "Daily data fetch",
+   "limitH": 30,
+   "good": "2027-01-01T18:19:03Z",
+   "last": {
+    "at": "2027-01-01T18:19:03Z",
+    "result": "success"
+   }
+  },
+  {
+   "key": "rebuild",
+   "name": "Forecast rebuild",
+   "limitH": 30,
+   "good": "2027-01-01T23:24:54Z",
+   "last": {
+    "at": "2027-01-01T23:24:54Z",
+    "result": "success"
+   }
+  },
+  {
+   "key": "refresh-backup",
+   "name": "Backup data refresh",
+   "limitH": 50,
+   "good": "2026-12-31T23:45:05Z",
+   "last": {
+    "at": "2026-12-31T23:45:05Z",
+    "result": "success"
+   }
+  },
+  {
+   "key": "fantasypros",
+   "name": "Fetch FantasyPros data",
+   "limitH": 40,
+   "good": "2027-01-01T16:36:13Z",
+   "last": {
+    "at": "2027-01-01T16:36:13Z",
+    "result": "success"
+   }
+  },
+  {
+   "key": "source-check",
+   "name": "Source check",
+   "limitH": 40,
+   "good": "2027-01-01T18:59:26Z",
+   "last": {
+    "at": "2027-01-01T18:59:26Z",
+    "result": "success"
+   }
+  },
+  {
+   "key": "history-copy",
+   "name": "Weekly copy of the history",
+   "limitH": 216,
+   "good": null,
+   "last": null,
+   "maybeNew": true
+  }
+ ]
+}

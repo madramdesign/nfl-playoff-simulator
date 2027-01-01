@@ -1,0 +1,54 @@
+name: Weekly copy of the history
+
+# The collected record (snapshots, events, forecasts) exists only in this repository's git history. Once a week this
+# saves all of main as one file on a dated GitHub release, after proving that it can be restored (DEC-048). Copies are
+# never deleted or replaced here. How to restore one: docs/RESTORE.md.
+on:
+  schedule:
+    - cron: "11 9 * * 2"   # Tuesdays, after the week's last game
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  copy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Make the copy and restore it once
+        run: bash scripts/history-copy.sh "$RUNNER_TEMP/history.bundle"
+      - name: Save it on a dated release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="history-$(date -u +%F)"
+          if gh release view "$tag" >/dev/null 2>&1; then echo "Today's copy exists already."; exit 0; fi
+          gh release create "$tag" "$RUNNER_TEMP/history.bundle" --target "$GITHUB_SHA" --latest=false --title "Copy of the history, $(date -u +%F)" --notes "All of main up to $GITHUB_SHA, restored once as a check. See docs/RESTORE.md."
+
+  # its own job, so nothing that goes wrong above can skip it (DEC-047)
+  alert:
+    needs: [copy]
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tell the owner about a failure, or that it is over
+        run: node scripts/job-alert.js
+        env:
+          JOB_KEY: history-copy
+          JOB_NAME: Weekly copy of the history
+          JOB_RESULT: ${{ needs.copy.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GH_TOKEN: ${{ github.token }}
+          HC_PING_KEY: ${{ secrets.HEALTHCHECKS_PING_KEY }}   # optional: a missed run is then noticed from outside GitHub

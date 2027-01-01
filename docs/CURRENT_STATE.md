@@ -2,11 +2,158 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
-## Dec. 29, 2026 (branch `claude/kind-bohr-75erpe`): hosted site crash loop
-- Found: nfl-universe.onrender.com restarting about every 35 seconds (502 between), from memory: 599 MB peak against 512 MB. Fixed on the branch by streaming the depth-chart file (DEC-037): 367 MB peak.
-- Fixed ahead of time: `test/run.js` would have failed after the last regular-season game and stopped every refresh and rebuild.
-- Checked: all suites on today's data and on a scratch build with every regular-season game played (results invented, not committed); the server with hosted settings and a real download.
-- Not checked: Render itself, until this reaches `main`.
+## Jan. 1, 2027 (branch `claude/modest-ritchie-h5y8hw`): the playoff bracket (NU-030)
+- Added: a playoff bracket with picks and odds in the simulator, playoff results in the forecast, "Playoff run" in team panels (DEC-063). A preview until the regular season ends Jan. 10.
+- Checked: 17 suites, 20 browser checks and 5 MCP tests, on today's page and on rehearsed January pages. A separate review found two blocking faults (a late wild-card score hid the bracket and brought beaten teams back; a playoff game without a date stopped the build) and two smaller ones; all four fixed and tested, not reviewed again.
+- Not checked: the real 2026 schedule rows (they do not exist yet); look at the page on Jan. 11 and after the first playoff game.
+- Merged into `main` on Jan. 1, 2027 (owner: "Merge it to main").
+
+## Jan. 1, 2027 (branch `claude/modest-ritchie-h5y8hw`): practice report through the week (NU-029)
+- Added: N5 in the team and game panels, from the permanent record (`lib/practice.js`, `src/universe/19-practice.js`, `D.practice`; DEC-062). New suite `test/practice.test.js`, one browser case.
+- Checked: 16 suites, 19 browser checks and 5 MCP tests pass; screenshots on desktop and phone. A separate review found one blocking fault (a test that would have stopped every rebuild once the 2027 season's record starts) and six smaller ones; all seven fixed and tested, not reviewed again.
+- Not checked: a full week of days (the record has Wednesday and Thursday of week 17 so far).
+- Merged into `main` on Jan. 1, 2027 (owner: "Merge it to main").
+
+## Jan. 1, 2027 (branch `claude/modest-ritchie-h5y8hw`): "What does my team need?" and two weather fixes (NU-028)
+- Added: F02 on the simulator page and in the team panel; snowfall in the right inches; Buffalo's weather at the new stadium (DEC-061). New suite `test/needs.test.js`, two browser cases.
+- Checked: every suite; 18 browser checks (all 32 teams and three goals on a phone-size page); on the real season, all 210 "certain" or "out" claims held in 1,500 random finishes each; no team's odds changed.
+- Reviewed by a separate agent: two wording faults (a headline resting on a few seasons; a visitor's picks told as facts) and two smaller points, all fixed; the fixes were tested but not reviewed again.
+- Not checked: a live Open-Meteo answer (its daily limit for this machine was used up); a live game window.
+- Merged into `main` on the owner's word.
+
+## Jan. 1, 2027 (branch `claude/modest-ritchie-h5y8hw`): upkeep, MCP 2026-07-28, forecast accuracy (NU-027)
+- Added: locked workflow actions and Node 24, waiting when a source asks, size limits, files written whole, a browser test, tool limits for the twelve agents (DEC-058); MCP version 2026-07-28 (DEC-059); "How have our forecasts done this season?" on the simulator page (DEC-060).
+- Checked: every test suite on Node 22 and Node 24; 16 browser checks; all 35 saved forecasts come out the same on Node 24; a full build with the accuracy card (241 games played, 77 scored).
+- Reviewed by a separate agent: five findings, all fixed with tests. The worst came with this change: a download cut off part way would have been taken as whole by the page build. The fixes were tested but not reviewed again.
+- Not checked: the workflows on GitHub with the new actions (only `tests.yml` runs on the branch); an MCP client that speaks only the new version.
+- Merged into `main` on the owner's word. Left from the upkeep list: type checks for the server code, a licence (owner).
+
+## Jan. 1, 2027 (branch `claude/modest-ritchie-h5y8hw`): Phase 5, Data Health (NU-026)
+- Added (DEC-057): a "what needs attention" list at the top of System health, and folded blocks for jobs, disagreements, corrections, checks, gaps and the trend; `lib/health.js`, `scripts/health.js` (`npm run health`), `src/universe/05-attention.js`, `test/health.test.js`; the data fetch saves `data/fabric/jobs.json`.
+- Checked: all thirteen test suites and the assistant's own tests; twenty-one planted faults; the page in Chromium at desktop and phone width with today's data; `/api/health` on a local server; the job list against GitHub's real answers.
+- Today it lists one thing: the official YouTube feeds did not answer the last fetch.
+- Reviewed by a separate agent: ten findings and one recommendation, all fixed with tests. Most were cases where something broken or unknown looked fine (no data at all, a stopped server, a job GitHub gave no answer for, a fetch that left no record, a damaged record file) or a false alarm (the months before a season, a moved game, a tab left open). The fixes were tested but not reviewed again.
+- Not checked: the new step on GitHub itself; a page rebuilt there with the report. The published page has no report until its first rebuild after the merge, and says so.
+- Merged into `main` on the owner's word. Phases 6 to 8 are not approved.
+
+## Jan. 1, 2027 (branch `claude/modest-ritchie-h5y8hw`): Phase 4, corrections and past dates (NU-025)
+- Added (DEC-056): `lib/history.js`, `scripts/forecast-trace.js` (`npm run trace`), `scripts/archive.js` (`npm run archive`), `--on` and `--corrections` in `npm run record`, the assistant tool `get_history`, `test/history.test.js`. Saved forecasts now name their input files by hash.
+- Checked: all twelve test suites and the assistant's own tests; all 35 saved forecasts made again from git with the same numbers; 40 past moments of the real record with no later knowledge in the answer; the archive read back (162 files).
+- Found: no proven correction yet; 13 changes noticed after the event, among them the two known kickoffs, where correction and late news cannot be told apart.
+- Reviewed by a separate agent: ten findings, all fixed, seven of them with new tests. Among them: "now known" shown for things that could still change, the wrong season's record answering after March, a late-filed older answer winning over a newer one (also in `lib/record.js`), and a short file counted as proof. The fixes were tested but not reviewed again.
+- Not checked: a daily refresh that saves a forecast with the new fields; a real correction (only in tests). Nothing of this is on the page yet (Phase 5).
+- Merged into `main` on the owner's word. Phases 5 to 8 are not approved.
+
+## Dec. 31, 2026 (branch `claude/modest-ritchie-h5y8hw`): Phase 3, checks, freshness, conflicts and labels (NU-024)
+- Added (DEC-055): `lib/fabric/checks.js`, `clocks.js`, `conflicts.js`, `src/universe/04-labels.js`, `test/checks.test.js`. The checks only report; nothing is held.
+- Checked: all eleven test suites and the assistant's own tests; two real fetches into a temporary folder (164 of 164 page values match the record, no check raised a hold); a backtest on 109 snapshots (no false conflict); the page in Chromium with a live server. The check for sudden changes ran against today's record only.
+- Reviewed by a separate agent: ten findings, all fixed with tests except one, which is a stated limit: hold mode does not yet stop the build from downloading a refused file itself. Fixed among them: false "closed" lines in the record, "Verified" on an old page or on last week's report. The fixes themselves were tested but not reviewed again.
+- Corrected: the "11 lines 3 points apart" in three documents were percentage points of win chance, and timing rather than disagreement.
+- Not checked: a live week of reports; a real conflict (none exists in today's data, only in tests); the comparison with The Odds API (no credits until January).
+- Merged into `main` on the owner's word, Jan. 1, 2027. Phases 4 to 8 are not approved.
+
+## Dec. 31, 2026 (branch `claude/modest-ritchie-h5y8hw`): Phase 2, the permanent record (NU-023)
+- Added (DEC-054): `lib/record.js`, `scripts/record.js` (`npm run record`), `data/fabric/log/`, `test/record.test.js`. Every data fetch writes a manifest and one line per change; 6,085 lines were filled in from 109 stored snapshots (Nov. 21 to Dec. 31, 1.2 MB). The build reuses the run's own downloads.
+- Checked: all test suites; the record rebuilds all 109 snapshots exactly (53,567 values); two real fetches into a temporary folder: the first wrote 24,956 lines (3.4 MB, once a season), the second none; a real build with the shared files.
+- Reviewed by a separate agent: five findings, all fixed (bye weeks read as mass releases, an older cached answer, a half-written run, a page that differed on every build, the backfill's end).
+- First run on GitHub, Dec. 31, 21:51 UTC (started by hand): 22,164 lines, 164 of 164 page values match, no Sleeper data. The Odds API was not asked: 14 credits left, under the floor of 15, until January.
+- Not checked: 14 days of the record matching the page (`npm run record -- --check` counts them). Growth is an estimate: 20 to 40 MB a year.
+- Merged into `main` on the owner's word. Phases 3 to 8 are not approved.
+
+## Dec. 31, 2026 (branch `claude/modest-ritchie-h5y8hw`): Phase 1, the data rules (NU-022)
+- Added (DEC-053): `docs/DATA_RULES.md`, `shared/sources.json`, `test/sources.test.js`. Sleeper's trending list is no longer saved, only shown live. Merged into `main` on the owner's word.
+- Checked: all test suites. Not checked: a real data fetch with the change. Not independently reviewed.
+- Decided: the public repository is the permanent record. All Phase 1 decisions are made. Phases 2 to 8 are not approved.
+- Depth charts from six other sites were asked about: none can be read automatically (see the source registry).
+
+## Dec. 31, 2026 (branch `claude/beautiful-darwin-8l90ih`): saved weather when Open-Meteo refuses the hosted site
+- Added (DEC-051): `lib/fabric/saved-weather.js`, source `open-meteo-saved`, on the server only. To check after the merge: the hosted site's games carry gusts with a "saved forecast" age.
+
+## Dec. 31, 2026 (branch `docs/healthchecks-live`): Healthchecks.io is on, documents only
+- The owner opened a free Healthchecks.io account and saved its ping key as the secret `HEALTHCHECKS_PING_KEY`. Eight checks exist, one per `JOB_KEY`; their limits are in DEC-047.
+- Checked: a Watch run started by hand was answered 200 and its check turned green (run 53036069693). The run before it was answered 400: the saved value did not have the shape of a ping key (22 characters).
+- Not checked: a real alert email, and the other seven checks. A check stays silent until its job has reported once.
+
+## Dec. 31, 2026 (branch `claude/optimistic-sagan-k4k0c9`): the TV screen as a sports news broadcast
+- Changed (F63, DEC-052), on the owner's word: the TV screen has a main video that always plays (official NFL and team videos, one after another), a rail of games and playoff races, a headline bar and a bottom line of scores. `src/universe/23-cast.js`, `24-castvideo.js`.
+- With no video that can play (YouTube unreachable, or a host that blocks players), the games and races take its place and the videos are tried again every five minutes.
+- Checked: all test suites; in Chromium with a stand-in for YouTube's player (refused videos, refused sound, ended videos, no player at all) at 1280x720, 1440x900, 1920x1080 and phone size.
+- Not checked: YouTube's real player on this screen (its host is not reachable from here), a real TV or Chromecast, sound over a cast, Safari, Firefox. Not independently reviewed.
+
+## Dec. 31, 2026 (branch `claude/optimistic-sagan-k4k0c9`): a TV screen and a Cast button
+- Added (F62, DEC-050): `?view=tv`, scores, both playoff races and headlines in large type, one page every 15 seconds; and a "Cast" button that sends it to a Chromecast from Chrome on a computer, or says how to mirror it (`src/universe/23-cast.js`).
+- Fixed on the way: between 1100 and 1366 px wide the top bar's second row covered the Focus bar.
+- Checked: all test suites; in Chromium at 1280x720, 1920x1080 and phone size, with today's public data and with the live-game fixture; the cast start and stop with a stand-in TV.
+- Not checked: a real Chromecast or any real TV (none reachable here), Safari, Firefox, TV browsers. Not independently reviewed.
+- Merged into `main` on the owner's word, before a try on a real TV.
+- Next: the owner tries it on the TV.
+
+## Dec. 31, 2026 (branch `claude/beautiful-darwin-8l90ih`): keep it running on the owner's computers
+- Added (DEC-044): `scripts/always-on.js` (install, status, uninstall) for Mac and Windows, its test, and a GitHub check that installs it on both systems when it changes.
+- Checked on GitHub's Mac and Windows machines: install, page, crash restart, uninstall. Not checked: a real reboot and sign-in.
+- First install on the owner's Mac failed: another program held port 3000. The install now picks the next free port and says which.
+- To do: the owner reruns the install on the Mac, then installs on the PC.
+
+## Dec. 31, 2026 (branch `claude/modest-ritchie-h5y8hw`): Phase 0, repairs (NU-021)
+- Merged into `main` on the owner's word. Phases 1 to 8 are not approved.
+- Memory (DEC-049): the fix is merged here; a full start peaks at 195 MB instead of 653 MB with the same output.
+- Tests no longer crash when the regular season is over (about Jan. 10); every rebuild and refresh would have stopped then.
+- Time machine (DEC-045): the archive is back in a trial build (564 events).
+- Publish guard (DEC-046): report-only. Alerts, run watch, tests on every change (DEC-047). Weekly copy of the history (DEC-048).
+- For the owner: block forced pushes and deletion of `main`. (The Healthchecks.io key was added later on Dec. 31.)
+- Independent review: nothing blocking; its eight smaller findings are fixed. `tests.yml` ran on GitHub and passed.
+- Not checked: the other new workflows and alert jobs have never run on GitHub (they start only from `main`); Render after the merge.
+- Next: after a full live week, read the `publish-guard` issues and decide whether it may block. After 14 days, check Render for memory notices.
+
+## Dec. 31, 2026 (branch `claude/modest-ritchie-h5y8hw`): technical audit and data-foundation plan (NU-020), documents only
+- Phase 0 was approved afterwards (see above); phases 1 to 8 are not. Start at [IMPROVEMENT_ROADMAP.md](IMPROVEMENT_ROADMAP.md); decisions needed are in its §8.
+- New: `TECHNICAL_AUDIT.md`, `DATA_FOUNDATION_AUDIT.md`, `DATA_QUALITY_AND_PROVENANCE.md` (proposed design), `DATA_SOURCE_REGISTRY.md` (guide to the registry), `NFL_DATA_SOURCES.md`, `TECHNOLOGY_RESEARCH.md`, `AI_AGENTS_AND_PLUGINS.md`, `FEATURE_OPPORTUNITIES.md`, `IMPROVEMENT_ROADMAP.md`; reusable rules in `research/TECHNOLOGY_EVALUATION_RULES.md`; evidence in `research/technical-audit-2026-12/`.
+- Faults found on `main` at `cb355d1`, all still open:
+  - today's page has no time machine archive (two scripts count its size differently);
+  - the server's start-up peaked at 766 MB against Render's 512 MB; the fix is on `claude/fix-memory-restarts`, not merged;
+  - failed refresh and rebuild jobs do not open an issue;
+  - an older page could replace a newer one (first written here as having happened on Nov. 25; it had not);
+  - the publish check accepted all 12 damaged snapshots tried, and an empty answer replaces good data;
+  - practice statuses, repeat injury designations and corrections are overwritten.
+- Checked: `npm test` and `node test/mcp.test.js` passed; hosted `/api/health` answered. Not checked: a live game window, Safari, Firefox, and any commercial price or term on the provider's own page.
+
+## Dec. 31, 2026 (branch `claude/fix-memory-restarts`): hosted server going over its memory
+- Render has restarted `nfl-universe` for exceeding its 512 MB since Dec. 22 (latest notice Dec. 30 07:24 UTC; a health-check timeout during a start on Dec. 31 07:20 UTC). Cause: a start loads the depth-chart file (94 MB, growing daily), the weekly rosters, and since Dec. 30 the player list and season totals, each parsed whole. A local start on Dec. 31's files peaks at 738 MB on `main`.
+- Fix (DEC-049): those files are read a record at a time and only the rows and columns used are kept; the same start peaks at 183 MB, with identical output (including the `/api/pool` payload). Checked: `npm test`.
+- Not yet merged; after merge, the next deploy is the test (no memory notice from Render after it).
+
+## Dec. 31, 2026 (branch `claude/affectionate-edison-09ee2u`): depth chart, playoff race and trade deadline on the free agents page
+- Added (F60, DEC-042): each suggested team shows its record and playoff chance, and is marked "out" when eliminated; the team view shows its depth chart at the position; the page says the trade deadline has passed. Only the playoff race moves the order, a little, and only for depth players.
+- Added (F61, DEC-043): a "Called in for a workout" list, read from the Yahoo feed's own text, and a workout moves that team up his list. The weight is judgement; coverage is partial.
+- To do each season: look up the trade deadline and add it to `TRADE_DEADLINE` in `src/universe/20-pool.js`.
+
+## Dec. 31, 2026 (merged as PR #19): new teams and possible returns listed apart
+- Changed (F60, DEC-041): "Most likely teams" lists teams the player has not played for, then "Or back to" old ones. Going back counts for less for established players and after four weeks on no team.
+
+## Dec. 31, 2026 (merged as PR #18): the teams most likely to sign each player
+- New (F60, DEC-040): the free agent list has a "Most likely teams" column: up to three teams per player with their reasons, from injuries and roster gaps at his position, coaches and past teams, and headlines. A team opens its own view, which now shows signs of need.
+- `teamNeeds` in `lib/fabric/pool.js` works it out from the roster files and injury report; it updates whenever those do. The same code is used by the test.
+- Tested on 2026: the signing team was in the top 5 51% of the time for free agents (46% without needs, 16% by chance), 33% for practice-squad players (26%, 16%).
+
+## Dec. 31, 2026 (merged as PR #17): every position, and who a team might sign
+- New (F59): the Free agents page covers all eleven position groups, each with its own columns; each player has his team's (or last team's) helmet. Fixed: a team on its bye had its whole roster counted as released.
+- New (F60, DEC-039): `?view=pool&fit=NYG&pos=QB`, an ordered list of who a team might sign, with the reasons: coaching ties, earlier time with the team, playing time, and headlines. `src/universe/21-fit.js` (score), `22-fitview.js` (view), `scripts/pool-fit.js` (fit and test).
+- Tested on 2026 signings the fit had not seen: signed player in the top 5 48% of the time for active-roster signings (chance 7%), 42% for practice squads (chance 3%).
+- The list has its own address, `/api/pool`; `/api/universe` no longer carries `pool`.
+- Upkeep: `shared/staff.json` (coordinators, quarterbacks coaches) is researched by hand and dated; it must be updated after a staff change. `npm run pool-fit` rebuilds `shared/nfl_history.json` and `shared/pool_fit.json` once a year; change `FIT` and `TEST` in the script first.
+- Not checked: Safari and Firefox. Missing posts: Chargers quarterbacks coach, Buccaneers defensive coordinator (Todd Bowles calls it).
+
+## Dec. 31, 2026 (branch `claude/affectionate-edison-09ee2u`): roster moves and reported signings on the Free agents page
+- New (F59, DEC-038): a "Recent moves" section (who joined, was released, or changed lists, by roster week, with the date a published snapshot first showed it) and a "Reported signing" label on a listed player whose name is in a headline that says he signed.
+- `seasonMoves` and `stampMoves` in `lib/fabric/pool.js`; `claimsSigning`, `reportedSigning`, `poolMoves` in `src/universe/20-pool.js`; payload field `pool.moves`.
+- First-seen dates start with the second data snapshot after this reaches `main`; earlier moves have only their roster week.
+- The page of the entry below is on the hosted site (checked Dec. 31: 61 quarterbacks).
+
+## Dec. 31, 2026 (branch `claude/affectionate-edison-09ee2u`): the Free agents page, quarterbacks first
+- New (F59, DEC-037): `?view=pool`, a third view beside the command center and simulator. It lists quarterbacks on practice squads, released this season, or unsigned all season (`lib/fabric/pool.js`, `src/universe/20-pool.js`; payload block `pool`; sources `nflverse-players` and `nflverse-player-stats`).
+- Checked: all test suites; the real nflverse files through the local server (61 quarterbacks: 15 practice squad, 9 released, 37 unsigned); in the browser at 1280 px and phone width.
+- Not checked: Safari and Firefox; the page on the hosted site. The static page has no list until the first data fetch and rebuild after this reaches `main`; the hosted server builds it itself.
+- Next: other positions. Add the position to `POSITIONS` and `STATS` in `pool.js`; the page's stat columns are the passing ones, so they need a set per position.
 
 ## Dec. 5, 2026 (branch `claude/kind-bohr-75erpe`, pull request #10): a follow-up headline was being hidden
 - Found from the owner's question about Brock Purdy: Yahoo's later headline ("...announcement puts 49ers plans on hold", Dec. 5 00:23 UTC) was folded by `clusterNews` into its earlier one ("...to start at QB for the 49ers"), so the feed showed only the outdated headline. Fix: two headlines from the same publisher are never grouped (`lib/fabric/score.js`), with a test.
@@ -77,7 +224,7 @@ Checked against the repository, GitHub's run history and the live sources on Nov
 **Owner decisions**: see "Decisions waiting on the owner" below.
 
 **From the data-universe research (NU-018, Nov. 25 evening; docs only)**
-10. Fixes found, not made (code or contract files): snowfall shown about 2.5 times too small (`lib/fabric/adapters/public.js` divides inches by 2.54 again); Buffalo's stadium coordinates are the old stadium's and `neutralSites` lacks the 2026 international venues (`shared/teams.json`, orchestrator); the FantasyPros call passes a `scoring` parameter the projections endpoint does not have (check what the stored points mean); pin the nflfastR model version before storing EPA or win probability (every season was recalculated on Nov. 25).
+10. Fixes found, not made (code or contract files): (both fixed Jan. 1, 2027, DEC-061:) snowfall shown about 2.5 times too small (`lib/fabric/adapters/public.js` divides inches by 2.54 again); Buffalo's stadium coordinates are the old stadium's and `neutralSites` lacks the 2026 international venues (`shared/teams.json`, orchestrator); the FantasyPros call passes a `scoring` parameter the projections endpoint does not have (check what the stored points mean); pin the nflfastR model version before storing EPA or win probability (every season was recalculated on Nov. 25).
 11. F55 Gate A (contracts), answered by the research: OverTheCap's terms bar "any systematic retrieval ... to create or compile any database" without express written consent and allow personal use only; they offer an embed for single figures and licences on request. nflverse's contracts are scraped from OverTheCap's pages. So: ask OverTheCap for permission, use its embed, or keep contracts local (registry, "OverTheCap").
 12. Flagged, not urgent: NFL.com's terms (§8) allow links only to its home page without permission; `data/news.json` holds one NFL.com article link and NFL TV links the NFL Channel page (FEATURE_RESEARCH open question 6 already raised deep links).
 

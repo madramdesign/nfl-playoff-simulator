@@ -196,7 +196,7 @@ function renderGameDetail(key, body) {
   var M = store.get("model"), A = TEAMS[x.away], Hh = TEAMS[x.home], hp = gameHomeProb(x);
   body.appendChild(el("div", { class: "u-dhead" }, [el("div", {}, [
     el("h2", { id: "u-drawer-title", text: A.name + " at " + Hh.name }),
-    el("p", { class: "u-sub", text: [x.week != null ? "Week " + x.week : null, x.kickoff ? fmtKick(x.kickoff) : x.dateLabel, x.venue && x.venue.name ? x.venue.name + (x.venue.city ? ", " + x.venue.city : "") : null, x.neutral ? "neutral site" : null, x.broadcast].filter(Boolean).join(" · ") })])]));
+    el("p", { class: "u-sub", text: [x.week != null ? weekName(x.week) : null, x.kickoff ? fmtKick(x.kickoff) : x.dateLabel, x.venue && x.venue.name ? x.venue.name + (x.venue.city ? ", " + x.venue.city : "") : null, x.neutral ? "neutral site" : null, x.broadcast].filter(Boolean).join(" · ") })])]));
   var live = x.state === "in" && isLiveGame(x), rec = function (t) { return el("small", { class: "u-rec", text: recStr(recordOf(t, M)) }); };
   body.appendChild(el("div", { class: "u-score is-" + (x.state === "in" && !live ? "stalein" : x.state) }, [
     el("div", {}, [el("b", { text: A.a }), rec(x.away), x.state !== "pre" && x.awayScore != null ? el("span", { text: String(x.awayScore) }) : null]),
@@ -271,16 +271,23 @@ function forecastPane(host, x, live) {
       })) : el("p", { class: "u-note", text: "Nothing about either team in the feed between these two looks." })]);
     }))));
   }
+  if (x.market || o) kids.unshift(factLabel("betting-line", x.market ? x.market.source || "odds-api" : o.source));
+  var gKey = "game:" + (x.gid || x.id);
+  conflictsFor(function (c) { return c.entity === gKey && c.kind === "line"; }).forEach(function (c) { kids.push(conflictNode(c)); });
   host.appendChild(section("Line", kids));
+  var other = conflictsFor(function (c) { return c.entity === gKey && c.kind !== "line"; });
+  if (x.state !== "in") host.appendChild(section(x.state === "post" ? "Final score" : "Kickoff", [factLabel(x.state === "post" ? "final-score" : "schedule", x.source || "nflverse-games", { conflict: other.some(function (c) { return c.kind === (x.state === "post" ? "score" : "schedule"); }) }),
+    el("p", { text: x.state === "post" && x.awayScore != null ? teamAbbr(x.away) + " " + x.awayScore + ", " + teamAbbr(x.home) + " " + x.homeScore : x.kickoff ? fmtKick(x.kickoff) : "Not known" })].concat(other.map(function (c) { return conflictNode(c); }))));
   // the line over time, with what the feed carried about either team (19-linechart.js)
   try { var lmSec = lineMovementSection(x); if (lmSec) host.appendChild(lmSec); } catch (e) { uReport("line movement", e); }
+  try { var prSec = gamePracticeSection(x); if (prSec) host.appendChild(prSec); } catch (e) { uReport("practice report", e); }   // 19-practice.js
   // official warnings first: the National Weather Service's own words, linked to its forecast page
   var alerts = (x.alerts || []).map(function (a) {
     var until = a.ends != null ? " until " + new Date(a.ends).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : "";
     return el("p", { class: "u-alert u-sev-" + a.severity.toLowerCase() }, [el("b", { text: "⚠ " + a.event }), " (" + a.severity.toLowerCase() + ")" + until + (a.headline ? ". " + a.headline : "") + ". ",
       a.url ? el("a", { href: a.url, target: "_blank", rel: "noopener", text: "National Weather Service ↗" }) : "National Weather Service"]);
   });
-  if (x.weather) host.appendChild(section("Weather", alerts.concat([el("p", { text: weatherText(x.weather) }), el("p", { class: "u-note" }, ["Descriptive, not part of the forecast. ", weatherCredit(x.weather.source)])])));
+  if (x.weather) host.appendChild(section("Weather", alerts.concat([factLabel("weather", x.weather.source), el("p", { text: weatherText(x.weather) }), el("p", { class: "u-note" }, ["Descriptive, not part of the forecast. ", weatherCredit(x.weather.source)])])));
   else if (alerts.length) host.appendChild(section("Weather", alerts.concat([el("p", { class: "u-note", text: "Descriptive, not part of the forecast." })])));
   else if (x.venue && x.venue.indoor) host.appendChild(section("Weather", el("p", { class: "u-note", text: "Indoor stadium." })));
   if (x.gi >= 0) {
@@ -292,7 +299,7 @@ function forecastPane(host, x, live) {
     var chips = [el("span", { class: "u-chip " + (range < 0.07 ? "is-ok" : range < 0.15 ? "" : "is-warn"), text: range < 0.07 ? "Models agree" : range < 0.15 ? "Some disagreement" : "Models disagree" })];
     if (GAMES[x.gi][6] != null && Math.abs(rb - GAMES[x.gi][6]) >= DISAGREE_MIN) chips.push(el("span", { class: "u-chip is-warn", text: "Model and market conflict (" + Math.round(Math.abs(rb - GAMES[x.gi][6]) * 100) + " points)" }));
     if (GAMES[x.gi][6] == null) chips.push(el("span", { class: "u-chip", text: "No betting line yet" }));
-    host.appendChild(section("Chance the " + Hh.nick + " win, by method", [el("div", { class: "u-chiprow" }, chips), el("table", { class: "u-table" }, tbody)]));
+    host.appendChild(section("Chance the " + Hh.nick + " win, by method", [estimateLabel("Models and lines turned into chances."), el("div", { class: "u-chiprow" }, chips), el("table", { class: "u-table" }, tbody)]));
     var r = store.get("sim") && store.get("sim").r, w = r && r.watch && r.watch[x.gi];
     if (w && w.nH && w.nA) {
       var eff = []; for (var t = 0; t < NT; t++) { var d = w.H[t] / w.nH - w.A[t] / w.nA; if (Math.abs(d) >= 0.01) eff.push([t, d]); }

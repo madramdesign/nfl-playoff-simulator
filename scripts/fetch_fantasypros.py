@@ -29,11 +29,21 @@ PRACTICE = {"--": None, "DNP": "DNP", "Limit": "Limited", "Full": "Full"}
 # FantasyPros team ids that differ from nflverse's
 FP_TEAM = {"JAC": "JAX", "LAR": "LA", "WSH": "WAS", "GBP": "GB", "KCC": "KC", "NEP": "NE", "NOS": "NO", "SFO": "SF", "TBB": "TB", "LVR": "LV"}
 
+MAX_BYTES = 20_000_000
+def save(path, doc, **how):
+    """The file whole or not at all (DEC-058)."""
+    tmp = f"{path}.{os.getpid()}.tmp"
+    with open(tmp, "w") as f: json.dump(doc, f, **how); f.flush(); os.fsync(f.fileno())
+    os.replace(tmp, path)
+
 def get(path, key, **params):
     url = f"{BASE}/{path}" + ("?" + urllib.parse.urlencode(params) if params else "")
     req = urllib.request.Request(url, headers={"x-api-key": key, "accept": "application/json", "user-agent": "nfl-playoff-simulator"})
     with urllib.request.urlopen(req, timeout=60) as res:
-        return json.loads(res.read().decode())
+        raw = res.read(MAX_BYTES + 1)
+        if len(raw) > MAX_BYTES: sys.exit("the API's answer is larger than 20 MB; nothing was saved")
+        if getattr(res, "length", None): sys.exit("the API's answer was cut off; nothing was saved")
+        return json.loads(raw.decode())
 
 def top_qbs(data):
     """Pure: each team's top-projected quarterback in a FantasyPros projections answer, {nflverse team: {name, points}}.
@@ -120,7 +130,7 @@ def main():
         except Exception as err: sys.exit(f"no answer from the API: {err}")
     if a.raw:
         os.makedirs(a.raw, exist_ok=True)
-        json.dump({"fetched": fetched, "data": data}, open(os.path.join(a.raw, "qb_projections.json"), "w"))
+        save(os.path.join(a.raw, "qb_projections.json"), {"fetched": fetched, "data": data})
     try: out = derive(data, fetched, a.season)
     except ValueError as err: sys.exit(f"the answer was not in the expected form: {err}")
     # the answer's shape, never its contents, so a first run's log shows whether the field names were right
@@ -128,7 +138,7 @@ def main():
           "| players:", len(data.get("players") or []) if isinstance(data, dict) else 0, "| week:", out["week"], "| teams with a quarterback:", len(out["teams"]))
     if not out["teams"]: sys.exit("no team's quarterback could be read from the answer; nothing written")
     os.makedirs(a.out, exist_ok=True)
-    json.dump(out, open(os.path.join(a.out, "qb_top.json"), "w"), indent=1, sort_keys=True)
+    save(os.path.join(a.out, "qb_top.json"), out, indent=1, sort_keys=True)
     print(f"saved qb_top.json: {len(out['teams'])} teams, week {out['week']}")
     # second call: quarterback status. Optional: a failure here is reported and leaves the projections file in place.
     if key:
@@ -137,14 +147,14 @@ def main():
         except urllib.error.HTTPError as err: print(f"::warning::injuries: the API answered {err.code} {err.reason}; quarterback status not updated")
         except Exception as err: print(f"::warning::injuries: no answer from the API ({type(err).__name__}); quarterback status not updated")
     if inj is None: return
-    if a.raw: json.dump({"fetched": fetched, "data": inj}, open(os.path.join(a.raw, "injuries.json"), "w"))
+    if a.raw: save(os.path.join(a.raw, "injuries.json"), {"fetched": fetched, "data": inj})
     try: st = derive_status(inj, data, fetched, a.season, out["week"])
     except ValueError as err: print(f"::warning::injuries: the answer was not in the expected form: {err}"); return
     rows = inj.get("injuries") or []
     print("injuries answer keys:", ", ".join(sorted(inj)), "| rows:", len(rows), "| fields of a row:", ", ".join(sorted(rows[0])) if rows and isinstance(rows[0], dict) else "none",
           "| quarterbacks kept:", sum(len(v) for v in st["teams"].values()), "| unplaced:", st["unplaced"])
     if not st["teams"]: print("::warning::injuries: no quarterback could be read from the answer; quarterback status not updated"); return
-    json.dump(st, open(os.path.join(a.out, "qb_status.json"), "w"), indent=1, sort_keys=True)
+    save(os.path.join(a.out, "qb_status.json"), st, indent=1, sort_keys=True)
     print(f"saved qb_status.json: {sum(len(v) for v in st['teams'].values())} quarterbacks on {len(st['teams'])} teams")
 
 if __name__ == "__main__": main()

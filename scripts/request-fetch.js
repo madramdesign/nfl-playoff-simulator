@@ -15,6 +15,7 @@
 //
 // Usage: node scripts/request-fetch.js [--if-stale HOURS] [--timeout-sec 600] [--every-sec 20] [--remote origin] [--branch main]
 "use strict";
+const { writeWhole } = require("../lib/files");
 const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");
 const { isFresh } = require("./fabric-snapshot.js");
 
@@ -60,7 +61,7 @@ async function main(argv = process.argv.slice(2), { cwd = process.cwd(), now = D
     }
     at = now();
     fs.mkdirSync(path.join(cwd, path.dirname(REQUEST)), { recursive: true });
-    fs.writeFileSync(path.join(cwd, REQUEST), JSON.stringify({ requestedAt: new Date(at).toISOString(), by: "daily refresh", why: "DEC-023: start the data fetch without GitHub's scheduler" }, null, 2) + "\n");
+    writeWhole(path.join(cwd, REQUEST), JSON.stringify({ requestedAt: new Date(at).toISOString(), by: "daily refresh", why: "DEC-023: start the data fetch without GitHub's scheduler" }, null, 2) + "\n");
     git("add", REQUEST);
     git("commit", "-m", "Request a data fetch", "--only", "--", REQUEST);   // only this file, whatever else is being edited
     let pushed = false;

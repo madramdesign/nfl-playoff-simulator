@@ -1,6 +1,7 @@
 ---
 name: orchestrator
 description: Coordinates NFL Universe planning, research, implementation agents, dependencies, reviews, and integration. Use for substantial multi-step project work.
+tools: Agent, SendMessage, Read, Grep, Glob, Edit, Write, Bash, WebSearch, WebFetch, TaskCreate, TaskUpdate, TaskList, TaskGet
 ---
 
 # Orchestrator

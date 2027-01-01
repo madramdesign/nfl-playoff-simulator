@@ -12,6 +12,8 @@ const ENT = require(path.join(ROOT, "lib", "fabric", "entities.js"));
 const engine = require("./engine");
 const { validate, isObj, hasOwn } = require("./validate");
 const { createProvider } = require("./universe");
+const LB = require(path.join(ROOT, "src", "universe", "04-labels.js"));   // the page's own label rules (DEC-055)
+const ATT = require(path.join(ROOT, "src", "universe", "05-attention.js"));
 
 const SNAP_DIR = path.join(ROOT, "data", "snapshots");
 const ABBRS = ENT.ABBRS;
@@ -76,15 +78,18 @@ function snapshotsStatus(info) {
   return Object.assign(base, { status: "ok", lastOk: Number.isNaN(at) ? null : new Date(at).toISOString(), ageSec: Number.isNaN(at) ? null : Math.max(0, Math.round((Date.now() - at) / 1000)), lastError: null });
 }
 
+const conflictsOf = (u, g) => (u.conflicts || []).filter((c) => c.entity === "game:" + (g.gid || g.id)).map((c) => ({ about: c.title, rule: c.rule, oneIsOlder: !!c.timing, shown: c.shown, values: c.values }));
+const ageOf = (u) => Math.max(0, (Date.now() - Date.parse(u.generatedAt)) / 1000) || 0;
+const labelOf = (u, fact, id, g) => LB.labelFact(fact, id, u.sources, { more: ageOf(u), conflict: !!g && conflictsOf(u, g).some((c) => !c.oneIsOlder && /score|kickoff/.test(c.about)) }).text;
 function lineView(o, u) {
   const pair = (x) => (x ? { open: x.open == null ? null : x.open, current: x.current == null ? null : x.current,
     move: x.open != null && x.current != null ? Math.round((x.current - x.open) * 100) / 100 : null } : null);
-  return { source: o.source, sourceScope: scopeOf(u, o.source), provider: o.provider, spreadHome: pair(o.spread), total: pair(o.total),
+  return { source: o.source, label: labelOf(u, "betting-line", o.source), sourceScope: scopeOf(u, o.source), provider: o.provider, spreadHome: pair(o.spread), total: pair(o.total),
     homeWinProbNoVig: o.homeProb ? { open: o.homeProb.open, current: o.homeProb.current } : null,
     moneyline: { home: o.homeML || null, away: o.awayML || null } };
 }
 function weatherView(w, u) {
-  return { source: w.source, sourceScope: scopeOf(u, w.source), tempF: w.tempF, windMph: w.windMph, gustMph: w.gustMph, precipProb: w.precipProb,
+  return { source: w.source, label: labelOf(u, "weather", w.source), sourceScope: scopeOf(u, w.source), tempF: w.tempF, windMph: w.windMph, gustMph: w.gustMph, precipProb: w.precipProb,
     precipIn: w.precipIn, snowIn: w.snowIn, summary: w.summary, flags: w.flags, basis: "forecast for the kickoff hour" };
 }
 function engineFor(g, L) {
@@ -113,7 +118,7 @@ function gameView(g, u, L) {
     score: g.state === "pre" ? null : { away: g.awayScore, home: g.homeScore }, period: g.state === "in" ? g.period : null, clock: g.state === "in" ? g.clock : null,
     // a score source with no clock (The Odds API, DEC-027): said so, with when that source last listed the game
     clockKnown: g.clockKnown !== false, checkedAt: g.checkedAt || null,
-    source: g.source, sourceScope: scopeOf(u, g.source), venue: g.venue, broadcast: g.broadcast || null,
+    source: g.source, sourceScope: scopeOf(u, g.source), label: labelOf(u, g.state === "pre" ? "schedule" : "final-score", g.source, g), conflicts: conflictsOf(u, g), venue: g.venue, broadcast: g.broadcast || null,
     line: g.odds ? lineView(g.odds, u) : null, weather: g.weather ? weatherView(g.weather, u) : null };
   if (!g.odds) v.lineNote = "No line from the in-scope sources.";
   if (!g.weather) v.weatherNote = g.venue && g.venue.indoor ? "Indoor or closed roof." : "No forecast for this game.";
@@ -126,9 +131,10 @@ function gameView(g, u, L) {
   return v;
 }
 function eventView(e, u) {
+  const lb = LB.labelEvent(e, u.sources, u.conflicts, ageOf(u));
   return { id: e.id, type: e.type, subtype: e.subtype, basis: BASIS[e.type] || "source report", ts: e.ts, seenAt: e.seenAt, teams: e.teams, players: e.players || [],
     title: e.title, url: e.url || null, publisher: e.publisher || null, source: e.source, sourceScope: scopeOf(u, e.source), importance: e.importance,
-    confidence: e.confidence, sourceCount: e.sourceCount, sources: e.sources || [], gameId: e.gameId || null, data: e.data || {} };
+    label: lb.text, confidence: lb.confidence, confidenceWhy: lb.why, sourceCount: e.sourceCount, sources: e.sources || [], gameId: e.gameId || null, data: e.data || {} };
 }
 function filterEvents(u, { types, team, hours, minImportance, limit = 20 }) {
   const ref = Date.parse(u.generatedAt);
@@ -140,10 +146,10 @@ function filterEvents(u, { types, team, hours, minImportance, limit = 20 }) {
   return { total: list.length, items: list.slice(0, limit).map((e) => eventView(e, u)),
     window: hours ? { field: "ts", from: new Date(ref - hours * 3600000).toISOString(), to: u.generatedAt } : null };
 }
-function injuryView(t) {
+function injuryView(t, u) {
   return { burden: t.burden, out: t.out, doubtful: t.doubtful, questionable: t.questionable, injuredReserve: t.ir, startingQbOut: t.qbOut,
     players: t.players.map((p) => ({ name: p.name, pos: p.pos || null, status: p.status, injury: p.type || null, returnDate: p.returnDate || null, reportedAt: p.date || null,
-      starter: p.starter == null ? null : p.starter, source: p.source || null, otherReport: p.also || null, sourcesDisagree: !!p.disagree })) };
+      starter: p.starter == null ? null : p.starter, source: p.source || null, label: LB.labelFact("injury-status", p.source, u.sources, { more: ageOf(u), week: p.source === "nflverse-injuries" ? t.reportWeek : null, now: u.week, conflict: !!p.disagree || (u.conflicts || []).some((c) => c.kind === "injury" && p.gsisId && c.entity === "player:" + p.gsisId) }).text, otherReport: p.also || null, sourcesDisagree: !!p.disagree })) };
 }
 function okCount(list) { return list.filter((s) => s.status === "ok").length; }
 
@@ -254,17 +260,17 @@ const TOOLS = [
         if (!t) notes.push(!okCount(srcs) ? "No injury source answered; the absence of entries says nothing about this team." :
           "No injury listed for " + a.team + " by the in-scope injury sources" + (partial ? ", but some injury sources are unavailable, so this is not a full all-clear." : "."));
         else if (partial) notes.push("Some injury sources are unavailable; the list may be incomplete.");
-        return ctx.answer(srcs, { team: a.team, injuries: t ? injuryView(t) : null, notes });
+        return ctx.answer(srcs, { team: a.team, injuries: t ? injuryView(t, u) : null, notes });
       }
       const teams = {};
-      for (const [k, t] of Object.entries(u.injuries)) teams[k] = injuryView(t);
+      for (const [k, t] of Object.entries(u.injuries)) teams[k] = injuryView(t, u);
       if (partial) notes.push("Some injury sources are unavailable; teams missing from this list are not confirmed healthy.");
       return ctx.answer(srcs, { teamCount: Object.keys(teams).length, teams, notes });
     },
   },
   {
     name: "get_news", title: "League news",
-    description: "Headlines (clustered across publishers) and curated quarterback changes, newest first, with publisher, link, corroboration count and rule-based importance and confidence. Headlines are reported claims; follow the link for the story.",
+    description: "Headlines (clustered across publishers) and curated quarterback changes, newest first, with publisher, link, corroboration count, a label (what kind of statement it is), and confidence in words (high, medium or low) with the reason. Headlines are reported claims; follow the link for the story.",
     inputSchema: obj({ team: TEAM, hours: HOURS, limit: LIMIT }),
     openWorld: true,
     async run(a, ctx) {
@@ -272,7 +278,7 @@ const TOOLS = [
       const r = filterEvents(u, { types: ["news", "qb_change"], team: a.team, hours: a.hours, limit: a.limit });
       const srcs = pick(u, NEWS_SOURCES);
       const extra = pick(u, [...new Set(r.items.map((e) => e.source))]);
-      const notes = ["importance and confidence are rules (lib/fabric/score.js), not judgments."];
+      const notes = ["importance is a rule score (lib/fabric/score.js); label and confidence are worked out from the source and its state, not measured odds."];
       if (!okCount(srcs)) notes.push("No headline source answered; an empty or short list does not mean there is no news.");
       else if (srcs.some((s) => s.status !== "ok")) notes.push("Some headline sources are unavailable; coverage is partial.");
       return ctx.answer([...srcs, ...extra], { total: r.total, returned: r.items.length, window: r.window, items: r.items, notes });
@@ -373,7 +379,7 @@ const TOOLS = [
       if (u) {
         const inj = u.injuries[a.team] || null;
         out.thisWeek = u.games.filter((g) => g.away === a.team || g.home === a.team).map((g) => gameView(g, u, L));
-        out.injuries = inj ? injuryView(inj) : null;
+        out.injuries = inj ? injuryView(inj, u) : null;
         if (!inj) notes.push(okCount(pick(u, INJURY_SOURCES)) ? "No injury listed by the in-scope injury sources" + (pick(u, INJURY_SOURCES).some((s) => s.status !== "ok") ? " (some are unavailable)." : ".") : "No injury source answered.");
         out.recentEvents = filterEvents(u, { team: a.team, limit: 15 }).items;
         out.transactions = u.transactions.filter((x) => x.team === a.team).slice(0, 10);
@@ -523,7 +529,7 @@ const TOOLS = [
   },
   {
     name: "get_source_health", title: "Source health",
-    description: "Every data source the server can use: status (ok, stale, down, disabled, pending), scope (public or local), tier, age of the last good answer, circuit-breaker state, last error, plus the engine build and the saved forecasts.",
+    description: "Every data source the server can use: status (ok, stale, down, disabled, pending), scope (public or local), tier, age of the last good answer, circuit-breaker state, last error, plus the engine build and the saved forecasts. attention lists what needs a look, worst first (level 1 a fault, 2 worth a look); report holds scheduled jobs, corrections, gaps and a 30-day trend as of report.at, the last data fetch.",
     inputSchema: obj({}),
     openWorld: true,
     async run(a, ctx) {
@@ -535,9 +541,33 @@ const TOOLS = [
       const notes = [];
       if (error) notes.push("The fabric did not finish loading: " + error);
       if (!ctx.scopes.includes("local")) notes.push("Local-only sources (ESPN JSON: live scoreboard, injuries, transactions, news) are excluded because NFLU_SCOPES=public.");
-      return ctx.answer(all, { summary, sources: all.map((s) => ({ id: s.id, label: s.label, tier: s.tier, scope: s.scope, status: s.status, breaker: s.breaker || null,
+      let report = null; try { report = require("../lib/health").load(ROOT); } catch (err) { notes.push("The saved health report could not be made: " + err.message); }
+      const u = ctx.u, attention = ATT.attention({ sources: Object.fromEntries(list.map((s) => [s.id, s])), conflicts: u && u.conflicts, report, now: Date.now() });
+      return ctx.answer(all, { attention, report, summary, sources: all.map((s) => ({ id: s.id, label: s.label, tier: s.tier, scope: s.scope, status: s.status, breaker: s.breaker || null,
         ageSec: s.ageSec == null ? null : s.ageSec, maxStaleSec: s.maxStaleSec == null ? null : s.maxStaleSec, lastOk: s.lastOk || null, lastError: s.lastError || null,
         fails: s.fails == null ? null : s.fails, latencyMs: s.latencyMs == null ? null : s.latencyMs, records: s.records == null ? null : s.records, builtAt: s.builtAt })), notes });
+    },
+  },
+  {
+    name: "get_history", title: "What was known on a date",
+    description: "The permanent record (data/fabric/log/, from Nov. 21, 2026). With `who` and `date`: what this system had seen about a team, player or game by then, and, for events already over by then (over true), what is known about them today; the two are kept apart (then, now). A team gives its own facts and its games, not its players. Without `date`: values replaced after their event was over. kind corrected = the old value was still being given afterwards; unclear = the change may have been ordinary news noticed late. Use `then` for what was known at the time, never `now`.",
+    inputSchema: obj({ who: { type: "string", minLength: 1, maxLength: 100, description: "A team (PIT), a player's full name, or a game id (2026_17_BAL_CIN)." }, date: { type: "string", minLength: 10, maxLength: 24, description: "UTC: 2026-12-01 (the end of that day) or 2026-12-01T18:00Z. Needs who." } }),
+    openWorld: false,
+    async run(a, ctx) {
+      const HI = require("../lib/history"), REC = require("../scripts/record"), dir = process.env.NFLU_RECORD_DIR || path.join(ROOT, "data", "fabric", "log");
+      if (a.date && !a.who) throw new ToolError("date needs who: a team, a player or a game id.");
+      let at = null; if (a.date) try { at = HI.instant(a.date); } catch (e) { throw new ToolError("date: " + e.message); }
+      const who = (a.who || "").trim(), season = HI.seasonOf(dir, { who, at });
+      if (!season) throw new ToolError("No permanent record was found for that season.");
+      const log = HI.read(dir, season), { names, hit, ofTeam, known } = REC.lookUp(dir, season, who || "-"), first = log[0].lines.reduce((x, o) => (o.seen < x ? o.seen : x), "9");
+      if (who && !known) throw new ToolError("The record of " + season + " has no team, player or game called " + who + ". A player needs the full name.");
+      const notes = ["Season " + season + ", recorded from " + first.slice(0, 10) + " on. Times are when this system saw a value, not when the source changed it.", "No source states a reason for a correction."];
+      if (at) {
+        const facts = HI.onDate(log, at, (o) => hit(o.entity)); if (at < first) notes.push("This is before the record begins: nothing was known to it then.");
+        return ctx.answer([], { who: a.who, date: at, count: facts.length, facts: facts.slice(0, 200).map((f) => Object.assign({}, f, { name: names.get(f.entity) || null, then: f.then === undefined ? null : f.then, knownThen: f.then !== undefined })), notes });
+      }
+      const list = HI.corrections(log).filter((c) => !who || ofTeam(c.entity)).reverse();
+      return ctx.answer([], { who: a.who || null, count: list.length, corrections: list.slice(0, 100).map((c) => Object.assign({}, c, { name: names.get(c.entity) || null })), notes });
     },
   },
   {

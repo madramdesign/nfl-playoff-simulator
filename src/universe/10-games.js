@@ -55,14 +55,14 @@ function renderGames() {
   var st = store.get(), M = st.model, q = (st.search || "").trim().toLowerCase(), tm = q ? searchTeams(q) : null;
   if (!M) return;
   var off = liveScoresOff({ payload: st.payload, origin: st.origin });
-  gamesPanel.setTitle("This week" + (M.week != null ? " · Week " + M.week : ""));
+  gamesPanel.setTitle("This week" + (M.week != null ? " · " + weekName(M.week) : ""));
   var games = focusGames(M.games.filter(function (x) { return !tm || tm[x.away] || tm[x.home]; }), focusSet(st.focus));
   if (!games.length) { gamesPanel.empty(q ? "No games this week match “" + q + "”" + focusPhrase(st.focus) + "." : st.focus ? "No games this week" + focusPhrase(st.focus) + " (a bye week, or the games are not in this data)." : "No games found for this week."); return; }
   gamesPanel.render(function (body) {
     var list = el("div", { class: "u-strip", role: "list" }), anyWx = null;
     games.forEach(function (x) {
       var hp = gameHomeProb(x), lt = lineText(x), w = x.weather, ws = winSplit(hp, x.away, x.home);
-      if (w && w.flags && w.flags.length && !anyWx) anyWx = w.source;
+      if (w && w.flags && w.flags.length && !anyWx) anyWx = w;
       // scores of an in-progress game that is not live are still shown, with the age in the state line; each team's
       // chance to win sits at the end of its row (the favorite's in bold) until the game is final
       var row = function (t, score, win) {
@@ -89,7 +89,7 @@ function renderGames() {
     var foot = el("p", { class: "u-gfoot" }, ["Win chance: " + ["Sportsbooks", "Results", "Blend"][MODE] + " mode, or the feed's live chance in play. "]), offText = liveOffFoot(off, D.built);
     if (offText) foot.appendChild(el("span", off.note ? { title: off.note, text: offText } : { text: offText }));
     if (games.some(function (x) { return x.source === "odds-scores"; })) foot.appendChild(el("span", { text: "Live scores: The Odds API, without a game clock, so a game in play keeps its pregame chance. " }));
-    if (anyWx) foot.appendChild(weatherCredit(anyWx));
+    if (anyWx) foot.appendChild(weatherCredit(anyWx.source, anyWx.savedAt));
     if (M.fixture) foot.appendChild(el("span", { class: "u-warnline", text: " Fixture data (synthetic)." }));
     body.appendChild(foot);
   });

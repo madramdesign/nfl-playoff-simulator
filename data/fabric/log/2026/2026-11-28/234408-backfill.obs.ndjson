@@ -1,0 +1,407 @@
+{"entity":"game:2026_12_DEN_PIT","field":"score.final","value":{"away":5,"home":27},"src":"nflverse-games","seen":"2026-11-28T03:20:58.180Z"}
+{"entity":"game:2026_12_NO_CIN","field":"line.spread","value":-9.5,"src":"nflverse-games","seen":"2026-11-28T03:20:58.180Z"}
+{"entity":"game:2026_12_NO_CIN","field":"line.homeProb","value":0.8182,"src":"nflverse-games","seen":"2026-11-28T03:20:58.180Z"}
+{"entity":"game:2026_12_NYG_IND","field":"line.spread","value":5.5,"src":"nflverse-games","seen":"2026-11-28T03:20:58.180Z"}
+{"entity":"game:2026_12_NYG_IND","field":"line.homeProb","value":0.3038,"src":"nflverse-games","seen":"2026-11-28T03:20:58.180Z"}
+{"entity":"game:2026_12_TEN_JAX","field":"line.homeProb","value":0.8684,"src":"nflverse-games","seen":"2026-11-28T03:20:58.180Z"}
+{"entity":"game:2026_12_NYJ_MIA","field":"line.homeProb","value":0.3081,"src":"nflverse-games","seen":"2026-11-28T03:20:58.180Z"}
+{"entity":"game:2026_12_ATL_MIN","field":"line.homeProb","value":0.7269,"src":"nflverse-games","seen":"2026-11-28T03:20:58.180Z"}
+{"entity":"game:2026_12_NE_LAC","field":"line.spread","value":3,"src":"nflverse-games","seen":"2026-11-28T03:20:58.180Z"}
+{"entity":"game:2026_12_NE_LAC","field":"line.total","value":34.5,"src":"nflverse-games","seen":"2026-11-28T03:20:58.180Z"}
+{"entity":"game:2026_12_NE_LAC","field":"line.homeProb","value":0.4234,"src":"nflverse-games","seen":"2026-11-28T03:20:58.180Z"}
+{"entity":"game:2026_12_WAS_ARI","field":"line.homeProb","value":0.255,"src":"nflverse-games","seen":"2026-11-28T03:20:58.180Z"}
+{"entity":"game:2026_12_SEA_SF","field":"line.spread","value":1.5,"src":"nflverse-games","seen":"2026-11-28T03:20:58.180Z"}
+{"entity":"game:2026_12_SEA_SF","field":"line.total","value":42.5,"src":"nflverse-games","seen":"2026-11-28T03:20:58.180Z"}
+{"entity":"game:2026_12_SEA_SF","field":"line.homeProb","value":0.4792,"src":"nflverse-games","seen":"2026-11-28T03:20:58.180Z"}
+{"entity":"game:2026_12_LV_CLE","field":"line.homeProb","value":0.679,"src":"nflverse-games","seen":"2026-11-28T03:20:58.180Z"}
+{"entity":"game:2026_12_CAR_TB","field":"line.homeProb","value":0.5896,"src":"nflverse-games","seen":"2026-11-28T03:20:58.180Z"}
+{"entity":"game:2026_12_NO_CIN","field":"line.homeProb","value":0.8143,"src":"nflverse-games","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"game:2026_12_NO_CIN","field":"line.total","value":48.5,"src":"odds-api","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"game:2026_12_NO_CIN","field":"line.homeProb","value":0.816,"src":"odds-api","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"game:2026_12_BAL_HOU","field":"line.homeProb","value":0.7392,"src":"nflverse-games","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"game:2026_12_BAL_HOU","field":"line.total","value":47.5,"src":"odds-api","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"game:2026_12_NYG_IND","field":"line.homeProb","value":0.2998,"src":"nflverse-games","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"game:2026_12_NYG_IND","field":"line.spread","value":5.5,"src":"odds-api","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"game:2026_12_NYG_IND","field":"line.homeProb","value":0.305,"src":"odds-api","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"game:2026_12_TEN_JAX","field":"line.homeProb","value":0.8683,"src":"nflverse-games","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"game:2026_12_TEN_JAX","field":"line.homeProb","value":0.877,"src":"odds-api","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"game:2026_12_NYJ_MIA","field":"line.homeProb","value":0.3069,"src":"nflverse-games","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"game:2026_12_NE_LAC","field":"line.spread","value":3,"src":"odds-api","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"game:2026_12_NE_LAC","field":"line.total","value":35,"src":"odds-api","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"game:2026_12_NE_LAC","field":"line.homeProb","value":0.412,"src":"odds-api","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"game:2026_12_WAS_ARI","field":"line.homeProb","value":0.2549,"src":"nflverse-games","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"game:2026_12_SEA_SF","field":"line.homeProb","value":0.4727,"src":"nflverse-games","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"game:2026_12_SEA_SF","field":"line.spread","value":1.5,"src":"odds-api","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"game:2026_12_SEA_SF","field":"line.total","value":42.5,"src":"odds-api","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"game:2026_12_SEA_SF","field":"line.homeProb","value":0.474,"src":"odds-api","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"game:2026_12_LV_CLE","field":"line.total","value":38.5,"src":"nflverse-games","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"game:2026_12_LV_CLE","field":"line.homeProb","value":0.6788,"src":"nflverse-games","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"game:2026_12_LV_CLE","field":"line.total","value":39,"src":"odds-api","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"game:2026_12_LV_CLE","field":"line.homeProb","value":0.67,"src":"odds-api","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"game:2026_12_CAR_TB","field":"line.homeProb","value":0.597,"src":"odds-api","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0032065","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0032065","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0032065","field":"injury.part","week":12,"value":"Groin","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034779","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034779","field":"injury.practice","week":12,"value":"Limited","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034779","field":"injury.part","week":12,"value":"Hamstring","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034779","field":"name","value":"Ronnie Harrison","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038728","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038728","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038728","field":"injury.part","week":12,"value":"Quadricep","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039156","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039156","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039156","field":"injury.part","week":12,"value":"Neck","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039156","field":"name","value":"Julius Brents","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034778","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034778","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034778","field":"injury.part","week":12,"value":"Knee","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034778","field":"name","value":"Carlton Davis III","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0035676","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0035676","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0035676","field":"injury.part","week":12,"value":"Hamstring","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0035676","field":"name","value":"A.J. Brown","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036187","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036187","field":"injury.practice","week":12,"value":"Limited","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036187","field":"injury.part","week":12,"value":"Knee","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036187","field":"name","value":"Reggie Gilliam","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036979","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036979","field":"injury.practice","week":12,"value":"Limited","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036979","field":"injury.part","week":12,"value":"Hamstring","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036979","field":"name","value":"Alijah Vera-Tucker","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036981","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036981","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036981","field":"injury.part","week":12,"value":"Knee","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036981","field":"name","value":"Christian Barmore","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037816","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037816","field":"injury.practice","week":12,"value":"Limited","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037816","field":"injury.part","week":12,"value":"Shoulder","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037816","field":"name","value":"Romeo Doubs","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039828","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039828","field":"injury.practice","week":12,"value":"Full","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039828","field":"injury.part","week":12,"value":"Concussion","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039828","field":"name","value":"Walter Rouse","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039851","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039851","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039851","field":"injury.part","week":12,"value":"Fibula","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039851","field":"name","value":"Drake Maye","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0033051","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0033051","field":"injury.practice","week":12,"value":"Full","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0033051","field":"injury.part","week":12,"value":"Abdomen","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034782","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034782","field":"injury.practice","week":12,"value":"Limited","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034782","field":"injury.part","week":12,"value":"Ankle","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039886","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039886","field":"injury.practice","week":12,"value":"Full","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039886","field":"injury.part","week":12,"value":"Knee","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039886","field":"name","value":"T'Vondre Sweat","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041511","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041511","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041511","field":"injury.part","week":12,"value":"Ankle","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036130","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036130","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036130","field":"injury.part","week":12,"value":"Hamstring","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036302","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036302","field":"injury.practice","week":12,"value":"Limited","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036302","field":"injury.part","week":12,"value":"Knee","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040866","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040866","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040866","field":"injury.part","week":12,"value":"Hand","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040866","field":"name","value":"Olaivavega Ioane","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034446","field":"injury.status","week":12,"value":"Doubtful","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034446","field":"injury.practice","week":12,"value":"Full","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034446","field":"injury.part","week":12,"value":"Hamstring","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0035702","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0035702","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0035702","field":"injury.part","week":12,"value":"Knee","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036410","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036410","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036410","field":"injury.part","week":12,"value":"Hamstring","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036410","field":"name","value":"Tee Higgins","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038619","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038619","field":"injury.practice","week":12,"value":"Full","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038619","field":"injury.part","week":12,"value":"Thumb","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0033876","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0033876","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0033876","field":"injury.part","week":12,"value":"Hamstring","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0033876","field":"name","value":"Derek Barnett","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040466","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040466","field":"injury.practice","week":12,"value":"Limited","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040466","field":"injury.part","week":12,"value":"Hip","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040466","field":"name","value":"Raheim Sanders","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041037","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041037","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041037","field":"injury.part","week":12,"value":"Quadricep","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041037","field":"name","value":"Denzel Boston","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041049","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041049","field":"injury.practice","week":12,"value":"Limited","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041049","field":"injury.part","week":12,"value":"Knee","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041049","field":"name","value":"Austin Barber","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0031565","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0031565","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0031565","field":"injury.part","week":12,"value":"Hamstring","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036556","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036556","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036556","field":"injury.part","week":12,"value":"Finger","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037633","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037633","field":"injury.practice","week":12,"value":"Full","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037633","field":"injury.part","week":12,"value":"Abdomen","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038608","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038608","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038608","field":"injury.part","week":12,"value":"Hip","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038608","field":"name","value":"Kayshon Boutte","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041532","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041532","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041532","field":"injury.part","week":12,"value":"Neck","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041532","field":"name","value":"Keylan Rutledge","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034573","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034573","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034573","field":"injury.part","week":12,"value":"Knee","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0035674","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0035674","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0035674","field":"injury.part","week":12,"value":"Calf","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037292","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037292","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037292","field":"injury.part","week":12,"value":"Knee","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037292","field":"name","value":"Andrew Ogletree","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037753","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037753","field":"injury.practice","week":12,"value":"Full","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037753","field":"injury.part","week":12,"value":"Groin","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037753","field":"name","value":"Cam Taylor-Britt","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038394","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038394","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038394","field":"injury.part","week":12,"value":"Hamstring","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040163","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040163","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040163","field":"injury.part","week":12,"value":"Knee","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041125","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041125","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041125","field":"injury.part","week":12,"value":"Hamstring","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041125","field":"name","value":"Seth McGowan","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0035112","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0035112","field":"injury.practice","week":12,"value":"Limited","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0035112","field":"injury.part","week":12,"value":"Back","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0035112","field":"name","value":"Patrick Mekari","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036985","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036985","field":"injury.practice","week":12,"value":"Limited","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036985","field":"injury.part","week":12,"value":"Knee","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038606","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038606","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038606","field":"injury.part","week":12,"value":"Shoulder","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038606","field":"name","value":"Parker Washington","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040329","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040329","field":"injury.practice","week":12,"value":"Full","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040329","field":"injury.part","week":12,"value":"Forearm","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040719","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040719","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040719","field":"injury.part","week":12,"value":"Ankle","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040719","field":"name","value":"Bhayshul Tuten","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036421","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036421","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036421","field":"injury.part","week":12,"value":"Knee","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036421","field":"name","value":"Terrell Burgess","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036869","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036869","field":"injury.practice","week":12,"value":"Limited","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036869","field":"injury.part","week":12,"value":"Knee","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036869","field":"name","value":"Dan Moore Jr.","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037758","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037758","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037758","field":"injury.part","week":12,"value":"Neck","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037758","field":"name","value":"Cordale Flott","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040881","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040881","field":"injury.practice","week":12,"value":"Full","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040881","field":"injury.part","week":12,"value":"Ankle","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0033381","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0033381","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0033381","field":"injury.part","week":12,"value":"Concussion","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0033381","field":"name","value":"Adam Butler","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036922","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036922","field":"injury.practice","week":12,"value":"Full","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036922","field":"injury.part","week":12,"value":"Stinger","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036922","field":"name","value":"Patrick Johnson","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038594","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038594","field":"injury.practice","week":12,"value":"Limited","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038594","field":"injury.part","week":12,"value":"Knee","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038594","field":"name","value":"Darrell Luter Jr.","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039338","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039338","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039338","field":"injury.part","week":12,"value":"Ankle","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039735","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039735","field":"injury.practice","week":12,"value":"Limited","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039735","field":"injury.part","week":12,"value":"Achilles","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039735","field":"name","value":"Jackson Powers-Johnson","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040169","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040169","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040169","field":"injury.part","week":12,"value":"Stinger","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040199","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040199","field":"injury.practice","week":12,"value":"Full","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040199","field":"injury.part","week":12,"value":"Elbow","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040199","field":"name","value":"JJ Pegues","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041534","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041534","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041534","field":"injury.part","week":12,"value":"Knee","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041534","field":"name","value":"Tim Keenan III","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0033546","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0033546","field":"injury.practice","week":12,"value":"Limited","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0033546","field":"injury.part","week":12,"value":"Knee","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0033546","field":"name","value":"Dalvin Tomlinson","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0033885","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0033885","field":"injury.practice","week":12,"value":"Limited","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0033885","field":"injury.part","week":12,"value":"Shoulder","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0033885","field":"name","value":"David Njoku","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036355","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036355","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036355","field":"injury.part","week":12,"value":"Concussion","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036355","field":"name","value":"Justin Herbert","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038414","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038414","field":"injury.practice","week":12,"value":"Limited","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038414","field":"injury.part","week":12,"value":"Calf","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038454","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038454","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038454","field":"injury.part","week":12,"value":"Knee","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038454","field":"name","value":"Keaton Mitchell","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038553","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038553","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038553","field":"injury.part","week":12,"value":"Knee","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039111","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039111","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039111","field":"injury.part","week":12,"value":"Ankle","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039111","field":"name","value":"Tuli Tuipulotu","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039366","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039366","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039366","field":"injury.part","week":12,"value":"Ankle","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041544","field":"injury.status","week":12,"value":"Doubtful","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041544","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041544","field":"injury.part","week":12,"value":"Ankle","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041544","field":"name","value":"Akheem Mesidor","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041550","field":"injury.status","week":12,"value":"Doubtful","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041550","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041550","field":"injury.part","week":12,"value":"Hamstring","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0031270","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0031270","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0031270","field":"injury.part","week":12,"value":"Illness","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0031270","field":"name","value":"Shelby Harris","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036375","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036375","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036375","field":"injury.part","week":12,"value":"Ankle","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0029606","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0029606","field":"injury.practice","week":12,"value":"Limited","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0029606","field":"injury.part","week":12,"value":"Thigh","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0029606","field":"name","value":"Harrison Smith","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036222","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036222","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036222","field":"injury.part","week":12,"value":"Thigh","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036616","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036616","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036616","field":"injury.part","week":12,"value":"Shoulder","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036616","field":"name","value":"Christian Darrisaw","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038994","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038994","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038994","field":"injury.part","week":12,"value":"Thumb","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037741","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037741","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037741","field":"injury.part","week":12,"value":"Hamstring","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037741","field":"name","value":"Jahan Dotson","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038628","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038628","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038628","field":"injury.part","week":12,"value":"Foot","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038628","field":"name","value":"DeMarcco Hellams","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039048","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039048","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039048","field":"injury.part","week":12,"value":"Back","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039048","field":"name","value":"Matthew Bergeron","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040156","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040156","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040156","field":"injury.part","week":12,"value":"Hamstring","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040156","field":"name","value":"Billy Bowman Jr.","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041044","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041044","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041044","field":"injury.part","week":12,"value":"Hamstring","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041044","field":"name","value":"Zachariah Branch","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0035644","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0035644","field":"injury.practice","week":12,"value":"Limited","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0035644","field":"injury.part","week":12,"value":"Calf","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0035644","field":"name","value":"Noah Fant","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036040","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036040","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036040","field":"injury.part","week":12,"value":"Hamstring","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0036040","field":"name","value":"Juwan Johnson","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038601","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038601","field":"injury.practice","week":12,"value":"Limited","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038601","field":"injury.part","week":12,"value":"Knee","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039339","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039339","field":"injury.practice","week":12,"value":"Limited","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0039339","field":"injury.part","week":12,"value":"Knee","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037004","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037004","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037004","field":"injury.part","week":12,"value":"Ankle","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037004","field":"name","value":"Hunter Long","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037804","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037804","field":"injury.practice","week":12,"value":"Full","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037804","field":"injury.part","week":12,"value":"Knee","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038571","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038571","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0038571","field":"injury.part","week":12,"value":"Ankle","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040645","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040645","field":"injury.practice","week":12,"value":"Limited","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040645","field":"injury.part","week":12,"value":"Calf","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040645","field":"name","value":"Cody Simon","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041093","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041093","field":"injury.practice","week":12,"value":"Limited","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041093","field":"injury.part","week":12,"value":"Groin","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041093","field":"name","value":"Karson Sharar","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041561","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041561","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0041561","field":"injury.part","week":12,"value":"Back","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0031408","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0031408","field":"injury.practice","week":12,"value":"Limited","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0031408","field":"injury.part","week":12,"value":"Achilles","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034391","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034391","field":"injury.practice","week":12,"value":"Limited","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034391","field":"injury.part","week":12,"value":"Knee","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034391","field":"name","value":"Siran Neal","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034982","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034982","field":"injury.practice","week":12,"value":"Limited","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034982","field":"injury.part","week":12,"value":"Neck","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0035829","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0035829","field":"injury.practice","week":12,"value":"Full","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0035829","field":"injury.part","week":12,"value":"Knee","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0035829","field":"name","value":"Austen Pleasants","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037834","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037834","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037834","field":"injury.part","week":12,"value":"Ankle","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037834","field":"name","value":"Brock Purdy","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040152","field":"injury.status","week":12,"value":"Questionable","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040152","field":"injury.practice","week":12,"value":"Limited","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040152","field":"injury.part","week":12,"value":"Shoulder","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040172","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040172","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040172","field":"injury.part","week":12,"value":"Groin","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0040172","field":"name","value":"Jordan Watkins","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0032387","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0032387","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0032387","field":"injury.part","week":12,"value":"Toe","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0032387","field":"name","value":"Jarran Reed","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034342","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034342","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034342","field":"injury.part","week":12,"value":"Knee","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0034342","field":"name","value":"Quenton Nelson","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037812","field":"injury.status","week":12,"value":"Out","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037812","field":"injury.practice","week":12,"value":"DNP","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037812","field":"injury.part","week":12,"value":"Ankle","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"player:00-0037812","field":"name","value":"Abraham Lucas","src":"nflverse-injuries","seen":"2026-11-28T15:38:40.011Z"}
+{"entity":"game:2026_12_NO_CIN","field":"line.homeProb","value":0.8135,"src":"nflverse-games","seen":"2026-11-28T23:44:08.270Z"}
+{"entity":"game:2026_12_BAL_HOU","field":"line.spread","value":-7,"src":"nflverse-games","seen":"2026-11-28T23:44:08.270Z"}
+{"entity":"game:2026_12_BAL_HOU","field":"line.homeProb","value":0.7411,"src":"nflverse-games","seen":"2026-11-28T23:44:08.270Z"}
+{"entity":"game:2026_12_NYG_IND","field":"line.homeProb","value":0.3085,"src":"nflverse-games","seen":"2026-11-28T23:44:08.270Z"}
+{"entity":"game:2026_12_TEN_JAX","field":"line.homeProb","value":0.8666,"src":"nflverse-games","seen":"2026-11-28T23:44:08.270Z"}
+{"entity":"game:2026_12_NYJ_MIA","field":"line.homeProb","value":0.3078,"src":"nflverse-games","seen":"2026-11-28T23:44:08.270Z"}
+{"entity":"game:2026_12_ATL_MIN","field":"line.spread","value":-6.5,"src":"nflverse-games","seen":"2026-11-28T23:44:08.270Z"}
+{"entity":"game:2026_12_ATL_MIN","field":"line.homeProb","value":0.7213,"src":"nflverse-games","seen":"2026-11-28T23:44:08.270Z"}
+{"entity":"game:2026_12_NE_LAC","field":"line.total","value":35.5,"src":"nflverse-games","seen":"2026-11-28T23:44:08.270Z"}
+{"entity":"game:2026_12_NE_LAC","field":"line.homeProb","value":0.4126,"src":"nflverse-games","seen":"2026-11-28T23:44:08.270Z"}
+{"entity":"game:2026_12_WAS_ARI","field":"line.homeProb","value":0.2502,"src":"nflverse-games","seen":"2026-11-28T23:44:08.270Z"}
+{"entity":"game:2026_12_SEA_SF","field":"line.total","value":41.5,"src":"nflverse-games","seen":"2026-11-28T23:44:08.270Z"}
+{"entity":"game:2026_12_LV_CLE","field":"line.spread","value":-6,"src":"nflverse-games","seen":"2026-11-28T23:44:08.270Z"}
+{"entity":"game:2026_12_LV_CLE","field":"line.homeProb","value":0.7165,"src":"nflverse-games","seen":"2026-11-28T23:44:08.270Z"}
+{"entity":"game:2026_12_CAR_TB","field":"line.homeProb","value":0.5928,"src":"nflverse-games","seen":"2026-11-28T23:44:08.270Z"}

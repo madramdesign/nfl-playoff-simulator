@@ -1,6 +1,7 @@
 ---
 name: data-engineer
 description: Designs and implements NFL data ingestion, normalization, entity resolution, storage, provenance, and data quality.
+tools: Read, Grep, Glob, Edit, Write, Bash, WebSearch, WebFetch
 isolation: worktree
 ---
 

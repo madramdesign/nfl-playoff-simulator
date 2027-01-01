@@ -1,5 +1,36 @@
 # Changelog
 
+## 2026-12-31 (outside check on the scheduled jobs)
+- The scheduled GitHub jobs now report to Healthchecks.io, which emails the owner when one fails or stops running (DEC-047). No code changed.
+
+## 2026-12-31 (TV screen: main video, F63)
+- The TV screen is laid out like a sports news broadcast, with official NFL and team videos always playing, and games, races, headlines and scores around them (DEC-052).
+
+## 2026-12-31 (TV screen and Cast button, F62)
+- New: a screen for the TV (`?view=tv`) with scores, the playoff race and headlines in large type, and a Cast button that sends it to a Chromecast or explains screen mirroring (DEC-050).
+- Fixed: on laptops the top bar's second row covered the Focus bar.
+
+## 2026-12-31 (depth chart, playoff race, trade deadline, F60)
+- Free agents page: suggested teams show their playoff standing, the team view shows the depth chart, and the passed trade deadline is explained (DEC-042).
+- Free agents page: players reported to have worked out for a team, which moves that team up (DEC-043).
+
+## 2026-12-31 (new teams and returns apart, F60)
+- Free agents page: teams a player has never played for are listed first, and teams he could go back to on their own line (DEC-041).
+
+## 2026-12-31 (most likely teams, F60)
+- Free agents page: each player shows the teams most likely to sign him, by roster needs, injuries, coaches, past teams and news (DEC-040).
+
+## 2026-12-31 (every position and the team view, F59, F60)
+- Free agents page: all positions, helmets beside players, and a team view that orders who a club might sign, with reasons (DEC-039).
+- Fixed: players of a team on its bye were counted as released.
+
+## 2026-12-31 (roster moves, F59)
+- Free agents page: "Recent moves" (joined, released, promoted, moved to a practice squad) and a label for signings a headline reports before the roster file shows them (DEC-038).
+
+## 2026-12-31 (free agents, F59)
+- New Free agents page: every quarterback on a practice squad, released this season, or unsigned all season, with where he stands, when he last threw a pass, three-season totals and the newest headline naming him. Search, group filter and five sorts.
+- It says what the roster files cannot show, and marks sources that disagree. 4 new fabric tests (107) and 24 page checks (557).
+
 ## 2026-12-02 (games past kickoff without live scores)
 - On the hosted site, which has no live scores until its Odds API key is set (F57), and on a saved snapshot, a game still listed as not started after kickoff now says "no live scores", with why in its tooltip, its screen-reader label and the game panel, instead of "not updated", which suggested the data had broken. With a live-score source switched on, "not updated" stays.
 - The Games footer says when the site has no live scores; hovering it shows the server's reason.

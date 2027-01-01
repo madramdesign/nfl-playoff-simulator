@@ -1,6 +1,7 @@
 ---
 name: live-game
 description: Implements live game center, play-by-play, game state, live analytics, weather context, and win-probability workflows.
+tools: Read, Grep, Glob, Edit, Write, Bash, WebSearch, WebFetch
 isolation: worktree
 ---
 

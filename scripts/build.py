@@ -9,7 +9,7 @@ Three ratings come out of this, all in the same units:
   rate2  results rating: opponent-adjusted scoring margin (80%) and opponent-adjusted EPA margin (20%)
 The weights, the ridge strengths and SHRINK come from scripts/backtest.py on the 2021-2025 seasons.
 """
-import argparse, csv, datetime, io, json, math, os, subprocess, tempfile, urllib.request, sys
+import argparse, csv, datetime, hashlib, io, json, math, os, subprocess, tempfile, urllib.request, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"
@@ -305,6 +305,22 @@ def build(text, season, stats_text=None, asof=None):
             "rateL": elo_ratings(text, season, asof), "luck": [round(v, 1) for v in luck],
             "hfa": round(hfa * ELO_PER_POINT, 1), "shrink": SHRINK, "epaGames": epa_fit.n}
 
+PLAYOFF_ROUND = {"WC": 1, "DIV": 2, "CON": 3, "SB": 4}
+def playoff_games(text, season):
+    """The season's playoff games as the schedule file lists them (DEC-063): [id, round 1-4, away, home, neutral, date label,
+    away score, home score, home chance from the posted moneyline]; null where not known. Empty until the field is set."""
+    idx = {t: i for i, t in enumerate(t for ts in DIV.values() for t in ts)}; out = []
+    for r in csv.DictReader(io.StringIO(text)):
+        rd = PLAYOFF_ROUND.get(r["game_type"])
+        if r["season"] != str(season) or not rd or r["away_team"] not in idx or r["home_team"] not in idx: continue
+        try: d = datetime.date.fromisoformat(r["gameday"]); day = d.strftime("%a %b ") + str(d.day)
+        except ValueError: day = None   # a matchup can be listed before its date
+        s = [num(r["away_score"]), num(r["home_score"])]; am, hm = num(r["away_moneyline"]), num(r["home_moneyline"])
+        done = None not in s
+        p = round(implied(hm) / (implied(am) + implied(hm)), 4) if am is not None and hm is not None else None
+        out.append([r["game_id"], rd, idx[r["away_team"]], idx[r["home_team"]], 1 if rd == 4 or r["location"] == "Neutral" else 0, day, int(s[0]) if done else None, int(s[1]) if done else None, p])
+    return sorted(out, key=lambda g: (g[1], g[0]))
+
 def history(text, season, stats, page):
     """Playoff and division odds for every team after each completed week, by rerunning the page's own engine in Node."""
     rows = [r for r in csv.DictReader(io.StringIO(text)) if r["season"] == str(season) and r["game_type"] == "REG"]
@@ -334,6 +350,12 @@ def fabric_bootstrap():
 
 EVENT_ARCHIVE_MAX_BYTES = 200000   # keep equal to ARCHIVE_MAX_BYTES in scripts/event-archive.js
 
+def archive_bytes(arc):
+    """The archive's size as scripts/event-archive.js counts it: UTF-8 text, accented letters and dashes as themselves.
+    json.dumps writes each of those as a six-character escape unless told not to, so an archive just under the cap there
+    used to be over it here and was dropped from the page (DEC-045)."""
+    return len(json.dumps(arc, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+
 def event_archive():
     """[S-C time machine] The last days of the point-in-time event record (data/fabric/events/), compacted by
     scripts/event-archive.js (public sources only, at most 7 days and 200,000 bytes), embedded as D.eventArchive so the
@@ -344,7 +366,7 @@ def event_archive():
         if out.stderr.strip(): print(out.stderr.strip())
         if out.returncode != 0: return None
         arc = json.loads(out.stdout)
-        size = len(json.dumps(arc, separators=(",", ":")).encode())
+        size = archive_bytes(arc)
         ok = (isinstance(arc, dict) and arc.get("v") == 1 and isinstance(arc.get("events"), list) and size <= EVENT_ARCHIVE_MAX_BYTES
               and all(isinstance(e, dict) and isinstance(e.get("id"), str) and isinstance(e.get("seenAt"), str) for e in arc["events"]))
         if not ok: print("event archive failed the build check, not embedded"); return None
@@ -352,6 +374,42 @@ def event_archive():
         return arc
     except Exception as err:
         print("event archive skipped (needs Node):", err); return None
+
+HEALTH_MAX_BYTES = 60000
+def health_report():
+    """What System health cannot see for itself: jobs, corrections, gaps and the trend (lib/health.js, DEC-057). None when
+    it cannot be made; the page then says so."""
+    try:
+        out = subprocess.run(["node", os.path.join(ROOT, "scripts", "health.js"), "--json"], capture_output=True, text=True, timeout=120)
+        if out.returncode != 0: print("health report skipped:", out.stderr.strip()[-300:]); return None
+        rep = json.loads(out.stdout)
+        if not isinstance(rep, dict) or rep.get("v") != 1 or len(out.stdout.encode()) > HEALTH_MAX_BYTES: print("health report failed the build check, not embedded"); return None
+        print(f"health report embedded: as of {rep['at']}, {len(out.stdout.encode())} bytes"); return rep
+    except Exception as err:
+        print("health report skipped (needs Node):", err); return None
+
+PRACTICE_MAX_BYTES = 120000
+def practice_report():
+    """The practice report through the week (lib/practice.js, DEC-062), from the permanent record. None when it cannot be
+    made; the page then leaves the section out."""
+    try:
+        out = subprocess.run(["node", os.path.join(ROOT, "lib", "practice.js")], capture_output=True, text=True, timeout=120)
+        if out.returncode != 0: print("practice report skipped:", out.stderr.strip()[-300:]); return None
+        rep = json.loads(out.stdout)
+        if not isinstance(rep, dict) or rep.get("v") != 1 or len(out.stdout.encode()) > PRACTICE_MAX_BYTES: print("practice report: nothing to show, or it failed the build check"); return None
+        print(f"practice report embedded: weeks {', '.join(str(w['w']) for w in rep['weeks'])}, file of {rep['file']}, {len(out.stdout.encode())} bytes"); return rep
+    except Exception as err:
+        print("practice report skipped (needs Node):", err); return None
+
+def accuracy(text, season, folder=None):
+    """How this season's saved forecasts have done (scripts/calibration.py, DEC-060). None when nothing can be scored yet or
+    the files cannot be read; the page then leaves the section out. Shown only: nothing here reaches the model."""
+    try:
+        import calibration as C
+        card = C.season_card(C.load_snapshots(folder or os.path.join(ROOT, "data", "snapshots"))[0], C.load_games(text), season)
+        print("forecast accuracy: " + (f"{card['last']['n']} games scored" if card else "nothing to score yet")); return card
+    except Exception as err:
+        print("forecast accuracy skipped:", err); return None
 
 def assemble(page, data):
     """Fills the template: the data blob, the team entity file and the command-center modules in src/universe/
@@ -372,35 +430,73 @@ def assemble(page, data):
     page = page.replace("/*UNIVERSE_CSS*/", css).replace("/*UNIVERSE_JS*/", js).replace("/*TEAMS*/null", teams)
     return page.replace("/*DATA*/", blob)
 
-def reuse():
+def write_whole(path, text):
+    """The file whole or not at all (DEC-058): a crash in the middle leaves the old page as it was."""
+    tmp = f"{path}.{os.getpid()}.tmp"
+    try:
+        with open(tmp, "w") as f: f.write(text); f.flush(); os.fsync(f.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        if os.path.exists(tmp): os.remove(tmp)
+        raise
+
+MAX_INPUT_BYTES = 60_000_000   # the largest input was 2.2 MB on Jan. 1, 2027
+def read_capped(res, limit=MAX_INPUT_BYTES):
+    raw = res.read(limit + 1)
+    if len(raw) > limit: raise OSError(f"answer larger than {limit // 1_000_000} MB, stopped")
+    # read(n) gives back what came when the connection drops early, without an error; read() would have raised
+    if getattr(res, "length", None): raise OSError(f"answer cut off: {res.length} bytes never came")
+    return raw
+
+def reuse(out=None):
     """Rebuilds public/index.html from the current template and modules, keeping the data already in the built page
     (no downloads). Refreshes only the fabric snapshot. For working on the interface: python3 scripts/build.py --reuse"""
     import re
     built = open(os.path.join(ROOT, "public", "index.html")).read()
     m = re.search(r"^var D=(\{.*\});$", built, re.M)
     if not m: raise SystemExit("public/index.html has no data line to reuse; run a full build")
-    data = json.loads(m.group(1)); data["lineTrail"] = line_trail(data); data["fabric"] = fabric_bootstrap(); data["eventArchive"] = event_archive()   # [S-C time machine]
+    data = json.loads(m.group(1)); data["lineTrail"] = line_trail(data); data["fabric"] = fabric_bootstrap(); data["eventArchive"] = event_archive(); data["health"] = health_report(); data["practice"] = practice_report()   # [S-C time machine]
     page = open(os.path.join(ROOT, "src", "template.html")).read()
-    open(os.path.join(ROOT, "public", "index.html"), "w").write(assemble(page, data))
+    write_whole(out or os.path.join(ROOT, "public", "index.html"), assemble(page, data))
     print("rebuilt public/index.html from the template, keeping data built", data.get("built"))
+
+DOWNLOADS = os.path.join(ROOT, ".cache", "downloads")   # what this run's data fetch received (scripts/fabric-snapshot.js, DEC-054)
+def fetch_input(inputs, name, url, timeout=120, path=None, max_age_min=60, folder=None, now=None):
+    """The text of one input file, noting its hash in `inputs` (when it came is printed: in the page it would make every build differ). A file the same run's data
+    fetch has just received is used instead of asking twice: only for the same address, unchanged, and under an hour old."""
+    now = now or datetime.datetime.now(datetime.timezone.utc); stamp = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ")
+    raw, how, at = None, "download", now
+    if path: raw, how = open(path, "rb").read(), "file"
+    else:
+        try:
+            base = os.path.join(folder or DOWNLOADS, name); meta = json.load(open(base + ".json")); got = datetime.datetime.fromisoformat(meta["at"].replace("Z", "+00:00"))
+            kept = open(base + ".csv", "rb").read()
+            if meta["address"] == url and 0 <= (now - got).total_seconds() <= max_age_min * 60 and hashlib.sha256(kept).hexdigest() == meta["sha256"]: raw, how, at = kept, "data fetch", got
+        except (OSError, ValueError, KeyError, TypeError, AttributeError): pass
+        if raw is None: raw = read_capped(urllib.request.urlopen(url, timeout=timeout))
+    inputs.append({"id": name, "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)})
+    print(f"input {name}: {how}, {stamp(at)}, {len(raw)} bytes")
+    return raw.decode()
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--csv"); ap.add_argument("--team-stats"); ap.add_argument("--injuries"); ap.add_argument("--qb"); ap.add_argument("--season", type=int, default=2026)
-    ap.add_argument("--reuse", action="store_true", help="re-render the page with the data already in public/index.html"); a = ap.parse_args()
-    if a.reuse: return reuse()
-    text =open(a.csv, newline="").read() if a.csv else urllib.request.urlopen(SOURCE, timeout=60).read().decode()
-    if a.team_stats: stats = open(a.team_stats, newline="").read()
+    ap.add_argument("--reuse", action="store_true", help="re-render the page with the data already in public/index.html"); ap.add_argument("--out", help="with --reuse: write the page here instead (the browser test)"); a = ap.parse_args()
+    if a.reuse: return reuse(a.out)
+    inputs = []
+    text = fetch_input(inputs, "nflverse-games", SOURCE, 60, a.csv)
+    if a.team_stats: stats = fetch_input(inputs, "nflverse-team-stats", None, path=a.team_stats)
     else:
-        try: stats = urllib.request.urlopen(TEAM_STATS.format(season=a.season), timeout=120).read().decode()
+        try: stats = fetch_input(inputs, "nflverse-team-stats", TEAM_STATS.format(season=a.season))
         except Exception as err: print("team stats unavailable, results rating will use scoring margin only:", err); stats = None
     data = build(text, a.season, stats)
+    data["post"] = playoff_games(text, a.season)   # DEC-063
     news_path = os.path.join(ROOT, "data", "news.json"); news = []
     if os.path.exists(news_path):
         cutoff = (datetime.date.today() - datetime.timedelta(days=10)).isoformat()
         news = [n for n in json.load(open(news_path)).get("items", []) if n.get("date", "") >= cutoff]
-    if a.qb: qb_text = open(a.qb, newline="").read()
+    if a.qb: qb_text = fetch_input(inputs, "nfelo-qb", None, path=a.qb)
     else:
-        try: qb_text = urllib.request.urlopen(QB_VALUES, timeout=120).read().decode()
+        try: qb_text = fetch_input(inputs, "nfelo-qb", QB_VALUES)
         except Exception as err: print("quarterback values unavailable, no quarterback adjustment:", err); qb_text = None
     shift, data["qbShift"] = qb_shift(text, a.season, qb_text, news=news)
     data["rate2"] = [round(v + s, 1) for v, s in zip(data["rate2"], shift)]     # results rating only; the backtest found no gain on the spread rating
@@ -409,9 +505,9 @@ def main():
     data["news"] = [dict(n, team=order.index(n["team"]), before=lines_before(n)) for n in news if n.get("team") in order]
     data["prev"] = previous_snapshot()
     data["lineTrail"] = line_trail(data)
-    if a.injuries: inj = open(a.injuries, newline="").read()
+    if a.injuries: inj = fetch_input(inputs, "nflverse-injuries", None, path=a.injuries)
     else:
-        try: inj = urllib.request.urlopen(INJURIES.format(season=a.season), timeout=120).read().decode()
+        try: inj = fetch_input(inputs, "nflverse-injuries", INJURIES.format(season=a.season))
         except Exception as err: print("injury report unavailable, quarterback flags skipped:", err); inj = None
     data["qb"], data["qbWeek"] = qb_flags(text, a.season, inj)
     data["qbStart"] = qb_start(text, a.season, inj)
@@ -427,10 +523,14 @@ def main():
         raw = json.load(open(owners_path)); order = [t for ts in DIV.values() for t in ts]
         data["owners"] = [order.index(raw[t]) if t in raw else None for t in order]
         data["ownersAsOf"] = datetime.date.fromtimestamp(os.path.getmtime(owners_path)).strftime("%b. ") + str(datetime.date.fromtimestamp(os.path.getmtime(owners_path)).day)
+    data["accuracy"] = accuracy(text, a.season)   # DEC-060
+    data["inputs"] = inputs   # which files this forecast was made from (DEC-054)
     data["fabric"] = fabric_bootstrap()
     data["eventArchive"] = event_archive()   # [S-C time machine]
+    data["health"] = health_report()   # DEC-057
+    data["practice"] = practice_report()   # DEC-062
     os.makedirs(os.path.join(ROOT, "public"), exist_ok=True)
-    open(os.path.join(ROOT, "public", "index.html"), "w").write(assemble(page, data))
-    print(f"built public/index.html: {len(data['played'])} games played, {len(data['games'])} remaining, {sum(1 for g in data['games'] if g[6] is not None)} with sportsbook lines, EPA from {data['epaGames']} games")
+    write_whole(os.path.join(ROOT, "public", "index.html"), assemble(page, data))
+    print(f"built public/index.html: {len(data['played'])} games played, {len(data['games'])} remaining, {len(data['post'])} playoff games, {sum(1 for g in data['games'] if g[6] is not None)} with sportsbook lines, EPA from {data['epaGames']} games")
 
 if __name__ == "__main__": main()

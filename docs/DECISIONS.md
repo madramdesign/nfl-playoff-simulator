@@ -299,9 +299,220 @@ Record significant decisions with date, status, context, options, decision, rati
 - Decision: (1) `.github/workflows/rebuild.yml` runs `python3 scripts/build.py` and `npm test` every three hours and commits `public/index.html` only when the tests pass. It fetches no data snapshot, saves no dated forecast and uses no key; it shares the `data-refresh` queue, and if `main`'s page changed while it ran, `main`'s stands. (2) `POLL_IDLE_MS` goes from 2 minutes to 30 seconds; the server answers from its own caches, so sources are asked no more often.
 - Consequences: each rebuilt page is a commit to `main`, which redeploys the Render service (up to eight times a day; DEC-025 keeps a fresh start quick). The claude.ai published page is still republished only by the daily scheduled refresh. GitHub starts scheduled jobs late at busy times, so "every three hours" is a target. Live scores and multi-book odds on the hosted site still wait on the owner's Odds API plan and key (DEC-027).
 
-### DEC-037 — The depth-chart file is read as a stream, never held whole
-- Date: 2026-12-29. Status: Accepted (owner: "i think our project keeps failing can you check").
-- Context: the hosted site was in a crash loop: up for about 35 seconds, then 502, then a restart, over and over. With the hosted settings the server peaked at 599 MB; Render's free plan allows 512 MB. The cause was nflverse's season depth-chart file, held in memory as one text (80 MB in November, 93 MB on Dec. 29, larger every day). A restarted server has no cache, so it downloaded the file and died again.
-- Decision: `fetchWithRetry` takes an optional `read(res)`; `readDepthCharts` reads the file line by line and keeps only each team's newest snapshot. Same result as before. Peak with a real download: 367 MB.
-- Also: the engine checks in `test/run.js` that need games still to play now run on the frozen November season. On the build's own data they would have failed once the regular season ended, stopping the daily refresh and the forecast rebuild (35 failed runs were on record on Dec. 29, the latest from checks of this kind on Dec. 18 to 21).
-- Consequences: other files read whole are 13 MB or less. If another large source is added, read it the same way. The memory limit itself was inferred from the plan and the measurements; Render's own logs were not available.
+### DEC-037 — Free agents are read from roster files, in three groups, with every doubt shown
+- Date: 2026-12-31. Status: Accepted (owner asked for a page tracking available free agents and signable practice-squad players, quarterbacks first).
+- Context: no source allowed here publishes a free-agent list. nflverse's weekly rosters carry each player's status code (practice squad, cut, reserve); its player list says when each player was last on a roster.
+- Decision: a player's newest roster row decides his group: `practice`, `free` (listed earlier this season, on no list now) or `unsigned` (on no roster this season, on one in the last two). Players marked retired in either file are left out and named. A newer depth chart or the player list disagreeing is shown as a conflict, never resolved. Season totals come from nflverse's player stats.
+- The next-opponent signing limit (CBA Article 33, section 2(b)) is computed from the schedule; the bye-week version is not. The rule's text was read through a web search summary of overthecap.com's copy, not the page itself. A weekly limit on how many practice-squad players a club may protect could not be confirmed, so the page only says such limits are not visible.
+- Consequences: a signing since the last roster file is missed until the next one; waiver claims are not visible. ESPN's transactions stay local (DEC-006) and are not used. Descriptive only: not a model input.
+
+### DEC-038 — Moves come from week-to-week roster listings; a reported signing is a label, not a fact
+- Date: 2026-12-31. Status: Accepted (owner asked for both).
+- Moves: the weekly roster file keeps one listing per player and week, so a move is the difference between two listings. It is dated by roster week. `scripts/fabric-snapshot.js` adds when a published snapshot first had it; with nothing earlier to compare, no date is given. The file does not say signed, claimed or traded, so the page says "joined". A bye week is not a departure.
+- Reported signings: a headline counts only when its wording says the player signed, was claimed, was added or joined a team. Questions, denials and maybes are not counted. It is shown as reported, changes no group or status, and after two days without the roster file agreeing it says so.
+- Feeds drop a headline within hours, so the snapshot publishes the past week's headlines naming a listed player from the event archive (`pool.headlines`), and the page reads them with the live feed.
+- Alternatives: ESPN's transactions feed is faster but local only (DEC-006). Comparing saved snapshots alone would have started with an empty list and lost moves whenever a fetch failed.
+- Limits: two moves inside a week show as one; a game-day call-up can look like a move to the active roster; a report in unusual wording is missed.
+
+### DEC-039 — Who a team might sign: an order fitted on past signings, with its reasons, never a chance
+- Date: 2026-12-31. Status: Accepted (owner asked who the Giants would most likely sign, by news and coaching staff).
+- Evidence: `scripts/pool-fit.js` treats each in-season signing as the team's choice among everyone at the position on no active roster the week before. Fitted on 2024 and 2025, tested on 2026. Active-roster signings (110): the signed player was in the top 5 47.7% of the time (chance 6.6%). Practice-squad signings (386): 41.9% (3.0%). `shared/pool_fit.json` has the full report. Only 18 of the test signings were quarterbacks.
+- Coaching ties: 5.5% of players signed to an active roster had played for the head coach elsewhere, against 0.9% of those available. For coordinators there is no past-season list to fit on; checked once on 2026 with today's staff: offensive coordinator 17.9% against 3.8% (56 signings), defensive 9.5% against 3.7% (42), quarterbacks coach 30% against 4% (10). They are given the head coach's weight.
+- Headlines: no past headlines are on file, so their weights are judgement, said so on the page, and smaller than a coaching tie. Wording decides the kind (signing, interest, talk, denial).
+- Listed last: a player reported signed elsewhere, one another club's chart lists, a club's own No. 1, and a player of this week's opponent.
+- Staff: head coaches from the schedule file; coordinators and quarterbacks coaches from `shared/staff.json`, researched from search summaries with a source link each. 94 of 96 posts.
+- Pictures: the project's own helmet drawing. Club logos and player photos are not used (no licence; see the source registry).
+- Size: the list for every position is about 620 KB, so it has its own address, and unsigned players other than quarterbacks are kept for one season back, not two.
+
+### DEC-040 — The teams most likely to sign a player: his ties and each team's needs, fitted on past signings
+- Date: 2026-12-31. Status: Accepted (owner asked for it on the list itself, following roster needs, injuries and coaching staff).
+- Method: each in-season signing as a choice among the 32 teams, fitted on 2024 and 2025, tested on 2026, using the roster week and injury report before the signing. Needs: players newly on a reserve list, ruled out or doubtful, just off the active roster, and fewer active or practice-squad players at the position than the middle team.
+- Result, real team in the top 5: free agents 51.0% (403 signings; ties alone 45.8%, chance 15.6%); practice-squad players of other teams 33.0% (93; 25.7%, 16.1%). First place is right 30% and 10% of the time. Quarterbacks alone are too few to judge (12 and 6).
+- Left out after a look at the same data: open roster spots (its fitted sign made no sense), all players on reserve lists (no effect), how often a team signs anyone (no clear gain). Because several versions were compared on 2026, the test figures may be slightly flattering; test again on 2027.
+- Shown as up to three teams with reasons, never as a chance. No list for a player reported signed, one another club's chart names, or a club's own No. 1. Headline weights are judgement, as in DEC-039; a team in his news but outside the top three is named separately.
+- Within one team's view, need is the same for every candidate, so it is shown but does not change that order.
+
+### DEC-041 — Teams a player could go back to are listed apart from new ones, and count for less for established players
+- Date: 2026-12-31. Status: Accepted (owner doubted that a team takes back a player it cut, seeing Tagovailoa listed with the Falcons and Dolphins).
+- Evidence, 2024 to 2026: of released or unsigned players who signed, 492 of 1,417 (35%) went back to a team of that season and 58 (4%) to an earlier one. Of established ones (6 active weeks that season, 17 games in the two before), 14 of 63 (22%) and 4 (6%); 45 joined a team they had never played for. So it happens often, mostly for depth players, and seldom for the names people look at.
+- Fit: two features added, going back when established and going back after four or more weeks on no team. Each season held out in turn, the order explained real signings slightly better in all three; the top-5 rate barely moved (51.0% on 2026 before and after).
+- Page: up to three new teams first, then up to two old ones. For players who joined a new team in 2026, that team was in the first three 18% of the time (245 signings, chance 10%): better than chance, usually wrong, and the page says so.
+
+### DEC-042 — The playoff race counts a little, for depth players only; the depth chart and the trade deadline are shown, not counted
+- Date: 2026-12-31. Status: Accepted (owner asked for the depth chart, whether a team is still in the playoffs, and the passed trade deadline).
+- Playoff race: wins short of the seventh-best record in the conference before the signing week, from week 9. With each season held out in turn the order explained real signings better in all three, for free agents (slightly) and practice-squad players (clearly). The sign is the opposite of the intuition: teams further out of the race signed more. Established veterans (63 signings) did not follow that, and a separate weight for them was worse on 2026, so it does not count for them.
+- Results on 2026: practice squad top 5 from 33.0% to 38.6% (93 signings); free agents top 5 from 51.0% to 50.1%, top 10 from 62.2% to 63.1% (403). The gain for free agents is small enough to be chance.
+- Depth chart: a player listed first in the last three weeks who was newly out, on reserve or gone. No gain over the injury and roster signals in any clear direction, so it is only shown: who is listed first and next, and who of them is not available.
+- Trade deadline (Nov. 10, 2026, 4 p.m. ET): the same for all teams. Weights fitted only on signings after it were worse in all three seasons for free agents, so the page states it and what it means (no trades; everyone released goes through waivers) and the order ignores it.
+- "Out" uses the simulator's own cautious rule (a division rival and seven teams of the conference already past what it can reach), so a team can be out before the page says so. The playoff chance beside a team is the page's own simulation, shown and not an input.
+
+### DEC-043 — Reported workouts, tryouts and visits move a team up a player's list, by a set amount
+- Date: 2026-12-31. Status: Accepted (owner asked to check which free agents get called in, to raise the team's place).
+- Source: the Yahoo RSS feed already used. Its items carry the article text, which names players the headline leaves out ("Steelers work out two QBs"). `lib/fabric/workouts.js` reads it as the feed arrives and keeps only the fact (player, team) with the item's link. The text is not stored and no publisher's page is opened by the project. A name counts only if it matches one player on the list with no team; hedged, denied and older mentions are skipped.
+- No free, permitted feed of the league's daily workout list was found, so coverage is partial and the page says so. ESPN's feed carries no article text.
+- Weight 2.5, above reported interest (1.5) and near having been with the team this season (2.8): judgement, not measured, because no record of past workouts exists. Workouts are archived from now on, so it can be tested after the 2027 season. Shown and counted for 14 days.
+- Three workouts of Dec. 22 and 29, 2026 were added by hand to `data/news.json` (kind `workout`, `players`), read from the linked articles, because the feed no longer held them.
+- Checked by hand on five real articles: every listed player they named was found and none was wrong. Examples of both outcomes: Minnesota worked out Darius Slayton on Dec. 15 and has him on its practice squad; the Giants worked out Adrian Martinez on Dec. 22 and Philadelphia has him.
+
+### DEC-044 — A copy on each of the owner's computers, beside the free hosted one
+- Date: 2026-12-31. Status: Accepted (owner approved the merge; asked for the project always on, from whichever Mac or PC is on, and for free hosting).
+- Decision: `scripts/always-on.js` runs the server at sign-in (LaunchAgent on a Mac, Startup folder on Windows), restarts it after a crash and fast-forwards to `main`. Each computer serves itself only. The free public address stays Render (DEC-018); `--keep-awake`, off by default, stops it sleeping while a computer is on.
+- Not chosen: one public address served from the owner's computers through a tunnel. Home copies read ESPN, which DEC-006 keeps local, and the address would go down when both computers sleep, which Render does not.
+- Render's limits checked Dec. 31, 2026 (render.com/docs/free): sleeps after 15 minutes without traffic, 750 free hours a month per workspace, all free services suspended past that.
+- Consequence: code merged into `main` runs on these computers within 30 minutes.
+
+### DEC-049 — The large nflverse files are read a record at a time, and only what is kept is held
+- Date: 2026-12-31 (first drafted Dec. 23 as the branch's DEC-037, a number main has since used). Status: Accepted (Phase 0, approved Dec. 31, 2026).
+- Context: Render has restarted the hosted service (`nfl-universe`, free plan, 512 MB) for going over its memory limit since Dec. 22, most often a minute or two after a commit to `main` redeployed it, and on Dec. 31 at 07:20 UTC its health check timed out during a start. A start reads every source at once (DEC-025). The depth-chart season file grows by a snapshot of every chart every day (80 MB on Nov. 23, 94 MB on Dec. 31) and was read whole; the weekly-roster file (14 MB) became one object per player per week with all 40-odd columns; since Dec. 30 the player list and three seasons of totals (F59) are parsed the same way. Measured on Dec. 31's files with every other source refused: a start on `main` peaks at 738 MB (576 MB on Dec. 23, before the player pool).
+- Decision: `lib/fabric/util.js` `csvReader` reads CSV a piece at a time with the same rules as `parseCsv`; `fetchWithRetry(..., { as: "csv", reader })` feeds a download to it as it arrives. The depth reader keeps only each team's newest snapshot seen so far. The roster reader keeps the season's rows with the 13 columns the code reads (`ROSTER_COLUMNS` in `lib/fabric/adapters/public.js`; a new column read from roster rows must be added there). `rowsFor` in `lib/fabric/pool.js` turns a row down (player list: not recent enough; totals: another season or type) before making its object.
+- Checked: identical results to `main` on Dec. 31's real files (`assert.deepStrictEqual` for depth charts, rosters, the player list and each season's totals, also with downloads cut into 997-byte pieces, and the whole `/api/pool` payload byte for byte). The same start now peaks at 183 MB. No plan change and no Render setting changed.
+- Checked again in Phase 0 with one set of recorded downloads read by the old and the new code: the whole public payload is identical apart from load times; peak memory at a full start 653 MB before, 195 MB after.
+- `claude/kind-bohr-75erpe` fixes the same fault another way and is not merged. Its change to `test/run.js` is taken: checks that need games still to play now run on a frozen mid-season. Without it every build would have failed once the last regular-season game was played (tried: `npm test` crashed with all 272 games finished).
+
+### DEC-045 — The event archive's size is counted as UTF-8 text in both scripts
+- Date: 2026-12-31. Status: Accepted (Phase 0, item 0.2).
+- `build.py` counted each accented letter, dash and curly quote as a six-character escape, so an archive of 199,706 bytes measured 200,137 and was dropped from the page. `archive_bytes` now counts as `event-archive.js` does. A test builds an archive of exactly 200,000 bytes and measures it in both.
+- Limit: the page itself still writes those characters as escapes, so the archive takes slightly more than 200,000 bytes of the page.
+
+### DEC-046 — A publish guard, reporting only at first
+- Date: 2026-12-31. Status: Accepted (Phase 0, item 0.4), report-only.
+- `lib/guard.js` compares a new snapshot or page with the published one: older data, finished games that no longer are, missing games, a source empty or cut by about half, impossible values. `scripts/publish-guard.js` runs in the data fetch, the rebuild and `npm run refresh`; `watch.yml` runs it after any other push to `main`. A finding opens an issue labelled `publish-guard`, which stays open until someone decides whether it was a false alarm.
+- `shared/publish-guard.json` is the switch. It says `report`, so nothing is held back yet. `block` needs a full live week without a false stop, and the owner's yes.
+- Before `block`: a stopped snapshot leaves the published one as the yardstick, so a wrong stop would repeat until its cause passes. Agree on an override first. The alert job reports a guard that crashed, so a silent week really is a clean one.
+- Tried: all 12 damaged snapshots of the audit are stopped; replayed over the 109 snapshots and 136 pages published so far, no stop. The first version gave six false stops, because the injury report restarts empty in the middle of the page's week; it is now compared only within one report week.
+- Only sources that are never rightly small are counted (`COUNTS`). In block mode a stop holds the whole snapshot back, not one source; holding single sources is Phase 3.
+
+### DEC-047 — Failures are told by a separate job, and tests run on every change
+- Date: 2026-12-31. Status: Accepted (Phase 0, items 0.3 and 0.5).
+- Each scheduled workflow has an `alert` job that runs whatever happened before it (`scripts/job-alert.js`): one open issue per fault, a comment only for news or after a day, closed when the job works again. Only that job may write issues.
+- `watch.yml` looks every four hours for a job that has not worked within its limit (30 to 50 hours, above the longest gaps seen) and for old published data. It runs on GitHub's own scheduler, so it cannot notice that stopping. With the secret `HEALTHCHECKS_PING_KEY` each job also reports to Healthchecks.io, which can.
+- The key was added on Dec. 31, 2026. The checks are set by hand on Healthchecks.io, not in this repository. Each emails the owner at once when its job reports a failure, or when nothing has come for: `data-fetch`, `rebuild` and `watch` 30 hours; `fantasypros` and `source-check` 40; `refresh-backup` 50; `history-copy` 216. These are the limits in `scripts/run-watch.js` (`watch` has none there; 30 was chosen), so change both together. `watch-push` has no schedule and is set to 365 days.
+- `scripts/job-alert.js` creates a missing check by itself (`?create=1`), but with Healthchecks.io's default times, too short for GitHub's late starts: a new job needs its limit set by hand.
+- `tests.yml` runs `npm test` on pushes and pull requests, read-only and without secrets. It does not block a merge.
+
+### DEC-048 — A weekly copy of the history, restored once before it is kept
+- Date: 2026-12-31. Status: Accepted (Phase 0, item 0.6), in part.
+- `history-copy.yml` saves `main` as a git bundle on a dated release (6.7 MB today) and never deletes one. How to restore: `docs/RESTORE.md`. It is the same GitHub account, so it does not cover losing the account.
+- Forced pushes and deletion of `main` are not blocked yet: that is a repository setting, refused to this session, for the owner to make.
+
+### DEC-050 — Casting uses the browser's own Presentation API and a screen made for a TV
+- Date: 2026-12-31. Status: Accepted (owner asked to cast the page to a TV).
+- Decision: `?view=tv` is a read-only screen that turns its own pages. The Cast button opens it on a Chromecast through `PresentationRequest`: Chrome on a computer draws the address off screen and streams it to the TV, so the copy at `localhost` works too and ends when the sending tab closes (w3.org/wiki/Second_Screen/Implementation_Status, read Dec. 31, 2026).
+- Not chosen: Google's Cast SDK with our own receiver. It needs a registered app, a Google script on every page (a wider content policy) and a public address, and the TV could not reach a home copy.
+- Limits: Chrome on Android sends only registered Cast apps this way, and Safari has no such call, so phones are told how to mirror their screen.
+- The screen adds no data and no model: the games, simulation and headlines are the page's own, with the same words for pregame, live and out-of-date chances. A home copy's ESPN data stays on the owner's computer and TV (DEC-006).
+
+### DEC-051 — When Open-Meteo refuses the server, it uses the forecast the data fetch saved
+- Date: 2026-12-31. Status: Accepted (owner said yes to it).
+- Context: Open-Meteo answers the hosted site with 429 (daily limit per network address; Render's is shared). GitHub's data fetch gets its forecast normally. The National Weather Service backup has no gusts and no rain or snow amounts.
+- Decision: the server reads the published `data/fabric/latest.json` from GitHub, only while refused, and prefers its Open-Meteo forecast to the backup when it is under 12 hours old, newer than the server's own and made for the same kickoff. The page says "saved forecast, 5h old"; Open-Meteo is still reported down.
+- Read from GitHub, not from disk: Render does not redeploy on data commits (DEC-025), so its own copy can be older.
+- A saved forecast must never be saved again as new: the snapshot script does not read it, and `validatePublicSnapshot` refuses it.
+- Consequence: such a forecast can be up to 12 hours older than the backup's.
+
+### DEC-052 — The TV screen has a main video that always plays
+- Date: 2026-12-31. Status: Accepted (owner: "look like sports center with a main video playing at all times").
+- Decision: official NFL and team videos from the feeds already read, in YouTube's own player, one after another without end: shows and highlights take turns with press sessions, a team in focus first, videos already checked as embeddable before unchecked ones. A refused or stuck video is skipped. No ESPN name, logo, graphics or video is used: only the general layout of a sports news program.
+- Not possible: a live channel or game. The NFL Channel and live games cannot be embedded (DEC-022), and re-showing them is not authorized (F48).
+- YouTube's rules (DEC-022) kept: nothing is drawn over the player, it is far over 200 by 200 pixels, it is the only player on the page (NFL TV stops while this screen is open), and YouTube's terms are linked beside it.
+- Sound: on for a cast and after a click; otherwise browsers allow only a muted start, and the screen says which key turns it on. Opening this screen is taken as asking for video, so NFL TV's "turned off" and the reduced-motion setting do not stop it.
+
+### DEC-053 — Data rules, and a source list the code is tested against
+- Date: 2026-12-31. Status: Accepted (owner started Phase 1 and approved the starting rules).
+- The public repository is the permanent record (owner, Dec. 31, after a comparison with a private one): free, already copied weekly, and others can check what was forecast and when. Only data that may be published goes in; removing something later means rewriting history.
+- `docs/DATA_RULES.md` says who leads for each fact, when data is stale, the labels and what may be kept. The code does not apply the new freshness limits or labels yet.
+- `shared/sources.json` lists every outside source. `test/sources.test.js` fails when the fabric has a source, or the code an outside address, that is not listed. It cannot see an address put together from parts.
+- Sleeper's list is shown on the live site and no longer saved: sources marked "live-only" are switched off in the saved snapshot, so the static page loses its "Fantasy trends" section. Its terms changed on Dec. 22 and are unread.
+- Depth charts: every rank may be kept, credited "ESPN via nflverse" (the recommendation was starters only).
+
+### DEC-054 — A permanent record: one line for each change, one manifest for each run
+- Date: 2026-12-31. Status: Accepted (owner started Phase 2 and approved the merge).
+- Where: `data/fabric/log/<season>/<date>/<time>.obs.ndjson` (changes) and `.run.json` (manifest), not the `data/obs` and `data/runs` of the plan: inside `data/fabric` the fetch already commits it and Render already ignores it. A line is `{entity, field, week?, value, src, seen, by?}`; the run, method and hash stand once in the manifest, not on every line.
+- Recorded: kickoffs, final scores, both sources' lines, head coaches, injury status, practice and body part, roster team and status, names and positions, depth-chart order. Taken from what the source sent, not from the page's shorter copy. Only sources marked `yes`, `part` or `derived` in `shared/sources.json` that answered in that run; never Sleeper, ESPN's JSON, nfelo, FantasyPros, or another company's player number.
+- `value: null` means the source stopped saying it. When half or more of 20 or more values vanish at once the file is taken to be short: nothing is recorded as gone, and the manifest and the log say so. A player whose whole team is missing from the roster file (a bye, or out of the playoffs) is not recorded as gone. An answer older than the recorded one never replaces it.
+- Never edited: files are created only if absent, each manifest holds the hash of its lines and of the run before it, and `test/record.test.js` fails on an edit or a deletion.
+- Backfill: the 109 stored snapshots are replayed and marked `backfill`. "Seen" there is when the snapshot's source last answered, up to hours after the source changed. Players listed without an id got one only where a later snapshot gives exactly one for that name and team (`by: "name and team"`).
+- Forecast chances are not repeated here: `data/snapshots/` keeps them by day and is not overwritten.
+- One download: the fetch keeps the games and injury files it received in `.cache/downloads` (never committed); the build uses one only if the address, the hash and an age under an hour all match, else it downloads as before. `D.inputs` holds the hash of each file the forecast was made from; the time is in the build's log and in the manifest with that hash.
+- Not done: the page does not show the record (Phases 4 and 5), and a final score is recorded only while its week is last, this or next week's.
+
+### DEC-055 — Checks, two clocks, conflicts and labels
+- Date: 2026-12-31. Status: Accepted (owner started Phase 3 and approved the merge).
+- **Checks** (`lib/fabric/checks.js`): every answer is checked before use for missing columns, ids, duplicates, impossible values, a file cut short (under half the median of the last 14 good runs), and too much changing at once (over 20% of one field; 60% for depth charts from April to September, because 48% changed on Sept. 1, 2026). They **only report**: the finding stands in the run's manifest, the job's log and System health, and the data is used. `"checks": "hold"` in `shared/publish-guard.json` makes a failing file be refused, so the last good data stays with its real age; that needs a live week without false alarms and the owner's yes. A person lets a held file through by adding its hash (or a rule and an end date), a reason and a date to `accepted`. So that nothing is held for good, moved kickoffs are only noted (the league sets week 18's times by the dozen) and a mass change that has stood for a day in three fetches is let through.
+- **Known limit of hold:** it protects the feed, not yet the forecast. `scripts/build.py` downloads the schedule itself when it has no kept copy, so it could still use a file the feed refused. To be closed before hold is turned on.
+- Rosters and depth charts are measured per team, since the weekly roster file leaves out teams on a bye.
+- **Two clocks** (`lib/fabric/clocks.js`): "checked" is when we last got a good answer, "facts as of" the newest date the source itself gives; without one the page says unknown. The limits are the owner's (`docs/DATA_RULES.md` section 2). The schedule is not judged by the age of its last result but by whether a result is overdue.
+- **Conflicts** (`lib/fabric/conflicts.js`): named with both values, the rule, and which is shown. Kept in the permanent record as `conflict.*` lines from `checks`; closed only when the two values were compared again and agreed; a comparison that could not be made (a late source, a game under way) closes nothing. Lines read more than three hours apart are named "one is older" and not recorded: over 109 snapshots, 749 pairs were read closer together and none differed by the limit, while all 11 differences known before were timing.
+- **Labels** (`src/universe/04-labels.js`, used by the page and the assistant): worked out each time from who the source speaks for (`authority` in `shared/sources.json`), its state, its checks and open conflicts. The label ages with the page: a saved copy, or a page whose server stopped, loses "Verified" once a limit passes. An injury report from an earlier week says so, and a source that gives no date for its facts is never "Verified". The confidence percentage is gone from both. Stricter than the approved rule in one way: two sources agreeing is not yet used to give "Verified". The AP story carried by two sites counts once.
+- One score without the other no longer makes a game final with a 0.
+- Not done: conflicts are not settled by hand anywhere, only opened and closed by the data; no reliability figures for each source; the comparison with The Odds API has not run since it returned no data (14 credits left until January). The server does not read FantasyPros's file or the roster history, so those two comparisons are made only by the data fetch.
+
+### DEC-056 — Corrections, past dates, traceable forecasts, and a season archive
+- Date: 2027-01-01. Status: Accepted (owner started Phase 4 and approved the merge).
+- Nothing new is stored for corrections or past dates: both are worked out from the permanent record each time (`lib/history.js`), so they cannot drift from it.
+- **Three things are kept apart.** News: a value changes before its event is over. **Corrected**: the old value was still being given after the event was over, or a final score changed. **Unclear**: it was last seen before the event and the new one first seen after, so it may have been ordinary news noticed late. Only dated fields can be corrected (kickoff, final score, injury status, practice, body part); rosters, coaches, depth charts, names and lines simply change. No source gives a reason, so each says "not stated".
+- Found in the record so far: the two known kickoff changes of Nov. 22 and eleven injury designations of weeks 12 to 16. All are "unclear": no proven correction exists yet. The roadmap called the kickoffs corrections; the record cannot show that.
+- **Past dates** (`npm run record -- PIT --on 2026-12-01`): `then` is what had been seen by that moment; `now` is what is known today, only for events already over by then; anything else says it could still change. The record of the game's or the date's own season answers. A date means the end of that day in UTC. Backtests must use `then`.
+- **Forecasts** (`npm run trace -- 2026-12-18`): the one in force is the last one saved by then, by the commit's time. The page it came from is in git with every value the model used, so it can be made again: all 35 saved forecasts come out the same, number for number. New ones also hold the hash of each input file, of the page, and the time of its data fetch. For forecasts before Dec. 31, 2026 no input hashes exist.
+- The input files themselves are not kept: the games file states no licence, and the page already holds what was used. So the model's step from page to forecast can be repeated; the build's step from files to page can not, only checked by hash.
+- **Archive** (`npm run archive`): record, events and saved forecasts in one file with a hash for each, read back after writing (162 files, 0.7 MB today). The check also follows the record's own chain of hashes; the archive's own hash must be kept elsewhere. Plain text, not the planned Parquet, which would need a package. Publishing it in a locked GitHub release waits for the season's end and the owner's word.
+- The assistant has one new tool, `get_history`.
+- Not done: nothing of this is on the page yet; the corrections list belongs to the Data Health page (Phase 5).
+
+### DEC-057 — System health opens with what needs attention
+- Date: 2027-01-01. Status: Accepted (owner started Phase 5 and approved the merge).
+- The System health panel stays one panel, with no second dashboard. First a list of what needs attention, worst first: **fault** (wrong or missing now) or **look** (worth checking). The panel's title carries the count, so it shows while folded. All detail is below, folded.
+- One rule set (`src/universe/05-attention.js`) serves the panel, `/api/health`, the assistant's `get_source_health` and `npm run health`. No blended score.
+- Not listed, so that the list is usually empty: sources switched off on purpose, still loading, or late inside their limit; lines read hours apart; unclear changes (counted under Corrections); a saved page's own ageing until 12 hours.
+- What a page cannot see for itself comes from a saved report (`lib/health.js`): scheduled jobs, conflicts opened and closed, corrections, checks, gaps, failures in 7 days, a 30-day trend, and whether the permanent record is whole. It is worked out at each build and embedded as `D.health` (about 7 KB). Everything in it is as of the last data fetch, so the same files give the same page.
+- Scheduled jobs: the data fetch asks GitHub when each job last worked and saves `data/fabric/jobs.json` (`scripts/run-watch.js --save`), with read-only access to runs. Limits are those of the run watch (DEC-047). If that fails, the data is not affected and the page says the jobs are unknown.
+- From March to mid-September a missing nflverse file for the new season is one "look" line, not a fault: it does not exist until nflverse makes it. A real move of those files in that time would show the same way.
+- A fault shows after the next data fetch and page rebuild; a source failing on the live server shows at once. If the rebuild itself stops, the page says so once its last data fetch is over 30 hours old; the emailed alert is sooner.
+
+### DEC-058 — Safety and upkeep
+- Date: 2027-01-01. Status: Accepted (owner asked for it and approved the merge).
+- **Workflow actions** are locked to exact commits, with the version named beside each (`checkout` 7.0.1, `setup-node` 7.2.0, `setup-python` 7.1.0, `cache` 6.1.0). They no longer update themselves: look for new versions a few times a year. Every job runs Node 24 (Node 22 support ends Apr. 30, 2027). The hosted server's own Node version is not set here.
+- **Waiting when asked** (`lib/fabric/polite.js`): after a 429 or 503 with `Retry-After`, no source asks that host again until then, at most a day; waits of up to 3 seconds are waited out. The wait is saved beside the cache, so a restart or the next scheduled fetch keeps it. Without that header nothing changes.
+- **Size limits**: 20 MB for JSON, 40 MB for text, 400 MB for files read a piece at a time (depth charts were 95 MB), 60 MB for the page build's inputs, 20 MB for FantasyPros. An answer over its limit is stopped and not asked for again in that run.
+- **Files whole or not at all** (`lib/files.js`, `write_whole` in `build.py`, `save` in `fetch_fantasypros.py`): written beside the old file, then renamed. Research scripts run by hand still write directly.
+- **Browser test** (`npm run test:browser`, its own job in `tests.yml`): the page built from the current code, every view, desktop and phone, with two planted faults it must catch. No package is installed. It is not part of `npm test`, so the data jobs, which publish a page every three hours, do not depend on Chrome; a page broken by data alone would not be caught by it until the next code change.
+- **Development agents** name their tools. None can reach the owner's connected accounts (mail, calendar, hosting and so on); reviewers cannot edit files with the edit tools, though they keep the shell, which they need to run tests; the researcher has no shell.
+
+### DEC-059 — MCP server speaks 2026-07-28
+- Date: 2027-01-01. Status: as DEC-058.
+- The server now answers both eras: requests that name version 2026-07-28 (no handshake, `server/discover`, `resultType`, cache hints) and older clients that open with `initialize` (2025-11-25 added). Nothing is remembered between the new requests. Same tools, still read-only. Checked against the published specification text and this repository's tests, not with a client that speaks only the new version.
+
+### DEC-060 — This season's forecast accuracy on the page (F05)
+- Date: 2027-01-01. Status: as DEC-058. Started ahead of phase 6 at the owner's request.
+- `season_card` in `scripts/calibration.py` scores the saved daily forecasts at each full build; the simulator page shows it. One forecast a game, saved before the game's day.
+- **Ours and the sportsbooks' are kept apart.** Once a line is posted the page uses it unchanged, so the last forecast before a game says little about our ratings. "Our own estimate" is the last chance saved while no line was posted. The sportsbooks' row uses the same games but a later line, which knew more; the page says "later".
+- First figures: ours 43 of 61 (Brier 0.207), sportsbooks 43 of 61 (0.202), last forecast 55 of 77 (0.202). Too few to judge by, and the page says so with the range. Games before Nov. 24 had no saved chances. Playoff chances are not scored: that waits for the season's end (N6).
+- Shown only; it does not reach the model.
+
+### DEC-061 — "What does my team need?" (F02) and two weather fixes
+- Date: 2027-01-01. Status: Accepted for the build (owner: "Start both"; F02 had been on hold since Nov. 25); the owner approved the merge.
+- **What it shows**, in the simulator and in each team's panel: the chance of the playoffs, the division or the No. 1 seed for each way the team's own games can go; what still helps most if it wins them all; and the other games to root for, with the chance if that team loses and if it wins. It opens on the first goal not yet settled.
+- **From the same simulation**: `simulate` counts a few more things for the chosen team (`need`) and draws nothing extra, so no forecast changes. `needView` and `needHead` in the engine turn them into figures and sentences for both places.
+- **A simulated share is never written as 0% or 100%.** "Certain", "Out", "clinched" appear only when simple arithmetic on wins proves it (`certain`, the same test as the flags in the standings). It misses cases that need tiebreakers, and the page says to check the league. F03 (full clinching scenarios) is not done.
+- A game is listed only when its swing is 3 points or more and over 3.5 times the simulation noise. With more than two games left, rows are records ("Go 9-2") instead of game-by-game results.
+- The headline says "if they win..." only with at least 100 such seasons or proof behind it, and "With your picks" whenever a visitor's pick, not only finished games, is counted. A game that ends in a tie stays open until the next rebuild, and the page says so.
+- The swings compare seasons where a team won with seasons where it lost. A team that wins is also slightly better than thought in those seasons, so a swing can include a little of that.
+- **Snowfall** is no longer divided by 2.54: Open-Meteo already sends inches (probed Nov. 25, R5). Besides the amount, light snow could round to nothing and lose the snow flag. **Buffalo's coordinates** are now those of the stadium opened in 2026 (42.7729, -78.7922; OpenStreetMap field outline in R5, Wikipedia within about 15 m). Saved records keep what they recorded.
+- Not done: the 2026 international venues are still missing from `neutralSites`; none of the games left is at a neutral site.
+
+### DEC-062 — Practice report through the week (N5)
+- Date: 2027-01-01. Status: Accepted and merged into `main` (owner: "yes start", "Merge it to main").
+- **What it shows**: in each team's panel, every listed player's practice day by day and his game status, for the newest week and the two before it; in a game's panel, both teams, folded.
+- **Where the days come from**: nflverse's injury file keeps one line per player and week, overwrites it and gives no dates. `lib/practice.js` works the days out from the permanent record (DEC-054), which notes every change and the time of each file. Files appear around 2 a.m. and noon Eastern; one from before 2 p.m. Eastern is taken to speak about the day before. The last file for a day decides. A day nobody on the team was listed, and the day before a weekend or Monday game (no report is due), get no column. Nothing is stored and no day is filled in.
+- **Limits, said on the page**: two equal marks running can mean no new report; a dash means no practice line. Days exist from Dec. 30, 2026; earlier weeks show the last listing only. It is made at each page build (every three hours), so the live injury list above it can be newer.
+- **Checked** against FantasyPros's own daily lines for quarterbacks on Jan. 1: on Sunday teams all eight with both days match on both, and one more (New Orleans) on the only day FantasyPros had. Saturday teams' days are numbered from Tuesday there, so they were not counted.
+- Descriptive only: not in the forecast, the burden index or the starter estimate. Practice trends for the starter estimate need a season of days first.
+
+### DEC-063 — The playoff bracket
+- Date: 2027-01-01. Status: Accepted and merged into `main` (owner: "Start playoff bracket", "Merge it to main").
+- **Found first** (rehearsal on a scratch copy with made-up results for weeks 17 and 18 and a wild-card round): the page kept building and the tests passed, but there was nothing left to pick, and playoff results were never read: every simulated season replayed the whole postseason, so a team already knocked out kept a chance to win the Super Bowl. With no game open the simulator also ran only 200 seasons; it now always runs 8,000.
+- **Data**: `playoff_games` in `scripts/build.py` puts the schedule file's playoff games in `D.post`. No new source.
+- **Seeds**: our tiebreakers, which give every wild-card matchup of 2020 to 2025 exactly (`test/bracket.test.js`, `test/fixtures/playoffs.json`). Once the league's own matchups are in the file they decide who plays whom, and ours only order the hosts. A score that comes late is no clash: an order stands if the listed later games fit any way the open games can end, and a team listed in the next round counts as having won. Six listed wild-card games mean the regular season is over, even if one of its games never got a score. A schedule that fits no order of seeds (`clash`) is not used and no bracket is shown.
+- **Forecast**: `simulate` keeps results fixed, uses a posted line as it stands (as in the regular season) and plays the rest. So knocked-out teams are at zero everywhere the forecast is used. Before the regular season is over nothing changes.
+- **Page**: a bracket with picks and each team's chance to reach each round (`simBracket`). Until the regular season is over it is a preview from today's standings and changes no other number; after that it leads the simulator, cards about games still to play are hidden, and team panels show "Playoff run".
+- **Limits**: results come with a page rebuild (about three hours), not live. Playoff forecasts are not scored in the accuracy card, and ratings take no account of players returning or resting. A visitor's bracket picks stay in the browser and do not reach the command center.

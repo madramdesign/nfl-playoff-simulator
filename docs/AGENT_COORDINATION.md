@@ -98,3 +98,48 @@ Four implementation agents, each in its own Git worktree branched from the commi
 
 Shared files (`99-boot.js`, `15-shell.js`, `00-universe.css`, `test/universe.test.js`): S-C and S-D both touch them. Each keeps its edits there to a few clearly marked lines and appends tests and CSS at the end of the file; the orchestrator resolves the merge.
 
+## Dec. 31, 2026 (F62): TV screen and casting (branch `claude/optimistic-sagan-k4k0c9`)
+One session, no parallel editing.
+
+## Jan. 1, 2027 (NU-030): playoff bracket (branch `claude/modest-ritchie-h5y8hw`)
+One session built it; a separate agent reviewed it (read only).
+
+## Jan. 1, 2027 (NU-029): practice report through the week (branch `claude/modest-ritchie-h5y8hw`)
+One session built it; a separate agent reviewed it (read only).
+
+## Jan. 1, 2027 (NU-028): what my team needs, weather fixes (branch `claude/modest-ritchie-h5y8hw`)
+One session built it; a separate agent reviewed it (read only).
+
+## Jan. 1, 2027 (NU-027): upkeep, MCP 2026-07-28, forecast accuracy (branch `claude/modest-ritchie-h5y8hw`)
+One session built it; a separate agent reviewed it (read only).
+
+## Jan. 1, 2027 (NU-026): Phase 5 Data Health (branch `claude/modest-ritchie-h5y8hw`)
+One session built it; a separate agent reviewed the code (read only). Owned: `lib/health.js`, `scripts/health.js`, `src/universe/05-attention.js`, `14-health.js`, `test/health.test.js`, and small changes in `scripts/run-watch.js`, `scripts/build.py`, `lib/fabric/index.js`, `mcp/tools.js`, `data-fetch.yml`.
+
+## Jan. 1, 2027 (NU-025): Phase 4 corrections and past dates (branch `claude/modest-ritchie-h5y8hw`)
+One session built it; a separate agent reviewed the code (read only). Owned: `lib/history.js`, `scripts/forecast-trace.js`, `scripts/archive.js`, `test/history.test.js`, and small changes in `scripts/record.js`, `scripts/snapshot.js`, `mcp/tools.js`.
+
+## Dec. 31, 2026 (NU-024): Phase 3 checks, clocks, conflicts, labels (branch `claude/modest-ritchie-h5y8hw`)
+One session built it; a separate agent reviewed the code (read only). Owned: `lib/fabric/checks.js`, `clocks.js`, `conflicts.js`, `src/universe/04-labels.js`, `test/checks.test.js`, and small hooks in the fabric, the record, the page panels and `mcp/tools.js`.
+
+## Dec. 31, 2026 (NU-023): Phase 2 permanent record (branch `claude/modest-ritchie-h5y8hw`)
+One session built it; a separate agent reviewed the code (read only). Owned: `lib/record.js`, `scripts/record.js`, `data/fabric/log/`, the receipts in `lib/fabric/source.js` and `index.js`, `fetch_input` in `scripts/build.py`.
+
+## Dec. 31, 2026 (NU-022): Phase 1 data rules (branch `claude/modest-ritchie-h5y8hw`)
+One session, no parallel edits. Owns `docs/DATA_RULES.md`, `shared/sources.json`, `test/sources.test.js`, and small changes in `scripts/fabric-snapshot.js` and `lib/fabric/index.js`.
+
+## Dec. 31, 2026 (NU-021): Phase 0 repairs (branch `claude/modest-ritchie-h5y8hw`)
+One session, no parallel editing. Merges `claude/fix-memory-restarts`; takes only `test/run.js` from `claude/kind-bohr-75erpe`, which is otherwise superseded (left in place; deleting it is the owner's call). An independent read-only review (qa) follows the implementation.
+
+## Dec. 31, 2026 (NU-020): technical audit and data-foundation research (branch `claude/modest-ritchie-h5y8hw`)
+Research and documents only: no code, data, workflow or setting is changed. This entry was written while the agents were running, not before they started.
+
+| Agent (all read-only, no branch, write only to the session's scratch folder) | Task | Filed in |
+|---|---|---|
+| Orchestrator | Audit of code, data files, git history, workflows, hosted site; synthesis | `TECHNICAL_AUDIT.md`, `DATA_FOUNDATION_AUDIT.md`, `DATA_QUALITY_AND_PROVENANCE.md`, `IMPROVEMENT_ROADMAP.md` |
+| Researcher A | Storage, pipeline, data quality, observability, backend, hosting | `TECHNOLOGY_RESEARCH.md` |
+| Researcher B | Frontend, AI, machine learning, MCP, plugins, agent security | `TECHNOLOGY_RESEARCH.md`, `AI_AGENTS_AND_PLUGINS.md` |
+| Researcher C | NFL data providers re-checked; what the free files support | `NFL_DATA_SOURCES.md`, `DATA_SOURCE_REGISTRY.md` |
+| Researcher D | World Monitor re-check, competitors, open-source projects | `FEATURE_OPPORTUNITIES.md`, `TECHNOLOGY_RESEARCH.md` |
+
+Status: all four reported; evidence in `research/technical-audit-2026-12/`. Nothing is approved for building. The owner decides from `IMPROVEMENT_ROADMAP.md`.

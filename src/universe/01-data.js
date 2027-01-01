@@ -70,7 +70,7 @@ function buildGames(payload) {
   for (var w in weeks) if (weeks[w] > best) { best = weeks[w]; week = +w; }
   if (week == null) {
     var minW = Infinity; GAMES.forEach(function (g) { if (g[1] < minW) minW = g[1]; });
-    week = payload && typeof payload.week === "number" && GAMES.some(function (g) { return g[1] === payload.week; }) ? payload.week : isFinite(minW) ? minW : null;
+    week = payload && typeof payload.week === "number" && (!GAMES.length || GAMES.some(function (g) { return g[1] === payload.week; })) ? payload.week : isFinite(minW) ? minW : null;
   }
   GAMES.forEach(function (g, gi) { if (g[1] === week && !used[gi]) out.push(mergeGame(gi, null)); });
   out.sort(function (x, y) {
@@ -357,6 +357,8 @@ function freshness(ids, meta, now) {
   if (P._fixture) return { state: "fixture", label: "FIXTURE · not live", title: "Synthetic test data, not real and not live: " + P._fixture };
   var ss = matchSources(P.sources, ids);
   if (!ss.length) return { state: "unavailable", label: "UNAVAILABLE", title: "None of this panel's sources are in the current data." };
+  // current by both clocks (DEC-055): checked within its limit, and its own facts are not past theirs
+  var cur = function (s) { return s.status === "ok" && !(s.facts && s.facts.state === "old"); };
   var usable = ss.filter(function (s) { return s.status === "ok" || s.status === "stale"; });
   if (!usable.length) return { state: "unavailable", label: "UNAVAILABLE", title: ss.map(function (s) { return s.label + ": " + (s.lastError || s.status); }).join("; ") };
   var gen = Date.parse(P.generatedAt), base = meta.origin === "live" && meta.fetchedAt ? Math.max(0, (now - meta.fetchedAt) / 1000) : Math.max(0, (now - gen) / 1000);
@@ -366,10 +368,10 @@ function freshness(ids, meta, now) {
   // one still loading after a start (DEC-025) is counted as loading
   var on = ss.filter(function (s) { return s.status !== "disabled"; });
   var loading = on.filter(function (s) { return s.status === "pending"; }).length;
-  var bad = on.length - loading - on.filter(function (s) { return s.status === "ok"; }).length;
-  var tip = ss.map(function (s) { var a = ageOf(s); return s.label + ": " + s.status + (a != null ? ", " + fmtAge(a) + " old" : ""); }).join("; ");
+  var bad = on.length - loading - on.filter(cur).length;
+  var tip = ss.map(function (s) { var a = ageOf(s); return s.label + ": " + s.status + (a != null ? ", checked " + fmtAge(a) + " ago" : "") + (s.facts && s.facts.state === "old" ? ", but its facts are " + s.facts.why : ""); }).join("; ");
   if (meta.origin === "snapshot") return { state: "snapshot", label: "SNAPSHOT · " + (youngest == null ? "age unknown" : fmtAge(youngest) + " old"), title: "Saved snapshot, not live. " + tip };
-  var allStale = !ss.some(function (s) { return s.status === "ok"; });
+  var allStale = !ss.some(cur);
   if (meta.fails > 0 || allStale) return { state: "stale", label: "STALE · " + (youngest == null ? "age unknown" : fmtAge(youngest)), title: (meta.fails > 0 ? "The feed stopped answering; showing the last data received. " : "Every source here is stale. ") + tip };
   return { state: "live", label: "LIVE · " + fmtAge(youngest) + (bad ? " · " + bad + " degraded" : "") + (loading ? " · " + loading + " loading" : ""), title: tip, degraded: bad, loading: loading };
 }

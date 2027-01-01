@@ -1,6 +1,7 @@
 ---
 name: qa
 description: Independently tests and reviews NFL Universe changes for correctness, regressions, security, performance, and data quality.
+tools: Read, Grep, Glob, Bash
 isolation: worktree
 ---
 

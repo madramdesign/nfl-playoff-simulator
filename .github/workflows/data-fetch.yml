@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  actions: read   # when each scheduled job last worked, for System health (DEC-057)
 
 concurrency:
   group: data-refresh       # shared with the backup refresh, so the two never push at once
@@ -33,15 +34,20 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      ran: ${{ steps.guard.outcome }}
+      checked: ${{ steps.guard.outputs.checked }}
+      stops: ${{ steps.guard.outputs.stops }}
+      report: ${{ steps.guard.outputs.report }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "22"
+          node-version: "24"
       # The fabric's cache between runs: The Odds API is then looked at no more than every 11 hours. A public run keeps
       # no sportsbook's own prices, so the cache holds only what is published anyway.
       - name: Restore the fabric's cache
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/fabric/public
           key: fabric-public-${{ github.run_id }}
@@ -51,6 +57,15 @@ jobs:
         env:
           # optional: The Odds API stays off when this secret is not set (DEC-019); only its median line is published
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+      - name: Save when each scheduled job last worked
+        continue-on-error: true   # never costs the data
+        run: node scripts/run-watch.js --save
+        env:
+          GH_TOKEN: ${{ github.token }}
+      # reports only, until shared/publish-guard.json says "block" (DEC-046)
+      - name: Does the new snapshot make sense beside the published one?
+        id: guard
+        run: node scripts/publish-guard.js snapshot
       - name: Commit the snapshot
         run: |
           git config user.name "github-actions[bot]"
@@ -66,3 +81,30 @@ jobs:
           done
           echo "::warning::The data fetch could not be pushed to main; the refresh will fetch on its own."
           exit 1
+
+  # its own job, so nothing that goes wrong above can skip it (DEC-047)
+  alert:
+    needs: [fetch]
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tell the owner about a failure, or that it is over
+        run: node scripts/job-alert.js
+        env:
+          JOB_KEY: data-fetch
+          JOB_NAME: Daily data fetch
+          JOB_RESULT: ${{ needs.fetch.result }}
+          GUARD_RAN: ${{ needs.fetch.outputs.ran }}
+          GUARD_CHECKED: ${{ needs.fetch.outputs.checked }}
+          GUARD_STOPS: ${{ needs.fetch.outputs.stops }}
+          GUARD_REPORT: ${{ needs.fetch.outputs.report }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GH_TOKEN: ${{ github.token }}
+          HC_PING_KEY: ${{ secrets.HEALTHCHECKS_PING_KEY }}   # optional: a missed run is then noticed from outside GitHub

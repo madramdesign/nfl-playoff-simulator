@@ -1,0 +1,15 @@
+{"entity":"game:2026_17_KC_LAC","field":"line.total","value":44.5,"src":"nflverse-games","seen":"2027-01-01T18:19:11.167Z"}
+{"entity":"game:2026_17_KC_LAC","field":"line.homeProb","value":0.2311,"src":"nflverse-games","seen":"2027-01-01T18:19:11.167Z"}
+{"entity":"game:2026_17_NYG_DAL","field":"line.homeProb","value":0.588,"src":"nflverse-games","seen":"2027-01-01T18:19:11.167Z"}
+{"entity":"game:2026_17_BUF_MIA","field":"line.homeProb","value":0.0923,"src":"nflverse-games","seen":"2027-01-01T18:19:11.167Z"}
+{"entity":"game:2026_17_DET_CHI","field":"line.homeProb","value":0.6732,"src":"nflverse-games","seen":"2027-01-01T18:19:11.167Z"}
+{"entity":"game:2026_17_DEN_NE","field":"line.homeProb","value":0.4262,"src":"nflverse-games","seen":"2027-01-01T18:19:11.167Z"}
+{"entity":"game:2026_17_HOU_GB","field":"line.homeProb","value":0.6141,"src":"nflverse-games","seen":"2027-01-01T18:19:11.167Z"}
+{"entity":"game:2026_17_KC_LAC","field":"line.homeProb","value":0.241,"src":"odds-api","seen":"2027-01-01T18:19:11.167Z"}
+{"entity":"game:2026_17_SEA_CAR","field":"line.homeProb","value":0.353,"src":"odds-api","seen":"2027-01-01T18:19:11.167Z"}
+{"entity":"game:2026_17_NYG_DAL","field":"line.homeProb","value":0.582,"src":"odds-api","seen":"2027-01-01T18:19:11.167Z"}
+{"entity":"game:2026_17_BUF_MIA","field":"line.spread","value":16,"src":"odds-api","seen":"2027-01-01T18:19:11.167Z"}
+{"entity":"game:2026_17_BUF_MIA","field":"line.homeProb","value":0.091,"src":"odds-api","seen":"2027-01-01T18:19:11.167Z"}
+{"entity":"game:2026_17_LA_TB","field":"line.total","value":40.5,"src":"odds-api","seen":"2027-01-01T18:19:11.167Z"}
+{"entity":"game:2026_17_HOU_GB","field":"line.total","value":41.5,"src":"odds-api","seen":"2027-01-01T18:19:11.167Z"}
+{"entity":"game:2026_17_HOU_GB","field":"line.homeProb","value":0.626,"src":"odds-api","seen":"2027-01-01T18:19:11.167Z"}

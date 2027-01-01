@@ -1,0 +1,66 @@
+# Installs, checks and removes the always-on service on real Mac and Windows machines when it changes (DEC-044).
+name: Always-on check
+on:
+  push:
+    paths: [scripts/always-on.js, test/always-on.test.js, .github/workflows/always-on.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - run: node test/always-on.test.js
+      - name: Install while another program holds port 3000
+        run: |
+          node -e 'require("http").createServer((q, r) => { r.statusCode = 404; r.end(); }).listen(3000)' & OTHER=$!
+          sleep 2
+          node scripts/always-on.js install | tee out.tmp
+          grep -q "http://localhost:3001" out.tmp
+          kill $OTHER
+          node scripts/always-on.js uninstall
+      - run: node scripts/always-on.js install
+      - run: node scripts/always-on.js status
+      - name: Page is served
+        run: curl -fsS http://localhost:3000/ -o page.tmp && grep -q "NFL Universe" page.tmp
+      - name: Restarts after the server is killed
+        run: |
+          node -e '
+          const get = () => fetch("http://127.0.0.1:39417/status", { headers: { "x-nfl-universe": "1" } }).then((r) => r.json());
+          (async () => {
+            const a = (await get()).serverPid; process.kill(a);
+            for (let i = 0; i < 40; i++) {
+              await new Promise((r) => setTimeout(r, 500));
+              const b = (await get()).serverPid;
+              if (b && b !== a && await fetch("http://127.0.0.1:3000/api/health").then((r) => r.ok, () => false)) return console.log("restarted");
+            }
+            process.exit(1);
+          })();'
+      - name: Windows sign-in file starts it
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Method Post -Headers @{ "x-nfl-universe" = "1" } http://127.0.0.1:39417/stop | Out-Null
+          Start-Sleep 3
+          & "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\nfl-universe.cmd"
+          Start-Sleep 5
+          node scripts/always-on.js status
+      - run: node scripts/always-on.js uninstall
+      - name: Stopped
+        run: |
+          sleep 2
+          ! curl -fsS http://localhost:3000/ -o /dev/null
+      - if: failure()
+        run: cat .cache/always-on.log || true

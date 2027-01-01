@@ -62,7 +62,7 @@ Implementation Plan:
 
 ## FEATURE-F02 — "What does my team need?" path and rooting guide
 
-Status: Research; on hold (owner: "Not now", Nov. 25, 2026)
+Status: Built Jan. 1, 2027 (DEC-061), without the "most likely path" and the proofs of F03
 Priority: P0 · Score 86.7 · Size M
 Category: Analytics / UX
 Tag: EXISTING—IMPROVE (engine `watch`, leverage row colouring in the simulator, the brief's "most important game")
@@ -169,7 +169,7 @@ Implementation Plan:
 
 ## FEATURE-F05 — Forecast ledger and live accuracy tracker
 
-Status: Research
+Status: Built Jan. 1, 2027 (DEC-060), from the saved snapshots; no separate ledger
 Priority: P0 · Score 81.5 · Size M
 Category: Analytics / Trust
 Tag: EXISTING—IMPROVE (daily snapshots, backtest, `CALIBRATION.md` "not yet done")
@@ -941,3 +941,18 @@ Next: phase 2 with nflverse play-by-play (check the season file's size and the r
 | F49 | Betting picks or affiliate offers | Rejected, 2026-11-23 | Constitution and terms |
 | F51 | Composite team index as a model input | Deferred, 2026-11-23 | DEC-007; needs a backtest |
 | F52 | nfl.com injury and inactives scraping | Rejected, 2026-11-23 | NFL.com terms |
+
+## FEATURE-F59 — Free agents and signable practice-squad players
+- Status: built Dec. 31, 2026 for every position (DEC-037, DEC-038). Remaining: practice-squad bye-week rule.
+
+## FEATURE-F60 — Who a team might sign
+- Status: built Dec. 31, 2026, both by team (DEC-039) and by player (DEC-040). Remaining: past-season coordinators to fit on, and headline weights once a season of the archive exists.
+
+## FEATURE-F61 — Who a team has called in for a workout
+- Status: built Dec. 31, 2026 (DEC-043) from the Yahoo feed. Remaining: measure the weight once a season of workouts is archived; a fuller source if a permitted one appears.
+
+## FEATURE-F62 — TV screen and casting
+- Status: built Dec. 31, 2026 (DEC-050). Remaining: a try on a real Chromecast; choosing pages or changing them from the sending device, if wanted.
+
+## FEATURE-F63 — Main video on the TV screen
+- Status: built Dec. 31, 2026 (DEC-052). Remaining: a try with YouTube's real player on a real TV.

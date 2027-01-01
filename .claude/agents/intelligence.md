@@ -1,6 +1,7 @@
 ---
 name: intelligence
 description: Builds NFL news, roster, injury, transaction, coaching, depth-chart, and team intelligence workflows.
+tools: Read, Grep, Glob, Edit, Write, Bash, WebSearch, WebFetch
 isolation: worktree
 ---
 

@@ -6,7 +6,7 @@ function prefersReduced() { try { return ROOT.matchMedia("(prefers-reduced-motio
 
 // ---- theme: the command center defaults to dark; the simulator keeps following the system unless a choice was made ----
 function applyTheme() {
-  var pref = lsGet().theme, view = store.get("view"), eff = pref || (view === "universe" ? "dark" : "auto");
+  var pref = lsGet().theme, view = store.get("view"), eff = view === "tv" ? "dark" : pref || (view === "sim" ? "auto" : "dark");
   if (eff === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", eff);
   var b = byId("uTheme"); if (b) { b.textContent = "Theme: " + (eff === "auto" ? "Auto" : eff === "dark" ? "Dark" : "Light"); b.setAttribute("aria-label", "Color theme: " + b.textContent.slice(7) + ". Click to change."); }
 }
@@ -18,22 +18,29 @@ function cycleTheme() {
 // ---- view switch ----
 var simStarted = false;
 function applyView() {
-  var v = store.get("view"), sim = v === "sim";
+  var v = store.get("view"), sim = v === "sim", pool = v === "pool", tv = v === "tv", home = !sim && !pool && !tv;
   document.documentElement.classList.toggle("u-view-sim", sim);
-  document.documentElement.classList.toggle("u-view-universe", !sim);
-  byId("uBody").hidden = sim;
-  var fb = byId("uFocus"); if (fb) fb.hidden = sim;
+  document.documentElement.classList.toggle("u-view-universe", home);
+  document.documentElement.classList.toggle("u-view-pool", pool);
+  document.documentElement.classList.toggle("u-view-tv", tv);
+  byId("uBody").hidden = !home;
+  var fb = byId("uFocus"); if (fb) fb.hidden = !home;
   closeMenu(false);
-  if (!sim) fitZones();   // panel sizes depend on the command center's own page layout, which starts here
+  if (home) fitZones();   // panel sizes depend on the command center's own page layout, which starts here
   var sv = byId("simView"); if (sv) sv.hidden = !sim;
+  var pv = byId("poolView"); if (pv) pv.hidden = !pool;
+  byId("tvView").hidden = !tv;
   Array.prototype.forEach.call(document.querySelectorAll("[data-view]"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-view") === v ? "true" : "false"); });
   if (sim) { closePlayer(); closeDrawer(true); if (typeof ROOT.nflSimStart === "function") { ROOT.nflSimStart(); simStarted = true; } }
+  else if (pool) { closePlayer(); closeDrawer(true); renderPool(); }
+  else if (tv) { closePlayer(); closeDrawer(true); }
   else if (simStarted) {
     // the simulator may have changed the win-chance mode: rerun if it did (the key includes MODE) and redraw what shows it
     requestBaseSim(); renderRail(); renderGames(); renderTeamsPanel(); drawMapSoon();
   }
-  document.title = sim ? "NFL Playoff Simulator · NFL Universe" : "NFL Universe";
+  document.title = sim ? "NFL Playoff Simulator · NFL Universe" : pool ? "Free agents · NFL Universe" : tv ? "TV screen · NFL Universe" : "NFL Universe";
   applyTheme();
+  castView(tv);   // 23-cast.js
 }
 function openSimulator(i) {
   store.set({ view: "sim", team: null, game: null });
@@ -176,10 +183,13 @@ function drawSimBox(sb, st) {
 }
 
 // ---- top bar status pill ----
+function statusText() {
+  var o = store.get("origin");
+  return overallFreshness(Date.now()).label + (o === "snapshot" ? " · live feeds unavailable" : o === "none" ? " · no live feeds" : "");
+}
 function renderStatus() {
-  var b = byId("uStatus"), st = store.get(), f = overallFreshness(Date.now());
-  var txt = f.label + (st.origin === "snapshot" ? " · live feeds unavailable" : st.origin === "none" ? " · no live feeds" : "");
-  b.textContent = txt; b.setAttribute("data-state", f.state);
+  var b = byId("uStatus"), f = overallFreshness(Date.now());
+  b.textContent = statusText(); b.setAttribute("data-state", f.state);
   b.title = dataStatusText() + ". Click for system health.";
 }
 function focusHealth() {

@@ -1,6 +1,7 @@
 ---
 name: red-team
 description: Challenges NFL Universe forecasts, assumptions, data quality, source reliability, security, and product claims.
+tools: Read, Grep, Glob, Bash, WebSearch, WebFetch
 isolation: worktree
 ---
 
