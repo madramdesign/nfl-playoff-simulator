@@ -8,7 +8,7 @@
 - Reviewed by a separate agent: ten findings, all fixed with tests except one, which is a stated limit: hold mode does not yet stop the build from downloading a refused file itself. Fixed among them: false "closed" lines in the record, "Verified" on an old page or on last week's report. The fixes themselves were tested but not reviewed again.
 - Corrected: the "11 lines 3 points apart" in three documents were percentage points of win chance, and timing rather than disagreement.
 - Not checked: a live week of reports; a real conflict (none exists in today's data, only in tests); the comparison with The Odds API (no credits until January).
-- Not merged: waits for the owner's word. Phases 4 to 8 are not approved.
+- Merged into `main` on the owner's word, Jan. 1, 2027. Phases 4 to 8 are not approved.
 
 ## Dec. 31, 2026 (branch `claude/modest-ritchie-h5y8hw`): Phase 2, the permanent record (NU-023)
 - Added (DEC-054): `lib/record.js`, `scripts/record.js` (`npm run record`), `data/fabric/log/`, `test/record.test.js`. Every data fetch writes a manifest and one line per change; 6,085 lines were filled in from 109 stored snapshots (Nov. 21 to Dec. 31, 1.2 MB). The build reuses the run's own downloads.

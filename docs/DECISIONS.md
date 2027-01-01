@@ -437,7 +437,7 @@ Record significant decisions with date, status, context, options, decision, rati
 - Not done: the page does not show the record (Phases 4 and 5), and a final score is recorded only while its week is last, this or next week's.
 
 ### DEC-055 — Checks, two clocks, conflicts and labels
-- Date: 2026-12-31. Status: Accepted for the build (owner started Phase 3); the merge needs the owner's word.
+- Date: 2026-12-31. Status: Accepted (owner started Phase 3 and approved the merge).
 - **Checks** (`lib/fabric/checks.js`): every answer is checked before use for missing columns, ids, duplicates, impossible values, a file cut short (under half the median of the last 14 good runs), and too much changing at once (over 20% of one field; 60% for depth charts from April to September, because 48% changed on Sept. 1, 2026). They **only report**: the finding stands in the run's manifest, the job's log and System health, and the data is used. `"checks": "hold"` in `shared/publish-guard.json` makes a failing file be refused, so the last good data stays with its real age; that needs a live week without false alarms and the owner's yes. A person lets a held file through by adding its hash (or a rule and an end date), a reason and a date to `accepted`. So that nothing is held for good, moved kickoffs are only noted (the league sets week 18's times by the dozen) and a mass change that has stood for a day in three fetches is let through.
 - **Known limit of hold:** it protects the feed, not yet the forecast. `scripts/build.py` downloads the schedule itself when it has no kept copy, so it could still use a file the feed refused. To be closed before hold is turned on.
 - Rosters and depth charts are measured per team, since the weekly roster file leaves out teams on a bye.
