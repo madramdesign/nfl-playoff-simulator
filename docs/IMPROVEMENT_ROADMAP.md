@@ -66,6 +66,8 @@ You approve: the field list and which source leads each field; the freshness lim
 ### Phase 4: corrections and past dates
 Correction records, "what did we know on this date", season archive, forecast inputs (D10). Effort M, $0. **Problem:** two known kickoff corrections are recorded nowhere, and no past forecast can be traced. **Risk:** normal news mistaken for a correction; the field list decides. **Measured by:** both known corrections found; a forecast from two weeks earlier traced to its inputs; a test shows no later knowledge leaks into a past-date answer.
 
+*Built Jan. 1, 2027 (DEC-056). Both kickoff changes are found, but as "unclear": the record cannot prove they were corrections. Results and limits are in DEC-056.*
+
 ### Phase 5: Data Health page
 Design §10, extending the present panel. Effort M, $0. **Problem:** faults are only visible in logs. **Risk:** a wall of green lights nobody reads; it opens with what needs attention. **Measured by:** a planted fault of each kind appears within one run.
 

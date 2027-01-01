@@ -15,7 +15,7 @@ process.env.NFLU_ENGINE_DATA = path.join(root, "test", "fixtures", "engine-data.
 const { validate } = require(path.join(root, "mcp", "validate.js"));
 const { createTools } = require(path.join(root, "mcp", "tools.js"));
 const TOOL_NAMES = ["get_games", "get_live_games", "get_injuries", "get_news", "get_events", "get_odds", "get_weather", "get_team", "get_standings",
-  "get_playoff_odds", "run_simulation", "get_what_changed", "get_source_health", "search"];
+  "get_playoff_odds", "run_simulation", "get_what_changed", "get_source_health", "get_history", "search"];
 const isIso = (x) => typeof x === "string" && !Number.isNaN(Date.parse(x));
 
 const children = [];
@@ -188,6 +188,10 @@ test("protocol and every tool over stdio (fixture, default scopes)", async () =>
     assert.ok(s.sources.some((x) => x.id === "espn-transactions" && x.status === "down" && x.breaker === "open"));
     assert.ok(s.sources.some((x) => x.id === "engine") && s.summary.down >= 1);
 
+    s = (await c.call("get_history", {})).structuredContent; assert.ok(s.corrections.some((x) => x.entity === "game:2026_11_PIT_PHI" && x.kind === "unclear"), "the known kickoff change");
+    s = (await c.call("get_history", { who: "2026_11_PIT_PHI", date: "2026-11-22" })).structuredContent;
+    { const f = s.facts.find((x) => x.field === "score.final"); assert.ok(f && f.knownThen === false && f.then === null && f.now.home === 19, "a score seen later was not known then"); }
+    assert.strictEqual((await c.call("get_history", { date: "2026-11-22" })).isError, true); assert.strictEqual((await c.call("get_history", { who: "PIT", date: "2026-02-31" })).isError, true);
     s = (await c.call("search", { query: "Giants" })).structuredContent;
     envelope("search", s);
     assert.ok(s.teams.some((t) => t.team === "NYG") && s.events.length >= 1 && s.games.length >= 1);

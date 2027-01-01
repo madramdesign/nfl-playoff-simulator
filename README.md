@@ -56,7 +56,7 @@ Every source runs behind a timeout, a retry, a circuit breaker and a last-good c
 
 ## MCP server for AI agents
 
-`mcp/server.js` is a read-only MCP server over stdio with 14 tools (games, live games, injuries, news, events, odds, weather, team, standings, playoff odds, run a simulation, what changed, source health, search). Register it with Claude Code:
+`mcp/server.js` is a read-only MCP server over stdio with 15 tools (games, live games, injuries, news, events, odds, weather, team, standings, playoff odds, run a simulation, what changed, source health, search). Register it with Claude Code:
 
 ```
 claude mcp add nfl-universe -- node /full/path/to/mcp/server.js

@@ -201,7 +201,7 @@ It must work on the static page from the last saved report, with its own age sho
 | Damaged snapshots stopped by the publish check | 0 of 12 | 12 of 12, with no false hold in a live week |
 | Published values that trace to a source, a time and a hash | None fully | 100% of the first field list |
 | Repeat injury designations recorded | 0 of 192 | All |
-| Corrections recorded | 0 of 2 known | All |
+| Corrections recorded | 0 of 2 known (Jan. 1, 2027: both found, as "unclear"; DEC-056) | All |
 | Line differences of 3 points or more flagged | 0 of 11 | All, and called a conflict only when read within three hours of each other (none of the 11 was) |
 | State rebuilt from the log equals the snapshot | Not possible | 14 days running |
 | A failed or missing job raises an alert | No | Within the set limit, proven by a drill |

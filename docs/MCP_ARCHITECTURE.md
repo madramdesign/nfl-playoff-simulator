@@ -6,7 +6,7 @@
 
 ```
 agent ⇄ stdio (JSON-RPC 2.0, one message per line) ⇄ mcp/server.js      protocol: initialize, ping, tools/list, tools/call
-                                                       └ mcp/tools.js     14 tools, argument checks, the answer envelope
+                                                       └ mcp/tools.js     15 tools, argument checks, the answer envelope
                                                           ├ mcp/universe.js  lib/fabric createFabric({scopes, cacheDir: null}), or NFLU_FIXTURE
                                                           ├ mcp/engine.js    the page's engine from public/index.html, loaded once; 60 s result cache
                                                           └ data/snapshots/  saved daily forecasts (get_what_changed)
@@ -90,6 +90,7 @@ Team arguments take the page's abbreviations (`BUF`, `NYG`, `LAR`, `WAS`, `JAX`,
 | `run_simulation` | `picks` {engine game id: winner}, `sims?`, `seed?` | The same chances with the picks applied, the chances without them (same sims and seed), and the change, for all 32 teams |
 | `get_what_changed` | none | Snapshot compared (file, date, build), playoff movers of 3 points or more (each with `why`: own results, other results, lines, ratings and the rest, when the snapshot is version 2; `explanation` says whether and how), line moves of 2 points of win chance or more, new lines, results added, and the largest moves even when under the thresholds |
 | `get_source_health` | none | Every source: status, scope, tier, breaker, age, last success, last error, failures, latency, records; plus `engine` and `forecast-snapshots` |
+| `get_history` | `who?`, `date?` (UTC; needs `who`) | With a date: what had been seen of a team, player or game by then (`then`) and, for events already over by then, what is known today (`now`). Without: corrections, each `corrected` or `unclear` (DEC-056) |
 | `search` | `query` (1-200 characters) | Case-insensitive matches grouped as teams (names, nicknames, aliases, cities), events (titles), injured players and engine game ids |
 
 Engine game ids follow nflverse (`2026_12_NYG_IND`; the Rams are `LA` there). `run_simulation` rejects ids that are not among the engine's remaining games and winners that do not play in the game, and simulates nothing when any pick is invalid.

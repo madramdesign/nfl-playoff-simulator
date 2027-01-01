@@ -546,6 +546,28 @@ const TOOLS = [
     },
   },
   {
+    name: "get_history", title: "What was known on a date",
+    description: "The permanent record (data/fabric/log/, from Nov. 21, 2026). With `who` and `date`: what this system had seen about a team, player or game by then, and, for events already over by then (over true), what is known about them today; the two are kept apart (then, now). A team gives its own facts and its games, not its players. Without `date`: values replaced after their event was over. kind corrected = the old value was still being given afterwards; unclear = the change may have been ordinary news noticed late. Use `then` for what was known at the time, never `now`.",
+    inputSchema: obj({ who: { type: "string", minLength: 1, maxLength: 100, description: "A team (PIT), a player's full name, or a game id (2026_17_BAL_CIN)." }, date: { type: "string", minLength: 10, maxLength: 24, description: "UTC: 2026-12-01 (the end of that day) or 2026-12-01T18:00Z. Needs who." } }),
+    openWorld: false,
+    async run(a, ctx) {
+      const HI = require("../lib/history"), REC = require("../scripts/record"), dir = process.env.NFLU_RECORD_DIR || path.join(ROOT, "data", "fabric", "log");
+      if (a.date && !a.who) throw new ToolError("date needs who: a team, a player or a game id.");
+      let at = null; if (a.date) try { at = HI.instant(a.date); } catch (e) { throw new ToolError("date: " + e.message); }
+      const who = (a.who || "").trim(), season = HI.seasonOf(dir, { who, at });
+      if (!season) throw new ToolError("No permanent record was found for that season.");
+      const log = HI.read(dir, season), { names, hit, ofTeam, known } = REC.lookUp(dir, season, who || "-"), first = log[0].lines.reduce((x, o) => (o.seen < x ? o.seen : x), "9");
+      if (who && !known) throw new ToolError("The record of " + season + " has no team, player or game called " + who + ". A player needs the full name.");
+      const notes = ["Season " + season + ", recorded from " + first.slice(0, 10) + " on. Times are when this system saw a value, not when the source changed it.", "No source states a reason for a correction."];
+      if (at) {
+        const facts = HI.onDate(log, at, (o) => hit(o.entity)); if (at < first) notes.push("This is before the record begins: nothing was known to it then.");
+        return ctx.answer([], { who: a.who, date: at, count: facts.length, facts: facts.slice(0, 200).map((f) => Object.assign({}, f, { name: names.get(f.entity) || null, then: f.then === undefined ? null : f.then, knownThen: f.then !== undefined })), notes });
+      }
+      const list = HI.corrections(log).filter((c) => !who || ofTeam(c.entity)).reverse();
+      return ctx.answer([], { who: a.who || null, count: list.length, corrections: list.slice(0, 100).map((c) => Object.assign({}, c, { name: names.get(c.entity) || null })), notes });
+    },
+  },
+  {
     name: "search", title: "Search",
     description: "Case-insensitive search across team names and aliases, event titles (headlines, injuries, transactions, game events), injured players' names and engine game ids. Results grouped by kind.",
     inputSchema: obj({ query: { type: "string", minLength: 1, maxLength: 200, description: "Text to look for (1-200 characters)." } }, ["query"]),

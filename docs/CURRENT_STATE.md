@@ -2,6 +2,14 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Jan. 1, 2027 (branch `claude/modest-ritchie-h5y8hw`): Phase 4, corrections and past dates (NU-025)
+- Added (DEC-056): `lib/history.js`, `scripts/forecast-trace.js` (`npm run trace`), `scripts/archive.js` (`npm run archive`), `--on` and `--corrections` in `npm run record`, the assistant tool `get_history`, `test/history.test.js`. Saved forecasts now name their input files by hash.
+- Checked: all twelve test suites and the assistant's own tests; all 35 saved forecasts made again from git with the same numbers; 40 past moments of the real record with no later knowledge in the answer; the archive read back (162 files).
+- Found: no proven correction yet; 13 changes noticed after the event, among them the two known kickoffs, where correction and late news cannot be told apart.
+- Reviewed by a separate agent: ten findings, all fixed, seven of them with new tests. Among them: "now known" shown for things that could still change, the wrong season's record answering after March, a late-filed older answer winning over a newer one (also in `lib/record.js`), and a short file counted as proof. The fixes were tested but not reviewed again.
+- Not checked: a daily refresh that saves a forecast with the new fields; a real correction (only in tests). Nothing of this is on the page yet (Phase 5).
+- Not merged: waits for the owner's word. Phases 5 to 8 are not approved.
+
 ## Dec. 31, 2026 (branch `claude/modest-ritchie-h5y8hw`): Phase 3, checks, freshness, conflicts and labels (NU-024)
 - Added (DEC-055): `lib/fabric/checks.js`, `clocks.js`, `conflicts.js`, `src/universe/04-labels.js`, `test/checks.test.js`. The checks only report; nothing is held.
 - Checked: all eleven test suites and the assistant's own tests; two real fetches into a temporary folder (164 of 164 page values match the record, no check raised a hold); a backtest on 109 snapshots (no false conflict); the page in Chromium with a live server. The check for sudden changes ran against today's record only.

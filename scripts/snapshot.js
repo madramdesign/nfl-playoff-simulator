@@ -3,7 +3,8 @@
 // Version 2 (Nov. 24, 2026) adds what later builds need to explain the change (backlog F04): every remaining game's home
 // chance (`probs`) and, for the games due within two weeks, what each one is worth to every team (`gaps`, the playoff
 // chance if the home team wins minus if it loses) with their teams (`games`). Older files lack these and are still read.
-const fs = require("fs"), path = require("path");
+// Since Jan. 1, 2027 the file also says what it was made from (DEC-056): `inputs`, `page`, `dataFetch`; see scripts/forecast-trace.js.
+const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const root = path.join(__dirname, "..");
 
 // E: the engine; n: simulated seasons. Returns the snapshot object (without writing it).
@@ -31,12 +32,15 @@ function makeSnapshot(E, n = 20000, date = new Date().toLocaleDateString("en-CA"
 }
 function loadEngine(html) {
   const engine = html.match(/<script id="engine">([\s\S]*?)<\/script>/)[1];
-  return new Function(engine + ";return {simulate,GAMES,TM,D,blendProb}")();
+  return new Function(engine + ";return {simulate,GAMES,TM,D,blendProb:typeof blendProb==='function'?blendProb:()=>null}")();
 }
 
+// Pure: what a forecast was made from: each input file's hash, the page's, and when its data was fetched.
+const proofOf = (D, html) => ({ inputs: D.inputs || [], page: crypto.createHash("sha256").update(html).digest("hex"), dataFetch: (D.fabric && D.fabric.generatedAt) || null });
+
 if (require.main === module) {
-  const E = loadEngine(fs.readFileSync(path.join(root, "public", "index.html"), "utf8"));
-  const snap = makeSnapshot(E);
+  const html = fs.readFileSync(path.join(root, "public", "index.html"), "utf8"), E = loadEngine(html);
+  const snap = Object.assign(makeSnapshot(E), proofOf(E.D, html));
   const dir = path.join(root, "data", "snapshots");
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, snap.date + ".json");
@@ -44,4 +48,4 @@ if (require.main === module) {
   fs.writeFileSync(file, JSON.stringify(snap));
   console.log("snapshot saved:", snap.date, "games played", snap.played, "lines", Object.keys(snap.lines).length, "games with figures", Object.keys(snap.gaps).length);
 }
-module.exports = { makeSnapshot, loadEngine };
+module.exports = { makeSnapshot, loadEngine, proofOf };
