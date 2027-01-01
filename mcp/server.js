@@ -11,7 +11,10 @@
 const { createTools } = require("./tools");
 const { isObj } = require("./validate");
 
-const SUPPORTED = ["2025-06-18", "2025-03-26", "2024-11-05"];   // newest first
+// Two eras (DEC-059). Since 2026-07-28 there is no handshake: each request names its version in `_meta`, and is answered on
+// its own. Older clients open with `initialize`; a request without that `_meta` is theirs and is answered as before.
+const MODERN = ["2026-07-28"], SUPPORTED = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];   // newest first
+const META = "io.modelcontextprotocol/", LIST_TTL_MS = 3600e3;   // the tool list changes only with a new version of this server
 const SERVER_INFO = { name: "nfl-universe", title: "NFL Universe (read-only)", version: "1.0.0" };
 const INSTRUCTIONS = "Read-only NFL data and forecasts. Every tool answer lists the sources it used with status and scope, and unavailableSources: " +
   "when a source is down or stale, missing items are unknown, not absent. Headlines are reported claims; chances from get_playoff_odds and " +
@@ -29,7 +32,8 @@ function createServer({ env = process.env, log = (m) => process.stderr.write("[n
   async function handleRequest(msg) {
     const id = msg.id, params = msg.params;
     if (params !== undefined && !isObj(params)) return rpcError(id, -32602, "Invalid params: params must be an object");
-    const p = params || {};
+    const p = params || {}, meta = isObj(p._meta) ? p._meta : {};
+    if (msg.method === "server/discover" || Object.prototype.hasOwnProperty.call(meta, META + "protocolVersion")) return handleModern(id, msg.method, p, meta);
     switch (msg.method) {
       case "initialize": {
         if (typeof p.protocolVersion !== "string") return rpcError(id, -32602, "Invalid params: protocolVersion (string) is required");
@@ -41,13 +45,32 @@ function createServer({ env = process.env, log = (m) => process.stderr.write("[n
       case "tools/list":
         return rpcResult(id, { tools: tools.list() });
       case "tools/call": {
-        if (typeof p.name !== "string") return rpcError(id, -32602, "Invalid params: name (string) is required");
-        if (p.arguments !== undefined && p.arguments !== null && !isObj(p.arguments)) return rpcError(id, -32602, "Invalid params: arguments must be an object");
-        if (!tools.has(p.name)) return rpcError(id, -32602, "Unknown tool: " + p.name.slice(0, 100), { tools: tools.list().map((t) => t.name) });
-        return rpcResult(id, await tools.call(p.name, p.arguments || {}));
+        return callTool(id, p);
       }
       default:
         return rpcError(id, -32601, "Method not found: " + String(msg.method).slice(0, 100));
+    }
+  }
+
+  async function callTool(id, p) {
+    if (typeof p.name !== "string") return rpcError(id, -32602, "Invalid params: name (string) is required");
+    if (p.arguments !== undefined && p.arguments !== null && !isObj(p.arguments)) return rpcError(id, -32602, "Invalid params: arguments must be an object");
+    if (!tools.has(p.name)) return rpcError(id, -32602, "Unknown tool: " + p.name.slice(0, 100), { tools: tools.list().map((t) => t.name) });
+    return rpcResult(id, await tools.call(p.name, p.arguments || {}));
+  }
+
+  // 2026-07-28: nothing is remembered between requests; every result says it is complete and who answered.
+  async function handleModern(id, method, p, meta) {
+    const version = meta[META + "protocolVersion"];
+    if (typeof version !== "string") return rpcError(id, -32602, "Invalid params: _meta[\"" + META + "protocolVersion\"] (string) is required");
+    if (!MODERN.includes(version)) return rpcError(id, -32022, "Unsupported protocol version", { supported: MODERN.concat(SUPPORTED), requested: version.slice(0, 40) });
+    if (!isObj(meta[META + "clientCapabilities"])) return rpcError(id, -32602, "Invalid params: _meta[\"" + META + "clientCapabilities\"] (object) is required");
+    const done = (r, more) => Object.assign({}, r, { resultType: "complete", _meta: Object.assign({}, r._meta, { [META + "serverInfo"]: SERVER_INFO }) }, more), cache = { ttlMs: LIST_TTL_MS, cacheScope: "public" };
+    switch (method) {
+      case "server/discover": return rpcResult(id, done({ supportedVersions: MODERN.concat(SUPPORTED), capabilities: { tools: {} }, instructions: INSTRUCTIONS }, cache));
+      case "tools/list": return rpcResult(id, done({ tools: tools.list() }, cache));
+      case "tools/call": { const a = await callTool(id, p); return a.error ? a : rpcResult(id, done(a.result)); }
+      default: return rpcError(id, -32601, "Method not found: " + String(method).slice(0, 100));
     }
   }
 
@@ -112,4 +135,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { createServer, SUPPORTED };
+module.exports = { createServer, SUPPORTED, MODERN };
