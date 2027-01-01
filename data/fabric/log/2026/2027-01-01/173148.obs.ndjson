@@ -1,0 +1,54 @@
+{"entity":"game:2026_17_WAS_JAX","field":"line.homeProb","value":0.7253,"src":"nflverse-games","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"game:2026_17_KC_LAC","field":"line.homeProb","value":0.2273,"src":"nflverse-games","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"game:2026_17_SEA_CAR","field":"line.homeProb","value":0.3585,"src":"nflverse-games","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"game:2026_17_NYG_DAL","field":"line.homeProb","value":0.5896,"src":"nflverse-games","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"game:2026_17_BUF_MIA","field":"line.homeProb","value":0.0882,"src":"nflverse-games","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"game:2026_17_MIN_NYJ","field":"line.homeProb","value":0.3665,"src":"nflverse-games","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"game:2026_17_LA_TB","field":"line.homeProb","value":0.3695,"src":"nflverse-games","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"game:2026_17_PIT_TEN","field":"line.homeProb","value":0.4304,"src":"nflverse-games","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"game:2026_17_LV_ARI","field":"line.homeProb","value":0.3268,"src":"nflverse-games","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"game:2026_17_DET_CHI","field":"line.spread","value":-6,"src":"nflverse-games","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"game:2026_17_DET_CHI","field":"line.homeProb","value":0.6729,"src":"nflverse-games","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"game:2026_17_DEN_NE","field":"line.homeProb","value":0.4269,"src":"nflverse-games","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"game:2026_17_HOU_GB","field":"line.total","value":41.5,"src":"nflverse-games","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"game:2026_17_HOU_GB","field":"line.homeProb","value":0.6126,"src":"nflverse-games","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0038797","field":"injury.practice","week":17,"value":"Full","src":"nflverse-injuries","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0037137","field":"injury.practice","week":17,"value":"DNP","src":"nflverse-injuries","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0037156","field":"injury.practice","week":17,"value":"Limited","src":"nflverse-injuries","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0038543","field":"injury.practice","week":17,"value":"Full","src":"nflverse-injuries","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0039047","field":"injury.practice","week":17,"value":"Full","src":"nflverse-injuries","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0032950","field":"roster.status","value":"CUT","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0034993","field":"roster.status","value":"RES","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0035663","field":"roster.status","value":"CUT","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0036802","field":"roster.status","value":"ACT","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0036850","field":"roster.team","value":"LAR","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0036850","field":"roster.status","value":"DEV","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0037267","field":"roster.status","value":"CUT","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0037757","field":"roster.status","value":"RES","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0038406","field":"name","value":"Zack Kuntz","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0038406","field":"position","value":"TE","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0038406","field":"roster.team","value":"DAL","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0038406","field":"roster.status","value":"DEV","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0038547","field":"roster.status","value":"RES","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0038711","field":"roster.status","value":"TRD","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0038823","field":"roster.status","value":"CUT","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0039062","field":"roster.status","value":"RES","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0040008","field":"roster.status","value":"RES","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0040337","field":"name","value":"Eli Pancol","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0040337","field":"position","value":"WR","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0040337","field":"roster.team","value":"DAL","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0040337","field":"roster.status","value":"DEV","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0040578","field":"roster.status","value":"CUT","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0040895","field":"roster.team","value":"PHI","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0040895","field":"roster.status","value":"ACT","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0040931","field":"roster.status","value":"ACT","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0040939","field":"roster.status","value":"ACT","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0040967","field":"name","value":"Jacob De Jesus","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0040967","field":"position","value":"WR","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0040967","field":"roster.team","value":"SEA","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0040967","field":"roster.status","value":"DEV","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0041005","field":"name","value":"Corey Rucker","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0041005","field":"position","value":"WR","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0041005","field":"roster.team","value":"PHI","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0041005","field":"roster.status","value":"DEV","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
+{"entity":"player:00-0041230","field":"roster.status","value":"ACT","src":"nflverse-rosters","seen":"2027-01-01T17:31:32.980Z"}
