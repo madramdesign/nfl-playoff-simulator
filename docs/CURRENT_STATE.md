@@ -6,7 +6,7 @@
 - Added: a playoff bracket with picks and odds in the simulator, playoff results in the forecast, "Playoff run" in team panels (DEC-063). A preview until the regular season ends Jan. 10.
 - Checked: 17 suites, 20 browser checks and 5 MCP tests, on today's page and on rehearsed January pages. A separate review found two blocking faults (a late wild-card score hid the bracket and brought beaten teams back; a playoff game without a date stopped the build) and two smaller ones; all four fixed and tested, not reviewed again.
 - Not checked: the real 2026 schedule rows (they do not exist yet); look at the page on Jan. 11 and after the first playoff game.
-- Not merged: waits for the owner's word.
+- Merged into `main` on Jan. 1, 2027 (owner: "Merge it to main").
 
 ## Jan. 1, 2027 (branch `claude/modest-ritchie-h5y8hw`): practice report through the week (NU-029)
 - Added: N5 in the team and game panels, from the permanent record (`lib/practice.js`, `src/universe/19-practice.js`, `D.practice`; DEC-062). New suite `test/practice.test.js`, one browser case.

@@ -509,7 +509,7 @@ Record significant decisions with date, status, context, options, decision, rati
 - Descriptive only: not in the forecast, the burden index or the starter estimate. Practice trends for the starter estimate need a season of days first.
 
 ### DEC-063 — The playoff bracket
-- Date: 2027-01-01. Status: Accepted for the build (owner: "Start playoff bracket"); the merge needs the owner's word.
+- Date: 2027-01-01. Status: Accepted and merged into `main` (owner: "Start playoff bracket", "Merge it to main").
 - **Found first** (rehearsal on a scratch copy with made-up results for weeks 17 and 18 and a wild-card round): the page kept building and the tests passed, but there was nothing left to pick, and playoff results were never read: every simulated season replayed the whole postseason, so a team already knocked out kept a chance to win the Super Bowl. With no game open the simulator also ran only 200 seasons; it now always runs 8,000.
 - **Data**: `playoff_games` in `scripts/build.py` puts the schedule file's playoff games in `D.post`. No new source.
 - **Seeds**: our tiebreakers, which give every wild-card matchup of 2020 to 2025 exactly (`test/bracket.test.js`, `test/fixtures/playoffs.json`). Once the league's own matchups are in the file they decide who plays whom, and ours only order the hosts. A score that comes late is no clash: an order stands if the listed later games fit any way the open games can end, and a team listed in the next round counts as having won. Six listed wild-card games mean the regular season is over, even if one of its games never got a score. A schedule that fits no order of seeds (`clash`) is not used and no bracket is shown.
