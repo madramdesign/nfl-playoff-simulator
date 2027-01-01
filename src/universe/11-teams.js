@@ -147,11 +147,30 @@ function needSection(i, need) {
   kids.push(el("p", { class: "u-note", text: v.n.toLocaleString() + " simulated seasons. “Certain” and “Out” are simple arithmetic on wins; check the league for official clinching. The simulator shows the other goals and lets you pick results." + (need.ties ? " A game that just ended in a tie is still treated as open here until the next update." : "") }));
   return section(title, kids, "u-need");
 }
+// After the regular season (DEC-063): how far the team has come and can still get, from the engine's bracket.
+function runSection(i, r) {
+  var c = TEAMS[i].conf === "NFC" ? 1 : 0, s = FIELD.seeds[c].indexOf(i), title = "Playoff run";
+  if (FIELD.clash) return section(title, el("p", { class: "u-note", text: "The league's playoff schedule does not fit the seeds worked out here, so no bracket is shown." }), "u-run");
+  if (s < 0) return section(title, el("p", { text: "The " + TEAMS[i].nick + " missed the playoffs." }), "u-run");
+  var mine = bracketOf(FIELD.seeds, FIELD.official ? postWinner : function () { return null; }).filter(function (g) { return g.hi === i || g.lo === i; }), last = mine[mine.length - 1], out = last.w != null && last.w !== i, champ = last.r === 4 && last.w === i, kids = [];
+  mine.forEach(function (g) {
+    if (g.hi == null || g.lo == null) return;
+    var o = g.hi === i ? g.lo : g.hi, k = FIELD.official ? POST[pairKey(i, o)] : null, done = g.w != null, p = matchProb(g.hi, g.lo, g.r === 4);
+    kids.push(el("p", {}, [el("b", { text: ROUNDS[g.r] + ": " }), done ? (g.w === i ? "beat the " : "lost to the ") + TEAMS[o].nick + (k.as == null ? "; the score is not in the data yet" : ", " + (k.h === g.w ? k.hs + "–" + k.as : k.as + "–" + k.hs))
+      : (g.r === 4 ? "against the " : g.hi === i ? "host the " : "at the ") + TEAMS[o].nick + (k && k.d ? ", " + k.d : "") + ". " + shareText(g.hi === i ? p : 1 - p) + " to win" + (k && k.p != null && MODE !== 1 ? " (betting line)" : "")]));
+  });
+  if (champ) kids.push(el("p", { text: "Super Bowl champions." }));
+  else if (!out) kids.push(estimateLabel("From this page's simulation of the rest of the bracket."), el("table", { class: "u-table" }, el("tbody", {}, [["Divisional round", r.rDiv, 2], ["Conference title game", r.rConf, 3], ["Super Bowl", r.rSB, 4], ["Win the Super Bowl", r.wSB, 5]].filter(function (x) { return x[2] > last.r; }).map(function (x) {
+    return el("tr", {}, [el("td", { text: x[2] < 5 ? "Reach: " + x[0] : x[0] }), el("td", { class: "u-num", text: shareText(x[1][i] / r.n) })]); }))));
+  kids.unshift(el("p", { class: "u-note", text: "No. " + (s + 1) + " seed" + (s ? "" : ", with a bye in the wild-card round") + (FIELD.official ? "." : ", worked out here from the final standings; the league's schedule is not in the data yet.") }));
+  kids.push(el("p", { class: "u-note", text: "The full bracket, with picks, is in the simulator. Results come with the page's own update, not live." }));
+  return section(title, kids, "u-run");
+}
 function renderTeamCenter(i, body) {
   var st = store.get(), T = TEAMS[i], r = st.sim && st.sim.r, M = st.model, rec = recordOf(i, M), seed = seedToday(i), late = feedFinalsCount(M);
   body.appendChild(el("div", { class: "u-dhead" }, [
     el("span", { class: "u-swatch", style: T.color ? { background: T.color } : null }),
-    el("div", {}, [el("h2", { id: "u-drawer-title", text: T.name }), el("p", { class: "u-sub", text: T.conf + " · " + T.div + " · " + recStr(rec) + (rec.feed ? " (incl. " + rec.feed + " from the feed)" : "") + " · " + (seed ? "Seed " + seed + " if the season ended today" : "Outside the field if the season ended today") + (late ? ", counting games through the build only (this week's " + late + " feed final" + (late > 1 ? "s" : "") + " not included)" : "") })])]));
+    el("div", {}, [el("h2", { id: "u-drawer-title", text: T.name }), el("p", { class: "u-sub", text: T.conf + " · " + T.div + " · " + recStr(rec) + (rec.feed ? " (incl. " + rec.feed + " from the feed)" : "") + " · " + (FIELD ? (seed ? "No. " + seed + " seed" : "Missed the playoffs") : seed ? "Seed " + seed + " if the season ended today" : "Outside the field if the season ended today") + (late ? ", counting games through the build only (this week's " + late + " feed final" + (late > 1 ? "s" : "") + " not included)" : "") })])]));
   body.appendChild(el("div", { class: "u-actions" }, [
     el("button", { type: "button", class: "u-btn u-primary", "data-fk": "open-sim", text: "Open in simulator", onclick: function () { openSimulator(i); } }),
     el("button", { type: "button", class: "u-btn", "data-fk": "focus-team", "aria-pressed": st.focus === T.a ? "true" : "false", text: st.focus === T.a ? "Focused on this team" : "Focus on this team", title: "Narrow the map, feed, games and media to the " + T.nick, onclick: function () { store.set({ focus: st.focus === T.a ? null : T.a }); } }),
@@ -162,11 +181,12 @@ function renderTeamCenter(i, body) {
     body.appendChild(el("div", { class: "u-tiles" }, [["Playoffs", fmtPct(r.po[i] / r.n)], ["Division", fmtPct(r.dv[i] / r.n)], ["Win Super Bowl", fmtPct(r.wSB[i] / r.n)], ["Projected record", w.toFixed(1) + "-" + (17 - BT[i] - w).toFixed(1) + (BT[i] ? "-" + BT[i] : "")]].map(function (x) {
       return el("div", { class: "u-tile" }, [el("b", { text: x[1] }), el("span", { text: x[0] })]);
     })));
-    var rows = []; for (var s = 0; s < 7; s++) rows.push(["No. " + (s + 1), r.seedC[i][s] / r.n]); rows.push(["Miss", 1 - r.po[i] / r.n, "is-miss"]);
-    body.appendChild(section("Seed distribution", [estimateLabel("From this page's simulation, like the chances above it."), bars(rows), el("p", { class: "u-note", text: r.n.toLocaleString() + " simulated seasons" + (st.sim.deep ? " (deep run)" : "") + ", " + MODE_NAMES[st.sim.mode] + " win chances." })]));
+    if (!FIELD) { var rows = []; for (var s = 0; s < 7; s++) rows.push(["No. " + (s + 1), r.seedC[i][s] / r.n]); rows.push(["Miss", 1 - r.po[i] / r.n, "is-miss"]);
+    body.appendChild(section("Seed distribution", [estimateLabel("From this page's simulation, like the chances above it."), bars(rows), el("p", { class: "u-note", text: r.n.toLocaleString() + " simulated seasons" + (st.sim.deep ? " (deep run)" : "") + ", " + MODE_NAMES[st.sim.mode] + " win chances." })])); }
   } else body.appendChild(el("p", { class: "u-state u-loading", text: "Simulating the season…" }));
-  if (r) { requestNeed(i); body.appendChild(needSection(i, st.need)); }
-  if (D.prev) { requestWhySim(); body.appendChild(whySection(i, st.why)); }
+  if (r && FIELD) body.appendChild(runSection(i, r));
+  else if (r) { requestNeed(i); body.appendChild(needSection(i, st.need)); }
+  if (D.prev && !FIELD) { requestWhySim(); body.appendChild(whySection(i, st.why)); }
   var rt = el("tbody");
   [["Spread-based", RATE], ["Results", RATE2], ["Elo", RATEL], ["Efficiency (EPA)", RATEE]].forEach(function (x) {
     if (!x[1]) return; rt.appendChild(el("tr", {}, [el("td", { text: x[0] }), el("td", { class: "u-num", text: fmtSigned(x[1][i] / 25) }), el("td", { class: "u-num", text: "#" + ratingRank(x[1], i) })]));

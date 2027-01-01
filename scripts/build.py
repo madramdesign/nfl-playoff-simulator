@@ -305,6 +305,22 @@ def build(text, season, stats_text=None, asof=None):
             "rateL": elo_ratings(text, season, asof), "luck": [round(v, 1) for v in luck],
             "hfa": round(hfa * ELO_PER_POINT, 1), "shrink": SHRINK, "epaGames": epa_fit.n}
 
+PLAYOFF_ROUND = {"WC": 1, "DIV": 2, "CON": 3, "SB": 4}
+def playoff_games(text, season):
+    """The season's playoff games as the schedule file lists them (DEC-063): [id, round 1-4, away, home, neutral, date label,
+    away score, home score, home chance from the posted moneyline]; null where not known. Empty until the field is set."""
+    idx = {t: i for i, t in enumerate(t for ts in DIV.values() for t in ts)}; out = []
+    for r in csv.DictReader(io.StringIO(text)):
+        rd = PLAYOFF_ROUND.get(r["game_type"])
+        if r["season"] != str(season) or not rd or r["away_team"] not in idx or r["home_team"] not in idx: continue
+        try: d = datetime.date.fromisoformat(r["gameday"]); day = d.strftime("%a %b ") + str(d.day)
+        except ValueError: day = None   # a matchup can be listed before its date
+        s = [num(r["away_score"]), num(r["home_score"])]; am, hm = num(r["away_moneyline"]), num(r["home_moneyline"])
+        done = None not in s
+        p = round(implied(hm) / (implied(am) + implied(hm)), 4) if am is not None and hm is not None else None
+        out.append([r["game_id"], rd, idx[r["away_team"]], idx[r["home_team"]], 1 if rd == 4 or r["location"] == "Neutral" else 0, day, int(s[0]) if done else None, int(s[1]) if done else None, p])
+    return sorted(out, key=lambda g: (g[1], g[0]))
+
 def history(text, season, stats, page):
     """Playoff and division odds for every team after each completed week, by rerunning the page's own engine in Node."""
     rows = [r for r in csv.DictReader(io.StringIO(text)) if r["season"] == str(season) and r["game_type"] == "REG"]
@@ -473,6 +489,7 @@ def main():
         try: stats = fetch_input(inputs, "nflverse-team-stats", TEAM_STATS.format(season=a.season))
         except Exception as err: print("team stats unavailable, results rating will use scoring margin only:", err); stats = None
     data = build(text, a.season, stats)
+    data["post"] = playoff_games(text, a.season)   # DEC-063
     news_path = os.path.join(ROOT, "data", "news.json"); news = []
     if os.path.exists(news_path):
         cutoff = (datetime.date.today() - datetime.timedelta(days=10)).isoformat()
@@ -514,6 +531,6 @@ def main():
     data["practice"] = practice_report()   # DEC-062
     os.makedirs(os.path.join(ROOT, "public"), exist_ok=True)
     write_whole(os.path.join(ROOT, "public", "index.html"), assemble(page, data))
-    print(f"built public/index.html: {len(data['played'])} games played, {len(data['games'])} remaining, {sum(1 for g in data['games'] if g[6] is not None)} with sportsbook lines, EPA from {data['epaGames']} games")
+    print(f"built public/index.html: {len(data['played'])} games played, {len(data['games'])} remaining, {len(data['post'])} playoff games, {sum(1 for g in data['games'] if g[6] is not None)} with sportsbook lines, EPA from {data['epaGames']} games")
 
 if __name__ == "__main__": main()

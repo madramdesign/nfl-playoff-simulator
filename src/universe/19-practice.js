@@ -38,7 +38,7 @@ function practiceSection(i) {
   (function draw() {
     clearNode(box); var v = practiceView(D.practice, a, practicePick && practicePick.team === a ? practicePick.week : null); if (!v) return;
     if (v.weeks.length > 1) box.appendChild(el("div", { class: "u-seg", role: "group", "aria-label": "Week" }, v.weeks.map(function (w) {
-      return el("button", { type: "button", "data-fk": "prac-" + w, "aria-pressed": w === v.week ? "true" : "false", text: "Week " + w, onclick: function () { practicePick = { team: a, week: w }; draw(); var b = box.querySelector("[data-fk='prac-" + w + "']"); if (b) b.focus(); } });
+      return el("button", { type: "button", "data-fk": "prac-" + w, "aria-pressed": w === v.week ? "true" : "false", text: weekName(w), onclick: function () { practicePick = { team: a, week: w }; draw(); var b = box.querySelector("[data-fk='prac-" + w + "']"); if (b) b.focus(); } });
     })));
     box.appendChild(v.rows.length ? practiceTable(v, practicePlayed(v)) : el("p", { class: "u-note", text: "No player of this team is listed for week " + v.week + " in the files read. That is not the same as no injuries." }));
     box.appendChild(practiceNote(v));

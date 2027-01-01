@@ -77,7 +77,7 @@ assert.notDeepStrictEqual(Array.from(s0.po), Array.from(s2.po), "another seed dr
 assert.strictEqual(Math.round(Array.from(s2.po).reduce((x, y) => x + y, 0) / s2.n), 14, "any seed still fills 14 playoff spots");
 // Late tiebreaker steps: net points in common games (division ties) and in conference games (wild-card ties) sit between
 // the league-wide points ranking and net points in all games. Each case below is a small hand-made season with every
-// game already played, so nothing is drawn at random except a coin toss, and 200 identical seasons rule a coin toss out.
+// game already played, so nothing is drawn at random except a coin toss, and 8,000 identical seasons rule a coin toss out.
 {
   const engineWith = (src, data) => new Function("__D", src.replace(dataLine, "var D=__D;") + ";return {simulate,TM}")(data);
   assert.ok(scripts[0].includes(dataLine), "the engine's data line can be swapped for a hand-made season");
@@ -89,7 +89,7 @@ assert.strictEqual(Math.round(Array.from(s2.po).reduce((x, y) => x + y, 0) / s2.
   // +4; over all games A is -10 and B -6, so the step order decides it. Rows are [away, home, away points, home points].
   const divGames = [[A, B, 20, 10], [B, A, 20, 10], [X, A, 20, 30], [X, B, 20, 24], [A, Y, 10, 30], [B, Z, 10, 20]];
   let t = engineWith(scripts[0], season(divGames)).simulate([], A);
-  assert.strictEqual(t.n, 200);
+  assert.strictEqual(t.n, 8000);
   assert.deepStrictEqual([t.dv[A], t.dv[B]], [t.n, 0], "net points in common games decides a division tie before net points in all games");
   assert.strictEqual(engineWith(scripts[0], season(divGames)).simulate([], A, 1, null, true).first[0][0], A, "the same step applies to standings as of today");
   // Same tie with the common-game margins level (+10 each): net points in all games (A -10, B -7) is still the next step.

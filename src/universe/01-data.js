@@ -70,7 +70,7 @@ function buildGames(payload) {
   for (var w in weeks) if (weeks[w] > best) { best = weeks[w]; week = +w; }
   if (week == null) {
     var minW = Infinity; GAMES.forEach(function (g) { if (g[1] < minW) minW = g[1]; });
-    week = payload && typeof payload.week === "number" && GAMES.some(function (g) { return g[1] === payload.week; }) ? payload.week : isFinite(minW) ? minW : null;
+    week = payload && typeof payload.week === "number" && (!GAMES.length || GAMES.some(function (g) { return g[1] === payload.week; })) ? payload.week : isFinite(minW) ? minW : null;
   }
   GAMES.forEach(function (g, gi) { if (g[1] === week && !used[gi]) out.push(mergeGame(gi, null)); });
   out.sort(function (x, y) {

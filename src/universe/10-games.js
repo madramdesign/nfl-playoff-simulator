@@ -55,7 +55,7 @@ function renderGames() {
   var st = store.get(), M = st.model, q = (st.search || "").trim().toLowerCase(), tm = q ? searchTeams(q) : null;
   if (!M) return;
   var off = liveScoresOff({ payload: st.payload, origin: st.origin });
-  gamesPanel.setTitle("This week" + (M.week != null ? " · Week " + M.week : ""));
+  gamesPanel.setTitle("This week" + (M.week != null ? " · " + weekName(M.week) : ""));
   var games = focusGames(M.games.filter(function (x) { return !tm || tm[x.away] || tm[x.home]; }), focusSet(st.focus));
   if (!games.length) { gamesPanel.empty(q ? "No games this week match “" + q + "”" + focusPhrase(st.focus) + "." : st.focus ? "No games this week" + focusPhrase(st.focus) + " (a bye week, or the games are not in this data)." : "No games found for this week."); return; }
   gamesPanel.render(function (body) {
