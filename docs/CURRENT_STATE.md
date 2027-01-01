@@ -8,7 +8,7 @@
 - Found: no proven correction yet; 13 changes noticed after the event, among them the two known kickoffs, where correction and late news cannot be told apart.
 - Reviewed by a separate agent: ten findings, all fixed, seven of them with new tests. Among them: "now known" shown for things that could still change, the wrong season's record answering after March, a late-filed older answer winning over a newer one (also in `lib/record.js`), and a short file counted as proof. The fixes were tested but not reviewed again.
 - Not checked: a daily refresh that saves a forecast with the new fields; a real correction (only in tests). Nothing of this is on the page yet (Phase 5).
-- Not merged: waits for the owner's word. Phases 5 to 8 are not approved.
+- Merged into `main` on the owner's word. Phases 5 to 8 are not approved.
 
 ## Dec. 31, 2026 (branch `claude/modest-ritchie-h5y8hw`): Phase 3, checks, freshness, conflicts and labels (NU-024)
 - Added (DEC-055): `lib/fabric/checks.js`, `clocks.js`, `conflicts.js`, `src/universe/04-labels.js`, `test/checks.test.js`. The checks only report; nothing is held.

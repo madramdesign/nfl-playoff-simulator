@@ -448,7 +448,7 @@ Record significant decisions with date, status, context, options, decision, rati
 - Not done: conflicts are not settled by hand anywhere, only opened and closed by the data; no reliability figures for each source; the comparison with The Odds API has not run since it returned no data (14 credits left until January). The server does not read FantasyPros's file or the roster history, so those two comparisons are made only by the data fetch.
 
 ### DEC-056 — Corrections, past dates, traceable forecasts, and a season archive
-- Date: 2027-01-01. Status: Accepted for the build (owner started Phase 4); the merge needs the owner's word.
+- Date: 2027-01-01. Status: Accepted (owner started Phase 4 and approved the merge).
 - Nothing new is stored for corrections or past dates: both are worked out from the permanent record each time (`lib/history.js`), so they cannot drift from it.
 - **Three things are kept apart.** News: a value changes before its event is over. **Corrected**: the old value was still being given after the event was over, or a final score changed. **Unclear**: it was last seen before the event and the new one first seen after, so it may have been ordinary news noticed late. Only dated fields can be corrected (kickoff, final score, injury status, practice, body part); rosters, coaches, depth charts, names and lines simply change. No source gives a reason, so each says "not stated".
 - Found in the record so far: the two known kickoff changes of Nov. 22 and eleven injury designations of weeks 12 to 16. All are "unclear": no proven correction exists yet. The roadmap called the kickoffs corrections; the record cannot show that.
