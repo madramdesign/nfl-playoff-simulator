@@ -490,7 +490,7 @@ Record significant decisions with date, status, context, options, decision, rati
 - Shown only; it does not reach the model.
 
 ### DEC-061 — "What does my team need?" (F02) and two weather fixes
-- Date: 2027-01-01. Status: Accepted for the build (owner: "Start both"; F02 had been on hold since Nov. 25); the merge needs the owner's word.
+- Date: 2027-01-01. Status: Accepted for the build (owner: "Start both"; F02 had been on hold since Nov. 25); the owner approved the merge.
 - **What it shows**, in the simulator and in each team's panel: the chance of the playoffs, the division or the No. 1 seed for each way the team's own games can go; what still helps most if it wins them all; and the other games to root for, with the chance if that team loses and if it wins. It opens on the first goal not yet settled.
 - **From the same simulation**: `simulate` counts a few more things for the chosen team (`need`) and draws nothing extra, so no forecast changes. `needView` and `needHead` in the engine turn them into figures and sentences for both places.
 - **A simulated share is never written as 0% or 100%.** "Certain", "Out", "clinched" appear only when simple arithmetic on wins proves it (`certain`, the same test as the flags in the standings). It misses cases that need tiebreakers, and the page says to check the league. F03 (full clinching scenarios) is not done.

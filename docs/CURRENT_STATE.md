@@ -7,7 +7,7 @@
 - Checked: every suite; 18 browser checks (all 32 teams and three goals on a phone-size page); on the real season, all 210 "certain" or "out" claims held in 1,500 random finishes each; no team's odds changed.
 - Reviewed by a separate agent: two wording faults (a headline resting on a few seasons; a visitor's picks told as facts) and two smaller points, all fixed; the fixes were tested but not reviewed again.
 - Not checked: a live Open-Meteo answer (its daily limit for this machine was used up); a live game window.
-- Not merged: waits for the owner's word.
+- Merged into `main` on the owner's word.
 
 ## Jan. 1, 2027 (branch `claude/modest-ritchie-h5y8hw`): upkeep, MCP 2026-07-28, forecast accuracy (NU-027)
 - Added: locked workflow actions and Node 24, waiting when a source asks, size limits, files written whole, a browser test, tool limits for the twelve agents (DEC-058); MCP version 2026-07-28 (DEC-059); "How have our forecasts done this season?" on the simulator page (DEC-060).
