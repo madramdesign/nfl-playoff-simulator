@@ -1,0 +1,226 @@
+{
+ "schema": 1,
+ "run": "2027-01-01/070459",
+ "season": 2026,
+ "method": "fetch",
+ "job": "Daily data fetch",
+ "commit": "ba0e021e37ef4b47cb4aa163346024a14cedb8a8",
+ "started": "2027-01-01T07:04:55.074Z",
+ "published": true,
+ "week": 17,
+ "sources": [
+  {
+   "id": "nflverse-games",
+   "result": "changed",
+   "tried": "2027-01-01T07:04:55.074Z",
+   "good": "2027-01-01T07:04:55.074Z",
+   "records": 16,
+   "lines": 17,
+   "files": 1,
+   "bytes": 2198013,
+   "sha256": "9abf9fc406a4bac64eea90a63740732569c984c8cea44dc6644cfb24495f2a4b",
+   "address": "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv",
+   "etag": "W/\"a6498552d7fd038485f89e8527e68ff3911b9ec7fe2b630c1e47c357b4d53c04\"",
+   "fileDated": null
+  },
+  {
+   "id": "nflverse-injuries",
+   "result": "changed",
+   "tried": "2027-01-01T07:04:55.074Z",
+   "good": "2027-01-01T07:04:55.074Z",
+   "records": 33,
+   "lines": 206,
+   "files": 1,
+   "bytes": 637214,
+   "sha256": "e97e057db48ecfebafdb33f30db0f62cacd55a27b516f4d02447381c8e26efed",
+   "address": "https://github.com/nflverse/nflverse-data/releases/download/injuries/injuries_2026.csv",
+   "etag": "\"0x8DF67D50177EC7E\"",
+   "fileDated": "2027-01-01T07:01:06.000Z"
+  },
+  {
+   "id": "nflverse-depth",
+   "result": "changed",
+   "tried": "2027-01-01T07:04:55.074Z",
+   "good": "2027-01-01T07:04:55.074Z",
+   "records": 2483,
+   "lines": 19,
+   "files": 1,
+   "bytes": 94528460,
+   "sha256": "1dd7397529bc382ad7357ae545c6de20542d54f95f338fe77054adf007641302",
+   "address": "https://github.com/nflverse/nflverse-data/releases/download/depth_charts/depth_charts_2026.csv",
+   "etag": "\"0x8DF67D5120AF9BD\"",
+   "fileDated": "2027-01-01T07:01:33.000Z"
+  },
+  {
+   "id": "nflverse-rosters",
+   "result": "changed",
+   "tried": "2027-01-01T07:04:55.074Z",
+   "good": "2027-01-01T07:04:55.074Z",
+   "records": 2644,
+   "lines": 18,
+   "files": 1,
+   "bytes": 13951707,
+   "sha256": "d187b24d5ad9793e2f1bf76d70d139b0899203bada12945c31c8acf7c0d69256",
+   "address": "https://github.com/nflverse/nflverse-data/releases/download/weekly_rosters/roster_weekly_2026.csv",
+   "etag": "\"0x8DF67D56B10DBCA\"",
+   "fileDated": "2027-01-01T07:04:03.000Z"
+  },
+  {
+   "id": "nflverse-players",
+   "result": "unchanged",
+   "tried": "2027-01-01T07:04:55.074Z",
+   "good": "2027-01-01T07:04:55.074Z",
+   "records": 1,
+   "lines": 0,
+   "files": 1,
+   "bytes": 7708267,
+   "sha256": "30e5342005b5413b75509bdec8a88cf61ff4dad7b8dda85d6611e4c7fec54d02",
+   "address": "https://github.com/nflverse/nflverse-data/releases/download/players/players.csv",
+   "etag": "\"0x8DF6715572A4962\"",
+   "fileDated": "2026-12-31T08:09:06.000Z"
+  },
+  {
+   "id": "nflverse-player-stats",
+   "result": "changed",
+   "tried": "2027-01-01T07:04:55.074Z",
+   "good": "2027-01-01T07:04:55.074Z",
+   "records": 1,
+   "lines": 0,
+   "files": 3,
+   "bytes": 2617701,
+   "sha256": "e4f694f014261ecb404828d2641daac3e4b157c5c63e3242182ad18693348668"
+  },
+  {
+   "id": "sleeper-trending",
+   "result": "off",
+   "tried": null,
+   "good": null,
+   "records": 0,
+   "lines": 0,
+   "note": "Shown on the live site only: not saved here until Sleeper's terms of Dec. 22, 2026 have been read (DEC-053)."
+  },
+  {
+   "id": "open-meteo",
+   "result": "changed",
+   "tried": "2027-01-01T07:04:55.074Z",
+   "good": "2027-01-01T07:04:55.074Z",
+   "records": 14,
+   "lines": 0,
+   "files": 1,
+   "bytes": 149936,
+   "sha256": "a7d75281da2b81dce27b395828435e54980d7d34bb0eb78981859aa182f0b6d2",
+   "address": "https://api.open-meteo.com/v1/forecast",
+   "etag": null,
+   "fileDated": null
+  },
+  {
+   "id": "nws",
+   "result": "changed",
+   "tried": "2027-01-01T07:04:55.074Z",
+   "good": "2027-01-01T07:04:55.074Z",
+   "records": 14,
+   "lines": 0,
+   "files": 28,
+   "bytes": 2339834,
+   "sha256": "2d7838d759b5d718ed384d4b641816275b6e0c952793f378d6f5371f12ebe529"
+  },
+  {
+   "id": "nws-alerts",
+   "result": "changed",
+   "tried": "2027-01-01T07:04:55.074Z",
+   "good": "2027-01-01T07:04:55.074Z",
+   "records": 1,
+   "lines": 0,
+   "files": 1,
+   "bytes": 233,
+   "sha256": "a74d3f14d0011d7ff24a7ae56281f236b419f7e040627154fab49817bb1dc36c",
+   "address": "https://api.weather.gov/alerts/active",
+   "etag": "W/\"9db69800bb45e9b6fe79c14cc46af17b\"",
+   "fileDated": null
+  },
+  {
+   "id": "rss-yahoo",
+   "result": "changed",
+   "tried": "2027-01-01T07:04:55.074Z",
+   "good": "2027-01-01T07:04:55.074Z",
+   "records": 50,
+   "lines": 0,
+   "files": 1,
+   "bytes": 313959,
+   "sha256": "2e3532253d8e10f0316abfcdec2ae415e038cb3697c85cb3d09203471266054f",
+   "address": "https://sports.yahoo.com/nfl/rss.xml",
+   "etag": null,
+   "fileDated": null
+  },
+  {
+   "id": "rss-espn",
+   "result": "off",
+   "tried": null,
+   "good": null,
+   "records": 0,
+   "lines": 0,
+   "note": "Off on GitHub's servers: ESPN's network answers them with an empty HTTP 202 (seen Nov. 24-25, 2026). The hosted and local servers read it."
+  },
+  {
+   "id": "curated-news",
+   "result": "ok",
+   "tried": "2027-01-01T07:04:55.074Z",
+   "good": "2027-01-01T07:04:55.074Z",
+   "records": 18,
+   "lines": 0
+  },
+  {
+   "id": "youtube-official",
+   "result": "failed",
+   "tried": "2027-01-01T07:04:55.074Z",
+   "good": "2026-12-31T23:40:59.379Z",
+   "records": 495,
+   "lines": 0,
+   "refused": 33,
+   "error": "no channel feed answered"
+  },
+  {
+   "id": "youtube-reel",
+   "result": "ok",
+   "tried": "2027-01-01T07:04:55.074Z",
+   "good": "2027-01-01T07:04:55.074Z",
+   "records": 12,
+   "lines": 0
+  },
+  {
+   "id": "podcasts-nfl",
+   "result": "ok",
+   "tried": "2027-01-01T07:04:55.074Z",
+   "good": "2027-01-01T07:04:55.074Z",
+   "records": 16,
+   "lines": 0
+  },
+  {
+   "id": "odds-api",
+   "result": "ok",
+   "tried": "2027-01-01T07:04:55.074Z",
+   "good": "2027-01-01T07:04:55.074Z",
+   "records": 15,
+   "lines": 28
+  },
+  {
+   "id": "odds-scores",
+   "result": "off",
+   "tried": null,
+   "good": null,
+   "records": 0,
+   "lines": 0,
+   "note": "Live scores are never part of a saved snapshot."
+  }
+ ],
+ "held": [],
+ "observations": {
+  "count": 288,
+  "file": true,
+  "sha256": "5f45279d120f5f73bf8bf7862ec896fd6880ee6213cc19ac73645c7178b3a844"
+ },
+ "previous": {
+  "run": "2026-12-31/234102",
+  "sha256": "297962c3656111e710dc25a981adadb67e7df3b7521b317bb451449fbe955231"
+ }
+}
