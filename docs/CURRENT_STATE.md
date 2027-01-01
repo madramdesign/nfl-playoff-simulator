@@ -2,6 +2,14 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Jan. 1, 2027 (branch `claude/modest-ritchie-h5y8hw`): Phase 5, Data Health (NU-026)
+- Added (DEC-057): a "what needs attention" list at the top of System health, and folded blocks for jobs, disagreements, corrections, checks, gaps and the trend; `lib/health.js`, `scripts/health.js` (`npm run health`), `src/universe/05-attention.js`, `test/health.test.js`; the data fetch saves `data/fabric/jobs.json`.
+- Checked: all thirteen test suites and the assistant's own tests; twenty-one planted faults; the page in Chromium at desktop and phone width with today's data; `/api/health` on a local server; the job list against GitHub's real answers.
+- Today it lists one thing: the official YouTube feeds did not answer the last fetch.
+- Reviewed by a separate agent: ten findings and one recommendation, all fixed with tests. Most were cases where something broken or unknown looked fine (no data at all, a stopped server, a job GitHub gave no answer for, a fetch that left no record, a damaged record file) or a false alarm (the months before a season, a moved game, a tab left open). The fixes were tested but not reviewed again.
+- Not checked: the new step on GitHub itself; a page rebuilt there with the report. The published page has no report until its first rebuild after the merge, and says so.
+- Not merged: waits for the owner's word. Phases 6 to 8 are not approved.
+
 ## Jan. 1, 2027 (branch `claude/modest-ritchie-h5y8hw`): Phase 4, corrections and past dates (NU-025)
 - Added (DEC-056): `lib/history.js`, `scripts/forecast-trace.js` (`npm run trace`), `scripts/archive.js` (`npm run archive`), `--on` and `--corrections` in `npm run record`, the assistant tool `get_history`, `test/history.test.js`. Saved forecasts now name their input files by hash.
 - Checked: all twelve test suites and the assistant's own tests; all 35 saved forecasts made again from git with the same numbers; 40 past moments of the real record with no later knowledge in the answer; the archive read back (162 files).

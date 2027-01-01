@@ -33,5 +33,21 @@ async function main({ env = process.env, fetchImpl = fetch, now = Date.now(), lo
   if (env.GITHUB_OUTPUT) { const end = "END_" + crypto.randomBytes(8).toString("hex"); fs.appendFileSync(env.GITHUB_OUTPUT, "late=" + !!l.length + "\nreport<<" + end + "\n" + text + "\n" + end + "\n"); }
   return l;
 }
-module.exports = { late, main, LIMITS };
-if (require.main === module) main().catch((e) => { console.error("::error::run watch failed: " + e.message); process.exit(1); });
+// --save: when each job last worked and how its last finished run ended, for System health (DEC-057). Run by the data
+// fetch, which commits data/fabric/jobs.json. A job GitHub gives no answer for is marked unknown, and if none answers the old
+// file stays, with its own time on it.
+async function save({ env = process.env, fetchImpl = fetch, now = Date.now(), file = path.join(root, "data", "fabric", "jobs.json"), log = console.log } = {}) {
+  const one = async (k, q) => {
+    const r = await fetchImpl("https://api.github.com/repos/" + env.GITHUB_REPOSITORY + "/actions/workflows/" + k + ".yml/runs?" + q + "&branch=main&per_page=5", { headers: Object.assign({ accept: "application/vnd.github+json", "user-agent": "nfl-universe" }, env.GH_TOKEN ? { authorization: "Bearer " + env.GH_TOKEN } : {}), signal: AbortSignal.timeout(20000) });
+    if (!r.ok) throw new Error("GitHub answered " + r.status); return ((await r.json()).workflow_runs || []).find((x) => !["cancelled", "skipped"].includes(x.conclusion)) || null;   // a cancelled run must not hide the failure before it
+  };
+  const jobs = (await Promise.all(Object.entries(LIMITS).map(async ([key, [name, limitH]]) => {
+    try { const [g, l] = await Promise.all([one(key, "status=success"), one(key, "status=completed")]), at = (r) => r && (r.run_started_at || r.created_at) || null; return Object.assign({ key, name, limitH, good: at(g), last: l ? { at: at(l), result: l.conclusion } : null }, NEW_OK.has(key) ? { maybeNew: true } : {}); }
+    catch (e) { log("::warning::" + name + ": " + e.message); return { key, name, limitH, unknown: true }; }
+  })));
+  const known = jobs.filter((j) => !j.unknown).length;
+  if (!known) { log("::warning::no job could be looked up; the saved list stays as it was"); return null; }
+  const out = { at: new Date(now).toISOString(), jobs }; fs.writeFileSync(file, JSON.stringify(out, null, 1) + "\n"); log("jobs: " + known + " of " + Object.keys(LIMITS).length + " looked up"); return out;
+}
+module.exports = { late, main, save, LIMITS };
+if (require.main === module) (process.argv.includes("--save") ? save() : main()).catch((e) => { console.error("::error::run watch failed: " + e.message); process.exit(1); });

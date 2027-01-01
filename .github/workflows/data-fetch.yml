@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  actions: read   # when each scheduled job last worked, for System health (DEC-057)
 
 concurrency:
   group: data-refresh       # shared with the backup refresh, so the two never push at once
@@ -56,6 +57,11 @@ jobs:
         env:
           # optional: The Odds API stays off when this secret is not set (DEC-019); only its median line is published
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+      - name: Save when each scheduled job last worked
+        continue-on-error: true   # never costs the data
+        run: node scripts/run-watch.js --save
+        env:
+          GH_TOKEN: ${{ github.token }}
       # reports only, until shared/publish-guard.json says "block" (DEC-046)
       - name: Does the new snapshot make sense beside the published one?
         id: guard

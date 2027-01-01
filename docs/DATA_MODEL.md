@@ -138,7 +138,7 @@ DEC-043 adds: `events[].data.workouts` and `pool.headlines[].workouts: [{id, nam
 |---|---|
 | `/api/universe` | The payload above. `?since=ISO` trims events to those seen after that time |
 | `/api/pool` | `{v, season, generatedAt, sources, pool}`: the player pool (F59, F60) |
-| `/api/health` | `{generatedAt, sources}` only |
+| `/api/health` | `{generatedAt, attention[], sources}`; attention `{level 1 fault or 2 look, kind, text, why}`, worst first (DEC-057) |
 | `/api/game/<espnId>` | The game detail above |
 | `/api/team/<abbr>` | Team slice: events, injuries, transactions and the current depth chart |
 | `/api/live` | The original trimmed scoreboard, kept for the simulator view |

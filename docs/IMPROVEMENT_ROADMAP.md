@@ -71,6 +71,8 @@ Correction records, "what did we know on this date", season archive, forecast in
 ### Phase 5: Data Health page
 Design §10, extending the present panel. Effort M, $0. **Problem:** faults are only visible in logs. **Risk:** a wall of green lights nobody reads; it opens with what needs attention. **Measured by:** a planted fault of each kind appears within one run.
 
+*Built Jan. 1, 2027 (DEC-057). Twenty-one planted faults, each shown by the rules in tests.*
+
 ### Safety and upkeep, alongside phases 2 to 5
 - Upgrade and lock workflow actions; least rights per job; Node 24 everywhere before April 2027. S.
 - Tool limits for the twelve development agents. S.

@@ -13,6 +13,7 @@ const engine = require("./engine");
 const { validate, isObj, hasOwn } = require("./validate");
 const { createProvider } = require("./universe");
 const LB = require(path.join(ROOT, "src", "universe", "04-labels.js"));   // the page's own label rules (DEC-055)
+const ATT = require(path.join(ROOT, "src", "universe", "05-attention.js"));
 
 const SNAP_DIR = path.join(ROOT, "data", "snapshots");
 const ABBRS = ENT.ABBRS;
@@ -528,7 +529,7 @@ const TOOLS = [
   },
   {
     name: "get_source_health", title: "Source health",
-    description: "Every data source the server can use: status (ok, stale, down, disabled, pending), scope (public or local), tier, age of the last good answer, circuit-breaker state, last error, plus the engine build and the saved forecasts.",
+    description: "Every data source the server can use: status (ok, stale, down, disabled, pending), scope (public or local), tier, age of the last good answer, circuit-breaker state, last error, plus the engine build and the saved forecasts. attention lists what needs a look, worst first (level 1 a fault, 2 worth a look); report holds scheduled jobs, corrections, gaps and a 30-day trend as of report.at, the last data fetch.",
     inputSchema: obj({}),
     openWorld: true,
     async run(a, ctx) {
@@ -540,7 +541,9 @@ const TOOLS = [
       const notes = [];
       if (error) notes.push("The fabric did not finish loading: " + error);
       if (!ctx.scopes.includes("local")) notes.push("Local-only sources (ESPN JSON: live scoreboard, injuries, transactions, news) are excluded because NFLU_SCOPES=public.");
-      return ctx.answer(all, { summary, sources: all.map((s) => ({ id: s.id, label: s.label, tier: s.tier, scope: s.scope, status: s.status, breaker: s.breaker || null,
+      let report = null; try { report = require("../lib/health").load(ROOT); } catch (err) { notes.push("The saved health report could not be made: " + err.message); }
+      const u = ctx.u, attention = ATT.attention({ sources: Object.fromEntries(list.map((s) => [s.id, s])), conflicts: u && u.conflicts, report, now: Date.now() });
+      return ctx.answer(all, { attention, report, summary, sources: all.map((s) => ({ id: s.id, label: s.label, tier: s.tier, scope: s.scope, status: s.status, breaker: s.breaker || null,
         ageSec: s.ageSec == null ? null : s.ageSec, maxStaleSec: s.maxStaleSec == null ? null : s.maxStaleSec, lastOk: s.lastOk || null, lastError: s.lastError || null,
         fails: s.fails == null ? null : s.fails, latencyMs: s.latencyMs == null ? null : s.latencyMs, records: s.records == null ? null : s.records, builtAt: s.builtAt })), notes });
     },

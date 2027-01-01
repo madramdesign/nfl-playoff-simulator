@@ -458,3 +458,13 @@ Record significant decisions with date, status, context, options, decision, rati
 - **Archive** (`npm run archive`): record, events and saved forecasts in one file with a hash for each, read back after writing (162 files, 0.7 MB today). The check also follows the record's own chain of hashes; the archive's own hash must be kept elsewhere. Plain text, not the planned Parquet, which would need a package. Publishing it in a locked GitHub release waits for the season's end and the owner's word.
 - The assistant has one new tool, `get_history`.
 - Not done: nothing of this is on the page yet; the corrections list belongs to the Data Health page (Phase 5).
+
+### DEC-057 — System health opens with what needs attention
+- Date: 2027-01-01. Status: Accepted for the build (owner started Phase 5); the merge needs the owner's word.
+- The System health panel stays one panel, with no second dashboard. First a list of what needs attention, worst first: **fault** (wrong or missing now) or **look** (worth checking). The panel's title carries the count, so it shows while folded. All detail is below, folded.
+- One rule set (`src/universe/05-attention.js`) serves the panel, `/api/health`, the assistant's `get_source_health` and `npm run health`. No blended score.
+- Not listed, so that the list is usually empty: sources switched off on purpose, still loading, or late inside their limit; lines read hours apart; unclear changes (counted under Corrections); a saved page's own ageing until 12 hours.
+- What a page cannot see for itself comes from a saved report (`lib/health.js`): scheduled jobs, conflicts opened and closed, corrections, checks, gaps, failures in 7 days, a 30-day trend, and whether the permanent record is whole. It is worked out at each build and embedded as `D.health` (about 7 KB). Everything in it is as of the last data fetch, so the same files give the same page.
+- Scheduled jobs: the data fetch asks GitHub when each job last worked and saves `data/fabric/jobs.json` (`scripts/run-watch.js --save`), with read-only access to runs. Limits are those of the run watch (DEC-047). If that fails, the data is not affected and the page says the jobs are unknown.
+- From March to mid-September a missing nflverse file for the new season is one "look" line, not a fault: it does not exist until nflverse makes it. A real move of those files in that time would show the same way.
+- A fault shows after the next data fetch and page rebuild; a source failing on the live server shows at once. If the rebuild itself stops, the page says so once its last data fetch is over 30 hours old; the emailed alert is sooner.

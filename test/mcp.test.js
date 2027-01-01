@@ -184,6 +184,7 @@ test("protocol and every tool over stdio (fixture, default scopes)", async () =>
       "each mover's change is split when the saved forecast allows it, and says why not otherwise");
 
     s = (await c.call("get_source_health", {})).structuredContent;
+    assert.ok(Array.isArray(s.attention) && s.attention.every((x) => x.text && (x.level === 1 || x.level === 2)) && s.report && s.report.v === 1 && s.report.trend.length === 30, "what needs attention, and the saved report");
     envelope("get_source_health", s);
     assert.ok(s.sources.some((x) => x.id === "espn-transactions" && x.status === "down" && x.breaker === "open"));
     assert.ok(s.sources.some((x) => x.id === "engine") && s.summary.down >= 1);

@@ -359,6 +359,19 @@ def event_archive():
     except Exception as err:
         print("event archive skipped (needs Node):", err); return None
 
+HEALTH_MAX_BYTES = 60000
+def health_report():
+    """What System health cannot see for itself: jobs, corrections, gaps and the trend (lib/health.js, DEC-057). None when
+    it cannot be made; the page then says so."""
+    try:
+        out = subprocess.run(["node", os.path.join(ROOT, "scripts", "health.js"), "--json"], capture_output=True, text=True, timeout=120)
+        if out.returncode != 0: print("health report skipped:", out.stderr.strip()[-300:]); return None
+        rep = json.loads(out.stdout)
+        if not isinstance(rep, dict) or rep.get("v") != 1 or len(out.stdout.encode()) > HEALTH_MAX_BYTES: print("health report failed the build check, not embedded"); return None
+        print(f"health report embedded: as of {rep['at']}, {len(out.stdout.encode())} bytes"); return rep
+    except Exception as err:
+        print("health report skipped (needs Node):", err); return None
+
 def assemble(page, data):
     """Fills the template: the data blob, the team entity file and the command-center modules in src/universe/
     (all .css files, then all .js files, each in file-name order). Output stays one self-contained HTML file."""
@@ -385,7 +398,7 @@ def reuse():
     built = open(os.path.join(ROOT, "public", "index.html")).read()
     m = re.search(r"^var D=(\{.*\});$", built, re.M)
     if not m: raise SystemExit("public/index.html has no data line to reuse; run a full build")
-    data = json.loads(m.group(1)); data["lineTrail"] = line_trail(data); data["fabric"] = fabric_bootstrap(); data["eventArchive"] = event_archive()   # [S-C time machine]
+    data = json.loads(m.group(1)); data["lineTrail"] = line_trail(data); data["fabric"] = fabric_bootstrap(); data["eventArchive"] = event_archive(); data["health"] = health_report()   # [S-C time machine]
     page = open(os.path.join(ROOT, "src", "template.html")).read()
     open(os.path.join(ROOT, "public", "index.html"), "w").write(assemble(page, data))
     print("rebuilt public/index.html from the template, keeping data built", data.get("built"))
@@ -455,6 +468,7 @@ def main():
     data["inputs"] = inputs   # which files this forecast was made from (DEC-054)
     data["fabric"] = fabric_bootstrap()
     data["eventArchive"] = event_archive()   # [S-C time machine]
+    data["health"] = health_report()   # DEC-057
     os.makedirs(os.path.join(ROOT, "public"), exist_ok=True)
     open(os.path.join(ROOT, "public", "index.html"), "w").write(assemble(page, data))
     print(f"built public/index.html: {len(data['played'])} games played, {len(data['games'])} remaining, {sum(1 for g in data['games'] if g[6] is not None)} with sportsbook lines, EPA from {data['epaGames']} games")

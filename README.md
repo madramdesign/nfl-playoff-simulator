@@ -48,7 +48,7 @@ The bar under the top of the command center narrows everything to one scope: the
 | Endpoint | What it returns |
 |---|---|
 | `/api/universe` | Games, a unified event feed, injuries, transactions and the health of every source (`?since=<ISO time>` for new events only) |
-| `/api/health` | Status, age and circuit-breaker state of each source |
+| `/api/health` | What needs attention, and the status, age and circuit-breaker state of each source |
 | `/api/game/<ESPN id>` | One game: win-probability series, scoring plays, recent plays |
 | `/api/team/<abbreviation>` | One team's slice of the above |
 
