@@ -2,6 +2,12 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Jan. 1, 2027 (branch `claude/modest-ritchie-h5y8hw`): practice report through the week (NU-029)
+- Added: N5 in the team and game panels, from the permanent record (`lib/practice.js`, `src/universe/19-practice.js`, `D.practice`; DEC-062). New suite `test/practice.test.js`, one browser case.
+- Checked: 16 suites, 19 browser checks and 5 MCP tests pass; screenshots on desktop and phone. A separate review found one blocking fault (a test that would have stopped every rebuild once the 2027 season's record starts) and six smaller ones; all seven fixed and tested, not reviewed again.
+- Not checked: a full week of days (the record has Wednesday and Thursday of week 17 so far).
+- Not merged: waits for the owner's word.
+
 ## Jan. 1, 2027 (branch `claude/modest-ritchie-h5y8hw`): "What does my team need?" and two weather fixes (NU-028)
 - Added: F02 on the simulator page and in the team panel; snowfall in the right inches; Buffalo's weather at the new stadium (DEC-061). New suite `test/needs.test.js`, two browser cases.
 - Checked: every suite; 18 browser checks (all 32 teams and three goals on a phone-size page); on the real season, all 210 "certain" or "out" claims held in 1,500 random finishes each; no team's odds changed.

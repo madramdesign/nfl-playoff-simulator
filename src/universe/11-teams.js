@@ -228,6 +228,7 @@ function renderTeamCenter(i, body) {
     injKids.push(el("p", { class: "u-note", text: "Headlines as published. What each one claims is read from its wording, so check the story. These do not change the burden index, the list above or the forecast." }));
   }
   body.appendChild(section("Injuries", injKids));
+  var prac = practiceSection(i); if (prac) body.appendChild(prac);   // N5: day by day (19-practice.js)
   var fan = M && M.fantasy;
   if (fan && fan.present) {
     var tf = teamFantasy(fan, i), hrs = fan.lookbackHours || 24, fkids = [];

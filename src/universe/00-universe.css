@@ -851,3 +851,7 @@ html.u-view-tv #uTop,html.u-view-tv .u-toasts,html.u-view-tv #uFoot{display:none
   #uCastNews{flex:0 0 auto;min-height:72px}.u-cbottom{flex:0 0 auto;min-height:44px}.u-cline:nth-child(n+4),.u-cstatus{display:none}
   .u-cctl{position:fixed;bottom:8px}.u-cctl button{padding:10px 7px;margin:0 1px;font-size:12px}#uCastFull{display:none}
 }
+/* practice report (N5): the word carries the meaning, the color only helps */
+.u-prac td{vertical-align:top}.u-prac td:first-child{white-space:normal}.u-prac .u-note{margin:1px 0 0}
+.u-pr{font-weight:600}.u-pr.is-d{color:var(--bad)}.u-pr.is-f{color:var(--good)}.u-pr.is-n{color:var(--muted);font-weight:400}
+.u-prt{font-size:10.5px}.u-prt.is-up{color:var(--good)}.u-prt.is-down{color:var(--bad)}

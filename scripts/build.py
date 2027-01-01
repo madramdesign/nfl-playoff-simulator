@@ -372,6 +372,19 @@ def health_report():
     except Exception as err:
         print("health report skipped (needs Node):", err); return None
 
+PRACTICE_MAX_BYTES = 120000
+def practice_report():
+    """The practice report through the week (lib/practice.js, DEC-062), from the permanent record. None when it cannot be
+    made; the page then leaves the section out."""
+    try:
+        out = subprocess.run(["node", os.path.join(ROOT, "lib", "practice.js")], capture_output=True, text=True, timeout=120)
+        if out.returncode != 0: print("practice report skipped:", out.stderr.strip()[-300:]); return None
+        rep = json.loads(out.stdout)
+        if not isinstance(rep, dict) or rep.get("v") != 1 or len(out.stdout.encode()) > PRACTICE_MAX_BYTES: print("practice report: nothing to show, or it failed the build check"); return None
+        print(f"practice report embedded: weeks {', '.join(str(w['w']) for w in rep['weeks'])}, file of {rep['file']}, {len(out.stdout.encode())} bytes"); return rep
+    except Exception as err:
+        print("practice report skipped (needs Node):", err); return None
+
 def accuracy(text, season, folder=None):
     """How this season's saved forecasts have done (scripts/calibration.py, DEC-060). None when nothing can be scored yet or
     the files cannot be read; the page then leaves the section out. Shown only: nothing here reaches the model."""
@@ -426,7 +439,7 @@ def reuse(out=None):
     built = open(os.path.join(ROOT, "public", "index.html")).read()
     m = re.search(r"^var D=(\{.*\});$", built, re.M)
     if not m: raise SystemExit("public/index.html has no data line to reuse; run a full build")
-    data = json.loads(m.group(1)); data["lineTrail"] = line_trail(data); data["fabric"] = fabric_bootstrap(); data["eventArchive"] = event_archive(); data["health"] = health_report()   # [S-C time machine]
+    data = json.loads(m.group(1)); data["lineTrail"] = line_trail(data); data["fabric"] = fabric_bootstrap(); data["eventArchive"] = event_archive(); data["health"] = health_report(); data["practice"] = practice_report()   # [S-C time machine]
     page = open(os.path.join(ROOT, "src", "template.html")).read()
     write_whole(out or os.path.join(ROOT, "public", "index.html"), assemble(page, data))
     print("rebuilt public/index.html from the template, keeping data built", data.get("built"))
@@ -498,6 +511,7 @@ def main():
     data["fabric"] = fabric_bootstrap()
     data["eventArchive"] = event_archive()   # [S-C time machine]
     data["health"] = health_report()   # DEC-057
+    data["practice"] = practice_report()   # DEC-062
     os.makedirs(os.path.join(ROOT, "public"), exist_ok=True)
     write_whole(os.path.join(ROOT, "public", "index.html"), assemble(page, data))
     print(f"built public/index.html: {len(data['played'])} games played, {len(data['games'])} remaining, {sum(1 for g in data['games'] if g[6] is not None)} with sportsbook lines, EPA from {data['epaGames']} games")

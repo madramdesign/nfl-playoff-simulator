@@ -18,7 +18,7 @@ Value and effort are judgements.
 | N2 | **Corrections log** | What changed after publication, old and new, and whether the odds moved | Phase 4 | High | S after phase 4 | High |
 | N3 | **Sources disagree** | Injuries, quarterbacks and lines side by side; later, which proved right | Phase 3 | High. The public site has few second sources, so expect few cases | S after phase 3 | High |
 | N4 | **Known then** | The page as it stood on a date: injuries, lines and forecast, not only the feed | Phase 4 | High | M | Medium |
-| N5 | **Injury report through the week** | Wednesday to Friday practice status, and past weeks | Phase 2 | High for fans; nothing upstream keeps it | S to M | Medium |
+| N5 | **Injury report through the week** (built Jan. 1, 2027, DEC-062) | Wednesday to Friday practice status, and past weeks | Phase 2 | High for fans; nothing upstream keeps it | S to M | Medium |
 | N6 | **Season odds report card** | How each week's 32 playoff chances turned out | F05; season's end | Medium. One season is too small to prove calibration, and must say so | M | Medium |
 | N7 | **Transactions timeline** | Dated moves by team | New nflverse file | Medium | S | Medium |
 | N8 | **Provisional until Thursday** | A label on weekly statistics before the league's usual corrections | Phase 3 | Medium | S | Medium |

@@ -280,6 +280,7 @@ function forecastPane(host, x, live) {
     el("p", { text: x.state === "post" && x.awayScore != null ? teamAbbr(x.away) + " " + x.awayScore + ", " + teamAbbr(x.home) + " " + x.homeScore : x.kickoff ? fmtKick(x.kickoff) : "Not known" })].concat(other.map(function (c) { return conflictNode(c); }))));
   // the line over time, with what the feed carried about either team (19-linechart.js)
   try { var lmSec = lineMovementSection(x); if (lmSec) host.appendChild(lmSec); } catch (e) { uReport("line movement", e); }
+  try { var prSec = gamePracticeSection(x); if (prSec) host.appendChild(prSec); } catch (e) { uReport("practice report", e); }   // 19-practice.js
   // official warnings first: the National Weather Service's own words, linked to its forecast page
   var alerts = (x.alerts || []).map(function (a) {
     var until = a.ends != null ? " until " + new Date(a.ends).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : "";
