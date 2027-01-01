@@ -470,7 +470,7 @@ Record significant decisions with date, status, context, options, decision, rati
 - A fault shows after the next data fetch and page rebuild; a source failing on the live server shows at once. If the rebuild itself stops, the page says so once its last data fetch is over 30 hours old; the emailed alert is sooner.
 
 ### DEC-058 — Safety and upkeep
-- Date: 2027-01-01. Status: Accepted for the build (owner asked for it); the merge needs the owner's word.
+- Date: 2027-01-01. Status: Accepted (owner asked for it and approved the merge).
 - **Workflow actions** are locked to exact commits, with the version named beside each (`checkout` 7.0.1, `setup-node` 7.2.0, `setup-python` 7.1.0, `cache` 6.1.0). They no longer update themselves: look for new versions a few times a year. Every job runs Node 24 (Node 22 support ends Apr. 30, 2027). The hosted server's own Node version is not set here.
 - **Waiting when asked** (`lib/fabric/polite.js`): after a 429 or 503 with `Retry-After`, no source asks that host again until then, at most a day; waits of up to 3 seconds are waited out. The wait is saved beside the cache, so a restart or the next scheduled fetch keeps it. Without that header nothing changes.
 - **Size limits**: 20 MB for JSON, 40 MB for text, 400 MB for files read a piece at a time (depth charts were 95 MB), 60 MB for the page build's inputs, 20 MB for FantasyPros. An answer over its limit is stopped and not asked for again in that run.

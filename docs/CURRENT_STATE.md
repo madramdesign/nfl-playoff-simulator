@@ -7,7 +7,7 @@
 - Checked: every test suite on Node 22 and Node 24; 16 browser checks; all 35 saved forecasts come out the same on Node 24; a full build with the accuracy card (241 games played, 77 scored).
 - Reviewed by a separate agent: five findings, all fixed with tests. The worst came with this change: a download cut off part way would have been taken as whole by the page build. The fixes were tested but not reviewed again.
 - Not checked: the workflows on GitHub with the new actions (only `tests.yml` runs on the branch); an MCP client that speaks only the new version.
-- Not merged: waits for the owner's word. Left from the upkeep list: type checks for the server code, a licence (owner).
+- Merged into `main` on the owner's word. Left from the upkeep list: type checks for the server code, a licence (owner).
 
 ## Jan. 1, 2027 (branch `claude/modest-ritchie-h5y8hw`): Phase 5, Data Health (NU-026)
 - Added (DEC-057): a "what needs attention" list at the top of System health, and folded blocks for jobs, disagreements, corrections, checks, gaps and the trend; `lib/health.js`, `scripts/health.js` (`npm run health`), `src/universe/05-attention.js`, `test/health.test.js`; the data fetch saves `data/fabric/jobs.json`.
