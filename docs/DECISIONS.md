@@ -516,3 +516,10 @@ Record significant decisions with date, status, context, options, decision, rati
 - **Forecast**: `simulate` keeps results fixed, uses a posted line as it stands (as in the regular season) and plays the rest. So knocked-out teams are at zero everywhere the forecast is used. Before the regular season is over nothing changes.
 - **Page**: a bracket with picks and each team's chance to reach each round (`simBracket`). Until the regular season is over it is a preview from today's standings and changes no other number; after that it leads the simulator, cards about games still to play are hidden, and team panels show "Playoff run".
 - **Limits**: results come with a page rebuild (about three hours), not live. Playoff forecasts are not scored in the accuracy card, and ratings take no account of players returning or resting. A visitor's bracket picks stay in the browser and do not reach the command center.
+
+### DEC-064 — Headlines: more ways of saying a player is out
+- Date: 2027-01-01. Status: Accepted; merged into `main` on the owner's word ("Put it live").
+- Context: the owner asked for Yahoo's NFL feed (`https://sports.yahoo.com/nfl/rss/`) and for the site to analyze it. The feed was already on (`rss-yahoo`, DEC-012), at an address that redirects to that one. On the day's 50 headlines, "CeeDee Lamb not expected to play" and "Eagles rule out ..." scored the same as filler.
+- Decision: read the feed at its current address. In `lib/fabric/score.js`, "rule(s) out", "not expected to play", "will not play", "expected to miss", "sits out" and waiver claims weigh the same as "ruled out" (75); "cleared to play", "good to go" and "injuries" the same as "injury" (45). Talk of not ruling something out, of ruling out a trade or retirement, and of a team missing the playoffs does not count.
+- Unchanged: only the title, link and time are used (the feed's article text is left alone); two headlines from one outlet stay separate; a headline is a claim, sorts the feed only, and is not a forecast input.
+- Known gap: a headline that names a player but no team gets no team and stays capped at 40.

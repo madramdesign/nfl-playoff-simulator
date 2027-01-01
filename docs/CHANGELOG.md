@@ -1,5 +1,8 @@
 # Changelog
 
+## 2027-01-01 (Yahoo headlines)
+- Headlines saying a player is out, will miss a game or was claimed off waivers now rank with other injury and roster news (DEC-064). Yahoo's feed is read at its current address.
+
 ## 2026-12-31 (outside check on the scheduled jobs)
 - The scheduled GitHub jobs now report to Healthchecks.io, which emails the owner when one fails or stops running (DEC-047). No code changed.
 

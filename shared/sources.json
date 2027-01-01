@@ -493,7 +493,7 @@
    "used": "fabric",
    "scope": "public",
    "addresses": [
-    "https://sports.yahoo.com/nfl/rss.xml"
+    "https://sports.yahoo.com/nfl/rss/"
    ],
    "label": "claim",
    "terms": {

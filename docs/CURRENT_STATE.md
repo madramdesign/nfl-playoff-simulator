@@ -2,6 +2,11 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Jan. 1, 2027 (branch `yahoo-feed-analysis`): Yahoo headlines scored better (DEC-064)
+- Owner asked to add Yahoo's NFL feed and have the site analyze it. It was already on (50 headlines on the hosted site that day); now read at its current address, and player-out and waiver headlines are no longer ranked as filler.
+- Merged into `main` on Jan. 1, 2027 (owner: "Put it live"). Not separately reviewed.
+- Gap: headlines naming only a player get no team.
+
 ## Jan. 1, 2027 (branch `claude/modest-ritchie-h5y8hw`): the playoff bracket (NU-030)
 - Added: a playoff bracket with picks and odds in the simulator, playoff results in the forecast, "Playoff run" in team panels (DEC-063). A preview until the regular season ends Jan. 10.
 - Checked: 17 suites, 20 browser checks and 5 MCP tests, on today's page and on rehearsed January pages. A separate review found two blocking faults (a late wild-card score hid the bracket and brought beaten teams back; a playoff game without a date stopped the build) and two smaller ones; all four fixed and tested, not reviewed again.
