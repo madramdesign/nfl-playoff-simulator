@@ -501,7 +501,7 @@ Record significant decisions with date, status, context, options, decision, rati
 - Not done: the 2026 international venues are still missing from `neutralSites`; none of the games left is at a neutral site.
 
 ### DEC-062 — Practice report through the week (N5)
-- Date: 2027-01-01. Status: Accepted for the build (owner: "yes start"); the merge needs the owner's word.
+- Date: 2027-01-01. Status: Accepted and merged into `main` (owner: "yes start", "Merge it to main").
 - **What it shows**: in each team's panel, every listed player's practice day by day and his game status, for the newest week and the two before it; in a game's panel, both teams, folded.
 - **Where the days come from**: nflverse's injury file keeps one line per player and week, overwrites it and gives no dates. `lib/practice.js` works the days out from the permanent record (DEC-054), which notes every change and the time of each file. Files appear around 2 a.m. and noon Eastern; one from before 2 p.m. Eastern is taken to speak about the day before. The last file for a day decides. A day nobody on the team was listed, and the day before a weekend or Monday game (no report is due), get no column. Nothing is stored and no day is filled in.
 - **Limits, said on the page**: two equal marks running can mean no new report; a dash means no practice line. Days exist from Dec. 30, 2026; earlier weeks show the last listing only. It is made at each page build (every three hours), so the live injury list above it can be newer.
