@@ -2,6 +2,13 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Jan. 1, 2027 (branch `claude/modest-ritchie-h5y8hw`): "What does my team need?" and two weather fixes (NU-028)
+- Added: F02 on the simulator page and in the team panel; snowfall in the right inches; Buffalo's weather at the new stadium (DEC-061). New suite `test/needs.test.js`, two browser cases.
+- Checked: every suite; 18 browser checks (all 32 teams and three goals on a phone-size page); on the real season, all 210 "certain" or "out" claims held in 1,500 random finishes each; no team's odds changed.
+- Reviewed by a separate agent: two wording faults (a headline resting on a few seasons; a visitor's picks told as facts) and two smaller points, all fixed; the fixes were tested but not reviewed again.
+- Not checked: a live Open-Meteo answer (its daily limit for this machine was used up); a live game window.
+- Not merged: waits for the owner's word.
+
 ## Jan. 1, 2027 (branch `claude/modest-ritchie-h5y8hw`): upkeep, MCP 2026-07-28, forecast accuracy (NU-027)
 - Added: locked workflow actions and Node 24, waiting when a source asks, size limits, files written whole, a browser test, tool limits for the twelve agents (DEC-058); MCP version 2026-07-28 (DEC-059); "How have our forecasts done this season?" on the simulator page (DEC-060).
 - Checked: every test suite on Node 22 and Node 24; 16 browser checks; all 35 saved forecasts come out the same on Node 24; a full build with the accuracy card (241 games played, 77 scored).
@@ -205,7 +212,7 @@ Checked against the repository, GitHub's run history and the live sources on Nov
 **Owner decisions**: see "Decisions waiting on the owner" below.
 
 **From the data-universe research (NU-018, Nov. 25 evening; docs only)**
-10. Fixes found, not made (code or contract files): snowfall shown about 2.5 times too small (`lib/fabric/adapters/public.js` divides inches by 2.54 again); Buffalo's stadium coordinates are the old stadium's and `neutralSites` lacks the 2026 international venues (`shared/teams.json`, orchestrator); the FantasyPros call passes a `scoring` parameter the projections endpoint does not have (check what the stored points mean); pin the nflfastR model version before storing EPA or win probability (every season was recalculated on Nov. 25).
+10. Fixes found, not made (code or contract files): (both fixed Jan. 1, 2027, DEC-061:) snowfall shown about 2.5 times too small (`lib/fabric/adapters/public.js` divides inches by 2.54 again); Buffalo's stadium coordinates are the old stadium's and `neutralSites` lacks the 2026 international venues (`shared/teams.json`, orchestrator); the FantasyPros call passes a `scoring` parameter the projections endpoint does not have (check what the stored points mean); pin the nflfastR model version before storing EPA or win probability (every season was recalculated on Nov. 25).
 11. F55 Gate A (contracts), answered by the research: OverTheCap's terms bar "any systematic retrieval ... to create or compile any database" without express written consent and allow personal use only; they offer an embed for single figures and licences on request. nflverse's contracts are scraped from OverTheCap's pages. So: ask OverTheCap for permission, use its embed, or keep contracts local (registry, "OverTheCap").
 12. Flagged, not urgent: NFL.com's terms (§8) allow links only to its home page without permission; `data/news.json` holds one NFL.com article link and NFL TV links the NFL Channel page (FEATURE_RESEARCH open question 6 already raised deep links).
 

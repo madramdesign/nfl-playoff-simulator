@@ -62,7 +62,7 @@ Implementation Plan:
 
 ## FEATURE-F02 — "What does my team need?" path and rooting guide
 
-Status: Research; on hold (owner: "Not now", Nov. 25, 2026)
+Status: Built Jan. 1, 2027 (DEC-061), without the "most likely path" and the proofs of F03
 Priority: P0 · Score 86.7 · Size M
 Category: Analytics / UX
 Tag: EXISTING—IMPROVE (engine `watch`, leverage row colouring in the simulator, the brief's "most important game")

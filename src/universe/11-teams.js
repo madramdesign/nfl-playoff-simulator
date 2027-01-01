@@ -132,6 +132,21 @@ function whySection(i, why) {
   return section("Why it moved", [el("p", { text: w.head }), el("table", { class: "u-table u-why" }, [el("thead", {}, el("tr", {}, [el("th", { text: "Part" }), el("th", { class: "u-num", text: "Points" })])), tb]),
     el("p", { class: "u-note", text: "A model estimate, to first order: each result's surprise (the result minus the chance it had then) and each change in a game's chance, weighted by what that game is worth to this team in the simulation. The last row is what that leaves: effects between games and the simulations' own noise. Blend, from this page's data with no picks or live games; injuries and weather count only through the lines they move." })]);
 }
+// What the team needs (F02). Words and figures come from the engine's needView; the last answer stays up while a newer one runs.
+function needSection(i, need) {
+  var T = TEAMS[i], title = "What do the " + T.nick + " need?";
+  if (!need || need.team !== i) return section(title, el("p", { class: "u-state u-loading", text: "Working it out…" }));
+  var v = need.nd ? needView(need.nd, need.picks, null) : null;
+  if (!v) return section(title, el("p", { class: "u-note", text: "This could not be worked out in this browser." }));
+  var kids = [estimateLabel("From this page's simulation."), el("p", { text: needHead(v) })], col = ["Playoffs", "Division", "No. 1 seed"][v.goal], done = /^(in|out)$/.test(v.settled || "");
+  if (v.open && !v.rows.every(function (x) { return x.certain && x.certain === v.rows[0].certain; })) kids.push(el("table", { class: "u-table" }, [el("thead", {}, el("tr", {}, [el("th", { text: "Their own games" }), el("th", { class: "u-num", text: "How likely" }), el("th", { class: "u-num", text: col })])),
+    el("tbody", {}, v.rows.map(function (x) { return el("tr", {}, [el("td", { text: x.text }), el("td", { class: "u-num", text: shareText(x.share) }), el("td", { class: "u-num", text: x.certain === "in" ? "Certain" : x.certain === "out" ? "Out" : x.n < 100 ? "too rare to say" : shareText(x.p) })]); }))]));
+  if (!done && v.roots.length) kids.push(el("table", { class: "u-table" }, [el("thead", {}, el("tr", {}, [el("th", { text: "Root for" }), el("th", { class: "u-num", text: "If they lose → win" })])),
+    el("tbody", {}, v.roots.slice(0, 5).map(function (x) { var g = GAMES[x.gi]; return el("tr", {}, [el("td", {}, [el("b", { text: TEAMS[x.winner].a }), " over " + TEAMS[x.loser].a + ", week " + g[1]]), el("td", { class: "u-num", text: shareText(x.without) + " → " + shareText(x["with"]) })]); }))]));
+  else if (!done) kids.push(el("p", { class: "u-note", text: "No other team's game changes this by 3 points or more." }));
+  kids.push(el("p", { class: "u-note", text: v.n.toLocaleString() + " simulated seasons. “Certain” and “Out” are simple arithmetic on wins; check the league for official clinching. The simulator shows the other goals and lets you pick results." + (need.ties ? " A game that just ended in a tie is still treated as open here until the next update." : "") }));
+  return section(title, kids, "u-need");
+}
 function renderTeamCenter(i, body) {
   var st = store.get(), T = TEAMS[i], r = st.sim && st.sim.r, M = st.model, rec = recordOf(i, M), seed = seedToday(i), late = feedFinalsCount(M);
   body.appendChild(el("div", { class: "u-dhead" }, [
@@ -150,6 +165,7 @@ function renderTeamCenter(i, body) {
     var rows = []; for (var s = 0; s < 7; s++) rows.push(["No. " + (s + 1), r.seedC[i][s] / r.n]); rows.push(["Miss", 1 - r.po[i] / r.n, "is-miss"]);
     body.appendChild(section("Seed distribution", [estimateLabel("From this page's simulation, like the chances above it."), bars(rows), el("p", { class: "u-note", text: r.n.toLocaleString() + " simulated seasons" + (st.sim.deep ? " (deep run)" : "") + ", " + MODE_NAMES[st.sim.mode] + " win chances." })]));
   } else body.appendChild(el("p", { class: "u-state u-loading", text: "Simulating the season…" }));
+  if (r) { requestNeed(i); body.appendChild(needSection(i, st.need)); }
   if (D.prev) { requestWhySim(); body.appendChild(whySection(i, st.why)); }
   var rt = el("tbody");
   [["Spread-based", RATE], ["Results", RATE2], ["Elo", RATEL], ["Efficiency (EPA)", RATEE]].forEach(function (x) {

@@ -121,6 +121,15 @@ const meteo = (n, windMph) => Array.from({ length: n }, () => ({ hourly: { time:
   temperature_2m: Array(216).fill(40), wind_speed_10m: Array(216).fill(windMph), wind_gusts_10m: Array(216).fill(windMph + 8), precipitation_probability: Array(216).fill(70),
   precipitation: Array(216).fill(0.1), snowfall: Array(216).fill(0) } }));
 
+test("snowfall is shown in the inches Open-Meteo sends, and light snow still counts", () => {
+  const at = [{ id: "g", at: [42.77, -78.79], kickoff: "2026-11-21T18:00:00Z" }], snow = (v, unit) => { const j = meteo(1, 5)[0]; j.hourly.snowfall = Array(216).fill(v); if (unit) j.hourly_units = { snowfall: unit }; return pub.normalizeWeather(j, at).g; };
+  assert.strictEqual(snow(1.5, "inch").snowIn, 1.5); assert.strictEqual(snow(1.5).snowIn, 1.5); assert.strictEqual(snow(2.54, "cm").snowIn, 1);
+  assert.ok(snow(0.01, "inch").flags.includes("snow"), "a trace used to round to nothing"); assert.ok(!snow(0, "inch").flags.includes("snow"));
+});
+test("Buffalo's weather is read at the stadium opened in 2026", () => {
+  const s = ent.TEAMS.find((t) => t.a === "BUF").stadium; assert.ok(Math.abs(s.lat - 42.77287) < 0.0005 && Math.abs(s.lon + 78.79216) < 0.0005, "within about 50 metres of the field (OpenStreetMap)");
+});
+
 // ---------- entities ----------
 test("provider abbreviations resolve to the page's", () => {
   assert.strictEqual(ent.teamAbbr("WSH"), "WAS"); assert.strictEqual(ent.teamAbbr("LA"), "LAR"); assert.strictEqual(ent.teamAbbr("JAC"), "JAX");

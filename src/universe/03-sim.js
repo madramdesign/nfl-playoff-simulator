@@ -27,7 +27,7 @@ function getWorker() {
       sim.ok = true;
       if (!p) return;
       delete sim.pending[m.id]; clearTimeout(p.watchdog);
-      if (m.ok) p.cb(null, leagueOnly(m.r), "worker"); else p.cb(new Error(m.error), null, "worker");
+      if (m.ok) p.cb(null, leagueOnly(m.r, p.job.focus), "worker"); else p.cb(new Error(m.error), null, "worker");
     };
     w.onerror = function (e) { if (e && e.preventDefault) e.preventDefault(); workerFailed(); };
     sim.worker = w;
@@ -39,10 +39,10 @@ function runOnMain(job, cb) {
     var keepMode = MODE, r, err = null;
     try {
       if (job.mode != null && job.mode !== MODE) setMode(job.mode);
-      r = withoutTweak(function () { return simulate(job.picks, 0, Math.min(job.n, job.mainN || SIM_FALLBACK_N), job.liveP || null, false, job.watch || null, job.seed == null ? undefined : job.seed); });
+      r = withoutTweak(function () { return simulate(job.picks, job.focus || 0, Math.min(job.n, job.mainN || SIM_FALLBACK_N), job.liveP || null, false, job.watch || null, job.seed == null ? undefined : job.seed); });
     } catch (e) { err = e; }
     if (MODE !== keepMode) setMode(keepMode);
-    cb(err, r ? leagueOnly(r) : r, "main");
+    cb(err, r ? leagueOnly(r, job.focus) : r, "main");
   }, 30);
 }
 // job: {picks, liveP, watch, n, seed, mode}; cb(err, result, where)
@@ -53,14 +53,15 @@ function runSim(job, cb) {
   // If the first answer never comes (a worker that silently fails to start), fall back after 25 s.
   var watchdog = sim.ok ? 0 : setTimeout(function () { if (sim.pending[id] && sim.ok !== true) workerFailed(); }, 25000);
   sim.pending[id] = { job: job, cb: cb, watchdog: watchdog };
-  try { w.postMessage({ id: id, picks: job.picks, liveP: job.liveP || null, watch: job.watch || null, n: job.n, seed: job.seed, mode: job.mode, focus: 0 }); }
+  try { w.postMessage({ id: id, picks: job.picks, liveP: job.liveP || null, watch: job.watch || null, n: job.n, seed: job.seed, mode: job.mode, focus: job.focus || 0 }); }
   catch (e) { delete sim.pending[id]; workerFailed(); runOnMain(job, cb); }
 }
 
 // simulate() also counts figures for the simulator's chosen team: lev (each game's swing for that team) and hist (its
 // win totals). The command center runs league-wide with focus 0, so those would quietly describe team 0. They are
 // dropped here, so a result can never be read as if they meant something.
-function leagueOnly(r) { if (r) { r.lev = null; r.hist = null; } return r; }
+// `need` (what a team needs) is kept only when the job named a team; it also carries that team's index.
+function leagueOnly(r, focus) { if (r) { r.lev = null; r.hist = null; if (focus == null) r.need = null; } return r; }
 // Pure: adds simulation b's counts into a (same games, same teams). Used to sum independent deep-run batches.
 function addSimCounts(a, b) {
   if (!a) {
@@ -147,6 +148,20 @@ function requestWhySim() {
     if (err || !r) { store.set({ why: { unavailable: "error", date: D.prev.date, error: String((err && err.message) || err || "no result") } }); return; }
     var e = w ? explainChange(D.prev, r) : null;
     store.set({ why: e ? Object.assign(e, { n: r.n }) : { unavailable: "old", date: D.prev.date, now: Array.prototype.map.call(r.po, function (v) { return v / r.n; }), n: r.n } });
+  });
+}
+// What one team needs (F02): a run for the team whose panel is open, from the same inputs as the page's forecast. One
+// answer is kept; it is used only while its key (team and inputs) is the current one.
+var needBusy = "";
+function needKey(i, inp) { return i + "|" + inp.key; }
+function requestNeed(i) {
+  var inp = simInputs(), key = needKey(i, inp), cur = store.get("need");
+  if (needBusy === key || (cur && cur.key === key)) return;
+  needBusy = key;
+  runSim({ picks: inp.picks, liveP: inp.liveP, n: SIM_BASE_N, mode: MODE, focus: i }, function (err, r) {
+    if (needBusy !== key) return;   // another team or newer results were asked for meanwhile
+    needBusy = "";
+    store.set({ need: { key: key, team: i, picks: inp.picks, ties: inp.ties, nd: r ? r.need : null, error: err || !r ? String((err && err.message) || "no result") : null } });
   });
 }
 var simTimer = 0, simKey = "", simSeq = 0;

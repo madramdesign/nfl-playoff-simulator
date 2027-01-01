@@ -210,6 +210,19 @@ footer p{margin:0 0 8px}
     <div class="tile"><b id="tRec">–</b><span id="tRecLab">Projected record</span></div>
   </section>
 
+  <section class="card" id="needCard">
+    <h2 id="needTitle">What do they need?</h2>
+    <div class="tabs" id="needGoals" role="group" aria-label="Goal" style="margin-top:6px"></div>
+    <p id="needHead" aria-live="polite"></p>
+    <div id="needOwn"><h3 class="pp">Their own games</h3>
+    <table><thead><tr><th>Result</th><th>How likely</th><th id="needCol">Playoffs</th></tr></thead><tbody id="needRows"></tbody></table></div>
+    <h3 class="pp" id="needHelpH" style="padding-top:14px"></h3>
+    <table><tbody id="needHelp"></tbody></table>
+    <h3 class="pp" id="needRootH">Who to root for</h3>
+    <div id="needRoots"></div>
+    <p class="hint" style="margin-top:8px" id="needNote"></p>
+  </section>
+
   <section class="card" id="chgCard">
     <h2>What changed</h2>
     <p class="hint" id="chgIntro"></p>
@@ -520,9 +533,14 @@ function simulate(picks,focus,nOverride,liveP,now,watch,seed){
     while(pool.length&&r.length<need){m=-1;for(k=0;k<pool.length;k++)if(pts[pool[k]]>m)m=pts[pool[k]];
       tied=pool.filter(function(t){return pts[t]===m});p=tied.length>1?wildBreak(tied):tied[0];r.push(p);pool.splice(pool.indexOf(p),1)}
     return r}
+  // need: what the focus team needs (F02). c: its own open games' results ("WL", or the number of wins when more than two
+  // are open) -> [seasons, playoffs, division, No. 1 seed]; g: the same four counts for every game, home win then away win;
+  // w: the same as g, only in the seasons where the focus team wins all its open games. Draws nothing, so results are unchanged.
+  var OWN=[],ND={team:focus,own:OWN,c:{},g:new Float64Array(GAMES.length*8),w:new Float64Array(GAMES.length*8)};
+  for(i=0;i<GAMES.length;i++)if(!picks[i]&&(GAMES[i][2]===focus||GAMES[i][3]===focus))OWN.push(i);
   for(var n=0;n<N;n++){
     pts=BASE_PTS.slice();res=RES0.slice();cnt=CNT0.slice();
-    for(i=0;i<NT;i++){adj[i]=gauss();inP[i]=0;elim[i]=0}scored=0;var champs=[0,0];
+    for(i=0;i<NT;i++){adj[i]=gauss();inP[i]=0;elim[i]=0}scored=0;var champs=[0,0],mySeed=-1;
     if(now){for(i=0;i<NT;i++){var gp=BW[i]+BL[i]+BT[i];pts[i]=gp?BASE_PTS[i]/gp:0}}
     else for(i=0;i<GAMES.length;i++){var g=GAMES[i],a=g[2],h=g[3],hw=picks[i]===1?0:picks[i]===2?1:(liveP&&liveP[i]!=null)?(rnd()<liveP[i]?1:0):(rnd()<1/(1+Math.pow(10,-(GD[i]+adj[h]-adj[a])/400))?1:0);
       out[i]=hw;var w=hw?h:a,l=hw?a:h;pts[w]++;res[w*NT+l]++;cnt[w*NT+l]++;cnt[l*NT+w]++}
@@ -532,6 +550,7 @@ function simulate(picks,focus,nOverride,liveP,now,watch,seed){
       CONFT[c].forEach(function(t){if(winners.indexOf(t)<0)rest.push(t)});
       var seeds=order(winners,4).concat(order(rest,3));
       if(n===0)first[c]=seeds;
+      if(TM[focus].c===c)mySeed=seeds.indexOf(focus);
       for(i=0;i<7;i++){seedC[seeds[i]][i]++;po[seeds[i]]++;inP[seeds[i]]=1}
       if(!now){
         // Bracket: 2 hosts 7, 3 hosts 6, 4 hosts 5; then the top seed hosts the lowest seed left; the better seed always hosts.
@@ -551,9 +570,67 @@ function simulate(picks,focus,nOverride,liveP,now,watch,seed){
     // lev[i] = [home wins, home wins and focus team in playoffs, away wins, away wins and focus team in playoffs]
     for(var wk in WT){var wt=WT[wk],arr=out[wk]?wt.H:wt.A;if(out[wk])wt.nH++;else wt.nA++;for(i=0;i<NT;i++)arr[i]+=inP[i]}
     var fin=inP[focus];for(i=0;i<GAMES.length;i++){if(out[i]){lev[i][0]++;lev[i][1]+=fin}else{lev[i][2]++;lev[i][3]+=fin}}
+    if(!now){var ow=0,ks="";for(i=0;i<OWN.length;i++){var mw=(GAMES[OWN[i]][3]===focus)===(out[OWN[i]]===1);if(mw)ow++;ks+=mw?"W":"L"}
+      if(OWN.length>2)ks=String(ow);
+      var s4=[1,fin,mySeed>=0&&mySeed<4?1:0,mySeed===0?1:0],cc=ND.c[ks]||(ND.c[ks]=[0,0,0,0]),k4,all=ow===OWN.length;for(k4=0;k4<4;k4++)cc[k4]+=s4[k4];
+      for(i=0;i<GAMES.length;i++){var o8=i*8+(out[i]?0:4);for(k4=0;k4<4;k4++)if(s4[k4]){ND.g[o8+k4]++;if(all)ND.w[o8+k4]++}}}
   }
-  return{n:N,open:open,po:po,dv:dv,sw:sw,seedC:seedC,hist:hist,lev:lev,first:first,rDiv:rDiv,rConf:rConf,rSB:rSB,wSB:wSB,draftSum:draftSum,draftN:draftN,pick1:pick1,top5:top5,watch:WT};
+  return{n:N,open:open,po:po,dv:dv,sw:sw,seedC:seedC,hist:hist,lev:lev,first:first,rDiv:rDiv,rConf:rConf,rSB:rSB,wSB:wSB,draftSum:draftSum,draftN:draftN,pick1:pick1,top5:top5,watch:WT,need:ND};
 }
+// Clinched and eliminated flags from certain results only: finished games plus picks. Every team ends on 17 games, so wins
+// can be compared directly. "z" division, "x" playoffs, "e" out, "" not settled by this simple arithmetic.
+function certain(picks){var cur=[],mx=[],t,out=[];for(t=0;t<NT;t++){cur[t]=BW[t]+.5*BT[t];mx[t]=cur[t]}
+  GAMES.forEach(function(g,i){if(!picks[i]){mx[g[2]]++;mx[g[3]]++}else{var w=g[picks[i]===2?3:2];cur[w]++;mx[w]++}});
+  for(t=0;t<NT;t++){var divIn=DM[t].every(function(o){return mx[o]<cur[t]}),divOut=DM[t].some(function(o){return cur[o]>mx[t]});
+    var canCatch=0,surelyAbove=0;CM[t].forEach(function(o){if(mx[o]>=cur[t])canCatch++;if(cur[o]>mx[t])surelyAbove++});
+    out[t]=divIn?"z":canCatch<=2?"x":(divOut&&surelyAbove>=7)?"e":""}
+  return out}
+// A simulated share in words. All or none of the simulated seasons is not a proof, so it is never written as 100% or 0%.
+function shareText(p){var v=p*100;return v<1?"<1%":v>99?">99%":Math.round(v)+"%"}
+var GOALS=[["playoffs","make the playoffs"],["division","win the division"],["top","get the No. 1 seed"]];
+// What a team needs (F02), from one simulation's `need`. goal: 0 playoffs, 1 division, 2 No. 1 seed, or null for the first
+// one still open. Returns data and plain sentences, no markup:
+//   goal, p, settled ("in" | "out" by arithmetic, "almost in" | "almost out" when nearly every simulated season agrees, or null)
+//   rows: the team's own results [{text, n, share, p, certain: "in" | "out" | null}], best first
+//   roots: other games that matter [{gi, winner, loser, up, with, without}], largest first; winner is the one to root for
+//   help: the same, counted only where the team wins all its own games (empty when that alone is enough)
+// A game is listed when its gap is 3 points or more and more than 3.5 times its simulation noise
+// (many games are tried at once, so a looser test would let chance in).
+// picked: some of the picks are the visitor's own, not finished games; the sentences then say so.
+function needView(nd,picks,goal,picked){
+  var t=nd.team,c=nd.c,keys=Object.keys(c),N=0,tot=[0,0,0],k,G;keys.forEach(function(x){N+=c[x][0];for(k=0;k<3;k++)tot[k]+=c[x][k+1]});
+  if(!N)return null;
+  var flag=certain(picks)[t],proof=function(f,g){return g===0?(f==="z"||f==="x"?"in":f==="e"?"out":null):g===1?(f==="z"?"in":f==="e"?"out":null):f==="e"?"out":null};
+  var state=function(g){var p=tot[g]/N;return proof(flag,g)||(p>.995?"almost in":p<.005?"almost out":null)};
+  var auto=0;if(/in$/.test(state(0)||""))auto=state(1)===null?1:state(2)===null?2:0;
+  G=goal==null?auto:goal;
+  var name=function(gi){var g=GAMES[gi],home=g[3]===t;return{opp:TM[home?g[2]:g[3]].a,wk:g[1],me:home?2:1,them:home?1:2}};
+  var own=nd.own,rows=keys.map(function(x){var r=c[x],txt,pk=picks.slice(),f=null,w=0,i;
+    if(own.length>2){w=+x;txt=w===own.length?"Win all "+w:w===0?"Lose all "+own.length:"Go "+w+"-"+(own.length-w);if(w===own.length||w===0)for(i=0;i<own.length;i++){var a=name(own[i]);pk[own[i]]=w?a.me:a.them}else pk=null}
+    else if(!own.length)txt="No games left to play";
+    else{txt=own.map(function(gi,j){var a=name(gi),win=x[j]==="W";pk[gi]=win?a.me:a.them;if(win)w++;return(win?"Beat ":"Lose to ")+a.opp}).join(", ");txt=txt.replace(", L",", l").replace(", B",", b")}
+    f=pk?proof(certain(pk)[t],G):null;
+    return{text:txt,wins:w,key:x,n:r[0],share:r[0]/N,p:r[G+1]/r[0],certain:f}}).sort(function(a,b){return b.wins-a.wins||(a.key<b.key?1:-1)});
+  var swings=function(A){var out=[];GAMES.forEach(function(g,i){if(picks[i]||own.indexOf(i)>=0)return;var o=i*8,nH=A[o],nA=A[o+4];if(nH<200||nA<200)return;
+      var h=A[o+G+1]/nH,a=A[o+4+G+1]/nA,d=h-a,se=Math.sqrt(h*(1-h)/nH+a*(1-a)/nA);if(Math.abs(d)<.03||Math.abs(d)<3.5*se)return;
+      out.push({gi:i,winner:g[d>0?3:2],loser:g[d>0?2:3],up:Math.abs(d),"with":Math.max(h,a),without:Math.min(h,a)})});
+    return out.sort(function(x,y){return y.up-x.up||x.gi-y.gi})};
+  // best: winning every open game, and only where enough seasons (or arithmetic) stand behind it
+  var best=own.length&&rows[0].wins===own.length&&(rows[0].n>=100||rows[0].certain)?rows[0]:null,enough=!best||best.certain==="in"||best.p>.995;
+  return{team:t,goal:G,n:N,p:tot[G]/N,settled:state(G),open:own.length,picked:!!picked,rows:rows,best:best,roots:swings(nd.g),help:enough?[]:swings(nd.w)}}
+// The headline for needView, one or two sentences.
+function needHead(v){var T=(v.picked?"With your picks, the ":"The ")+TM[v.team].n,g=GOALS[v.goal][1],s=v.settled,past=["made the playoffs","won the division","got the No. 1 seed"][v.goal];
+  if(s==="in")return T+(v.picked?" clinch ":" have clinched ")+(v.goal?"the division.":"a playoff spot.");
+  if(s==="out")return T+(v.goal===0?" are out of the playoff race.":" can no longer "+g+".");
+  if(s==="almost in")return T+" "+past+" in nearly every one of "+v.n.toLocaleString("en-US")+" simulated seasons. That is not the same as having clinched.";
+  if(s==="almost out")return T+" "+past+" in almost none of "+v.n.toLocaleString("en-US")+" simulated seasons. That is not the same as being eliminated.";
+  var b=v.best,h=T+" "+g+" in "+shareText(v.p)+" of simulated seasons.";
+  if(!v.open)return h+(v.picked?" None of their own games is still open, so it depends on the others.":" They have no games left, so it depends on the others.");
+  if(!b)return h;
+  var all=v.picked?(v.open===1?"win their open game":v.open===2?"win both of their open games":"win all "+v.open+" of their open games"):v.open===1?"win their last game":v.open===2?"win both of their last two":"win all "+v.open+" of their last games";
+  if(b.certain==="in")return h+" If they "+all+", it is certain.";
+  if(b.p>.995)return h+" If they "+all+", it happens nearly every time.";
+  return h+" If they "+all+", that becomes "+shareText(b.p)+(b.p<.9?", so they also need help.":".")}
 // One game from /api/live, checked before the simulator uses it: known teams, whole non-negative scores, a known state,
 // period 0-6, minutes 0-15 and a short clock. Anything else gives null and the game is ignored. A game from a score
 // source with no clock (clockKnown false: The Odds API on the hosted server, DEC-027) is flagged noClock, so an
@@ -677,7 +754,7 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
   var sel=$("team");
   TM.map(function(t,i){return[t.n,i]}).sort(function(a,b){return a[0]<b[0]?-1:1}).forEach(function(x){var o=el("option","",x[0]);o.value=x[1];sel.appendChild(o)});
   sel.value=focus;
-  sel.addEventListener("change",function(){focus=+sel.value;conf=TM[focus].c;resetTweak();save();rerun()});
+  sel.addEventListener("change",function(){focus=+sel.value;conf=TM[focus].c;needGoal=null;resetTweak();save();rerun()});
 
   function tabs(box,items,cur,onPick,dot){box.textContent="";items.forEach(function(it){var b=el("button","",it[1]);b.type="button";b.setAttribute("aria-pressed",it[0]===cur?"true":"false");
     if(dot&&dot(it[0]))b.appendChild(el("span","dot"));b.addEventListener("click",function(){onPick(it[0])});box.appendChild(b)})}
@@ -821,14 +898,29 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     hold.filter(function(x){return x.k}).sort(function(a,b){return b.p1-a.p1||b.t5-a.t5}).slice(0,6).forEach(function(x){var tr=el("tr",x.o===focus?"me":"");
       tr.appendChild(el("td","",TM[x.o].n));tr.appendChild(el("td","",String(x.k)));tr.appendChild(el("td","",pct(x.p1)));tr.appendChild(el("td","",pct(x.t5)));hb.appendChild(tr)});
     $("ownNote").textContent=D.owners?"Pick ownership as of "+(D.ownersAsOf||"the last update")+". Conditions attached to a trade are not tracked, and the top-5 figure for a team with several picks is approximate.":"No traded-pick list was supplied, so every team is shown with its own pick.";
+    drawNeed(r);
     drawGames();
   }
-  // Clinched and eliminated flags from certain results only: finished games plus picks. Every team ends on 17 games, so wins can be compared directly.
-  function status(){var cur=[],mx=[],t,out=[];for(t=0;t<NT;t++){var k=locked(t);cur[t]=k.w+.5*k.t;mx[t]=cur[t]+k.left}
-    for(t=0;t<NT;t++){var divIn=DM[t].every(function(o){return mx[o]<cur[t]}),divOut=DM[t].some(function(o){return cur[o]>mx[t]});
-      var canCatch=0,surelyAbove=0;CM[t].forEach(function(o){if(mx[o]>=cur[t])canCatch++;if(cur[o]>mx[t])surelyAbove++});
-      out[t]=divIn?"z":canCatch<=2?"x":(divOut&&surelyAbove>=7)?"e":""}
-    return out}
+  // --- what the followed team needs (F02): the sentences and figures come from needView in the engine ---
+  var needGoal=null;
+  function drawNeed(r){var mine=GAMES.some(function(g,i){var L=live[g[0]];return picks[i]&&!(L&&L.f)}),tie=GAMES.some(function(g){var L=live[g[0]];return L&&L.f&&L.a===L.h});
+    var v=needView(r.need,picks,needGoal,mine);if(!v)return;
+    var T=TM[focus],col=["Playoffs","Division","No. 1 seed"][v.goal],cell=function(tr,x){var d=el("td","",x);tr.appendChild(d);return d};
+    $("needTitle").textContent="What do the "+T.n+" need?";$("needCol").textContent=col;
+    tabs($("needGoals"),[[0,"Playoffs"],[1,"Division"],[2,"No. 1 seed"]],v.goal,function(g){needGoal=g;drawNeed(last)});
+    $("needHead").textContent=needHead(v);
+    var b=$("needRows");b.textContent="";$("needOwn").hidden=!v.open||v.rows.every(function(x){return x.certain===v.rows[0].certain&&x.certain});
+    v.rows.forEach(function(x){var tr=el("tr");cell(tr,x.text);cell(tr,shareText(x.share));var d=cell(tr,x.certain==="in"?"Certain":x.certain==="out"?"Out":x.n<100?"too rare to say":shareText(x.p));if(x.certain)d.className="hi";b.appendChild(tr)});
+    var line=function(box,x){var tr=el("tr"),d=cell(tr,"");d.appendChild(el("strong","",TM[x.winner].n));d.appendChild(document.createTextNode(" over "+TM[x.loser].n));cell(tr,shareText(x.without)+" \u2192 "+shareText(x["with"]));cell(tr,"+"+Math.round(x.up*100));box.appendChild(tr)};
+    var hb=$("needHelp"),hl=v.settled&&v.settled!=="almost in"?[]:v.help.slice(0,3);hb.textContent="";$("needHelpH").hidden=!hl.length;$("needHelpH").textContent=v.open===1?"Even if they win, this helps most":v.open===2?"Even if they win both, this helps most":"Even if they win out, this helps most";hl.forEach(function(x){line(hb,x)});
+    var rb=$("needRoots");rb.textContent="";var done=/^(in|out)$/.test(v.settled||"");$("needRootH").hidden=done;
+    if(!done){var any=0;WEEKS.forEach(function(w){var l=v.roots.filter(function(x){return GAMES[x.gi][1]===w});if(!l.length)return;any++;
+        var tb=el("table"),th=el("thead"),tr=el("tr"),bd=el("tbody");tr.appendChild(el("th","","Week "+w));tr.appendChild(el("th","","If they lose \u2192 win"));tr.appendChild(el("th","","Swing"));th.appendChild(tr);tb.appendChild(th);
+        l.slice(0,6).forEach(function(x){line(bd,x)});tb.appendChild(bd);rb.appendChild(tb);
+        if(l.length>6)rb.appendChild(el("p","hint",(l.length-6)+" more in week "+w+" matter less."))});
+      if(!any)rb.appendChild(el("p","hint","No other team's game changes this by 3 points or more."))}
+    $("needNote").textContent="Estimates from "+v.n.toLocaleString("en-US")+" simulated seasons, with your picks counted. Percentages can be off by a few points, and games worth under 3 points are left out. \u201cCertain\u201d and \u201cOut\u201d are simple arithmetic on wins; a team can be certain in ways this page does not work out, so check the league for official clinching."+(tie?" A game that just ended in a tie is still treated as open here until the next update.":"")}
+  function status(){return certain(picks)}
   var timer=0;
   function rerun(){drawGames();clearTimeout(timer);timer=setTimeout(function(){last=simulate(picks,focus,0,liveArr(),false,WATCH);render(last)},20)}
   $("fav").addEventListener("click",function(){GAMES.forEach(function(g,i){if(g[1]===week&&!picks[i])picks[i]=dispProb(i)>=.5?2:1});save();rerun()});
