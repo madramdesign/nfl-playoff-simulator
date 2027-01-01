@@ -460,7 +460,7 @@ Record significant decisions with date, status, context, options, decision, rati
 - Not done: nothing of this is on the page yet; the corrections list belongs to the Data Health page (Phase 5).
 
 ### DEC-057 — System health opens with what needs attention
-- Date: 2027-01-01. Status: Accepted for the build (owner started Phase 5); the merge needs the owner's word.
+- Date: 2027-01-01. Status: Accepted (owner started Phase 5 and approved the merge).
 - The System health panel stays one panel, with no second dashboard. First a list of what needs attention, worst first: **fault** (wrong or missing now) or **look** (worth checking). The panel's title carries the count, so it shows while folded. All detail is below, folded.
 - One rule set (`src/universe/05-attention.js`) serves the panel, `/api/health`, the assistant's `get_source_health` and `npm run health`. No blended score.
 - Not listed, so that the list is usually empty: sources switched off on purpose, still loading, or late inside their limit; lines read hours apart; unclear changes (counted under Corrections); a saved page's own ageing until 12 hours.
