@@ -7,6 +7,7 @@
 //      fetching again: the daily refresh runs where most sources are unreachable, and GitHub Actions fetches them
 //      every 3 hours; DEC-021)
 "use strict";
+const { writeWhole } = require("../lib/files");
 const fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..");
 const { createFabric, seasonFor } = require(path.join(root, "lib", "fabric"));
@@ -71,7 +72,7 @@ function recordRun({ fabric, dir, u, published, started, now, log, warn, keepDir
         r.data && good.length ? sizes(s.id, r.data) : {}, s.facts && s.facts.at ? { factsAt: s.facts.at } : {}, s.checks ? { checks: s.checks } : {},
         bad.length ? { refused: bad.length } : {}, result === "failed" || s.lastError ? { error: s.lastError } : {}, result === "off" && s.note ? { note: s.note } : {}, s.carriedFrom ? { carriedFrom: s.carriedFrom } : {});
     });
-    if (keepDir) for (const id of ["nflverse-games", "nflverse-injuries"]) { const s = sources.find((x) => x.id === id); if (s && s.sha256 && s.address) try { fs.writeFileSync(path.join(keepDir, id + ".json"), JSON.stringify({ address: s.address, sha256: s.sha256, at: s.good })); } catch (_) {} }
+    if (keepDir) for (const id of ["nflverse-games", "nflverse-injuries"]) { const s = sources.find((x) => x.id === id); if (s && s.sha256 && s.address) try { writeWhole(path.join(keepDir, id + ".json"), JSON.stringify({ address: s.address, sha256: s.sha256, at: s.good })); } catch (_) {} }
     const m = H.write(logDir, u.season, t, { method: "fetch", job: process.env.GITHUB_WORKFLOW || "by hand", commit: process.env.GITHUB_SHA || null, started: new Date(started).toISOString(), published, week: u.week, sources, held }, lines);
     // read back from the files: does the record now say what the page says?
     let check = null; if (published) { const page = JSON.parse(fs.readFileSync(path.join(dir, "latest.json"), "utf8")); check = H.compare(H.stateAt(logDir, u.season), H.factsOf(page, null, may).facts); }
@@ -103,7 +104,7 @@ async function writeSnapshot({ fabric, dir, now = () => Date.now(), log = consol
   const errs = validatePublicSnapshot(u, ABBRS);
   if (errs.length) { warn("fabric snapshot NOT written; contract problems:\n  " + errs.slice(0, 10).join("\n  ")); recordRun({ fabric, dir, u, published: false, started, now, log, warn }); return null; }
   fs.mkdirSync(evDir, { recursive: true });
-  fs.writeFileSync(latest, JSON.stringify(u));
+  writeWhole(latest, JSON.stringify(u));
 
   // Point-in-time record: events not recorded on any of the previous 45 days go into today's file, stamped now.
   const day = new Date(t).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
@@ -116,14 +117,14 @@ async function writeSnapshot({ fabric, dir, now = () => Date.now(), log = consol
   const stamp = new Date(t).toISOString();
   const added = u.events.filter((e) => !known.has(e.id)).map((e) => Object.assign({}, e, { seenAt: stamp }));
   today.events = today.events.concat(added); today.recordedAt = stamp;
-  fs.writeFileSync(path.join(evDir, day + ".json"), JSON.stringify(today));
+  writeWhole(path.join(evDir, day + ".json"), JSON.stringify(today));
 
   // run report: the last 60 runs, so a degraded refresh is visible later instead of silent
   const by = (st) => Object.values(u.sources).filter((s) => s.status === st).map((s) => s.id);
   const run = { at: stamp, week: u.week, games: u.games.length, events: u.events.length, newEvents: added.length, ok: by("ok"), stale: by("stale"), down: by("down"), carried, tooOld };
   const runsFile = path.join(dir, "runs.json");
   let runs = []; try { runs = JSON.parse(fs.readFileSync(runsFile, "utf8")); if (!Array.isArray(runs)) runs = []; } catch (_) {}
-  fs.writeFileSync(runsFile, JSON.stringify(runs.concat([run]).slice(-60), null, 1));
+  writeWhole(runsFile, JSON.stringify(runs.concat([run]).slice(-60), null, 1));
   recordRun({ fabric, dir, u, published: true, started, now, log, warn, keepDir });
   const degraded = run.stale.concat(run.down.map((id) => id + " (down)"));
   log("fabric snapshot saved: week " + u.week + ", " + u.games.length + " games, " + u.events.length + " events (" + added.length + " new today)" +

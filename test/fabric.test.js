@@ -545,7 +545,7 @@ test("kickoff and score events survive later polls and restarts", async () => {
     let board = JSON.parse(JSON.stringify(SB)), t = Date.parse("2026-11-22T17:00:00Z");
     const c0 = board.events[0].competitions[0];
     c0.status = { period: 0, displayClock: "0:00", type: { state: "pre" } }; c0.competitors.forEach((x) => (x.score = "0"));
-    const f = (url) => (url.endsWith("/scoreboard") ? Promise.resolve({ ok: true, status: 200, json: async () => board, text: async () => "" }) : fakeFetch()(url));
+    const f = (url) => (url.endsWith("/scoreboard") ? Promise.resolve({ ok: true, status: 200, json: async () => board, text: async () => JSON.stringify(board) }) : fakeFetch()(url));
     const fab = createFabric({ scopes: ["public", "local"], cacheDir: dir, season: 2026, now: () => t, fetchImpl: f });
     await fab.universe({ fresh: true });
     board = JSON.parse(JSON.stringify(SB)); t += 3600000;            // now in the 3rd quarter, 10-17
@@ -592,7 +592,7 @@ test("the heartbeat checks every 20 s in a game window and every 5 min otherwise
   assert.ok(!liveWindow([g("pre", t + 20 * M)], t) && !liveWindow([g("pre", t - 5 * 60 * M)], t), "too early, or a game that never started");
   assert.ok(!liveWindow([g("post", t - 60 * M)], t) && !liveWindow([], t) && !liveWindow(null, t), "finished games or none");
   const run = async (board) => {
-    const f = (url) => (url.endsWith("/scoreboard") ? Promise.resolve({ ok: true, status: 200, json: async () => board, text: async () => "" }) : fakeFetch()(url));
+    const f = (url) => (url.endsWith("/scoreboard") ? Promise.resolve({ ok: true, status: 200, json: async () => board, text: async () => JSON.stringify(board) }) : fakeFetch()(url));
     const fab = createFabric({ scopes: ["public", "local"], cacheDir: null, season: 2026, now: () => t, fetchImpl: f });
     const delays = [], fns = [];
     const w = fab.startWatch({ setTimer: (fn, ms) => { delays.push(ms); fns.push(fn); return { n: fns.length }; }, clearTimer: () => {} });
@@ -763,7 +763,7 @@ test("the refresh keeps GitHub's fresh snapshot instead of fetching again (DEC-0
   const wf = fs.readFileSync(path.join(root, ".github/workflows/data-fetch.yml"), "utf8");
   assert.ok(/run: node scripts\/fabric-snapshot\.js\n/.test(wf) && /ODDS_API_KEY: \$\{\{ secrets\.ODDS_API_KEY \}\}/.test(wf) && /group: data-refresh/.test(wf) && /github\.ref == 'refs\/heads\/main'/.test(wf),
     "the workflow always fetches, passes the optional key, shares the refresh queue and runs only from main");
-  assert.ok(/cron: "17 \*\/3 \* \* \*"/.test(wf) && /uses: actions\/cache@v4\n\s+with:\n\s+path: \.cache\/fabric\/public\n\s+key: fabric-public-\$\{\{ github\.run_id \}\}\n\s+restore-keys: fabric-public-/.test(wf),
+  assert.ok(/cron: "17 \*\/3 \* \* \*"/.test(wf) && /uses: actions\/cache@[0-9a-f]{40} # v\d+\.\d+\.\d+\n\s+with:\n\s+path: \.cache\/fabric\/public\n\s+key: fabric-public-\$\{\{ github\.run_id \}\}\n\s+restore-keys: fabric-public-/.test(wf),
     "every 3 hours, with the fabric's public cache kept between runs");
   const fp = fs.readFileSync(path.join(root, ".github/workflows/fantasypros.yml"), "utf8");
   assert.ok(/- name: Fetch\n\s+if: steps\.key\.outputs\.set == 'true'/.test(fp) && /- name: Commit\n\s+if: steps\.key\.outputs\.set == 'true'/.test(fp) && /echo "set=false"/.test(fp),

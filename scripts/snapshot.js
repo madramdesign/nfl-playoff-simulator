@@ -4,6 +4,7 @@
 // chance (`probs`) and, for the games due within two weeks, what each one is worth to every team (`gaps`, the playoff
 // chance if the home team wins minus if it loses) with their teams (`games`). Older files lack these and are still read.
 // Since Jan. 1, 2027 the file also says what it was made from (DEC-056): `inputs`, `page`, `dataFetch`; see scripts/forecast-trace.js.
+const { writeWhole } = require("../lib/files");
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const root = path.join(__dirname, "..");
 
@@ -45,7 +46,7 @@ if (require.main === module) {
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, snap.date + ".json");
   if (fs.existsSync(file) && !process.argv.includes("--force")) { console.log("snapshot for", snap.date, "already exists; kept the first one of the day"); process.exit(0); }
-  fs.writeFileSync(file, JSON.stringify(snap));
+  writeWhole(file, JSON.stringify(snap));
   console.log("snapshot saved:", snap.date, "games played", snap.played, "lines", Object.keys(snap.lines).length, "games with figures", Object.keys(snap.gaps).length);
 }
 module.exports = { makeSnapshot, loadEngine, proofOf };

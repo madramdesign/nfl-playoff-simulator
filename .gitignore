@@ -8,3 +8,5 @@ data/fantasypros/*.json
 !data/fantasypros/qb_top.json
 !data/fantasypros/qb_status.json
 __pycache__/
+# a file being written (lib/files.js); left only by a crash
+*.tmp

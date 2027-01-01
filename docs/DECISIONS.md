@@ -468,3 +468,23 @@ Record significant decisions with date, status, context, options, decision, rati
 - Scheduled jobs: the data fetch asks GitHub when each job last worked and saves `data/fabric/jobs.json` (`scripts/run-watch.js --save`), with read-only access to runs. Limits are those of the run watch (DEC-047). If that fails, the data is not affected and the page says the jobs are unknown.
 - From March to mid-September a missing nflverse file for the new season is one "look" line, not a fault: it does not exist until nflverse makes it. A real move of those files in that time would show the same way.
 - A fault shows after the next data fetch and page rebuild; a source failing on the live server shows at once. If the rebuild itself stops, the page says so once its last data fetch is over 30 hours old; the emailed alert is sooner.
+
+### DEC-058 — Safety and upkeep
+- Date: 2027-01-01. Status: Accepted for the build (owner asked for it); the merge needs the owner's word.
+- **Workflow actions** are locked to exact commits, with the version named beside each (`checkout` 7.0.1, `setup-node` 7.2.0, `setup-python` 7.1.0, `cache` 6.1.0). They no longer update themselves: look for new versions a few times a year. Every job runs Node 24 (Node 22 support ends Apr. 30, 2027). The hosted server's own Node version is not set here.
+- **Waiting when asked** (`lib/fabric/polite.js`): after a 429 or 503 with `Retry-After`, no source asks that host again until then, at most a day; waits of up to 3 seconds are waited out. The wait is saved beside the cache, so a restart or the next scheduled fetch keeps it. Without that header nothing changes.
+- **Size limits**: 20 MB for JSON, 40 MB for text, 400 MB for files read a piece at a time (depth charts were 95 MB), 60 MB for the page build's inputs, 20 MB for FantasyPros. An answer over its limit is stopped and not asked for again in that run.
+- **Files whole or not at all** (`lib/files.js`, `write_whole` in `build.py`, `save` in `fetch_fantasypros.py`): written beside the old file, then renamed. Research scripts run by hand still write directly.
+- **Browser test** (`npm run test:browser`, its own job in `tests.yml`): the page built from the current code, every view, desktop and phone, with two planted faults it must catch. No package is installed. It is not part of `npm test`, so the data jobs, which publish a page every three hours, do not depend on Chrome; a page broken by data alone would not be caught by it until the next code change.
+- **Development agents** name their tools. None can reach the owner's connected accounts (mail, calendar, hosting and so on); reviewers cannot edit files with the edit tools, though they keep the shell, which they need to run tests; the researcher has no shell.
+
+### DEC-059 — MCP server speaks 2026-07-28
+- Date: 2027-01-01. Status: as DEC-058.
+- The server now answers both eras: requests that name version 2026-07-28 (no handshake, `server/discover`, `resultType`, cache hints) and older clients that open with `initialize` (2025-11-25 added). Nothing is remembered between the new requests. Same tools, still read-only. Checked against the published specification text and this repository's tests, not with a client that speaks only the new version.
+
+### DEC-060 — This season's forecast accuracy on the page (F05)
+- Date: 2027-01-01. Status: as DEC-058. Started ahead of phase 6 at the owner's request.
+- `season_card` in `scripts/calibration.py` scores the saved daily forecasts at each full build; the simulator page shows it. One forecast a game, saved before the game's day.
+- **Ours and the sportsbooks' are kept apart.** Once a line is posted the page uses it unchanged, so the last forecast before a game says little about our ratings. "Our own estimate" is the last chance saved while no line was posted. The sportsbooks' row uses the same games but a later line, which knew more; the page says "later".
+- First figures: ours 43 of 61 (Brier 0.207), sportsbooks 43 of 61 (0.202), last forecast 55 of 77 (0.202). Too few to judge by, and the page says so with the range. Games before Nov. 24 had no saved chances. Playoff chances are not scored: that waits for the season's end (N6).
+- Shown only; it does not reach the model.

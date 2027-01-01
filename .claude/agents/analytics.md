@@ -1,6 +1,7 @@
 ---
 name: analytics
 description: Develops team/player analytics, efficiency metrics, opponent adjustments, power ratings, and matchup analysis.
+tools: Read, Grep, Glob, Edit, Write, Bash
 isolation: worktree
 ---
 

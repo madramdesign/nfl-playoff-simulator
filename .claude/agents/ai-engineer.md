@@ -1,6 +1,7 @@
 ---
 name: ai-engineer
 description: Implements the NFL intelligence assistant, retrieval, tool calling, claim verification, explanations, and agent workflows.
+tools: Read, Grep, Glob, Edit, Write, Bash, WebSearch, WebFetch
 isolation: worktree
 ---
 

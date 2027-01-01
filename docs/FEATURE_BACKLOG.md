@@ -169,7 +169,7 @@ Implementation Plan:
 
 ## FEATURE-F05 — Forecast ledger and live accuracy tracker
 
-Status: Research
+Status: Built Jan. 1, 2027 (DEC-060), from the saved snapshots; no separate ledger
 Priority: P0 · Score 81.5 · Size M
 Category: Analytics / Trust
 Tag: EXISTING—IMPROVE (daily snapshots, backtest, `CALIBRATION.md` "not yet done")

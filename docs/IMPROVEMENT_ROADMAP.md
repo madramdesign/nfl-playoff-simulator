@@ -80,6 +80,8 @@ Design §10, extending the present panel. Effort M, $0. **Problem:** faults are 
 - Type checks for the server code; a browser smoke test. S to M.
 - Choose a licence for the repository. Your decision.
 
+*Built Jan. 1, 2027 (DEC-058): all but type checks for the server code and the licence.*
+
 ## 5. MEDIUM
 
 ### Phase 6: analytics and display
@@ -101,6 +103,8 @@ House rule kept: a figure may be displayed as description once it is correct; it
 
 ### Update the MCP server
 Support the 2026-07-28 protocol and add read-only data health tools (after phase 5). S to M, $0.
+
+*Built Jan. 1, 2027 (DEC-059). Forecast accuracy (F05) was built the same day (DEC-060).*
 
 ## 6. EXPERIMENTAL
 

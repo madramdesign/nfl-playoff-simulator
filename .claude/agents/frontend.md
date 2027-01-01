@@ -1,6 +1,7 @@
 ---
 name: frontend
 description: Builds NFL Universe command-center UI, maps, dashboards, panels, timelines, alerts, and responsive interactions.
+tools: Read, Grep, Glob, Edit, Write, Bash
 isolation: worktree
 ---
 

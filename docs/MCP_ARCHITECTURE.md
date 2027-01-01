@@ -49,7 +49,8 @@ Paths inside the server are relative to its own file, so it works from any worki
 ## Protocol
 
 - JSON-RPC 2.0 over stdin and stdout, one JSON message per line. Only protocol messages are written to stdout; logs go to stderr (`console.log` is redirected there too).
-- `initialize`: the client's `protocolVersion` is echoed when it is `2025-06-18`, `2025-03-26` or `2024-11-05`; any other gets `2025-06-18`. Capabilities: `tools` only (`listChanged: false`). The answer includes short `instructions` for the agent.
+- Version `2026-07-28` (DEC-059) has no `initialize`: each request carries its version and the client's capabilities in `_meta`. `server/discover`, `tools/list` and `tools/call` are answered; an unknown version gets error -32022 with the versions supported. A request without that `_meta` is treated as an older client's.
+- `initialize`: the client's `protocolVersion` is echoed when it is `2025-11-25`, `2025-06-18`, `2025-03-26` or `2024-11-05`; any other gets `2025-11-25`. Capabilities: `tools` only (`listChanged: false`). The answer includes short `instructions` for the agent.
 - `notifications/initialized` and other notifications get no answer. `ping` answers `{}`. Batches (arrays) are answered as arrays, for older clients.
 - `tools/list` returns every tool with its JSON Schema (`additionalProperties: false`) and annotations `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`.
 - `tools/call` returns `{content: [{type: "text", text: <JSON>}], structuredContent: <the same object>, isError?}`.

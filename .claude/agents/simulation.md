@@ -1,6 +1,7 @@
 ---
 name: simulation
 description: Builds forecasting, Monte Carlo season/playoff simulations, counterfactuals, sensitivity analysis, and red-team challenges.
+tools: Read, Grep, Glob, Edit, Write, Bash
 isolation: worktree
 ---
 

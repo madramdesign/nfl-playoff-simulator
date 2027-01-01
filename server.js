@@ -13,6 +13,7 @@ const ABBR = { WSH: "WAS", LA: "LAR", JAC: "JAX" }; // feed abbreviation -> the 
 // timeout, a failure waits LIVE_RETRY_MS before the next try, and concurrent callers share one request.
 const liveTimeoutMs = () => Number(process.env.LIVE_TIMEOUT_MS || 8000);
 const liveRetryMs = () => Number(process.env.LIVE_RETRY_MS || 30000);
+const { readText } = require("./lib/fabric/source"), { retryAfterMs } = require("./lib/fabric/polite");   // size limit, and waiting as long as asked (DEC-058)
 let liveFetch = (...a) => fetch(...a);
 let cache = { at: 0, games: [], failedAt: 0, inflight: null };
 
@@ -39,15 +40,15 @@ function normalize(board) {
 async function liveGames() {
   const now = Date.now();
   if (now - cache.at < cacheMs()) return { games: cache.games, stale: false };
-  if (now - cache.failedAt < liveRetryMs()) return { games: cache.games, stale: true };   // failed recently: don't ask again yet
+  if (now - cache.failedAt < liveRetryMs() || now < (cache.waitUntil || 0)) return { games: cache.games, stale: true };   // failed recently: don't ask again yet
   if (cache.inflight) return cache.inflight;
   cache.inflight = (async () => {
     await null;   // so even a fetch that throws at once settles after cache.inflight is set, never before
     const ctl = new AbortController(), wait = liveTimeoutMs(), timer = setTimeout(() => ctl.abort(), wait);
     try {
       const res = await liveFetch(LIVE_URL, { headers: { "user-agent": "nfl-playoff-simulator" }, signal: ctl.signal });
-      if (!res.ok) throw new Error("feed answered " + res.status);
-      const games = normalize(await res.json());   // the body is read inside the timeout too
+      if (!res.ok) { cache.waitUntil = Date.now() + retryAfterMs(res, Date.now()); throw new Error("feed answered " + res.status); }
+      const games = normalize(JSON.parse(await readText(res, 20e6)));   // the body is read inside the timeout too
       cache.at = Date.now(); cache.games = games; cache.failedAt = 0;
       return { games, stale: false };
     } catch (err) {

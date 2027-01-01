@@ -5,6 +5,7 @@
 // stops altogether only the outside check (HC_PING_KEY in scripts/job-alert.js) would notice.
 // Run: node scripts/run-watch.js   (needs GH_TOKEN and GITHUB_REPOSITORY; writes `late` and `report` outputs)
 "use strict";
+const { writeWhole } = require("../lib/files");
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const root = path.join(__dirname, "..");
 const LIMITS = { "data-fetch": ["Daily data fetch", 30], rebuild: ["Forecast rebuild", 30], "refresh-backup": ["Backup data refresh", 50], fantasypros: ["Fetch FantasyPros data", 40], "source-check": ["Source check", 40], "history-copy": ["Weekly copy of the history", 216] };
@@ -47,7 +48,7 @@ async function save({ env = process.env, fetchImpl = fetch, now = Date.now(), fi
   })));
   const known = jobs.filter((j) => !j.unknown).length;
   if (!known) { log("::warning::no job could be looked up; the saved list stays as it was"); return null; }
-  const out = { at: new Date(now).toISOString(), jobs }; fs.writeFileSync(file, JSON.stringify(out, null, 1) + "\n"); log("jobs: " + known + " of " + Object.keys(LIMITS).length + " looked up"); return out;
+  const out = { at: new Date(now).toISOString(), jobs }; writeWhole(file, JSON.stringify(out, null, 1) + "\n"); log("jobs: " + known + " of " + Object.keys(LIMITS).length + " looked up"); return out;
 }
 module.exports = { late, main, save, LIMITS };
 if (require.main === module) (process.argv.includes("--save") ? save() : main()).catch((e) => { console.error("::error::run watch failed: " + e.message); process.exit(1); });
