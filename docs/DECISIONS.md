@@ -514,5 +514,5 @@ Record significant decisions with date, status, context, options, decision, rati
 - **The rosters still lead** for which team a player is on. The list adds words and a day to a roster move when player id, team and week agree. A move only on the list is shown apart, as having no matching change in the rosters. Players are matched by id, never by name. When the two could not be compared (no schedule, or rosters newer than the list), nothing is called missing (`pool.txDay` is absent).
 - **ESPN stays local** (DEC-006). The local server keeps showing ESPN's transactions; nflverse's are used where ESPN's are absent, never both.
 - **Label**: "Reported by NFL transactions via nflverse". It is not named as a leading source; that order is the owner's (DEC-053).
-- **Limits**: one file a day (about 17:00 UTC), days without times. nflverse says practice-squad releases, returns from reserve and reserve/future deals are missing. In March last season's file is used until the new one has rows.
+- **Limits**: a new file twice a day (about 07:00 and 17:00 UTC), days without times. nflverse says practice-squad releases, returns from reserve and reserve/future deals are missing. In March last season's file is used until the new one has rows.
 - Descriptive only: not in the forecast.
