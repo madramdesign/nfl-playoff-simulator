@@ -1,0 +1,228 @@
+{
+ "schema": 1,
+ "run": "2026-12-31/234102",
+ "season": 2026,
+ "method": "fetch",
+ "job": "Daily data fetch",
+ "commit": "fd709471eae9b43d7d50b0b038b2dbcc15f88765",
+ "started": "2026-12-31T23:40:59.379Z",
+ "published": true,
+ "week": 17,
+ "sources": [
+  {
+   "id": "nflverse-games",
+   "result": "changed",
+   "tried": "2026-12-31T23:40:59.379Z",
+   "good": "2026-12-31T23:40:59.379Z",
+   "records": 16,
+   "lines": 18,
+   "files": 1,
+   "bytes": 2197932,
+   "sha256": "418e41ba4614774437ff176c3443d86b3c668be58d894108ae58915246b60f20",
+   "address": "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv",
+   "etag": "W/\"5abf8ecf60c9995e47cebc3c1e4586cc5fdaf2978f36ef642da7b21e3f2d86bd\"",
+   "fileDated": null
+  },
+  {
+   "id": "nflverse-injuries",
+   "result": "unchanged",
+   "tried": "2026-12-31T23:40:59.379Z",
+   "good": "2026-12-31T23:40:59.379Z",
+   "records": 9,
+   "lines": 0,
+   "files": 1,
+   "bytes": 632499,
+   "sha256": "e26b20b1d47be56c1abad3acff755c05f49af05f163da3367fa72c762d15b458",
+   "address": "https://github.com/nflverse/nflverse-data/releases/download/injuries/injuries_2026.csv",
+   "etag": "\"0x8DF675FA982F404\"",
+   "fileDated": "2026-12-31T17:01:07.000Z"
+  },
+  {
+   "id": "nflverse-depth",
+   "result": "unchanged",
+   "tried": "2026-12-31T23:40:59.379Z",
+   "good": "2026-12-31T23:40:59.379Z",
+   "records": 2477,
+   "lines": 0,
+   "files": 1,
+   "bytes": 94291299,
+   "sha256": "8b4bb8bc4a86d26cd07a6557b905971f0c9a16902eb2d0bf4d9716785ed4b4ff",
+   "address": "https://github.com/nflverse/nflverse-data/releases/download/depth_charts/depth_charts_2026.csv",
+   "etag": "\"0x8DF675FC835F73D\"",
+   "fileDated": "2026-12-31T17:01:58.000Z"
+  },
+  {
+   "id": "nflverse-rosters",
+   "result": "unchanged",
+   "tried": "2026-12-31T23:40:59.379Z",
+   "good": "2026-12-31T23:40:59.379Z",
+   "records": 2644,
+   "lines": 0,
+   "files": 1,
+   "bytes": 13951349,
+   "sha256": "2aca2f463c5ebb7f5b9eda7a280e6634a71ca86838345f9816e0f6f1fdcbcde9",
+   "address": "https://github.com/nflverse/nflverse-data/releases/download/weekly_rosters/roster_weekly_2026.csv",
+   "etag": "\"0x8DF675FD9C8CE57\"",
+   "fileDated": "2026-12-31T17:02:28.000Z"
+  },
+  {
+   "id": "nflverse-players",
+   "result": "unchanged",
+   "tried": "2026-12-31T23:40:59.379Z",
+   "good": "2026-12-31T23:40:59.379Z",
+   "records": 1,
+   "lines": 0,
+   "files": 1,
+   "bytes": 7708267,
+   "sha256": "30e5342005b5413b75509bdec8a88cf61ff4dad7b8dda85d6611e4c7fec54d02",
+   "address": "https://github.com/nflverse/nflverse-data/releases/download/players/players.csv",
+   "etag": "\"0x8DF6715572A4962\"",
+   "fileDated": "2026-12-31T08:09:06.000Z"
+  },
+  {
+   "id": "nflverse-player-stats",
+   "result": "unchanged",
+   "tried": "2026-12-31T23:40:59.379Z",
+   "good": "2026-12-31T23:40:59.379Z",
+   "records": 1,
+   "lines": 0,
+   "files": 3,
+   "bytes": 2617646,
+   "sha256": "1ff22634aef334fd31926f160016cda06866f306340c956d8d26f1f0e3ee9d13"
+  },
+  {
+   "id": "sleeper-trending",
+   "result": "off",
+   "tried": null,
+   "good": null,
+   "records": 0,
+   "lines": 0,
+   "note": "Shown on the live site only: not saved here until Sleeper's terms of Dec. 22, 2026 have been read (DEC-053)."
+  },
+  {
+   "id": "open-meteo",
+   "result": "changed",
+   "tried": "2026-12-31T23:40:59.379Z",
+   "good": "2026-12-31T23:40:59.379Z",
+   "records": 15,
+   "lines": 0,
+   "files": 1,
+   "bytes": 160540,
+   "sha256": "d8116e0988744b96046bb6cbf56403d63df85432aa5405c17c6c110efad69c52",
+   "address": "https://api.open-meteo.com/v1/forecast",
+   "etag": null,
+   "fileDated": null
+  },
+  {
+   "id": "nws",
+   "result": "changed",
+   "tried": "2026-12-31T23:40:59.379Z",
+   "good": "2026-12-31T23:40:59.379Z",
+   "records": 15,
+   "lines": 0,
+   "files": 30,
+   "bytes": 2506340,
+   "sha256": "87714b163f24c4f95fc06eafb436f122326d8e739ec7602aae866e71e4e4c28a"
+  },
+  {
+   "id": "nws-alerts",
+   "result": "changed",
+   "tried": "2026-12-31T23:40:59.379Z",
+   "good": "2026-12-31T23:40:59.379Z",
+   "records": 2,
+   "lines": 0,
+   "files": 2,
+   "bytes": 4752,
+   "sha256": "9be9c9e38e2f4d37257ce3b5942591e1a9e549cdb965a6329e6be5c6ca3e48cb"
+  },
+  {
+   "id": "rss-yahoo",
+   "result": "changed",
+   "tried": "2026-12-31T23:40:59.379Z",
+   "good": "2026-12-31T23:40:59.379Z",
+   "records": 50,
+   "lines": 0,
+   "files": 1,
+   "bytes": 321841,
+   "sha256": "e25bf03ca0b54d0a6068773561c4aaf7ef0d51230ccca9ead59eaa17ec2e71d9",
+   "address": "https://sports.yahoo.com/nfl/rss.xml",
+   "etag": null,
+   "fileDated": null
+  },
+  {
+   "id": "rss-espn",
+   "result": "off",
+   "tried": null,
+   "good": null,
+   "records": 0,
+   "lines": 0,
+   "note": "Off on GitHub's servers: ESPN's network answers them with an empty HTTP 202 (seen Nov. 24-25, 2026). The hosted and local servers read it."
+  },
+  {
+   "id": "curated-news",
+   "result": "ok",
+   "tried": "2026-12-31T23:40:59.379Z",
+   "good": "2026-12-31T23:40:59.379Z",
+   "records": 20,
+   "lines": 0
+  },
+  {
+   "id": "youtube-official",
+   "result": "changed",
+   "tried": "2026-12-31T23:40:59.379Z",
+   "good": "2026-12-31T23:40:59.379Z",
+   "records": 495,
+   "lines": 0,
+   "files": 33,
+   "bytes": 811693,
+   "sha256": "dd9b8c04b9fd7ebc943bbfe1914fd2a4ed69d460aafeec7f40a369e89ff67e8d"
+  },
+  {
+   "id": "youtube-reel",
+   "result": "changed",
+   "tried": "2026-12-31T23:40:59.379Z",
+   "good": "2026-12-31T23:40:59.379Z",
+   "records": 12,
+   "lines": 0,
+   "files": 5,
+   "bytes": 4433,
+   "sha256": "ece9e7fb8c17be2c8b8dacc747d4debcfed204f91366a0fcd2f51d7cd148f978"
+  },
+  {
+   "id": "podcasts-nfl",
+   "result": "ok",
+   "tried": "2026-12-31T23:40:59.379Z",
+   "good": "2026-12-31T23:40:59.379Z",
+   "records": 18,
+   "lines": 0
+  },
+  {
+   "id": "odds-api",
+   "result": "failed",
+   "tried": "2026-12-31T23:40:59.379Z",
+   "good": "2026-12-30T23:41:51.513Z",
+   "records": 16,
+   "lines": 0,
+   "error": "credit floor reached: 14 left this month"
+  },
+  {
+   "id": "odds-scores",
+   "result": "off",
+   "tried": null,
+   "good": null,
+   "records": 0,
+   "lines": 0,
+   "note": "Live scores are never part of a saved snapshot."
+  }
+ ],
+ "held": [],
+ "observations": {
+  "count": 18,
+  "file": true,
+  "sha256": "6ee0a524a47e3128d0b46d5f7be90fc32a5452f86a1b46a8990cd42a27d78892"
+ },
+ "previous": {
+  "run": "2026-12-31/215108",
+  "sha256": "ac281f4446393c48deda51e19e8296e80b986b8905544a0344bb920f65ed5d70"
+ }
+}

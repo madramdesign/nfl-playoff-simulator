@@ -1,59 +1,5 @@
 [
  {
-  "at": "2026-12-15T09:37:06.571Z",
-  "week": 15,
-  "games": 16,
-  "events": 84,
-  "newEvents": 50,
-  "ok": [
-   "nflverse-games",
-   "nflverse-injuries",
-   "nflverse-depth",
-   "nflverse-rosters",
-   "sleeper-trending",
-   "open-meteo",
-   "nws",
-   "nws-alerts",
-   "rss-yahoo",
-   "curated-news",
-   "youtube-official",
-   "youtube-reel",
-   "podcasts-nfl",
-   "odds-api"
-  ],
-  "stale": [],
-  "down": [],
-  "carried": [],
-  "tooOld": []
- },
- {
-  "at": "2026-12-15T12:02:56.544Z",
-  "week": 15,
-  "games": 16,
-  "events": 87,
-  "newEvents": 14,
-  "ok": [
-   "nflverse-games",
-   "nflverse-injuries",
-   "nflverse-depth",
-   "nflverse-rosters",
-   "sleeper-trending",
-   "open-meteo",
-   "nws",
-   "nws-alerts",
-   "rss-yahoo",
-   "curated-news",
-   "youtube-official",
-   "youtube-reel",
-   "podcasts-nfl",
-   "odds-api"
-  ],
-  "stale": [],
-  "down": [],
-  "carried": [],
-  "tooOld": []
- },
- {
   "at": "2026-12-16T05:59:07.503Z",
   "week": 15,
   "games": 16,
@@ -1622,6 +1568,64 @@
   ],
   "stale": [
    "odds-api"
+  ],
+  "down": [],
+  "carried": [],
+  "tooOld": []
+ },
+ {
+  "at": "2026-12-31T23:41:02.815Z",
+  "week": 17,
+  "games": 16,
+  "events": 80,
+  "newEvents": 37,
+  "ok": [
+   "nflverse-games",
+   "nflverse-injuries",
+   "nflverse-depth",
+   "nflverse-rosters",
+   "nflverse-players",
+   "nflverse-player-stats",
+   "open-meteo",
+   "nws",
+   "nws-alerts",
+   "rss-yahoo",
+   "curated-news",
+   "youtube-official",
+   "youtube-reel",
+   "podcasts-nfl"
+  ],
+  "stale": [
+   "odds-api"
+  ],
+  "down": [],
+  "carried": [],
+  "tooOld": []
+ },
+ {
+  "at": "2027-01-01T07:04:58.925Z",
+  "week": 17,
+  "games": 16,
+  "events": 82,
+  "newEvents": 48,
+  "ok": [
+   "nflverse-games",
+   "nflverse-injuries",
+   "nflverse-depth",
+   "nflverse-rosters",
+   "nflverse-players",
+   "nflverse-player-stats",
+   "open-meteo",
+   "nws",
+   "nws-alerts",
+   "rss-yahoo",
+   "curated-news",
+   "youtube-reel",
+   "podcasts-nfl",
+   "odds-api"
+  ],
+  "stale": [
+   "youtube-official"
   ],
   "down": [],
   "carried": [],
