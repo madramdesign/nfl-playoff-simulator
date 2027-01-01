@@ -372,6 +372,16 @@ def health_report():
     except Exception as err:
         print("health report skipped (needs Node):", err); return None
 
+def accuracy(text, season, folder=None):
+    """How this season's saved forecasts have done (scripts/calibration.py, DEC-060). None when nothing can be scored yet or
+    the files cannot be read; the page then leaves the section out. Shown only: nothing here reaches the model."""
+    try:
+        import calibration as C
+        card = C.season_card(C.load_snapshots(folder or os.path.join(ROOT, "data", "snapshots"))[0], C.load_games(text), season)
+        print("forecast accuracy: " + (f"{card['last']['n']} games scored" if card else "nothing to score yet")); return card
+    except Exception as err:
+        print("forecast accuracy skipped:", err); return None
+
 def assemble(page, data):
     """Fills the template: the data blob, the team entity file and the command-center modules in src/universe/
     (all .css files, then all .js files, each in file-name order). Output stays one self-contained HTML file."""
@@ -391,7 +401,25 @@ def assemble(page, data):
     page = page.replace("/*UNIVERSE_CSS*/", css).replace("/*UNIVERSE_JS*/", js).replace("/*TEAMS*/null", teams)
     return page.replace("/*DATA*/", blob)
 
-def reuse():
+def write_whole(path, text):
+    """The file whole or not at all (DEC-058): a crash in the middle leaves the old page as it was."""
+    tmp = f"{path}.{os.getpid()}.tmp"
+    try:
+        with open(tmp, "w") as f: f.write(text); f.flush(); os.fsync(f.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        if os.path.exists(tmp): os.remove(tmp)
+        raise
+
+MAX_INPUT_BYTES = 60_000_000   # the largest input was 2.2 MB on Jan. 1, 2027
+def read_capped(res, limit=MAX_INPUT_BYTES):
+    raw = res.read(limit + 1)
+    if len(raw) > limit: raise OSError(f"answer larger than {limit // 1_000_000} MB, stopped")
+    # read(n) gives back what came when the connection drops early, without an error; read() would have raised
+    if getattr(res, "length", None): raise OSError(f"answer cut off: {res.length} bytes never came")
+    return raw
+
+def reuse(out=None):
     """Rebuilds public/index.html from the current template and modules, keeping the data already in the built page
     (no downloads). Refreshes only the fabric snapshot. For working on the interface: python3 scripts/build.py --reuse"""
     import re
@@ -400,7 +428,7 @@ def reuse():
     if not m: raise SystemExit("public/index.html has no data line to reuse; run a full build")
     data = json.loads(m.group(1)); data["lineTrail"] = line_trail(data); data["fabric"] = fabric_bootstrap(); data["eventArchive"] = event_archive(); data["health"] = health_report()   # [S-C time machine]
     page = open(os.path.join(ROOT, "src", "template.html")).read()
-    open(os.path.join(ROOT, "public", "index.html"), "w").write(assemble(page, data))
+    write_whole(out or os.path.join(ROOT, "public", "index.html"), assemble(page, data))
     print("rebuilt public/index.html from the template, keeping data built", data.get("built"))
 
 DOWNLOADS = os.path.join(ROOT, ".cache", "downloads")   # what this run's data fetch received (scripts/fabric-snapshot.js, DEC-054)
@@ -416,15 +444,15 @@ def fetch_input(inputs, name, url, timeout=120, path=None, max_age_min=60, folde
             kept = open(base + ".csv", "rb").read()
             if meta["address"] == url and 0 <= (now - got).total_seconds() <= max_age_min * 60 and hashlib.sha256(kept).hexdigest() == meta["sha256"]: raw, how, at = kept, "data fetch", got
         except (OSError, ValueError, KeyError, TypeError, AttributeError): pass
-        if raw is None: raw = urllib.request.urlopen(url, timeout=timeout).read()
+        if raw is None: raw = read_capped(urllib.request.urlopen(url, timeout=timeout))
     inputs.append({"id": name, "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)})
     print(f"input {name}: {how}, {stamp(at)}, {len(raw)} bytes")
     return raw.decode()
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--csv"); ap.add_argument("--team-stats"); ap.add_argument("--injuries"); ap.add_argument("--qb"); ap.add_argument("--season", type=int, default=2026)
-    ap.add_argument("--reuse", action="store_true", help="re-render the page with the data already in public/index.html"); a = ap.parse_args()
-    if a.reuse: return reuse()
+    ap.add_argument("--reuse", action="store_true", help="re-render the page with the data already in public/index.html"); ap.add_argument("--out", help="with --reuse: write the page here instead (the browser test)"); a = ap.parse_args()
+    if a.reuse: return reuse(a.out)
     inputs = []
     text = fetch_input(inputs, "nflverse-games", SOURCE, 60, a.csv)
     if a.team_stats: stats = fetch_input(inputs, "nflverse-team-stats", None, path=a.team_stats)
@@ -465,12 +493,13 @@ def main():
         raw = json.load(open(owners_path)); order = [t for ts in DIV.values() for t in ts]
         data["owners"] = [order.index(raw[t]) if t in raw else None for t in order]
         data["ownersAsOf"] = datetime.date.fromtimestamp(os.path.getmtime(owners_path)).strftime("%b. ") + str(datetime.date.fromtimestamp(os.path.getmtime(owners_path)).day)
+    data["accuracy"] = accuracy(text, a.season)   # DEC-060
     data["inputs"] = inputs   # which files this forecast was made from (DEC-054)
     data["fabric"] = fabric_bootstrap()
     data["eventArchive"] = event_archive()   # [S-C time machine]
     data["health"] = health_report()   # DEC-057
     os.makedirs(os.path.join(ROOT, "public"), exist_ok=True)
-    open(os.path.join(ROOT, "public", "index.html"), "w").write(assemble(page, data))
+    write_whole(os.path.join(ROOT, "public", "index.html"), assemble(page, data))
     print(f"built public/index.html: {len(data['played'])} games played, {len(data['games'])} remaining, {sum(1 for g in data['games'] if g[6] is not None)} with sportsbook lines, EPA from {data['epaGames']} games")
 
 if __name__ == "__main__": main()

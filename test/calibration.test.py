@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks scripts/calibration.py against hand-made fixtures (test/fixtures/calibration). Standard library, no network.
 Expected values are worked out by hand in the comments. Run: python3 test/calibration.test.py"""
-import importlib.util, json, math, os, subprocess, sys, tempfile
+import datetime, importlib.util, json, math, os, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPT = os.path.join(HERE, "..", "scripts", "calibration.py")
@@ -128,4 +128,23 @@ ok(cal.evaluate(snaps, games)[1].keys() == modes.keys(), "snapshots without `pro
 ok(cal.probs_of({"2026_02_G2": 0.5, "2026_02_G3": 0.5}) == {"blend": {"2026_02_G2": 0.5, "2026_02_G3": 0.5}}, "a version-2 snapshot's flat map is read as the blend series")
 ok(cal.probs_of({"results": {"a": 0.5}}) == {"results": {"a": 0.5}} and cal.probs_of(None) == {} and cal.probs_of({"a": 0.5, "b": {}}) == {} and cal.probs_of({"a": True}) == {}, "a map of maps is kept; anything mixed or malformed is ignored")
 
+# --- the page's card (F05, DEC-060): one forecast a game, ours apart from the sportsbooks', nothing from the game's own day
+D = lambda s: datetime.date.fromisoformat(s)
+gm = {k: {"day": D(d), "result": r, "season": "2026", "reg": True} for k, d, r in [("2026_14_A", "2026-12-10", 1), ("2026_14_B", "2026-12-10", 0), ("2026_14_T", "2026-12-10", "tie"), ("2026_14_W", "2026-12-20", None)]}; gm["2026_14_X"] = {"ambiguous": True}
+sn = lambda d, probs, lines: {"day": D(d), "probs": {"blend": probs}, "lines": lines}
+days = [sn("2026-12-10", {"2026_14_A": 0.99, "2026_14_B": 0.01}, {"2026_14_A": 0.99}), sn("2026-12-01", {"2026_14_A": 0.6, "2026_14_B": 0.7, "2026_14_T": 0.5, "2026_14_W": 0.5, "2026_14_X": 0.5, "2026_14_Q": 0.5}, {}), sn("2026-12-09", {"2026_14_A": 0.8, "2026_14_B": 0.4}, {"2026_14_A": 0.8})]
+c = cal.season_card(days, gm, 2026)
+ok(c["own"]["n"] == 2 and c["own"]["right"] == 2, "ours: A from Dec. 1 (no line yet), B from Dec. 9 (still no line)")
+near(c["own"]["brier"], round((0.4 ** 2 + 0.4 ** 2) / 2, 4), "scored by hand: A at 60% won, B at 40% lost")
+ok([g[3] for g in c["games"]] == [0.4, 0.6] and [g[5] for g in c["games"]] == [0.4, 0.8], "the game's own day is never used, in any file order")
+near(c["last"]["brier"], round((0.2 ** 2 + 0.4 ** 2) / 2, 4), "the last forecast before the day")
+ok(c["same"]["books"]["n"] == 1 and c["same"]["own"]["n"] == 1, "the sportsbooks are compared on the games both have")
+ok(c["left"] == {"ties": 1, "waiting": 1, "other": 2}, "ties, games to come and ids that match nothing are counted, not scored")
+ok(sum(b["n"] for b in c["favorites"]) == 2 and [b["won"] for b in c["favorites"]] == [2], "a 40% home team is a 60% favourite on the other side")
+ok(cal.season_card([], gm, 2026) is None and cal.season_card(days[:1], gm, 2026) is None, "nothing to score: no card")
+ok(cal.wilson(0, 0) is None and cal.wilson(5, 10) == [0.237, 0.763], "the range for 5 of 10")
+
+old = dict(gm, **{"2025_10_Z": {"day": D("2026-01-01"), "result": 1, "season": "2025", "reg": True}})
+ok(cal.season_card([sn("2025-12-01", {"2025_10_Z": 0.9}, {})] + days, old, 2026) == c, "last season's games and files change nothing")
+ok(cal.season_card([sn("2025-12-01", {"2025_10_Z": 0.9}, {})], old, 2026) is None, "and alone they give no card")
 print(f"ok: calibration tracking passes ({checks} checks)")

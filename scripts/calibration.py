@@ -159,6 +159,52 @@ def evaluate(snaps, games):
                     "allForecasts": score(rows, independent=False)}
     return per, modes
 
+def wilson(k, n, z=1.96):
+    """A 95% range for a share of k in n."""
+    if not n: return None
+    p = k / n; d = 1 + z * z / n; m = (p + z * z / (2 * n)) / d; h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return [round(m - h, 3), round(m + h, 3)]
+
+def season_card(snaps, games, season):
+    """How this season's own saved forecasts have done, for the page (F05, DEC-060). Two groups, each with one forecast a game:
+      own   the last saved chance from a day when no sportsbook line was posted for the game, so it came from our ratings
+      last  the last saved chance before the game's day; where a line was posted by then, the page uses the line itself
+    `books` scores the last saved line on the own group's games: it was saved later, so it knew more.
+    The leakage rule is the module's: only a file dated before the game's day counts. None when nothing can be scored."""
+    games = {k: g for k, g in games.items() if g.get("ambiguous") or g["season"] == str(season)}; snaps = [dict(s, probs={"blend": {k: v for k, v in s["probs"].get("blend", {}).items() if k.startswith(f"{season}_")}}) for s in snaps]
+    own, last, line, left = {}, {}, {}, {"ties": set(), "waiting": set(), "other": set()}
+    for s in sorted(snaps, key=lambda s: s["day"]):
+        for gid, raw in s["probs"].get("blend", {}).items():
+            g = games.get(gid); p = None if isinstance(raw, bool) else num(raw)
+            if g is None or g.get("ambiguous") or p is None or not 0 <= p <= 1 or g["day"] is None: left["other"].add(gid); continue
+            if g["day"] <= s["day"]: continue
+            if g["result"] is None: left["waiting"].add(gid); continue
+            if g["result"] == "tie": left["ties"].add(gid); continue
+            x = {"id": gid, "p": p, "y": g["result"], "saved": s["day"], "day": g["day"]}; last[gid] = x
+            if gid not in s["lines"]: own[gid] = x
+        for gid, raw in s["lines"].items():
+            g = games.get(gid); p = None if isinstance(raw, bool) else num(raw)
+            if g and not g.get("ambiguous") and p is not None and 0 <= p <= 1 and g["day"] and g["day"] > s["day"] and g["result"] in (0, 1): line[gid] = {"id": gid, "p": p, "y": g["result"], "saved": s["day"], "day": g["day"]}
+    if not last: return None
+    def card(rows):
+        n = len(rows)
+        if not n: return None
+        sure = [r for r in rows if r["p"] != 0.5]; hit = sum((r["p"] > 0.5) == (r["y"] == 1) for r in sure); ahead = sorted((r["day"] - r["saved"]).days for r in rows)
+        return {"n": n, "picked": len(sure), "right": hit, "range": wilson(hit, len(sure)), "brier": round(mean([brier(r["p"], r["y"]) for r in rows]), 4), "logLoss": round(mean([logloss(r["p"], r["y"]) for r in rows]), 4),
+                "home": sum(r["y"] for r in rows), "ahead": [ahead[0], ahead[n // 2], ahead[-1]]}
+    def favorites(rows):
+        out = []
+        for lo, hi in ((.5, .6), (.6, .7), (.7, .8), (.8, 1.01)):
+            b = [(max(r["p"], 1 - r["p"]), (r["p"] >= 0.5) == (r["y"] == 1)) for r in rows if lo <= round(max(r["p"], 1 - r["p"]), 6) < hi and r["p"] != 0.5]
+            if b: out.append({"lo": lo, "hi": min(hi, 1), "n": len(b), "said": round(mean([x[0] for x in b]), 3), "won": sum(x[1] for x in b)})
+        return out
+    o = [own[k] for k in own]; both = [k for k in own if k in line]
+    days = [s["day"] for s in snaps if s["probs"].get("blend")]
+    return {"v": 1, "since": min(days).isoformat(), "through": max(x["day"] for x in last.values()).isoformat(), "files": len(days), "few": MIN_GAMES, "own": card(o), "last": card(list(last.values())),
+            "same": {"own": card([own[k] for k in both]), "books": card([line[k] for k in both])} if both else None, "favorites": favorites(o),
+            "left": {"ties": len(left["ties"]), "waiting": len(left["waiting"]), "other": len(left["other"])},
+            "games": [[x["id"], x["day"].isoformat(), x["y"], round(own[k]["p"], 3) if k in own else None, own[k]["saved"].isoformat() if k in own else None, round(x["p"], 3)] for k, x in sorted(last.items(), key=lambda kv: (kv[1]["day"], kv[0]), reverse=True)]}
+
 def f(v, d=4): return "   n/a" if v is None else f"{v:.{d}f}"
 
 def line(label, sc):
