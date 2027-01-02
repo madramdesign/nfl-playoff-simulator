@@ -264,6 +264,10 @@ def previous_snapshot():
     except Exception: return None
     return {k: s.get(k) for k in ("v", "date", "built", "teams", "playoffs", "division", "superBowl", "lines", "played", "probs", "gaps", "games") if k in s}
 
+def built_label(now=None):
+    """The page's date, by UTC: GitHub's clock. A page built here in the evening must not look older than one GitHub built (alert 25)."""
+    d = now or datetime.datetime.now(datetime.timezone.utc); return d.strftime("%b. ") + str(d.day) + d.strftime(", %Y")
+
 def build(text, season, stats_text=None, asof=None):
     """asof=W rebuilds the picture as it stood after week W: later results are hidden and only lines through week W+1 are used."""
     teams, idx = [], {}
@@ -317,8 +321,7 @@ def build(text, season, stats_text=None, asof=None):
         if num(r["home_score"]) is None or (asof is not None and wk > asof): continue
         d = FUMBLE_POINTS * (fum.get((r["game_id"], r["away_team"]), 0) - fum.get((r["game_id"], r["home_team"]), 0))
         luck[idx[r["home_team"]]] += d; luck[idx[r["away_team"]]] -= d
-    today = datetime.date.today()
-    return {"teams": teams, "played": played, "games": games, "built": today.strftime("%b. ") + str(today.day) + today.strftime(", %Y"),
+    return {"teams": teams, "played": played, "games": games, "built": built_label(),
             "rate": [round(v * ELO_PER_POINT, 1) for v in mk], "rate2": [round(v * ELO_PER_POINT, 1) for v in results],
             "rateP": [round(v * ELO_PER_POINT, 1) for v in pt], "rateE": [round(v * EPA_SCALE * ELO_PER_POINT, 1) for v in ep] if ep else None,
             "rateL": elo_ratings(text, season, asof), "luck": [round(v, 1) for v in luck],

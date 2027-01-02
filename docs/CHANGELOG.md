@@ -2,6 +2,7 @@
 
 ## 2027-01-01 (clinching and the in-game chance, DEC-069)
 - Fixed: the standings and team panels now show who has clinched or is out through tiebreakers, worked out by nflseedR.
+- Fixed: a page built on a computer in the evening is no longer dated a day before one built by GitHub.
 - Fixed: the page's own in-game win chance is no longer far too sure late in close games, and counts who has the ball.
 
 ## 2027-01-01 (headline ranking)
