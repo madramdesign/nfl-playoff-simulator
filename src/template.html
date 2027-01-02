@@ -163,7 +163,7 @@ footer p{margin:0 0 8px}
     <button type="button" class="u-pill" id="uStatus" data-state="loading" aria-live="polite">Loading</button>
     <button type="button" class="u-ask" id="uAsk">What is happening in the NFL?</button>
     <input type="search" id="uSearch" class="u-search" placeholder="Search teams and events" aria-label="Search teams and events" autocomplete="off">
-    <div class="u-viewsw" role="group" aria-label="View"><button type="button" data-view="universe" aria-pressed="true">Command center</button><button type="button" data-view="pool" aria-pressed="false">Free agents</button><button type="button" data-view="stats" aria-pressed="false">Statistics</button><button type="button" data-view="sim" aria-pressed="false">Simulator</button></div>
+    <div class="u-viewsw" role="group" aria-label="View"><button type="button" data-view="universe" aria-pressed="true">Command center</button><button type="button" data-view="team" aria-pressed="false">Teams</button><button type="button" data-view="pool" aria-pressed="false">Free agents</button><button type="button" data-view="stats" aria-pressed="false">Statistics</button><button type="button" data-view="sim" aria-pressed="false">Simulator</button></div>
     <div class="u-pmenu"><button type="button" class="u-theme" id="uPanels" aria-expanded="false" aria-controls="uPanelsMenu">Panels</button><div class="u-menu" id="uPanelsMenu" role="group" aria-label="Show, hide and order panels" hidden></div></div>
     <button type="button" class="u-theme u-castbtn" id="uCast" aria-haspopup="dialog" title="Show scores, the playoff race and headlines on your TV">Cast</button>
     <button type="button" class="u-theme" id="uTheme">Theme</button>
@@ -196,6 +196,8 @@ footer p{margin:0 0 8px}
   <p class="u-sr" id="uMoveHint">Arrow keys move this panel one place. On wide screens you can also drag the panel by its header.</p>
   <p class="u-sr" id="uLayoutLive" role="status" aria-live="polite"></p>
 </div>
+<!-- The full team page (?view=team&team=NYG): filled by src/universe/26-team.js -->
+<main id="teamView" hidden></main>
 <!-- The Free agents page (?view=pool): filled by src/universe/20-pool.js -->
 <main id="poolView" hidden></main>
 <!-- The Statistics page (?view=stats): filled by src/universe/25-stats.js -->
@@ -212,6 +214,12 @@ footer p{margin:0 0 8px}
     <div class="pickteam" style="flex-wrap:wrap"><span>Odds from</span><div class="tabs" id="modes" role="group" aria-label="Odds source" style="margin:0;padding:0"></div></div>
   </header>
 
+  <section class="card" id="shCard" hidden>
+    <h2>Shared picks</h2>
+    <p class="hint" id="shText"></p>
+    <div class="tools"><div class="grp"><button class="btn" id="shKeep" type="button">Keep as my picks</button><button class="btn quiet" id="shBack" type="button">Back to my picks</button></div></div>
+  </section>
+
   <section class="tiles" aria-live="polite">
     <div class="tile lead"><b id="tPo">–</b><span>Make the playoffs</span></div>
     <div class="tile"><b id="tDiv">–</b><span>Win the division</span></div>
@@ -224,7 +232,7 @@ footer p{margin:0 0 8px}
     <p class="hint" id="brIntro"></p>
     <div id="brBody">
     <div class="tools" style="margin-top:8px"><span class="count" id="brCount" aria-live="polite"></span>
-      <div class="grp"><button class="btn" id="brFav" type="button">Pick the favorites</button><button class="btn quiet" id="brClr" type="button">Clear picks</button></div></div>
+      <div class="grp"><button class="btn" id="brFav" type="button">Pick the favorites</button><button class="btn quiet" id="brClr" type="button">Clear picks</button><button class="btn quiet" data-share type="button">Share my picks</button></div></div>
     <div id="brGames"></div>
     <h3 class="pp" style="padding-top:14px">Chance to reach each round</h3>
     <div style="overflow-x:auto"><table><thead><tr><th>Team</th><th>Div. round</th><th>Conf. title</th><th>Super Bowl</th><th>Win it</th></tr></thead><tbody id="brOdds"></tbody></table></div>
@@ -286,7 +294,7 @@ footer p{margin:0 0 8px}
         <button class="btn" id="fav" type="button">Pick favorites this week</button>
         <button class="btn quiet" id="clrW" type="button">Clear week</button>
       </div>
-      <button class="btn quiet" id="clrAll" type="button">Clear all picks</button>
+      <div class="grp"><button class="btn quiet" data-share type="button">Share my picks</button><button class="btn quiet" id="clrAll" type="button">Clear all picks</button></div>
     </div>
     <p class="hint key" id="key"></p>
     <div id="games"></div>
@@ -361,6 +369,19 @@ footer p{margin:0 0 8px}
     <table><thead><tr><th>Favorite rated</th><th>Favorite won</th></tr></thead><tbody id="accFav"></tbody></table>
     <details style="margin-top:10px"><summary>Every game scored</summary><div style="overflow-x:auto"><table style="margin-top:8px"><thead><tr><th>Game</th><th>Our own estimate</th><th>Last forecast</th><th>Winner</th></tr></thead><tbody id="accGames"></tbody></table></div></details>
     <p class="hint" style="margin-top:8px" id="accLeft"></p>
+  </section>
+
+  <section class="card" id="repCard" hidden>
+    <h2>Season report card: our playoff chances, team by team</h2>
+    <p class="hint" id="repIntro"></p>
+    <div id="repDone" hidden>
+    <h3 class="pp" style="padding-top:14px">When we said X%, how many got in?</h3>
+    <table><thead><tr><th>Chance we gave</th><th>Teams</th><th>Made the playoffs</th></tr></thead><tbody id="repGroups"></tbody></table>
+    <h3 class="pp" style="padding-top:14px">Did it get better as the season went on?</h3>
+    <div style="overflow-x:auto"><table><thead><tr><th>Forecast saved</th><th>Playoffs: average miss</th><th>Division: average miss</th></tr></thead><tbody id="repWeeks"></tbody></table></div>
+    <p class="hint" style="margin-top:8px" id="repNote"></p>
+    </div>
+    <details style="margin-top:10px" id="repAll"><summary>All 32 teams</summary><div style="overflow-x:auto"><table style="margin-top:8px"><thead><tr><th>Team</th><th id="repA"></th><th id="repB"></th><th>Playoffs</th><th>Division</th><th>Super Bowl, first forecast</th></tr></thead><tbody id="repTeams"></tbody></table></div></details>
   </section>
 
   <section class="card" id="perfCard">
@@ -729,6 +750,46 @@ function simBracket(seeds,won,n,seed){var rnd=rng(seed==null?20261116:seed),adj=
     B.forEach(function(g){if(g.r===1)return;var x=g.r===2?o.div:g.r===3?o.conf:o.sb;x[g.hi]++;x[g.lo]++;if(g.r===4)o.win[g.w]++})}
   return o}
 FIELD=playoffField();
+// ---- picks in a link (DEC-070) ----
+// packPicks: one short text for the address, readable and the same whatever order the games are in, since a team plays once
+// a week: "1*NYG*2*17-NYG-KC*18-BUF*r-BUF.NE-KC.DEN" is a version, the team followed, the win-chance mode, the winners picked by week,
+// and the bracket's winners over losers (r: the real bracket, p: the preview).
+function packPicks(x){var by={},o=["1",TM[x.focus].a,String(x.mode)];
+  GAMES.forEach(function(g,i){if(x.picks[i])(by[g[1]]=by[g[1]]||[]).push(TM[g[x.picks[i]===2?3:2]].a)});
+  Object.keys(by).forEach(function(w){o.push(w+"-"+by[w].join("-"))});
+  var b=Object.keys(x.bracket||{}).map(function(k){var q=k.split("-"),w=x.bracket[k];return TM[w].a+"."+TM[+q[0]===w?q[1]:q[0]].a});
+  if(b.length)o.push((FIELD?"r":"p")+"-"+b.join("-"));return o.join("*")}
+// The same read back: nothing in it is trusted. null when it is not one of ours; a pick that fits no game left is counted:
+// over (its week is no longer open) or odd (no such game).
+function unpackPicks(t){if(typeof t!=="string"||t.length>1500||!/^1\*[A-Z]{2,3}\*[012](\*[A-Za-z0-9.-]+)*$/.test(t))return null;
+  var q=t.split("*"),ix=Object.create(null),o={focus:0,mode:+q[2],picks:GAMES.map(function(){return 0}),bracket:{},n:0,over:0,odd:0,oldBracket:0};
+  TM.forEach(function(x,i){ix[x.a]=i});if(ix[q[1]]==null)return null;o.focus=ix[q[1]];
+  q.slice(3).forEach(function(s){var p=s.split("-"),h=p.shift();
+    if(h==="r"||h==="p"){if((h==="r")!==!!FIELD){o.oldBracket+=p.length;return}
+      p.forEach(function(e){var y=e.split("."),a=ix[y[0]],b=ix[y[1]];if(y.length!==2||a==null||b==null||a===b){o.odd++;return}o.bracket[pairKey(a,b)]=a;o.n++});return}
+    var w=/^\d{1,2}$/.test(h)?+h:0;
+    p.forEach(function(a){var t=ix[a],hit=-1;if(t==null||w<1||w>18){o.odd++;return}
+      GAMES.forEach(function(g,i){if(g[1]===w&&(g[2]===t||g[3]===t))hit=i});
+      if(hit<0)o.over++;else if(!o.picks[hit]){o.picks[hit]=GAMES[hit][3]===t?2:1;o.n++}})});
+  return o}
+// ---- the season's report card (DEC-071) ----
+// What the forecasts saved through the season said about each team, beside how it ended. Brier: the average squared miss
+// over 32 teams, lower is better; plain: giving every team the same chance (14, 8 or 1 in 32). done: every team's fate is
+// known, which for the playoffs and the divisions is when no regular-season game is left.
+function reportCard(S){if(!S||S.v!==1||!Array.isArray(S.saved)||!S.saved.length||S.teams.length!==NT)return null;
+  var at=TM.map(function(x){return S.teams.indexOf(x.a)});if(at.indexOf(-1)>=0)return null;
+  var ok=FIELD&&!FIELD.clash,c=ok?null:certain(GAMES.map(function(){return 0})),B=FIELD&&FIELD.official?bracketOf(FIELD.seeds,postWinner):null,champ=B?B[12].w:null;
+  var po=TM.map(function(x,t){return ok?(FIELD.seeds[x.c].indexOf(t)>=0?1:0):FIELD?null:c[t]==="e"?0:c[t]?1:null});
+  var dv=TM.map(function(x,t){if(ok){var s=FIELD.seeds[x.c].indexOf(t);return s>=0&&s<4?1:0}if(FIELD)return null;if(c[t]==="z")return 1;
+    return c[t]==="e"||proven(t,1)<0||TM.some(function(y,u){return u!==t&&y.c===x.c&&y.d===x.d&&c[u]==="z"})?0:null});
+  var sb=TM.map(function(x,t){return champ!=null?(t===champ?1:0):B&&B.some(function(g){return g.w!=null&&g.w!==t&&(g.hi===t||g.lo===t)})||po[t]===0?0:null});
+  var out={saved:S.saved.map(function(s){var f=function(k){return at.map(function(i){return s[k][i]})};return{date:s.date,week:s.week,po:f("po"),dv:f("dv"),sb:f("sb")}}),po:po,dv:dv,sb:sb,champ:champ,done:!!ok,doneSB:champ!=null};
+  function brier(p,y){return p.reduce(function(a,v,i){return a+(v-y[i])*(v-y[i])},0)/NT}
+  function flat(y){var n=y.reduce(function(a,v){return a+v},0)/NT;return n*(1-n)}
+  if(out.done){out.saved.forEach(function(s){s.bpo=brier(s.po,po);s.bdv=brier(s.dv,dv)});out.plain={po:flat(po),dv:flat(dv)};
+    var f=out.saved[0];out.groups=[[0,.1],[.1,.4],[.4,.6],[.6,.9],[.9,1.01]].map(function(r){var o={lo:r[0],hi:Math.min(1,r[1]),n:0,said:0,made:0};f.po.forEach(function(p,t){if(p>=r[0]&&p<r[1]){o.n++;o.said+=p;o.made+=po[t]}});return o}).filter(function(o){return o.n});
+    out.miss=TM.map(function(x,t){return{t:t,p:f.po[t],y:po[t],gap:Math.abs(f.po[t]-po[t])}}).sort(function(a,b){return b.gap-a.gap}).slice(0,3)}
+  return out}
 // One game from /api/live, checked before the simulator uses it: known teams, whole non-negative scores, a known state,
 // period 0-6, minutes 0-15 and a short clock. Anything else gives null and the game is ignored. A game from a score
 // source with no clock (clockKnown false: The Odds API on the hosted server, DEC-027) is flagged noClock, so an
@@ -768,6 +829,9 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
   function liveArr(){return GAMES.map(function(g,i){var L=live[g[0]];return L&&!L.f?liveProbFor(i,L):null})}
   for(var t=0;t<NT;t++)if(TM[t].a==="NYG")focus=t;
   try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){GAMES.forEach(function(g,i){if(s.p&&s.p[g[0]])picks[i]=s.p[g[0]]});if(s.f>=0&&s.f<NT)focus=s.f;if(s.m===0||s.m===1||s.m===2)setMode(s.m);if(s.l)for(var lk in s.l)if(s.l[lk]&&s.l[lk].auto)live[lk]=s.l[lk]}}catch(e){}
+  // picks from a link (DEC-070): shown in place of the visitor's own, which stay saved and untouched until "Keep as my picks"
+  var SH=null;try{SH=unpackPicks(new URLSearchParams(location.search).get("picks"))}catch(e){}
+  if(SH){picks=SH.picks.slice();focus=SH.focus;live={};setMode(SH.mode)}
   conf=TM[focus].c;
   var WEEKS=[];GAMES.forEach(function(g){if(WEEKS.indexOf(g[1])<0)WEEKS.push(g[1])});
   week=WEEKS[0];
@@ -775,7 +839,7 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
   function $(id){return document.getElementById(id)}
   function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
   function pct(x){var v=x*100;return v<=0?"0%":v<1?"<1%":v>=100?"100%":v>99?">99%":Math.round(v)+"%"}
-  function save(){try{var p={};GAMES.forEach(function(g,i){if(picks[i])p[g[0]]=picks[i]});localStorage.setItem(KEY,JSON.stringify({p:p,f:focus,l:live,m:MODE}))}catch(e){}}
+  function save(){if(SH)return;try{var p={};GAMES.forEach(function(g,i){if(picks[i])p[g[0]]=picks[i]});localStorage.setItem(KEY,JSON.stringify({p:p,f:focus,l:live,m:MODE}))}catch(e){}}
   function locked(t){var w=BW[t],l=BL[t],left=0;GAMES.forEach(function(g,i){if(g[2]!==t&&g[3]!==t)return;if(!picks[i]){left++;return}var won=(picks[i]===2)===(g[3]===t);if(won)w++;else l++});return{w:w,l:l,t:BT[t],left:left}}
   function recStr(r){return r.w+"-"+r.l+(r.t?"-"+r.t:"")}
 
@@ -1003,9 +1067,12 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
   // --- the bracket (DEC-063): the real one after the regular season, a preview from today's standings before it ---
   var BKEY="nfl-bracket-2026",BR=FIELD?{seeds:FIELD.seeds,kind:FIELD.official?"official":"final"}:{seeds:TODAY,kind:"preview"},BPK={};
   try{var bs=JSON.parse(localStorage.getItem(BKEY)||"null");if(bs&&bs.k===(FIELD?"real":"preview")&&bs.p&&typeof bs.p==="object")TM.forEach(function(x,a){TM.forEach(function(y,b){if(a<b){var w=bs.p[x.a+"-"+y.a];if(w===x.a)BPK[pairKey(a,b)]=a;else if(w===y.a)BPK[pairKey(a,b)]=b}})})}catch(e){}
-  function saveBr(){try{var p={};Object.keys(BPK).forEach(function(k){var q=k.split("-");p[TM[q[0]].a+"-"+TM[q[1]].a]=TM[BPK[k]].a});localStorage.setItem(BKEY,JSON.stringify({k:FIELD?"real":"preview",p:p}))}catch(e){}}
+  if(SH){BPK={};Object.keys(SH.bracket).forEach(function(k){BPK[k]=SH.bracket[k]})}
+  function saveBr(){if(SH)return;try{var p={};Object.keys(BPK).forEach(function(k){var q=k.split("-");p[TM[q[0]].a+"-"+TM[q[1]].a]=TM[BPK[k]].a});localStorage.setItem(BKEY,JSON.stringify({k:FIELD?"real":"preview",p:p}))}catch(e){}}
   function brReal(a,b){return BR.kind==="official"?postWinner(a,b):null}
   function brWon(a,b){var w=brReal(a,b);return w!=null?w:BPK[pairKey(a,b)]==null?null:BPK[pairKey(a,b)]}
+  // What a shared link's bracket picks came to: on: in the bracket below; over: played since; gone: the two teams no longer meet.
+  if(SH)(function(){SH.br={on:0,over:0,gone:0};pruneBr();Object.keys(SH.bracket).forEach(function(k){var q=k.split("-");if(brReal(+q[0],+q[1])!=null){SH.br.over++;delete BPK[k]}else if(BPK[k]!=null)SH.br.on++;else SH.br.gone++})})();
   // A pick whose two teams no longer meet in the bracket on screen is dropped, so nothing unseen counts in the odds.
   function pruneBr(){var seen={};bracketOf(BR.seeds,brWon).forEach(function(g){if(g.hi!=null&&g.lo!=null)seen[pairKey(g.hi,g.lo)]=1});Object.keys(BPK).forEach(function(k){if(!seen[k])delete BPK[k]})}
   function drawBracket(){pruneBr();
@@ -1070,6 +1137,23 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
   function status(){return certain(picks)}
   var timer=0;
   function rerun(){if(!FIELD)drawGames();clearTimeout(timer);timer=setTimeout(function(){last=simulate(picks,focus,0,liveArr(),false,WATCH);render(last)},20)}
+  // --- sharing ---
+  function noLink(){try{var q=new URLSearchParams(location.search);q.delete("picks");var s=q.toString();history.replaceState(null,"",location.pathname+(s?"?"+s:"")+location.hash)}catch(e){}}
+  function shareLink(){var own=GAMES.map(function(g,i){var L=live[g[0]];return L&&L.f?0:picks[i]}),web=/^https?:$/.test(location.protocol)&&!/claudeusercontent|claude\.ai/.test(location.hostname);   // a game that just ended is a result, not a pick
+    return(web?location.origin+location.pathname:"https://nfl-universe.onrender.com/")+"?view=sim&picks="+packPicks({focus:focus,mode:MODE,picks:own,bracket:BPK})}
+  Array.prototype.forEach.call(document.querySelectorAll("#simView [data-share]"),function(b){b.addEventListener("click",function(){
+    var tools=b.closest(".tools"),old=tools.nextElementSibling;if(old&&old.className==="hint shl")old.remove();
+    var say=function(t,url){var p=el("p","hint shl",t);p.setAttribute("role","status");if(url){var i=el("input");i.type="text";i.readOnly=true;i.value=url;i.setAttribute("aria-label","Link to your picks");i.style.cssText="width:100%;margin-top:6px";p.appendChild(i)}tools.parentNode.insertBefore(p,tools.nextSibling);if(i){i.focus();i.select()}};
+    if(!picks.some(function(x,i){var L=live[GAMES[i][0]];return x&&!(L&&L.f)})&&!Object.keys(BPK).length){say("Pick a game or a bracket winner first, then share.");return}
+    var url=shareLink(),text="My NFL playoff picks",touch=false;try{touch=matchMedia("(pointer: coarse)").matches}catch(e){}
+    var copy=function(){var c=navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(url):Promise.reject();c.then(function(){say("Link copied. It opens the simulator with your game and bracket picks filled in. Anyone with the link can see them.")},function(){say("Copy this link:",url)})};
+    if(touch&&navigator.share)navigator.share({title:text,url:url}).catch(function(e){if(!e||e.name!=="AbortError")copy()});else copy()})});
+  if(SH)(function(){var x=[],ov=SH.over+SH.br.over,n=SH.n-SH.br.over-SH.br.gone;if(ov)x.push(ov+(ov>1?" picked games have":" picked game has")+" finished since, so the real result counts instead.");if(SH.oldBracket)x.push("The bracket picks were made on "+(FIELD?"the preview, before the real bracket was set":"a different bracket")+", so they are left out.");if(SH.br.gone)x.push(SH.br.gone+(SH.br.gone>1?" bracket picks are":" bracket pick is")+" left out, because those teams no longer meet.");if(SH.odd)x.push(SH.odd+" could not be read.");
+    $("shText").textContent="Someone shared these picks with you: "+n+(n===1?" pick is":" picks are")+" filled in below. "+x.join(" ")+(x.length?" ":"")+"Your own picks are still saved. Changes you make here are not saved unless you keep them. Keeping them replaces yours.";$("shCard").hidden=false;
+    $("shKeep").addEventListener("click",function(){
+      // a part the link says nothing about (games, or the bracket) stays as the visitor had it, and is read back in
+      var g=picks.some(Boolean),b=Object.keys(BPK).length>0;SH=null;if(g)save();if(b)saveBr();noLink();$("shCard").hidden=true;if(!g||!b)location.reload()});
+    $("shBack").addEventListener("click",function(){noLink();location.reload()})})();
   $("fav").addEventListener("click",function(){GAMES.forEach(function(g,i){if(g[1]===week&&!picks[i])picks[i]=dispProb(i)>=.5?2:1});save();rerun()});
   $("clrW").addEventListener("click",function(){GAMES.forEach(function(g,i){if(g[1]===week){picks[i]=0;delete live[g[0]]}});save();rerun()});
   $("clrAll").addEventListener("click",function(){picks=GAMES.map(function(){return 0});live={};save();rerun()});
@@ -1098,12 +1182,25 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     var s=A.same,o=A.own;row("Our own estimate, before a betting line was posted",o,true);
     if(s&&s.books)row(s.books.n===o.n?"Sportsbooks on the same games, later":"Sportsbooks on "+s.books.n+" of those games, later",s.books);
     row("The last forecast before the game",A.last);
-    $("accNote").textContent=(o?"Our own estimates were saved "+(o.ahead[0]===o.ahead[2]?o.ahead[0]:o.ahead[0]+" to "+o.ahead[2])+" days ahead. Once a line is posted the page uses the line itself, so the last row mostly measures the sportsbooks, not us. ":"")+"The Brier score measures the percentages, not just the pick: lower is better, and always saying 50% scores 0.250. "+(o&&o.range?(o.n<A.few?o.n+" games are too few to judge by: ":"Even over "+o.n+" games luck matters: ")+"with luck alone the "+P(o.right/o.picked)+" could stand for anything from "+P(o.range[0])+" to "+P(o.range[1])+".":"");
+    if(A.post&&A.post.last)row("Playoff games, last forecast",A.post.last);
+    $("accNote").textContent=(A.post&&A.post.last?"Playoff games are counted apart: there are at most 13, far too few to judge by. ":"")+(o?"Our own estimates were saved "+(o.ahead[0]===o.ahead[2]?o.ahead[0]:o.ahead[0]+" to "+o.ahead[2])+" days ahead. Once a line is posted the page uses the line itself, so the last row mostly measures the sportsbooks, not us. ":"")+"The Brier score measures the percentages, not just the pick: lower is better, and always saying 50% scores 0.250. "+(o&&o.range?(o.n<A.few?o.n+" games are too few to judge by: ":"Even over "+o.n+" games luck matters: ")+"with luck alone the "+P(o.right/o.picked)+" could stand for anything from "+P(o.range[0])+" to "+P(o.range[1])+".":"");
     A.favorites.forEach(function(b){var tr=el("tr");td(tr,b.hi===1?"80% or more":Math.round(b.lo*100)+" to "+Math.round(b.hi*100)+"%");td(tr,b.won+" of "+b.n+" ("+P(b.won/b.n)+"); expected "+P(b.said));$("accFav").appendChild(tr)});
     var fav=function(p,a,h){return p==null?"none saved":p===.5?"50–50":(p>.5?h+" "+P(p):a+" "+P(1-p))};
     A.games.forEach(function(g){var q=g[0].split("_"),a=q[2],h=q[3],tr=el("tr");td(tr,a+" at "+h+", "+day(g[1]));td(tr,fav(g[3],a,h)+(g[4]?" ("+day(g[4])+")":""));td(tr,fav(g[5],a,h));td(tr,g[2]?h:a);$("accGames").appendChild(tr)});
     var L=A.left,x=[];if(L.ties)x.push(L.ties+(L.ties>1?" ties":" tie"));if(L.other)x.push(L.other+" that could not be matched to a game");
     $("accLeft").textContent="Games before "+day(A.since)+" are not scored: no game chances were saved then."+(x.length?" Left out: "+x.join(", ")+".":"")+" These numbers are shown only; they do not change the model."})();
+  // --- season report card (DEC-071) ---
+  (function(){var R=reportCard(D.card);if(!R)return;$("repCard").hidden=false;
+    var day=function(s){return new Date(s+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"})},P=function(v){return v<=0?"<1%":v>=1?">99%":shareText(v)},A=R.saved[0],Z=R.saved[R.saved.length-1];
+    var td=function(tr,t){tr.appendChild(el("td","",t))},n=R.po.filter(function(v){return v!=null}).length;
+    $("repIntro").textContent=R.done?"One forecast a day is saved and never changed. This sets the chance we gave each team beside what happened, starting with the first one saved, on "+day(A.date)+".":"One forecast a day has been saved since "+day(A.date)+" and never changed. "+(FIELD?"The league's playoff schedule does not fit our order of seeds, so this card cannot score them yet.":"Once the last regular-season game is final, this card scores them against what happened. So far "+(n?n+" of 32 teams have clinched or are out.":"no team's fate is settled."));
+    $("repA").textContent="We said, "+day(A.date);$("repB").textContent=R.saved.length>1?"We said, "+day(Z.date):"";
+    TM.map(function(x,t){return t}).sort(function(a,b){return A.po[b]-A.po[a]}).forEach(function(t){var tr=el("tr",t===focus?"me":"");td(tr,TM[t].n);td(tr,P(A.po[t]));td(tr,R.saved.length>1?P(Z.po[t]):"");td(tr,R.po[t]==null?"Open":R.po[t]?"In":"Out");td(tr,R.dv[t]==null?"Open":R.dv[t]?"Won":"No");td(tr,P(A.sb[t])+(R.sb[t]===1?", won it":""));$("repTeams").appendChild(tr)});
+    if(!R.done){$("repAll").open=false;return}
+    $("repDone").hidden=false;
+    R.groups.forEach(function(g){var tr=el("tr");td(tr,g.lo===0?"Under 10%":g.hi===1?"90% or more":Math.round(g.lo*100)+" to "+Math.round(g.hi*100)+"%");td(tr,String(g.n));td(tr,g.made+"; expected "+g.said.toFixed(1));$("repGroups").appendChild(tr)});
+    R.saved.forEach(function(s){var tr=el("tr");td(tr,day(s.date));td(tr,s.bpo.toFixed(3));td(tr,s.bdv.toFixed(3));$("repWeeks").appendChild(tr)});
+    $("repNote").textContent="The average miss is the Brier score: 0 is perfect, and giving every team the same chance scores "+R.plain.po.toFixed(3)+" for the playoffs and "+R.plain.dv.toFixed(3)+" for the division. Biggest misses on "+day(A.date)+": "+R.miss.map(function(m){return"the "+TM[m.t].n+", given "+P(m.p)+", "+(m.y?"got in":"missed")}).join("; ")+". One season is 32 teams whose fates depend on each other, so it cannot prove the percentages right or wrong. Nothing was saved before "+day(A.date)+", and these numbers do not change the model."})();
   // --- model performance and tested claims: fixed content from the backtest report ---
   (function(){var R=D.report;if(!R){$("perfCard").hidden=true;$("claimCard").hidden=true;return}
     $("perfIntro").textContent="Replayed on the "+R.seasons[0]+" to "+R.seasons[1]+" seasons: "+R.models[0].n.toLocaleString()+" forecasts of "+R.horizon+", the games that have no betting line yet.";

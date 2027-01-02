@@ -294,7 +294,7 @@ def build(text, season, stats_text=None, asof=None):
         if sp is not None and known:
             market.add(h, a, sp, neutral, DECAY ** (maxw - wk))
         if num(r["away_score"]) is not None and num(r["home_score"]) is not None and (asof is None or wk <= asof):
-            played.append([a, h, int(float(r["away_score"])), int(float(r["home_score"]))])
+            played.append([a, h, int(float(r["away_score"])), int(float(r["home_score"])), int(r["week"])])
             eh, ea = epa.get((r["game_id"], r["home_team"])), epa.get((r["game_id"], r["away_team"]))
             # take out the points that came from fumble bounces going one way: they do not predict later games
             bounce = FUMBLE_POINTS * (fum.get((r["game_id"], r["away_team"]), 0) - fum.get((r["game_id"], r["home_team"]), 0))
@@ -436,6 +436,70 @@ def stats_block(season=None):
     except Exception as err:
         print("statistics skipped:", err); return None
 
+def report_card(text, season, folder=None):
+    """What our saved forecasts said about every team's playoff, division and Super Bowl chances through the season
+    (scripts/calibration.py, DEC-071), for the page to set beside how it ended. None when there is nothing saved."""
+    try:
+        import calibration as C
+        card = C.odds_card(folder or os.path.join(ROOT, "data", "snapshots"), C.load_games(text, weeks=True), season)
+        print("season report card: " + (f"{len(card['saved'])} saved forecasts" if card else "nothing saved yet")); return card
+    except Exception as err:
+        print("season report card skipped:", err); return None
+
+TRANSACTIONS = "https://github.com/nflverse/nflverse-data/releases/download/transactions/transactions_{season}.csv"
+# The league's transaction codes as shown on the page: [group, words]. A code not listed here keeps the file's own words.
+# Checked against the 2026 file on Jan. 1, 2027. FS01, SU04 and EX05 are left out on purpose: what they mean is not certain.
+MOVES = {"FA01": ["add", "Signed to the roster"], "FA02": ["add", "Signed as an unrestricted free agent"], "FA03": ["add", "Signed, exclusive rights"],
+         "PS01": ["add", "Signed to the practice squad"], "PS07": ["add", "Signed to the practice squad"], "AW01": ["add", "Claimed off waivers"], "TR01": ["trade", "Traded"],
+         "WA02": ["cut", "Waived"], "WA42": ["cut", "Waived, injured"], "WA46": ["cut", "Waived with an injury settlement"], "RL01": ["cut", "Released after waivers"], "RL09": ["cut", "Released"], "RL15": ["cut", "Released"],
+         "RE01": ["reserve", "Placed on injured reserve"], "RE20": ["reserve", "Placed on injured reserve after clearing waivers"], "RE04": ["reserve", "Placed on the PUP list"],
+         "RE40": ["reserve", "Suspended by the league"], "RE02": ["other", "Placed on the reserve/retired list"]}
+MOVE_COLUMNS = ("date", "transaction_code", "description", "full_name", "gsis_id", "from_team", "to_team")
+def moves_block(text, season, opening=None):
+    """Dated roster moves by team (DEC-072), from nflverse's transactions file: everything since a week before the season's first game;
+    before that only trades, unrestricted free agents who changed teams and retirements, since spring and camp bring
+    thousands of short-lived moves. Shown only. rows: [date, team index, other team index or null, code index, name]."""
+    order = {t: i for i, t in enumerate(t for ts in DIV.values() for t in ts)}
+    rd = csv.DictReader(io.StringIO(text)); miss = [c for c in MOVE_COLUMNS if c not in (rd.fieldnames or [])]
+    if miss: raise ValueError("transactions file without " + ", ".join(miss))
+    codes, rows, seen, skipped = [], [], set(), 0
+    since = (datetime.date.fromisoformat(opening) - datetime.timedelta(days=7)).isoformat() if opening else f"{season}-09-03"
+    lo, hi = f"{season}-03-01", f"{season + 1}-03-31"
+    everything = list(rd)
+    waived = {}
+    for r in everything:
+        if r["gsis_id"] and r["transaction_code"] in ("WA02", "WA42", "WA46"): waived.setdefault((r["gsis_id"], r["from_team"]), []).append(r["date"])
+    for r in everything:
+        d, code, name = r["date"], r["transaction_code"], (r["full_name"] or "").strip()
+        try: datetime.date.fromisoformat(d)
+        except ValueError: skipped += 1; continue
+        a, b = order.get(r["from_team"]), order.get(r["to_team"])
+        if not name or not (lo <= d <= hi) or (a is None and b is None) or any(t and t not in order for t in (r["from_team"], r["to_team"])): skipped += 1; continue
+        if d < since and not (code in ("TR01", "RE02") or (code == "FA02" and a != b)): continue
+        # the same cut is listed twice, once when waived and again when waivers end a day or so later: keep the first. Joined
+        # by player id only: two players can share a name
+        if code == "RL01" and any(0 <= (datetime.date.fromisoformat(d) - datetime.date.fromisoformat(w)).days <= 5 for w in waived.get((r["gsis_id"], r["from_team"]), []) if w[:4].isdigit()): continue
+        group, words = MOVES.get(code, ["other", (r["description"] or "Move of a kind not explained by the source").strip()[:80]])
+        team, other = (b if b is not None else a), (a if b is not None and a != b else None)
+        k = [group, words]
+        if k not in codes: codes.append(k)
+        row = (d, team, other, codes.index(k), name)
+        if row in seen: continue
+        seen.add(row); rows.append(row)
+    if not rows: return None
+    rows.sort(key=lambda r: (r[0], r[4]), reverse=True)
+    return {"v": 1, "season": season, "since": since, "through": max(r["date"] for r in everything if lo <= r["date"] <= hi), "codes": codes, "rows": [list(r) for r in rows], "skipped": skipped}
+
+def moves(text, season, file=None):
+    """None, and the page says so, when the file cannot be had or read. Never stops a build."""
+    try:
+        first = min((r["gameday"] for r in csv.DictReader(io.StringIO(text)) if r["season"] == str(season) and r["gameday"]), default=None)
+        raw = open(file, encoding="utf-8").read() if file else read_capped(urllib.request.urlopen(TRANSACTIONS.format(season=season), timeout=60)).decode()
+        m = moves_block(raw, season, first)
+        print("roster moves: " + (f"{len(m['rows'])} through {m['through']}, {m['skipped']} rows not used" if m else "none")); return m
+    except Exception as err:
+        print("roster moves skipped:", err); return None
+
 def accuracy(text, season, folder=None):
     """How this season's saved forecasts have done (scripts/calibration.py, DEC-060). None when nothing can be scored yet or
     the files cannot be read; the page then leaves the section out. Shown only: nothing here reaches the model."""
@@ -514,7 +578,7 @@ def fetch_input(inputs, name, url, timeout=120, path=None, max_age_min=60, folde
     return raw.decode()
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--csv"); ap.add_argument("--team-stats"); ap.add_argument("--injuries"); ap.add_argument("--qb"); ap.add_argument("--season", type=int, default=2026)
+    ap = argparse.ArgumentParser(); ap.add_argument("--csv"); ap.add_argument("--team-stats"); ap.add_argument("--injuries"); ap.add_argument("--qb"); ap.add_argument("--transactions"); ap.add_argument("--season", type=int, default=2026)
     ap.add_argument("--reuse", action="store_true", help="re-render the page with the data already in public/index.html"); ap.add_argument("--out", help="with --reuse: write the page here instead (the browser test)"); a = ap.parse_args()
     if a.reuse: return reuse(a.out)
     inputs = []
@@ -560,6 +624,8 @@ def main():
         data["owners"] = [order.index(raw[t]) if t in raw else None for t in order]
         data["ownersAsOf"] = datetime.date.fromtimestamp(os.path.getmtime(owners_path)).strftime("%b. ") + str(datetime.date.fromtimestamp(os.path.getmtime(owners_path)).day)
     data["accuracy"] = accuracy(text, a.season)   # DEC-060
+    data["card"] = report_card(text, a.season)   # DEC-071
+    data["moves"] = moves(text, a.season, a.transactions)   # DEC-072
     data["inputs"] = inputs   # which files this forecast was made from (DEC-054)
     data["fabric"] = fabric_bootstrap()
     data["eventArchive"] = event_archive()   # [S-C time machine]

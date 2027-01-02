@@ -205,6 +205,8 @@ Implementation Plan:
 
 ## FEATURE-F06 — Shareable scenarios and share cards
 
+> Partly built Jan. 2, 2027 (DEC-070): picks and the bracket in a link. Share pictures are not built.
+
 Status: Research
 Priority: P1 · Score 72.3 · Size S
 Category: UX / Growth
@@ -741,6 +743,8 @@ Tag: NEW
 Proposed Solution: a CI-only headless browser check (Chrome DevTools protocol through a small driver, as used during development, or Playwright in CI only, so the local repository stays dependency-free). It covers the page side the layout review left untested: hiding, tabs, drag and resize handlers, the share codec, alerts.
 
 ## FEATURE-F34 — Team dossier (complete team page)
+
+> Built Jan. 2, 2027 (DEC-072).
 
 Status: Research
 Priority: P1 · Score 70.8 · Size M

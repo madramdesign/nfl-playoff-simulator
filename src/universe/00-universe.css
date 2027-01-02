@@ -496,13 +496,14 @@ a.u-tk:hover{text-decoration:underline}
   .u-top{position:static}
   .u-drawer{top:0;width:100vw;border-left:0}
   html.u-drawer-open body{overflow:hidden}
-  .u-viewsw{margin-left:0}
+  .u-viewsw{margin-left:0;max-width:100%;overflow-x:auto}
+  .u-app .u-viewsw button{font-size:11px;padding:8px 5px;flex:1 0 auto}
   .u-search{max-width:none;order:5;flex-basis:100%}
 }
 @media (max-width:560px){
   .u-top{gap:8px;padding:8px 16px}
   /* room for the Panels button beside the view switch and theme on a 375 px phone */
-  html.u-view-universe .u-viewsw button{padding:7px 7px}
+  html.u-view-universe .u-app .u-viewsw button,html.u-view-universe .u-viewsw button{padding:7px 4px}
   html.u-view-universe .u-theme{padding:7px 7px}
   .u-title{font-size:19px}
   .u-ask{flex:1 1 auto}
@@ -689,9 +690,9 @@ html.u-view-sim .u-wcbtn{display:none}
 .u-chipbtn[data-chip="report"][aria-pressed="true"]{background:var(--u-tx);color:var(--u-panel)}
 
 /* the Free agents page (20-pool.js, ?view=pool) */
-html.u-view-stats body,html.u-view-pool body{background:var(--u-bg)}
-html.u-view-pool .u-ask,html.u-view-pool #uSearch,html.u-view-pool .u-pmenu,html.u-view-pool .u-bell,html.u-view-pool .u-wcbtn,html.u-view-stats .u-ask,html.u-view-stats #uSearch,html.u-view-stats .u-pmenu,html.u-view-stats .u-bell,html.u-view-stats .u-wcbtn{display:none}
-#statsView,#poolView{gap:0;max-width:1180px;margin:0 auto;padding:20px 16px 48px;color:var(--ink);font:14px/1.45 var(--body)}
+html.u-view-stats body,html.u-view-team body,html.u-view-pool body{background:var(--u-bg)}
+html.u-view-pool .u-ask,html.u-view-pool #uSearch,html.u-view-pool .u-pmenu,html.u-view-pool .u-bell,html.u-view-pool .u-wcbtn,html.u-view-stats .u-ask,html.u-view-team .u-ask,html.u-view-stats #uSearch,html.u-view-team #uSearch,html.u-view-stats .u-pmenu,html.u-view-team .u-pmenu,html.u-view-stats .u-bell,html.u-view-team .u-bell,html.u-view-stats .u-wcbtn,html.u-view-team .u-wcbtn{display:none}
+#statsView,#poolView,#teamView{gap:0;max-width:1180px;margin:0 auto;padding:20px 16px 48px;color:var(--ink);font:14px/1.45 var(--body)}
 .u-poolhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .u-poolhead h1{font-size:26px;margin:0}
 .u-poollead{margin:6px 0 14px;color:var(--muted);max-width:70ch}
@@ -892,3 +893,18 @@ html.u-view-tv #uTop,html.u-view-tv .u-toasts,html.u-view-tv #uFoot{display:none
 .u-statsec h2{font-size:17px;margin:0 0 8px}
 .u-statsec ul{margin:0 0 8px;padding-left:18px}
 @media (max-width:640px){.u-stat tbody th{max-width:42vw;white-space:normal}}
+
+/* the full team page (26-team.js, ?view=team) */
+#teamView{max-width:1400px}
+.u-tphead{margin:10px 0 14px}
+.u-tphead h2{font-size:26px}
+.u-tpcols{columns:3 360px;column-gap:16px}
+.u-tpcols>.u-sec{break-inside:avoid;background:var(--u-panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 16px}
+.u-tscroll{overflow-x:auto}
+.u-table tr.is-me td{background:var(--u-panel2)}
+.u-linkb{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.u-mvseg{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.u-mvseg button{font:600 12px var(--body);color:var(--ink);background:var(--u-panel2);border:1px solid var(--line);border-radius:6px;padding:6px 9px;cursor:pointer}
+.u-mvseg button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+.u-mvday{display:inline-block;min-width:48px;color:var(--muted)}
+.u-sched th:nth-child(2){text-align:left}

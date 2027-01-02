@@ -22,18 +22,25 @@ function makeSnapshot(E, n = 20000, date = new Date().toLocaleDateString("en-CA"
     gaps[g[0]] = Array.from(w.H, (h, t) => r3(h / w.nH - w.A[t] / w.nA));
     games[g[0]] = [E.TM[g[2]].a, E.TM[g[3]].a];
   }
+  const post = postForecasts(E);
   return {
     v: 2, date, built: E.D.built, sims: r.n, mode: "blend", seed: 20261116,
     teams: E.TM.map((t) => t.a), playoffs: share(r.po), division: share(r.dv), superBowl: share(r.wSB),
     rate: E.D.rate, rate2: E.D.rate2, played: E.D.played.length,
-    lines: Object.fromEntries(E.GAMES.filter((g) => g[6] != null).map((g) => [g[0], g[6]])),
-    probs: Object.fromEntries(E.GAMES.map((g, i) => [g[0], r3(E.blendProb(i))])),
+    lines: Object.fromEntries(E.GAMES.filter((g) => g[6] != null).map((g) => [g[0], g[6]]).concat(post.filter((g) => g.line != null).map((g) => [g.id, g.line]))),
+    probs: Object.fromEntries(E.GAMES.map((g, i) => [g[0], r3(E.blendProb(i))]).concat(post.map((g) => [g.id, r3(g.p)]))),
     gaps, games,
   };
 }
+// Playoff games whose two teams are known and that have no score yet (DEC-070): the home team's chance, from the line where
+// one is posted. Empty until the league's own matchups are in the schedule, and for pages made before the bracket existed.
+function postForecasts(E) {
+  if (!E.FIELD || !E.FIELD.official) return [];
+  return (E.D.post || []).filter((g) => g[6] == null && E.postWinner(g[2], g[3]) == null).map((g) => ({ id: g[0], p: E.matchProb(g[3], g[2], g[1] === 4 || !!g[4]), line: g[8] }));
+}
 function loadEngine(html) {
   const engine = html.match(/<script id="engine">([\s\S]*?)<\/script>/)[1];
-  return new Function(engine + ";return {simulate,GAMES,TM,D,blendProb:typeof blendProb==='function'?blendProb:()=>null}")();
+  return new Function(engine + ";return {simulate,GAMES,TM,D,blendProb:typeof blendProb==='function'?blendProb:()=>null,FIELD:typeof FIELD==='undefined'?null:FIELD,postWinner:typeof postWinner==='function'?postWinner:null,matchProb:typeof matchProb==='function'?matchProb:null}")();
 }
 
 // Pure: what a forecast was made from: each input file's hash, the page's, and when its data was fetched.
@@ -49,4 +56,4 @@ if (require.main === module) {
   writeWhole(file, JSON.stringify(snap));
   console.log("snapshot saved:", snap.date, "games played", snap.played, "lines", Object.keys(snap.lines).length, "games with figures", Object.keys(snap.gaps).length);
 }
-module.exports = { makeSnapshot, loadEngine, proofOf };
+module.exports = { makeSnapshot, loadEngine, proofOf, postForecasts };

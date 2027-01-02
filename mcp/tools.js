@@ -137,6 +137,7 @@ function eventView(e, u) {
     title: e.title, url: e.url || null, publisher: e.publisher || null, source: e.source, sourceScope: scopeOf(u, e.source), importance: e.importance,
     label: lb.text, confidence: lb.confidence, confidenceWhy: lb.why, sourceCount: e.sourceCount, sources: e.sources || [], gameId: e.gameId || null, data: e.data || {} };
 }
+/** @param {any} u @param {{types?: string[]|null, team?: string, hours?: number, minImportance?: number, limit?: number}} f */
 function filterEvents(u, { types, team, hours, minImportance, limit = 20 }) {
   const ref = Date.parse(u.generatedAt);
   let list = u.events.slice().sort((x, y) => Date.parse(y.ts) - Date.parse(x.ts));
@@ -496,6 +497,7 @@ const TOOLS = [
       });
       movers.sort((x, y) => Math.abs(y.change) - Math.abs(x.change));
       // F04: the split, when the saved forecast carries the per-game figures (version 2) and the engine can compute it
+      /** @type {any} */
       let explanation = { available: false, reason: "The saved forecast predates the per-game figures needed to split the change (saved from Nov. 24, 2026 on)." };
       if (snap.v >= 2 && E.changeWatch && E.explainChange) {
         const w = E.changeWatch(snap), ex = w ? E.explainChange(snap, E.simulate(E.GAMES.map(() => 0), 0, sims, null, false, w)) : null;
@@ -630,6 +632,7 @@ function normalize(schema, raw) {
   }));
 }
 
+/** @param {{env?: any, log?: (m: string) => void, fetchImpl?: typeof fetch}} [o] */
 function createTools({ env = process.env, log = () => {}, fetchImpl } = {}) {
   const provider = createProvider({ env, log, fetchImpl });
   const byName = new Map(TOOLS.map((t) => [t.name, t]));

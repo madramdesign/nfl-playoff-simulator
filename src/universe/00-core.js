@@ -110,7 +110,7 @@ function filterByTime(items, range, now) {
 }
 
 // ---- URL state ----
-var VIEWS = ["universe", "pool", "stats", "sim", "tv"];   // stats: the Statistics page (25-stats.js); pool: the Free agents page (20-pool.js); tv: the TV screen (23-cast.js)
+var VIEWS = ["universe", "team", "pool", "stats", "sim", "tv"];   // team: the full team page (26-team.js); stats: the Statistics page (25-stats.js); pool: the Free agents page (20-pool.js); tv: the TV screen (23-cast.js)
 var MAP_MODES = ["geo", "div", "intel"];
 var URL_KEYS = ["view", "mode", "layers", "timeRange", "focus", "team", "game", "asOf", "pos", "fit", "stat"];   // asOf: [S-C time machine]
 var POOL_POS = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB", "K", "P", "LS"];   // pos, fit: the Free agents page's position and team

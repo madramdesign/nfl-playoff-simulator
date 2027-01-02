@@ -2,6 +2,13 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Jan. 2, 2027 (branch `claude/modest-ritchie-h5y8hw`): scoring, sharing, team pages, moves, type checks (NU-032)
+- Added (owner: "build all of these"): playoff games in the saved forecasts and their own row in the accuracy card, picks in a link (DEC-070), the season report card (DEC-071), a full team page and dated roster moves (DEC-072), a type check (DEC-073). A game-day check of the live site is scheduled for Jan. 2, 5:20 PM ET.
+- Checked: 20 suites and 38 browser checks on today's page and on rehearsed January pages, and the type check. A separate review found one blocking fault (simulated chances printed as 0% and 100% in the division table, and already in the team panel) and eight smaller ones. Eight are fixed with tests where a test can hold them, not reviewed again; the one left is that the browser's Back button leaves the site, as it always has.
+- Not checked: a real playoff game in a saved forecast (the first is about Jan. 15); the report card's final figures (after Jan. 10).
+- To settle: overlap with the unmerged branch `nflverse-transactions` (DEC-072).
+- Merged into `main` on Jan. 2, 2027 (owner: "Merge it to main").
+
 ## Jan. 1, 2027 (branch `data-coverage`): clinching with tiebreakers, and the in-game chance (DEC-069)
 - Owner: "Both fixes", to be shown before publishing. Merged into `main` on Jan. 1, 2027 (owner: "Publish both").
 - Added: a `clinch` job in `rebuild.yml` (nflseedR), `data/clinch.json`, `D.clinch`, `scripts/clinch.R`, `scripts/clinch_due.py`, `test/clinch.test.js`. Changed: `liveProbFor`, and the live feed passes on who has the ball. Backtest: `scripts/backtest_live.py`.
