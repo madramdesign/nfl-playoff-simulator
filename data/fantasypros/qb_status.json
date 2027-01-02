@@ -1,6 +1,6 @@
 {
  "credit": "Quarterback status and chance of playing are based on data obtained from FantasyPros",
- "fetched": "2027-01-01T16:36:18+00:00",
+ "fetched": "2027-01-02T15:16:24+00:00",
  "season": 2026,
  "source": "FantasyPros API",
  "teams": {
@@ -20,14 +20,14 @@
    {
     "injury": "chest",
     "name": "Kedon Slovis",
-    "playChance": 0.02,
+    "playChance": 0.0,
     "practice": [
      "DNP",
      "DNP",
-     null
+     "DNP"
     ],
-    "status": "Questionable",
-    "updated": "2026-12-31 22:41:24"
+    "status": "OUT",
+    "updated": "2027-01-01 21:19:41"
    }
   ],
   "ATL": [
@@ -86,14 +86,14 @@
    {
     "injury": "foot",
     "name": "Bryce Young",
-    "playChance": 0.99,
+    "playChance": 1.0,
     "practice": [
      "Full",
      "Full",
-     null
+     "Full"
     ],
     "status": null,
-    "updated": "2027-01-01 00:08:22"
+    "updated": "2027-01-01 21:19:41"
    }
   ],
   "CIN": [
@@ -161,7 +161,7 @@
      "Full"
     ],
     "status": null,
-    "updated": "2026-12-31 22:41:24"
+    "updated": "2027-01-01 23:41:54"
    }
   ],
   "LA": [
@@ -180,14 +180,14 @@
    {
     "injury": "elbow",
     "name": "Matthew Stafford",
-    "playChance": 0.99,
+    "playChance": 1.0,
     "practice": [
      "Full",
      "Full",
-     null
+     "Full"
     ],
     "status": null,
-    "updated": "2027-01-01 00:29:50"
+    "updated": "2027-01-01 20:32:48"
    },
    {
     "injury": null,
@@ -227,33 +227,33 @@
      null
     ],
     "status": "IR",
-    "updated": "2026-12-31 22:01:27"
+    "updated": "2027-01-01 20:11:20"
    }
   ],
   "NE": [
    {
     "injury": "other leg",
     "name": "Drake Maye",
-    "playChance": 0.01,
+    "playChance": 0.0,
     "practice": [
      "DNP",
      "DNP",
-     null
+     "DNP"
     ],
-    "status": "Questionable",
-    "updated": "2026-12-31 22:41:24"
+    "status": "OUT",
+    "updated": "2027-01-01 22:01:07"
    },
    {
     "injury": "chest",
     "name": "Tommy DeVito",
-    "playChance": 0.94,
+    "playChance": 0.84,
     "practice": [
      "Limited",
      "Limited",
-     null
+     "Limited"
     ],
     "status": "Questionable",
-    "updated": "2026-12-31 22:41:24"
+    "updated": "2027-01-01 22:01:07"
    }
   ],
   "NO": [
@@ -267,21 +267,21 @@
      null
     ],
     "status": "IR",
-    "updated": "2026-12-31 22:01:28"
+    "updated": "2027-01-01 21:01:18"
    }
   ],
   "NYG": [
    {
     "injury": "thumb",
     "name": "J.J. McCarthy",
-    "playChance": 0.26,
+    "playChance": 0.0,
     "practice": [
      "DNP",
      "DNP",
-     null
+     "DNP"
     ],
-    "status": "OUT",
-    "updated": "2026-12-31 21:47:43"
+    "status": "IR",
+    "updated": "2027-01-01 22:01:07"
    },
    {
     "injury": null,
@@ -300,14 +300,14 @@
    {
     "injury": "knee",
     "name": "Geno Smith",
-    "playChance": 0.43,
+    "playChance": 0.29,
     "practice": [
      "Limited",
      "Limited",
-     null
+     "Limited"
     ],
     "status": "Questionable",
-    "updated": "2026-12-31 21:40:59"
+    "updated": "2027-01-01 19:50:02"
    }
   ],
   "PHI": [
@@ -333,21 +333,21 @@
      null
     ],
     "status": "IR",
-    "updated": "2026-12-31 22:41:24"
+    "updated": "2027-01-01 21:10:12"
    }
   ],
   "PIT": [
    {
     "injury": "hamstring",
     "name": "Mason Rudolph",
-    "playChance": 0.01,
+    "playChance": 0.0,
     "practice": [
      "DNP",
      "DNP",
-     null
+     "DNP"
     ],
-    "status": "Questionable",
-    "updated": "2026-12-31 21:11:21"
+    "status": "OUT",
+    "updated": "2027-01-01 19:50:02"
    }
   ],
   "SEA": [
@@ -362,6 +362,18 @@
     ],
     "status": "IR",
     "updated": null
+   },
+   {
+    "injury": "abdomen",
+    "name": "Jalen Milroe",
+    "playChance": 0.04,
+    "practice": [
+     null,
+     null,
+     "DNP"
+    ],
+    "status": null,
+    "updated": "2027-01-01 22:15:03"
    }
   ],
   "WAS": [
@@ -379,6 +391,6 @@
    }
   ]
  },
- "unplaced": 4,
+ "unplaced": 3,
  "week": 17
 }
