@@ -40,7 +40,7 @@ Team index `i` in `shared/teams.json` equals the team's index in `D.teams`, so t
   games:   [Game],                  this week's games from the scoreboard
   events:  [Event],                 the unified intelligence feed, newest first
   injuries: { <team>: TeamInjuries },
-  transactions: [ {date, team, text, kind, source} ]   // ESPN on the local server; else nflverse's by day (DEC-074), which adds {id, dateOnly, from, list, name, pos, gsisId, waivedOn?, cleared?, latest? /* where he now is: his newest row that says so, not undone by the rosters */}
+  transactions: [ {date, team, text, kind, source} ]   // ESPN on the local server; else nflverse's by day (DEC-074), which adds {id, dateOnly, from, list, name, pos, gsisId, waivedOn?, cleared?, same?, latest? /* where he now is: his newest row that says so, not undone by the rosters */}
 }
 ```
 
@@ -121,7 +121,7 @@ Fixtures: `node test/fixtures/make-fixtures.js` writes `universe.sample.json` (a
 pool: { source, rostersAt, txDay? /* newest day of the transaction list compared with these rosters; absent when not compared */, rosterWeek, positions: ["QB"], seasonsBack, unsignedKnown, statsKnown, retired: [name],
         moves: [{ id, name, pos, kind: joined|promoted|to squad|released|unlisted|retired, week, team, to, from, fromPlace,
                   seen /* when a published snapshot first had it, or null */,
-                  tx? { kind, date, from?, waivedOn? } /* the matching line of the transaction list (DEC-074); absent when none matches */ }] | null /* not known */,
+                  tx? { kind, date, from?, waivedOn?, same? /* re-signed by his own team */ } /* the matching line of the transaction list (DEC-074); absent when none matches */ }] | null /* not known */,
   headlines: [{ id, title, url, publisher, ts, teams }] /* published snapshots only: the past week's news naming a listed player, from the event archive */,
   players: [{ gsisId, name, pos, group: practice|free|unsigned, team, born, exp, college,
     squad: standard|injured|international|exception|veteran|other (practice only),
