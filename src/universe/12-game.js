@@ -4,7 +4,7 @@
 // source, weather with credit, every model's number and what the game is worth. Play-by-play and box scores come from
 // /api/game/<id> (ESPN's game summary, read only on the owner's computer: DEC-006); without it those tabs say so.
 var gameDetailCache = Object.create(null), gameTabs = Object.create(null), gameBoxSide = Object.create(null);
-var GAME_TABS = [["summary", "Summary"], ["box", "Box score"], ["forecast", "Forecast and odds"]];
+var GAME_TABS = [["summary", "Summary"], ["box", "Box score"], ["forecast", "Forecast and odds"], ["preview", "Matchup"]];
 function findGame(key) {
   var M = store.get("model");
   if (M && M.gameByKey[key]) return M.gameByKey[key];
@@ -248,6 +248,9 @@ function renderGameDetail(key, body) {
   body.appendChild(bar);
   GAME_TABS.forEach(function (t) { body.appendChild(panes[t[0]]); });
   if (x.past) buttons.forecast.hidden = true; else forecastPane(panes.forecast, x, live);
+  // what the two teams are like today says nothing true about a game that is over
+  if (x.past || x.state === "post") { buttons.preview.hidden = true; if (tab === "preview") tab = "summary"; }
+  else { try { matchupInto(panes.preview, x.away, x.home); } catch (e) { uReport("matchup", e); panes.preview.appendChild(el("p", { class: "u-state u-error", text: "This comparison could not be drawn." })); } }
   pick(x.past && tab === "forecast" ? "summary" : tab);
   loadGameDetail(x, { linescore: lsHost, summary: panes.summary, box: panes.box });
 }

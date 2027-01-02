@@ -138,6 +138,7 @@ h3.pp:first-of-type{margin-top:0}
 .brg button{cursor:pointer}.brg button:disabled{cursor:default;color:var(--ink)}
 .brg button+button,.brg .tbd+.tbd,.brg button+.tbd{border-top:1px solid var(--line)}
 .brg .sd{min-width:14px;color:var(--muted);font-size:12px}.brg .pr{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+.brg .brcmp{display:block;padding:7px 10px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
 .brg .tbd{color:var(--muted)}.brg button.won{font-weight:700;background:var(--accent-soft)}.brg button.lost{color:var(--muted)}.brg .me{box-shadow:inset 3px 0 0 var(--accent)}
 .brg .when{font-size:11px;color:var(--muted);padding:4px 10px 0}
 .tag{font-size:10px;font-weight:600;color:var(--muted);margin-left:4px;text-transform:uppercase;border:1px solid var(--line);border-radius:3px;padding:0 3px}
@@ -206,6 +207,8 @@ footer p{margin:0 0 8px}
 <main id="poolView" hidden></main>
 <!-- The Statistics page (?view=stats): filled by src/universe/25-stats.js -->
 <main id="statsView" hidden></main>
+<main id="playerView" hidden></main>
+<main id="matchView" hidden></main>
 <!-- The TV screen (?view=tv): filled by src/universe/23-cast.js -->
 <main id="tvView" hidden></main>
 <main id="simView" hidden>
@@ -601,6 +604,23 @@ function simulate(picks,focus,nOverride,liveP,now,watch,seed){
     while(pool.length&&r.length<need){m=-1;for(k=0;k<pool.length;k++)if(pts[pool[k]]>m)m=pts[pool[k]];
       tied=pool.filter(function(t){return pts[t]===m});p=tied.length>1?wildBreak(tied):tied[0];r.push(p);pool.splice(pool.indexOf(p),1)}
     return r}
+  // Draft order for clubs level on round, record and strength of schedule, first to pick first. Within a conference the one
+  // lower in its order picks first; between conferences each sends its lowest and the loser of these steps picks first:
+  // head-to-head, common games (minimum of four), strength of victory, points ranking in the league, net points, coin toss.
+  // Checked against nflseedR (scripts/seeding-check.R, DEC-087). It has its own random numbers, so no playoff chance depends on it.
+  var coin=rng(20270102),SEEDS=[null,null];
+  function byPlace(ts){var had={},at={};ts.forEach(function(t){var c=TM[t].c,s=SEEDS[c],k=s.indexOf(t),g=c+"/"+pts[t];
+      at[t]=k>=0?k:7+(had[g]=had[g]||order(CONFT[c].filter(function(o){return s.indexOf(o)<0&&pts[o]===pts[t]}),16)).indexOf(t)});
+    return ts.slice().sort(function(x,y){return at[y]-at[x]})}      // the lowest of its conference first
+  function above(a,b){var ts=[a,b],os=common(ts,4);
+    if(cnt[a*NT+b])ts=narrow(ts,function(t){return share(t,[a,b])});
+    if(ts.length>1&&os)ts=narrow(ts,function(t){return share(t,os)});
+    if(ts.length>1)ts=narrow(ts,sov);if(ts.length>1)ts=narrow(ts,leagueRank);if(ts.length>1)ts=narrow(ts,netPts);
+    return ts.length>1?ts[Math.floor(rnd()*2)]:ts[0]}
+  function draftTie(ts){var keep=rnd,o=[],a,b;rnd=coin;
+    a=byPlace(ts.filter(function(t){return TM[t].c===0}));b=byPlace(ts.filter(function(t){return TM[t].c===1}));
+    while(a.length||b.length)o.push(!b.length?a.shift():!a.length?b.shift():above(a[0],b[0])===a[0]?b.shift():a.shift());
+    rnd=keep;return o}
   // need: what the focus team needs (F02). c: its own open games' results ("WL", or the number of wins when more than two
   // are open) -> [seasons, playoffs, division, No. 1 seed]; g: the same four counts for every game, home win then away win;
   // w: the same as g, only in the seasons where the focus team wins all its open games. Draws nothing, so results are unchanged.
@@ -618,7 +638,7 @@ function simulate(picks,focus,nOverride,liveP,now,watch,seed){
         var ch=tied.length>1?divBreak(tied):tied[0];winners.push(ch);dv[ch]++}
       CONFT[c].forEach(function(t){if(winners.indexOf(t)<0)rest.push(t)});
       var seeds=fixed||order(winners,4).concat(order(rest,3));
-      if(n===0)first[c]=seeds;
+      SEEDS[c]=seeds;if(n===0)first[c]=seeds;
       if(TM[focus].c===c)mySeed=seeds.indexOf(focus);
       for(i=0;i<7;i++){seedC[seeds[i]][i]++;po[seeds[i]]++;inP[seeds[i]]=1}
       if(!now){
@@ -630,9 +650,11 @@ function simulate(picks,focus,nOverride,liveP,now,watch,seed){
     if(!now){
       var champ=play(champs[0],champs[1],true,4);wSB[champ]++;elim[champ]=5;
       // Draft order for all 32 picks: teams that miss the playoffs first, then playoff teams by the round they went out in.
-      // Within a group the worse record picks first, and the weaker schedule breaks ties.
-      var outT=[];for(i=0;i<NT;i++)outT.push([elim[i]*100+pts[i]+sos(i)*1e-3+rnd()*1e-6,i]);
+      // Within a group the worse record picks first, then the weaker schedule, then the league's tiebreakers (draftTie).
+      // The unused draw keeps every other random number, and so every other chance, where it was before draftTie.
+      var outT=[],e;for(i=0;i<NT;i++){rnd();outT.push([Math.round((elim[i]*100+pts[i]+sos(i)*1e-3)*1e9),i])}
       outT.sort(function(x,y){return x[0]-y[0]});
+      for(i=0;i<NT;i=e){for(e=i+1;e<NT&&outT[e][0]===outT[i][0];)e++;if(e>i+1)draftTie(outT.slice(i,e).map(function(x){return x[1]})).forEach(function(t,j){outT[i+j]=[0,t]})}
       for(i=0;i<outT.length;i++){var dt=outT[i][1];draftSum[dt]+=i+1;draftN[dt]++;if(i===0)pick1[dt]++;if(i<5)top5[dt]++}}
     for(i=0;i<NT;i++)sw[i]+=pts[i];
     var k2=Math.round(pts[focus]*2);hist[k2]=(hist[k2]||0)+1;
@@ -1142,6 +1164,7 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
             b.appendChild(el("span","pr",real!=null?k.as==null?"":String(t===k.h?k.hs:k.as):p==null?"":shareText(j?1-p:p)));
             b.disabled=p==null||real!=null;if(!b.disabled){b.setAttribute("aria-pressed",g.w===t?"true":"false");b.addEventListener("click",function(){var q=pairKey(g.hi,g.lo);if(BPK[q]===t)delete BPK[q];else BPK[q]=t;pruneBr();saveBr();drawBracket()})}
             box.appendChild(b)});
+          if(g.hi!=null&&g.lo!=null&&real==null&&window.NFLU&&NFLU.booted&&NFLU.openMatchup){var cmp=el("a","brcmp","Compare");cmp.href="?view=match&who="+TM[g.lo].a+"-"+TM[g.hi].a;cmp.setAttribute("aria-label","Compare the "+TM[g.lo].n+" and the "+TM[g.hi].n);cmp.addEventListener("click",function(e){if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();NFLU.openMatchup(g.lo,g.hi)});box.appendChild(cmp)}
           col.appendChild(box)});
         two.appendChild(col)});
       B.appendChild(two)}

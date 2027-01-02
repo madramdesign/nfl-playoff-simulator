@@ -101,6 +101,9 @@ Shared files (`99-boot.js`, `15-shell.js`, `00-universe.css`, `test/universe.tes
 ## Dec. 31, 2026 (F62): TV screen and casting (branch `claude/optimistic-sagan-k4k0c9`)
 One session, no parallel editing.
 
+## Jan. 2, 2027 (NU-046 to NU-050): draft order, player pages, matchups, app, missing starters (branch `claude/modest-ritchie-h5y8hw`)
+One session built them; an agent in its own worktree wrote the missing-starters backtest (one script and its result), and a separate agent reviewed the rest (read only).
+
 ## Jan. 2, 2027 (NU-044): officials (branch `data-coverage`, worktree `.claude/worktrees/data-coverage`)
 One session built it; a separate agent reviewed it (read only).
 

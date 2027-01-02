@@ -6,7 +6,7 @@ function initialState(search, saved) {
   var allow = { teams: TEAMS.map(function (t) { return t.a; }), layers: LAYER_IDS, focus: FOCUS.ids };
   var s = sanitizeState({ mode: saved.mode, layers: saved.layers, timeRange: saved.timeRange }, allow), u = parseUrlState(search, allow);
   if (Array.isArray(s.layers)) s.layers = withNewDefaults(s.layers, saved.layersKnown);
-  var st = Object.assign({ view: "universe", mode: HAS_GEO ? "geo" : "div", layers: DEFAULT_LAYERS.slice(), timeRange: DEFAULT_RANGE, focus: null, team: null, game: null, asOf: null, pos: "QB", fit: null, stat: "teams" }, s, u);   // asOf: [S-C time machine]
+  var st = Object.assign({ view: "universe", mode: HAS_GEO ? "geo" : "div", layers: DEFAULT_LAYERS.slice(), timeRange: DEFAULT_RANGE, focus: null, team: null, game: null, asOf: null, pos: "QB", fit: null, stat: "teams", who: null }, s, u);   // asOf: [S-C time machine]
   if (st.mode === "geo" && !HAS_GEO) st.mode = "div";
   if (st.team && st.game) st.game = null;
   return st;
@@ -47,6 +47,8 @@ function boot() {
   buildPool();   // the Free agents page (20-pool.js)
   buildStats();   // the Statistics page (25-stats.js)
   buildTeamPage();   // the full team page (26-team.js)
+  buildSavedNote();
+  buildPlayerPage(); buildMatchup();   // a player's page (31-player.js) and two teams side by side (32-matchup.js)
   buildJump();   // quick jump: / or Go to (30-jump.js)
   buildCast();   // the TV screen and the Cast button (23-cast.js)
   initLayout();   // the viewer's panel arrangement (17-layout.js), once every panel exists
@@ -72,8 +74,8 @@ function boot() {
 
   store.subscribe(function (st, ch) {
     var has = function () { for (var i = 0; i < arguments.length; i++) if (ch.indexOf(arguments[i]) >= 0) return true; return false; };
-    if (has("view", "team", "game")) notePlace(st, URL_DEFAULTS);
-    if (has("view", "mode", "layers", "timeRange", "focus", "team", "game", "pos", "fit", "stat", "day")) writeUrlSoon(st, URL_DEFAULTS);
+    if (has("view", "team", "game", "who")) notePlace(st, URL_DEFAULTS);
+    if (has("view", "mode", "layers", "timeRange", "focus", "team", "game", "pos", "fit", "stat", "day", "who")) writeUrlSoon(st, URL_DEFAULTS);
     if (has("mode", "layers", "timeRange")) lsSet({ mode: st.mode, layers: st.layers, layersKnown: LAYER_IDS, timeRange: st.timeRange });
     if (has("view")) applyView();
     if (has("model", "origin")) requestBaseSim();
@@ -100,6 +102,8 @@ function boot() {
     if (st.view === "digest" && !has("view") && has("day", "why")) renderDigest();
     if (st.view === "team" && !has("view") && has("team", "model", "sim", "why", "need", "focus", "mediaBlocked")) renderTeamPage();
     if (has("stat") && !has("view")) renderStats();
+    if (st.view === "player" && !has("view") && has("who", "payload")) renderPlayer();
+    if (st.view === "match" && !has("view") && has("who", "model", "payload")) renderMatchup();
     if (has("model", "payload", "origin", "pollFails", "sim", "simError", "focus")) renderCast();   // the same
   });
 

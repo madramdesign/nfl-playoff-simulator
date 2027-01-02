@@ -487,6 +487,17 @@ def calendar_rows(text, season):
         return t.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
     return [[r["game_id"], when(r), 1 if r["location"] == "Neutral" else 0, (r.get("stadium") or "")[:60]] for r in rows] or None
 
+def meetings(text, season, back=5):
+    """Every finished game of the last seasons, playoffs included, for the matchup page's earlier meetings (DEC-089):
+    [season, week, away index, home index, away score, home score]. This season's own games are in `played` and `post`."""
+    order = {t: i for i, t in enumerate(t for ts in DIV.values() for t in ts)}; old = {"OAK": "LV", "SD": "LAC", "STL": "LA"}
+    out = []
+    for r in csv.DictReader(io.StringIO(text)):
+        if not season - back <= int(r["season"]) < season or not r["home_score"] or not r["away_score"]: continue
+        a, h = (order.get(old.get(r[k], r[k])) for k in ("away_team", "home_team"))
+        if a is not None and h is not None: out.append([int(r["season"]), int(r["week"]), a, h, int(float(r["away_score"])), int(float(r["home_score"]))])
+    return out
+
 # The league's transaction codes as shown on the page: [group, words]. A code not listed here keeps the file's own words.
 # Checked against the 2026 file on Jan. 1, 2027. FS01, SU04 and EX05 are left out on purpose: what they mean is not certain.
 MOVES = {"FA01": ["add", "Signed to the roster"], "FA02": ["add", "Signed as an unrestricted free agent"], "FA03": ["add", "Signed, exclusive rights"],
@@ -498,7 +509,7 @@ MOVE_COLUMNS = ("date", "transaction_code", "description", "full_name", "gsis_id
 def moves_block(text, season, opening=None):
     """Dated roster moves by team (DEC-072), from nflverse's transactions file: everything since a week before the season's first game;
     before that only trades, unrestricted free agents who changed teams and retirements, since spring and camp bring
-    thousands of short-lived moves. Shown only. rows: [date, team index, other team index or null, code index, name]."""
+    thousands of short-lived moves. Shown only. rows: [date, team index, other team index or null, code index, name, league id when the file has one]."""
     order = {t: i for i, t in enumerate(t for ts in DIV.values() for t in ts)}
     rd = csv.DictReader(io.StringIO(text)); miss = [c for c in MOVE_COLUMNS if c not in (rd.fieldnames or [])]
     if miss: raise ValueError("transactions file without " + ", ".join(miss))
@@ -523,7 +534,7 @@ def moves_block(text, season, opening=None):
         team, other = (b if b is not None else a), (a if b is not None and a != b else None)
         k = [group, words]
         if k not in codes: codes.append(k)
-        row = (d, team, other, codes.index(k), name)
+        row = (d, team, other, codes.index(k), name) + ((r["gsis_id"],) if re.fullmatch(r"\d\d-\d{7}", r["gsis_id"] or "") else ())
         if row in seen: continue
         seen.add(row); rows.append(row)
     if not rows: return None
@@ -654,6 +665,7 @@ def main():
     data["qbStart"] = qb_start(text, a.season, inj, fabric=data["fabric"], mv=data["moves"], news=news)
     data["season"] = a.season
     data["sched"] = calendar_rows(text, a.season)
+    data["meet"] = meetings(text, a.season)
     data["clinch"] = clinch_status(text, a.season)
     data["scen"] = scenarios(text, a.season)
     data["fpStatus"] = fantasypros_status(week=min((g[1] for g in data["games"]), default=None))

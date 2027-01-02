@@ -133,4 +133,8 @@ Milestone 1 (squash commit `8bd0cff`) and the M8 media center (`0523d28`) were m
 - One forecast (DEC-081): the simulator (template) runs through `NFLU.simShared` and, with nothing picked, shows the front page's counts. Never give it its own seed, season count or live chances.
 - Who is next (DEC-082): `nextUp` and `slot` on injury rows, made in `lib/fabric/index.js`. Say what the chart lists, never who will play; not a model input. A receiver's place is `pos_slot`, not his number.
 - Season over (DEC-083) and quick jump (DEC-084): `29-offseason.js`, `30-jump.js`; each has a pure half tested in `test/next.test.js`. A new page needs a line in `JUMP_PAGES`.
+- Draft order (DEC-087): `draftTie` in the engine, held to nflseedR by `test/seeding.test.js`; its coin has its own random numbers, so never draw from `rnd()` there.
+- Player pages and matchups (DEC-088, DEC-089): `31-player.js`, `32-matchup.js`, `lib/players.js`. Join by league id only; `playerLink(id, name)` wherever an id is known. "On no report" is never "fit"; a mismatch is never a forecast.
+- App and saved copy (DEC-090): `public/sw.js` saves the page only, never `/api/`. Test a change to it with `npm run test:browser`; a broken one stays on visitors' devices.
+- Missing starters were tested and left out (DEC-091).
 - `el()` drops any `href` that is not http(s), `#`, `?` or a path: set `blob:` and `webcal:` as a property.

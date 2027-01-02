@@ -8,6 +8,11 @@
 - Not checked: these fixes have not been reviewed again; past weeks use each week's final roster file, not what it said mid-week.
 - Merged into `main` Jan. 2, 2027 (owner: "Merge and rebuild").
 
+## Jan. 2, 2027 (branch `claude/modest-ritchie-h5y8hw`): draft order, player pages, matchups, app, missing starters (NU-046 to NU-050)
+- Added (owner: "Build all five"): DEC-087 to DEC-091. Merged into `main` Jan. 2, 2027 (owner: "Merge to main"); the pages appear with the next forecast rebuild.
+- **Open, for the owner:** the Rams and Raiders get no quarterback adjustment (DEC-091); scores during playoff games from The Odds API's free plan (`PLAN_LIVE_SCORES_PUBLIC.md`, section 2).
+- Checked: see `docs/INTEGRATION_QUEUE.md`. Not checked: installing on a real phone.
+
 ## Jan. 2, 2027 (branch `dashboard-fixes`): starter estimate and four dashboard fixes (NU-045)
 - Changed (owner: "Fix all five"): DEC-086. Found in a review of the live site in Chrome.
 - Checked: every suite, the browser checks, and the pages in a browser at 1342x955, 1120x720 and 1900x1200. A separate read-only review found two faults to fix (a false sentence when nobody was left, and the cap undone by the next step) and smaller edge cases; fixed with tests, not reviewed again, except one below.

@@ -103,7 +103,7 @@ function fetchStats(y) {
   g = statGot[y] = { busy: true, tried: Date.now() };
   fetch("api/stats?season=" + y, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("answered " + r.status); return r.json(); }).then(function (x) {
     g.set = statSeason(x); if (!g.set || g.set.season !== y) { g.set = null; throw new Error("unexpected shape"); }
-  }).catch(function (e) { g.error = e.message || "no answer"; }).then(function () { g.busy = false; renderStats(); });
+  }).catch(function (e) { g.error = e.message || "no answer"; }).then(function () { g.busy = false; renderStats(); renderPlayer(); });
 }
 function buildStats() {
   var host = byId("statsView"); if (!host) return;
@@ -158,7 +158,7 @@ function drawStatTable(body, set, tab, g, R, o, sortBy) {
   var head = function (key, text, first, title, num) { var on = o.sort === key; return el("th", { scope: "col", class: num ? "u-num" : "", "aria-sort": on ? o.dir < 0 ? "descending" : "ascending" : "none" }, el("button", { type: "button", "data-fk": "sort-" + key, title: title || "", onclick: function () { sortBy(key, first); } }, [text, on ? el("span", { "aria-hidden": "true", text: o.dir < 0 ? " ▼" : " ▲" }) : null])); };
   var tb = el("tbody", {}, R.rows.slice(0, n).map(function (r) {
     var ti = TIDX[r.team], t = ti == null ? null : TEAMS[ti];
-    return el("tr", {}, [el("th", { scope: "row" }, tab === "teams" ? t ? el("button", { type: "button", class: "u-tlink", "data-fk": "statt-" + r.team, text: t.name, onclick: function () { openTeam(ti); } }) : r.name : [el("b", { text: r.name }), el("span", { class: "u-note", text: [r.pos, r.team].filter(Boolean).join(" · ") })]), el("td", { class: "u-num", text: r.g == null ? "–" : String(r.g) })]
+    return el("tr", {}, [el("th", { scope: "row" }, tab === "teams" ? t ? el("button", { type: "button", class: "u-tlink", "data-fk": "statt-" + r.team, text: t.name, onclick: function () { openTeam(ti); } }) : r.name : [playerLink(r.id, r.name), el("span", { class: "u-note", text: [r.pos, r.team].filter(Boolean).join(" · ") })]), el("td", { class: "u-num", text: r.g == null ? "–" : String(r.g) })]
       .concat(g.cols.map(function (c) { return el("td", { class: "u-num" + (o.sort === c.key ? " is-on" : ""), text: statText(r.v[c.key], c.unit, c.id === "wksnap") }); })));
   }));
   var kind = tab === "teams" ? "teams" : "players", foot = R.rows.length < 2 || tab !== "teams" && !statF.team ? null : el("tfoot", {}, statTotals(R.rows, g.cols, tab === "teams").map(function (x) {
