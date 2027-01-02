@@ -2,6 +2,15 @@
   "_note": "League news that can change team strength. Maintained by the daily scheduled run; items older than 10 days are dropped. `headline` is a short ticker line and `summary` one or two sentences, both in our own words, with a link to the source. For kind qb_change, `to` becomes the team's current starter in the build. `lineBefore` is optional: the home team's win chance for a game as observed before the news, keyed by game id. For kind workout, `players` names who was there; the free agents page shows it and moves the team up his list.",
   "items": [
     {
+      "date": "2027-01-01",
+      "team": "NYG",
+      "kind": "injury",
+      "headline": "Giants put QB J.J. McCarthy on injured reserve, claim Carson Wentz",
+      "summary": "The Giants placed J.J. McCarthy on injured reserve Friday with the broken right thumb from Monday's loss to Detroit; he must miss at least four games, which covers the last two of the regular season. They claimed Carson Wentz off waivers from Minnesota to back up Jameis Winston, who is slated to start Sunday at Dallas.",
+      "source": "AP (via Yahoo Sports)",
+      "url": "https://sports.yahoo.com/nfl/articles/giants-claim-carson-wentz-off-230749976.html"
+    },
+    {
       "date": "2026-12-30",
       "team": "NO",
       "kind": "injury",
@@ -161,56 +170,6 @@
       "summary": "Tampa Bay moved left tackle Tristan Wirfs (knee) and defensive tackle Vita Vea to injured reserve on Wednesday. With three games left and a four-game minimum stay, both will miss the rest of the regular season.",
       "source": "NFL.com",
       "url": "https://www.nfl.com/news/nfl-news-roundup-latest-league-updates-from-wednesday-dec-23"
-    },
-    {
-      "date": "2026-12-22",
-      "team": "ATL",
-      "kind": "qb_change",
-      "from": "Andy Dalton",
-      "to": "Daniel Jones",
-      "headline": "Falcons to start QB Daniel Jones vs. Bucs; Andy Dalton back to bench",
-      "summary": "The Falcons plan to start Daniel Jones on Sunday against Tampa Bay, according to UPI and other outlets, making him their fourth starting quarterback of the season. Andy Dalton had started the last two games after Michael Penix Jr. sprained his shoulder; Jones was claimed after the Colts waived him in November.",
-      "source": "UPI (via Yahoo Sports)",
-      "url": "https://sports.yahoo.com/nfl/articles/falcons-start-quarterback-daniel-jones-193320659.html"
-    },
-    {
-      "date": "2026-12-22",
-      "team": "PIT",
-      "kind": "workout",
-      "players": [
-        "Mark Gronowski",
-        "Seth Henigan",
-        "Gavin Gerhardt",
-        "Caullin Lacy",
-        "Jared Wayne",
-        "Tyson Philpot",
-        "Tahj Washington",
-        "Max Tomczak",
-        "R.J. Maryland"
-      ],
-      "headline": "Steelers work out nine players, two of them quarterbacks",
-      "summary": "The Steelers reportedly worked out nine players on Tuesday, including quarterbacks Mark Gronowski and Seth Henigan.",
-      "source": "Yahoo Sports",
-      "url": "https://sports.yahoo.com/nfl/articles/steelers-two-qbs-following-mason-232218424.html"
-    },
-    {
-      "date": "2026-12-22",
-      "team": "NYG",
-      "kind": "workout",
-      "players": [
-        "Don Callis",
-        "Daleveon Campbell",
-        "Jahmeer Carter",
-        "Joshua Cephus",
-        "Michael Fletcher",
-        "Adrian Martinez",
-        "Cameron Mitchell",
-        "Keir Thomas"
-      ],
-      "headline": "Giants work out eight players, including quarterback Adrian Martinez",
-      "summary": "The Giants worked out eight players on Tuesday, including quarterback Adrian Martinez and cornerback Cameron Mitchell.",
-      "source": "Yahoo Sports",
-      "url": "https://sports.yahoo.com/nfl/articles/ny-giants-roster-moves-db-223335848.html"
     }
   ]
 }
