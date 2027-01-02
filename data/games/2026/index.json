@@ -1,28 +1,28 @@
 {
  "season": 2026,
  "version": 2,
- "made": "2027-01-02T05:34:46Z",
+ "made": "2027-01-02T13:38:46Z",
  "sources": {
   "nflverse-pbp": {
    "url": "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2026.csv.gz",
-   "modified": "2027-01-01T10:01:11Z",
-   "at": "2027-01-02T05:07:33Z",
-   "bytes": 16843273,
-   "sha256": "b5cc5af4919ef75be8a1b316f6e0691a4f5c7f5662d0dc9e5dd8677c6374a93a"
+   "modified": "2027-01-02T10:01:28Z",
+   "at": "2027-01-02T13:38:43Z",
+   "bytes": 16843158,
+   "sha256": "66177eb21cfcd6df6e63b6779bc0b07960d24fd9d27dd6963f96498f19542c3b"
   },
   "nflverse-player-weeks": {
    "url": "https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_week_2026.csv",
-   "modified": "2027-01-01T14:55:12Z",
-   "at": "2027-01-02T05:07:34Z",
+   "modified": "2027-01-02T10:02:28Z",
+   "at": "2027-01-02T13:38:43Z",
    "bytes": 7428890,
-   "sha256": "ad773df97fd5370704cadddb81ae1b593087259b95d8ef9c451439c35f91e3c8"
+   "sha256": "bf0ab5ce1fe825eb734af88d9bf0b1f35abde4d0c274da2c7997dfdbf4d70689"
   },
   "nflverse-team-weeks": {
    "url": "https://github.com/nflverse/nflverse-data/releases/download/stats_team/stats_team_week_2026.csv",
-   "modified": "2027-01-01T14:55:14Z",
-   "at": "2027-01-02T05:08:04Z",
-   "bytes": 195116,
-   "sha256": "db67b4329cef65cf39e6d6ea81fe0b20313d2c1525c723e6ccc5de97ff12a790"
+   "modified": "2027-01-02T10:02:31Z",
+   "at": "2027-01-02T13:38:44Z",
+   "bytes": 195115,
+   "sha256": "25295250e8428cf1ccbed5123f15b7d68354ec656cab0bc8a376cf438f2c0bb6"
   }
  },
  "games": [

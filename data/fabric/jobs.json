@@ -1,13 +1,13 @@
 {
- "at": "2027-01-02T06:35:46.220Z",
+ "at": "2027-01-02T13:38:46.119Z",
  "jobs": [
   {
    "key": "data-fetch",
    "name": "Daily data fetch",
    "limitH": 30,
-   "good": "2027-01-02T04:57:59Z",
+   "good": "2027-01-02T06:35:34Z",
    "last": {
-    "at": "2027-01-02T04:57:59Z",
+    "at": "2027-01-02T06:35:34Z",
     "result": "success"
    }
   },
@@ -15,9 +15,9 @@
    "key": "rebuild",
    "name": "Forecast rebuild",
    "limitH": 30,
-   "good": "2027-01-02T03:14:20Z",
+   "good": "2027-01-02T07:14:07Z",
    "last": {
-    "at": "2027-01-02T03:14:20Z",
+    "at": "2027-01-02T07:14:07Z",
     "result": "success"
    }
   },

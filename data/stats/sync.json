@@ -1,32 +1,32 @@
 {
  "sources": {
   "nflverse-pbp": {
-   "lastOk": "2027-01-01T23:57:25Z",
+   "lastOk": "2027-01-02T13:38:39Z",
    "error": null,
    "missing": false
   },
   "nflverse-team-stats": {
-   "lastOk": "2027-01-01T23:57:25Z",
+   "lastOk": "2027-01-02T13:38:39Z",
    "error": null,
    "missing": false
   },
   "nflverse-player-stats": {
-   "lastOk": "2027-01-01T23:57:25Z",
+   "lastOk": "2027-01-02T13:38:39Z",
    "error": null,
    "missing": false
   },
   "nflverse-player-weeks": {
-   "lastOk": "2027-01-01T23:57:25Z",
+   "lastOk": "2027-01-02T13:38:39Z",
    "error": null,
    "missing": false
   },
   "nflverse-snaps": {
-   "lastOk": "2027-01-01T23:57:25Z",
+   "lastOk": "2027-01-02T13:38:39Z",
    "error": null,
    "missing": false
   },
   "nflverse-ftn": {
-   "lastOk": "2027-01-01T23:57:25Z",
+   "lastOk": "2027-01-02T13:38:39Z",
    "error": null,
    "missing": false
   },
@@ -37,5 +37,5 @@
   }
  },
  "season": 2026,
- "checked": "2027-01-01T23:57:25Z"
+ "checked": "2027-01-02T13:38:39Z"
 }
