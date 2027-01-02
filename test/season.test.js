@@ -98,7 +98,8 @@ test("digest: nothing told yesterday is told again, and the next one starts wher
 test("digest: the day the regular season ends still says whose chances moved", () => {
   const { makeDigest } = require("../scripts/digest.js"), D = pageData(); if (!D.prev || !D.games.length) return; const ids = D.games.map((g) => g[0]); D.played = D.played.concat(D.games.map((g, i) => [g[2], g[3], i % 2 ? 30 : 10, 20, g[1]])); D.prev.probs = Object.fromEntries(ids.map((i) => [i, 0.5])); D.games = []; D.post = []; D.scen = null;
   const d = makeDigest(require("../lib/follow.js").loadPage(read("public/index.html").replace(/^var D=(.*);\s*$/m, () => "var D=" + JSON.stringify(D) + ";")), null, 2000); assert.ok(d.movers.length > 0 && Object.keys(d.teams).length === 32 && d.results.length === ids.length && d.state);
-  for (const m of d.movers) assert.ok(m.sure === "In" || m.sure === "Out", "with no game left every team is in or out"); assert.ok(!/<1%|>99%/.test(G.digestLines({ ...d, results: [] }, (x) => x).join(" ").replace(/from (<1|>99)%/g, "")));
+  // "In" and "Out" are said only when proved (certain()), never read off a simulated 0 or 1; until the league's field is set some stay a share
+  for (const m of d.movers) { const f = d.flags[D.teams.findIndex((x) => x.a === m.team)]; assert.strictEqual(m.sure, f === "e" ? "Out" : f ? "In" : null); const s = G.digestLines({ ...d, settled: [], results: [], movers: [m] }, (x) => x)[0]; assert.ok(m.sure ? /to (out|certain) of the playoffs/.test(s) : /to .*% to make the playoffs/.test(s), s); }
 });
 test("digest: a closed day is never written again, and the same news is not saved twice", () => {
   const { save } = require("../scripts/digest.js"), html = read("public/index.html"), D = pageData(), d = G.dgDay(D.built), dir = tmp("digest-"), at = new Date(d + "T15:00:00Z");
