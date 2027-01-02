@@ -52,4 +52,4 @@ Nothing half-built.
 
 - Statistics in the assistant (an MCP tool) and in the team and player panels.
 - Officials (nflverse, CC BY) for penalty tendencies.
-- Done Jan. 1, 2027: the statistics were tested as a forecast input and left out, and the ratings were rechecked on nflverse's new EPA (DEC-067).
+- Done Jan. 1, 2027: the statistics were tested as a forecast input and left out, and the ratings were rechecked on nflverse's new EPA (DEC-068).

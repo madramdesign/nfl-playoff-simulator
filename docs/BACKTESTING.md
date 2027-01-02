@@ -73,7 +73,7 @@ Shifting the results rating by the current starter's nfelo value against the sea
 
 Benchmarks from outside: published models land at 64-68% of winners and Brier scores of 0.21-0.23; none reliably beats the closing line. Our numbers sit in that range, which is what an honest backtest should show.
 
-## Season statistics (Jan. 1, 2027; DEC-067)
+## Season statistics (Jan. 1, 2027; DEC-068)
 
 Run: `python3 scripts/backtest_stats.py <games.csv> <folder with team_week> <folder with play_by_play> <qb_elos.csv>` (13 seconds). All results: `data/stats_backtest.json`.
 

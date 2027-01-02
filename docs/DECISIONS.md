@@ -550,7 +550,7 @@ Record significant decisions with date, status, context, options, decision, rati
 - **Reviewed** by a separate agent: 9 findings. Fixed: league-wide wording under a focus, two columns beside a visible scrollbar, map names after a resize, a starting quarterback on a reserve list not reported as out, the roster source missing from MCP answers, and three wordings. Left: data saved before this change keeps its old burden until the next data fetch. The fixes were not reviewed again.
 - The 8 points a day and the 2-point line threshold are judgment, not measured.
 
-### DEC-067 — Season statistics stay out of the forecast
+### DEC-068 — Season statistics stay out of the forecast
 - Date: 2027-01-01. Status: Accepted (owner asked for the test). No change to the model.
 - None of 14 statistics lowered the error on 14 unseen seasons (`docs/BACKTESTING.md`, last section). The likely reason: point spreads and scoring margin already carry what they say.
 - Look again when: FTN charting has about eight seasons, or a forecast is wanted that does not use betting lines.
