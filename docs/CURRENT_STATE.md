@@ -59,7 +59,7 @@
 - To know: about 20 more events a day go into the event archive, which was already at its size limit, so replay reaches back slightly less far; in final-cuts week (late August) it may drop several days. That week the feed shows 200 moves, claims, trades and signings first.
 - Second review, Jan. 2, 2027 (separate agent, read only): one live fault (a player signed to another team's practice squad was called "No longer available"), three rarer ones (a claim forgotten after an injured-reserve row; "Already theirs" for a player let go since; a list that stopped updating still compared with the rosters) and page wiring no test covered. All five fixed with tests, each shown to fail when its fix is undone; not reviewed again.
 - Known, left alone (smaller, same review): a player unsigned all season has no position, so his signing is missing from "Recent moves"; some in-between signings are listed as having no matching roster change; a re-signing reads "Signed by"; a player who cleared waivers can still be said to be on them.
-- The first two commits were merged into `main` on Jan. 2, 2027 (owner approved). The fixes of Jan. 2 are on the branch only, not merged.
+- The first two commits were merged into `main` on Jan. 2, 2027 (owner approved). The fixes of Jan. 2 were merged the same day (owner: "Merge to main").
 
 ## Jan. 1, 2027 (branch `claude/modest-ritchie-h5y8hw`): practice report through the week (NU-029)
 - Added: N5 in the team and game panels, from the permanent record (`lib/practice.js`, `src/universe/19-practice.js`, `D.practice`; DEC-062). New suite `test/practice.test.js`, one browser case.
