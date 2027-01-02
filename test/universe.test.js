@@ -132,6 +132,7 @@ eq(U.freshness(["open-meteo"], meta({ fails: 2 }), now).state, "stale", "after a
   const off = U.freshness(["open-meteo", "odds-api"], meta({ payload: withOff }), now);
   ok(off.label === "Checked 25m ago" && !off.degraded, "a source switched off on purpose is not counted as degraded");
   const st = U.freshness(["open-meteo", "rss-espn", "odds-api"], meta({ payload: withOff }), now);
+  ok(st.short === "25m · 1 degraded" && off.short === null, "a panel's badge is shortened only to make room for a fault");
   ok(st.label === "Checked 25m ago · 1 degraded" && st.degraded === 1, "a stale source still is, beside one switched off");
   withOff.sources["odds-api"].status = "pending";
   const ld = U.freshness(["open-meteo", "rss-espn", "odds-api"], meta({ payload: withOff }), now);

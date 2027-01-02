@@ -51,6 +51,9 @@ async function main() {
     if (u.pathname === "/acc50/") return send("text/html; charset=utf-8", withCard(CARD50));
     if (u.pathname === "/broken/") return send("text/html; charset=utf-8", page.replace("<script id=\"engine\">", "<script id=\"engine\">var x = ;"));
     if (u.pathname === "/late/") return send("text/html; charset=utf-8", page.replace("</body>", "<script>setTimeout(function () { null.x; }, 50);</script></body>"));
+    // /troubled/: a server with one news source down
+    if (u.pathname === "/troubled/") return send("text/html; charset=utf-8", page);
+    if (u.pathname === "/troubled/api/universe") { const t = JSON.parse(payload); Object.assign(t.sources["rss-yahoo"], { status: "down", lastError: "planted" }); return send("application/json", JSON.stringify(t)); }
     if (u.pathname === "/live/api/universe") return send("application/json", payload);
     r.writeHead(404); r.end();
   });
@@ -94,6 +97,8 @@ async function main() {
   const placed = (labels) => (o) => o.until("(function(){var b=Array.prototype.filter.call(document.querySelectorAll('#uZoneRight>.u-host'),function(e){return e.getClientRects().length>0}).map(function(e){return e.getBoundingClientRect()}),f=document.getElementById('uFeedHost').getBoundingClientRect();" +
     "return b.length>2&&f.height>=319&&b.every(function(p,i){return b.every(function(q,j){return j<=i||p.right<=q.left+1||q.right<=p.left+1||p.bottom<=q.top+1||q.bottom<=p.top+1})})&&document.querySelectorAll('.u-nodelab').length===" + labels + "&&!!document.querySelector('.u-lsw-helm path')})()", "panels apart, room for the news, " + labels + " team names on the map");
   cases.push(["panels on a wide screen", "/static/", [1708, 943], view("", "uBody", 400, placed(32))], ["panels on a laptop", "/static/", [1366, 768], view("", "uBody", 400, placed(0))]);
+  const titles = (o) => o.until("(function(){var h=document.querySelector('#uFeedHost .u-phead');window.__t=Array.prototype.map.call(document.querySelectorAll('#uZoneRight .u-phead'),function(e){var q=e.querySelector('h2');return q.textContent+' '+q.scrollWidth+'/'+q.clientWidth+' ['+e.querySelector('.u-badge').textContent+']'}).join('; ');return /degraded/.test(h.textContent)&&Array.prototype.every.call(document.querySelectorAll('#uZoneRight .u-phead h2'),function(e){return e.scrollWidth<=e.clientWidth})})()", "a fault is shown and every panel's name still fits").catch(async (e) => { throw new Error(e.message + " " + await o.run("window.__t")); });
+  cases.push(["panel names with a source down, wide screen", "/troubled/", [1708, 943], view("", "uBody", 400, titles)], ["panel names with a source down, laptop", "/troubled/", [1366, 768], view("", "uBody", 400, titles)]);
   if (game) cases.push(["a game", "/static/?game=" + game, null, view("", "uDrawer", 100)]);
   const one = async ([name, url, size, f]) => { const o = await open(c, at + url, size || undefined); try { await f(o); await sleep(400); if (o.errors.length) throw new Error("script errors: " + o.errors.join(" | ").slice(0, 600)); } finally { await o.close().catch(() => {}); } };
   const check = async (name, f) => { n++; const t = Date.now(); try { await f(); console.log("ok   " + name + " (" + (Date.now() - t) + " ms)"); } catch (e) { bad++; console.error("FAIL " + name + "\n     " + e.message); } };

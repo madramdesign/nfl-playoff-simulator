@@ -166,7 +166,7 @@ html.u-view-sim .u-ask,html.u-view-sim .u-search,html.u-view-sim .u-pill,html.u-
 .u-panel{background:var(--u-panel);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0;min-width:0}
 .u-panel.is-flash,.u-sec.is-flash{box-shadow:0 0 0 2px var(--accent)}
 .u-phead{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 12px;border-bottom:1px solid var(--line)}
-.u-phead h2{font:600 15px/1.1 var(--display);letter-spacing:.08em;text-transform:uppercase;margin:0;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-phead h2{font:600 15px/1.1 var(--display);letter-spacing:.08em;text-transform:uppercase;margin:0;flex:1 1 auto;min-width:0;overflow-wrap:break-word}   /* a long name takes a second line, never cut */
 .u-ptools:empty{display:none}
 .u-badge{font:600 10px var(--body);letter-spacing:.05em;padding:2px 6px;border-radius:4px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .u-badge[data-state="live"]{color:var(--u-ok);border-color:var(--u-ok)}

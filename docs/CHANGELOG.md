@@ -3,7 +3,7 @@
 ## 2027-01-01 (dashboard fixes, DEC-066)
 - Fixed: players on reserve lists are counted in the injury summary, the team panel and the map. The summary used to say 0 for every team.
 - Fixed: the news panel has room for several headlines; choosing "Breaking" beside "News" no longer hides the news; stories several days old no longer lead the ticker.
-- Changed: the summary says so when no playoff chance or betting line has really moved. Badges say "Checked 4m ago" instead of "LIVE · 4m".
+- Changed: the summary says so when no playoff chance or betting line has really moved. Badges say "Checked 4m ago" instead of "LIVE · 4m"; in a panel's header with a source in trouble, "4m · 1 degraded", so the panel's name fits.
 - Changed: the map names every team without zooming on larger screens. Two map buttons that did nothing are gone.
 
 ## 2027-01-01 (season statistics, NU-031)

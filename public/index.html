@@ -320,7 +320,7 @@ html.u-view-sim .u-ask,html.u-view-sim .u-search,html.u-view-sim .u-pill,html.u-
 .u-panel{background:var(--u-panel);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0;min-width:0}
 .u-panel.is-flash,.u-sec.is-flash{box-shadow:0 0 0 2px var(--accent)}
 .u-phead{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 12px;border-bottom:1px solid var(--line)}
-.u-phead h2{font:600 15px/1.1 var(--display);letter-spacing:.08em;text-transform:uppercase;margin:0;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-phead h2{font:600 15px/1.1 var(--display);letter-spacing:.08em;text-transform:uppercase;margin:0;flex:1 1 auto;min-width:0;overflow-wrap:break-word}   /* a long name takes a second line, never cut */
 .u-ptools:empty{display:none}
 .u-badge{font:600 10px var(--body);letter-spacing:.05em;padding:2px 6px;border-radius:4px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .u-badge[data-state="live"]{color:var(--u-ok);border-color:var(--u-ok)}
@@ -2228,7 +2228,9 @@ function freshness(ids, meta, now) {
   var allStale = !ss.some(cur);
   if (meta.fails > 0 || allStale) return { state: "stale", label: "STALE · " + (youngest == null ? "age unknown" : fmtAge(youngest)), title: (meta.fails > 0 ? "The feed stopped answering; showing the last data received. " : "Every source here is stale. ") + tip };
   // says when, not "live": a fresh answer is not a live score
-  return { state: "live", label: (youngest == null ? "Check time unknown" : "Checked " + fmtAge(youngest) + " ago") + (bad ? " · " + bad + " degraded" : "") + (loading ? " · " + loading + " loading" : ""), title: tip, degraded: bad, loading: loading };
+  // short: for a panel's header, where "Checked" gives way so that the trouble and the panel's name both fit
+  var ago = youngest == null ? null : fmtAge(youngest) + " ago", more = (bad ? " · " + bad + " degraded" : "") + (loading ? " · " + loading + " loading" : "");
+  return { state: "live", label: (ago ? "Checked " + ago : "Check time unknown") + more, short: more ? (youngest == null ? "Age unknown" : fmtAge(youngest)) + more : null, title: tip, degraded: bad, loading: loading };
 }
 
 // The top bar's status: every source in the payload, read the same way as a panel badge.
@@ -3130,7 +3132,7 @@ function Panel(o) {
   p.setTitle = function (t) { h2.textContent = t; };
   p.refreshBadge = function (now) {
     var f = o.badge ? o.badge(now) : freshness(p.sources, { payload: store.get("payload"), origin: store.get("origin"), fetchedAt: store.get("fetchedAt"), fails: store.get("pollFails") }, now);
-    badge.textContent = f.label; badge.setAttribute("data-state", f.state); badge.title = f.title || "";
+    badge.textContent = f.short || f.label; badge.setAttribute("data-state", f.state); badge.title = f.title || "";
   };
   setState("loading");
   PANELS[o.id] = p;

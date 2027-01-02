@@ -374,7 +374,9 @@ function freshness(ids, meta, now) {
   var allStale = !ss.some(cur);
   if (meta.fails > 0 || allStale) return { state: "stale", label: "STALE · " + (youngest == null ? "age unknown" : fmtAge(youngest)), title: (meta.fails > 0 ? "The feed stopped answering; showing the last data received. " : "Every source here is stale. ") + tip };
   // says when, not "live": a fresh answer is not a live score
-  return { state: "live", label: (youngest == null ? "Check time unknown" : "Checked " + fmtAge(youngest) + " ago") + (bad ? " · " + bad + " degraded" : "") + (loading ? " · " + loading + " loading" : ""), title: tip, degraded: bad, loading: loading };
+  // short: for a panel's header, where "Checked" gives way so that the trouble and the panel's name both fit
+  var ago = youngest == null ? null : fmtAge(youngest) + " ago", more = (bad ? " · " + bad + " degraded" : "") + (loading ? " · " + loading + " loading" : "");
+  return { state: "live", label: (ago ? "Checked " + ago : "Check time unknown") + more, short: more ? (youngest == null ? "Age unknown" : fmtAge(youngest)) + more : null, title: tip, degraded: bad, loading: loading };
 }
 
 // The top bar's status: every source in the payload, read the same way as a panel badge.
