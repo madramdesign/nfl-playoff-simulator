@@ -1,22 +1,23 @@
 // ---- The digest page (?view=digest) and the "Follow" section of a team (DEC-078, DEC-079) ----
-var digestShown = null, digestBusy = "", digestDays = [];
+var digestShown = {}, digestBusy = {}, digestDays = [];   // by day: an answer for one day never hides another
 function safeLink(url, text) { return /^https:\/\//.test(url || "") ? el("a", { href: url, target: "_blank", rel: "noopener", text: text }) : text; }
 function digestNick(a) { return TIDX[a] == null ? a : TEAMS[TIDX[a]].nick; }
 function todayDigest() {
-  var why = store.get("why"); if (D.prev && !FIELD) requestWhySim();
+  var why = store.get("why"); if (digestRace(D.prev)) requestWhySim();
   return digestOf({ D: D, TM: TM, GAMES: GAMES }, why && why.teams && !why.unavailable ? why : null, certain(GAMES.map(function () { return 0; })), null);
 }
 // The saved digest is asked for first, so every reader sees the same one; without a server today's is worked out here.
 function requestDigest(day) {
-  if (digestBusy === day || !canPoll()) return; digestBusy = day;
-  fetch("api/digest/" + day, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (x) { if (!x || x.v !== 1 || !x.digest || x.digest.day !== day) throw new Error("shape"); digestShown = x.digest; digestDays = (x.days || []).filter(function (d) { return DAY_RE.test(d); }); renderDigest(); })
-    .catch(function () { digestShown = { day: day, none: true }; renderDigest(); });
+  if (digestBusy[day] || !canPoll()) return; digestBusy[day] = true;
+  var ask = function (d) { return fetch("api/digest/" + d, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (x) { if (!x || x.v !== 1 || !x.digest || !DAY_RE.test(x.digest.day)) throw new Error("shape"); digestDays = (x.days || []).filter(function (k) { return DAY_RE.test(k); }); digestShown[x.digest.day] = x.digest; return x.digest; }); };
+  ask(day).then(function (d) { if (d.day !== day) throw new Error("shape"); })
+    .catch(function () { digestShown[day] = { day: day, none: true }; renderDigest(); return digestDays.length ? null : ask("latest").catch(function () {}); })   // no digest for this day: the newest one brings the list of days there are
+    .then(renderDigest);
 }
 function teamBtn(a) { return TIDX[a] == null ? a : el("button", { type: "button", class: "u-linkb", "data-fk": "dg-" + a, text: digestNick(a), onclick: function () { store.set({ view: "team", team: a, game: null }); } }); }
 function renderDigest() {
   var host = byId("digestView"); if (!host || store.get("view") !== "digest") return;
-  var today = dgDay(D.built), day = store.get("day") || today, d = digestShown && digestShown.day === day ? digestShown : null;
+  var today = dgDay(D.built), day = store.get("day") || today, d = digestShown[day] || null;
   if (!d) requestDigest(day);
   var saved = d && !d.none; if (!saved && day === today) d = todayDigest();
   keepFocus(host, function () {
@@ -27,10 +28,10 @@ function renderDigest() {
     host.appendChild(el("p", { class: "u-note", text: "What changed since the forecast saved on " + dgDate(d.since) + ". Chances are this page's estimates; results and roster moves come from nflverse." }));
     var add = function (title, kids) { if (kids && kids.length) host.appendChild(section(title, el("ul", { class: "u-list u-dg" }, kids))); }, li = function (k) { return el("li", {}, k); };
     add("Settled", d.settled.map(function (x) { return li([x.text]); }));
-    var wait = !saved && !store.get("why") && D.prev && !FIELD;
+    var wait = !saved && !store.get("why") && digestRace(D.prev);
     if (wait) host.appendChild(section("Playoff chances", el("p", { class: "u-state u-loading", text: "Working out what moved\u2026" })));
-    else if (d.movers.length) add("Playoff chances that moved", d.movers.map(function (m) { return li([teamBtn(m.team), " " + dgShare(m.was) + " \u2192 ", el("b", { text: dgShare(m.now) }), ". " + m.why]); }));
-    else if (!FIELD) host.appendChild(section("Playoff chances", el("p", { text: "No team's chance moved by 3 points or more." })));
+    else if (d.movers.length) add("Playoff chances that moved", d.movers.map(function (m) { return li([teamBtn(m.team), " " + dgShare(m.was) + " \u2192 ", el("b", { text: m.sure || dgShare(m.now) }), ". " + m.why]); }));
+    else if (Object.keys(d.teams).length && GAMES.length) host.appendChild(section("Playoff chances", el("p", { text: "No team's chance moved by 3 points or more." })));
     add("Results", d.results.map(function (g) { return li([el("button", { type: "button", class: "u-linkb", "data-fk": "dgr-" + g.id, title: "Box score", text: digestResult(g, digestNick), onclick: function () { store.set({ view: "universe", team: null, game: g.id }); } })]); }));
     add("News", d.news.map(function (n) { return li([el("b", { text: digestNick(n.team) + ": " }), safeLink(n.url, n.headline), " " + n.summary + " ", el("span", { class: "u-note", text: n.source + ", " + dgDate(n.date) })]); }));
     add("Betting lines that moved", d.lines.map(function (x) { var h = x.now >= 0.5, s = function (v) { return dgShare(h ? v : 1 - v); }; return li([digestNick(x.away) + " at " + digestNick(x.home) + ": the " + digestNick(h ? x.home : x.away) + " " + s(x.was) + " \u2192 " + s(x.now) + " to win"]); }));

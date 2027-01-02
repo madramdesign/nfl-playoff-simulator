@@ -12,7 +12,7 @@ from stats import SOURCES, Table, Web, current_season, iso, now_utc, num, write_
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOLDER = os.path.join(ROOT, "data", "games")
-VERSION = 1              # raise it when the sums or words change: every game is then written again
+VERSION = 2              # raise it when the sums or words change: every game is then written again
 NEED = ("game_id", "play_id", "posteam", "defteam", "qtr", "time", "play_type", "yards_gained", "sp", "home_team", "away_team", "home_score", "away_score", "total_home_score", "total_away_score", "fixed_drive", "fixed_drive_result", "vegas_home_wp", "td_team", "td_player_id")
 TEAM_WEEKS = "https://github.com/nflverse/nflverse-data/releases/download/stats_team/stats_team_week_{s}.csv"
 MOVED = {"OAK": "LV", "SD": "LAC", "STL": "LAR", "LA": "LAR"}
@@ -50,9 +50,11 @@ def score_text(g, name):
 def try_text(g, name):
     """What came after a touchdown, or None when this play is not a try."""
     r, k = g("extra_point_result"), name.get(g("kicker_player_id")) or g("kicker_player_name") or "kick"
+    two = yes(g("defensive_two_point_conv"))
+    if two: return " (%s; the defense ran it back for two)" % ("two-point try failed" if yes(g("two_point_attempt")) else "%s kick no good" % k)
     if r: return " (%s kick %s)" % (k, "good" if r == "good" else "no good")
     if yes(g("two_point_attempt")): return " (two points %s)" % ("good" if g("two_point_conv_result") == "success" else "no good")
-    return " (the defense scored two on the try)" if yes(g("defensive_two_point_conv")) else None
+    return None
 
 
 # box score: key, title, what a player needs to be listed, how the rows are sorted, and the columns
@@ -105,7 +107,7 @@ def games(path, name, box, made, better_rows=None):
         seen.add(key)
         a = acc.get(gid)
         if a is None: a = acc[gid] = {"home": g("home_team"), "away": g("away_team"), "hs": whole(g("home_score")), "as": whole(g("away_score")), "wp": [], "score": [], "q": {}, "drives": {}, "side": {g("home_team"): Side(), g("away_team"): Side()}, "last": 0, "at": (0, 0), "ended": False,
-                                      "info": {"venue": g("stadium")[:80] or None, "city": None, "broadcast": None, "attendance": None, "weather": {"tempF": num(g("temp")), "text": ("Indoors" if g("roof") in ("dome", "closed") else "")} , "officials": []}}
+                                      "info": {"venue": g("stadium")[:80] or None, "city": None, "broadcast": None, "attendance": None, "weather": {"tempF": num(g("temp")), "text": ("Indoors" if g("roof") in ("dome", "closed") and g("location") != "Neutral" else "")} , "officials": []}}
         q = whole(g("qtr")); a["last"] = max(a["last"], q); a["ended"] = a["ended"] or "END GAME" in g("desc").upper()
         h, w = num(g("total_home_score")), num(g("total_away_score"))
         if h is not None and w is not None and h >= a["at"][1] and w >= a["at"][0]: a["at"] = (w, h); a["q"][q] = (w, h)

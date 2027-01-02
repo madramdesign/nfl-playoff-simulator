@@ -166,4 +166,4 @@ DEC-043 adds: `events[].data.workouts` and `pool.headlines[].workouts: [{id, nam
 
 - `data/games/<season>/<id>.json` (DEC-077): the game detail above with `source: "nflverse-pbp"`; `plays` and `injuries` are always empty. `index.json`: `{games, left: {id: reason}, sources}`. Written by `scripts/games.py` only.
 - `data/scenarios.json` (DEC-075): `{source, season, week, upTo, games: [id], results: {id: home margin}, rows: [{team, goal, how, sets: [[[game, bits]]]}]}`. Bits: 1 home win, 2 visitors' win, 4 tie. Each set is enough by itself. In the page: `D.scen`.
-- `data/digest/<day>.json` (DEC-078): `{v: 1, day, since, made, results, settled, movers, news, teams: {abbr: {was, now, why}}}`. In the page `D.sched` holds the season for the calendars: `[id, UTC kickoff or only the date, neutral, stadium]`.
+- `data/digest/<day>.json` (DEC-078): `{v: 1, day, since, made, results, settled, movers, news, teams: {abbr: {was, now, why}}, flags, state: {probs, lines}}`. In the page `D.sched` holds the season for the calendars: `[id, UTC kickoff or only the date, neutral, stadium]`.

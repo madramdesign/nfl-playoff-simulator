@@ -29,7 +29,7 @@ function teamSchedule(i, games) {
   var rows = [], weeks = {}, feed = {};
   (games || []).forEach(function (g) { if (g.gi >= 0 && g.state === "post" && num(g.awayScore) != null && num(g.homeScore) != null) feed[g.gi] = g; });
   var score = function (home, as, hs) { var me = home ? hs : as, them = home ? as : hs; return (me > them ? "W " : me < them ? "L " : "T ") + me + "–" + them; };
-  (D.played || []).forEach(function (g) { if (g[0] !== i && g[1] !== i) return; var home = g[1] === i; rows.push({ week: g[4] || null, opp: home ? g[0] : g[1], home: home, result: score(home, g[2], g[3]), key: pastId(g[4], g[0], g[1]) }); });
+  (D.played || []).forEach(function (g) { if (g[0] !== i && g[1] !== i) return; var home = g[1] === i, id = pastId(g[4], g[0], g[1]); rows.push({ week: g[4] || null, neutral: neutralGame(id), opp: home ? g[0] : g[1], home: home, result: score(home, g[2], g[3]), key: id }); });
   GAMES.forEach(function (g, gi) {
     if (g[2] !== i && g[3] !== i) return; var home = g[3] === i, f = feed[gi], p = modeProb(gi);
     rows.push({ week: g[1], opp: home ? g[2] : g[3], home: home, neutral: !!g[4], date: g[5], gi: gi, result: f ? score(home, f.awayScore, f.homeScore) : null, feed: !!f, key: f ? f.key : g[0], p: f ? null : home ? p : 1 - p });

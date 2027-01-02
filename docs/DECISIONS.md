@@ -627,6 +627,7 @@ Record significant decisions with date, status, context, options, decision, rati
 - Date: 2027-01-02. Status: Built, not merged.
 - Fixed rules, no AI and no cost (`src/universe/27-digest.js`, used by the page and by node). It compares today's forecast with the last one of an earlier day: results, upsets, what was settled, whose chances moved by enough to matter and the main cause, and our own news items with their links.
 - `data/digest/<day>.json` may change during its own day (UTC) and never after it.
+- Each digest keeps where it left off (`state`), and the next starts there, so nothing is told on two days. In the playoffs it gives results and who is out; chances to make the playoffs are over by then.
 
 ### DEC-079 — Team calendars and feeds (F09, NU-038)
 - Date: 2027-01-02. Status: Built, not merged.

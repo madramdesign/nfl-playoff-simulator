@@ -4,7 +4,8 @@
 
 ## Jan. 2, 2027 (branch `claude/modest-ritchie-h5y8hw`): the seven (NU-033 to NU-039)
 - Added (owner: "Build all seven"): the finished `nflverse-transactions` branch (DEC-074), what can be settled this week (DEC-075), Back and Forward (DEC-076), a page for each finished game (DEC-077), a daily digest (DEC-078), team calendars and feeds (DEC-079), a picture of the picks (DEC-080).
-- Checked: REVIEWLINE
+- Checked: 23 suites on today's page and on rehearsed January pages (season over, wild card round played), 46 browser checks, the type check. The scenarios were checked on 15 past weeks (DEC-075). A separate review found the two test files then out of date (already fixed) and eight faults: playoff results missing from the digest, no chances on the season's last day, results told on two days, a digest page that could stick, older digests out of reach, a knocked-out team given a Super Bowl chance in the picture, neutral sites not named, and two scoring lines that hid a two-point return. All fixed with tests, not reviewed again.
+- After a merge the features appear with the next forecast rebuild, as always; the page in the branch is main's.
 - Not checked: the scenarios step, the finished-games step and the digest step on GitHub (they run there first after a merge); a calendar subscription in a real calendar app; the picture's share sheet on a real phone; nflverse's transaction list after the season.
 - Not merged; waits for the owner.
 

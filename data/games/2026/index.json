@@ -1,7 +1,7 @@
 {
  "season": 2026,
- "version": 1,
- "made": "2027-01-02T05:08:13Z",
+ "version": 2,
+ "made": "2027-01-02T05:34:46Z",
  "sources": {
   "nflverse-pbp": {
    "url": "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2026.csv.gz",

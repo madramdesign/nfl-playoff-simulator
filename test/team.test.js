@@ -59,8 +59,8 @@ test("saved chances in another team order are matched by team; a damaged card sh
 const names = JSON.parse(read("../shared/teams.json")).teams || JSON.parse(read("../shared/teams.json"));
 function page(E, more = {}) {
   const NFLU = {}, D = { ...E.D, ...more }, T = E.TM.map((t) => ({ a: t.a, nick: "N" + t.a, name: "The " + t.a })), recordOf = (i) => { const r = { w: 0, l: 0, t: 0 }; (D.played || []).forEach((g) => { if (g[0] !== i && g[1] !== i) return; const d = (g[1] === i ? 1 : -1) * (g[3] - g[2]); r[d > 0 ? "w" : d < 0 ? "l" : "t"]++; }); return r; };
-  new Function("NFLU", "D", "TEAMS", "TM", "BT", "GAMES", "FIELD", "postWinner", "matchProb", "modeProb", "recordOf", "num", "statTeam", "statText", "pastId", read("../src/universe/26-team.js"))(NFLU, D, T, E.TM, E.BT, E.GAMES, E.FIELD, E.postWinner, E.matchProb, () => 0.7, recordOf,
-    (v) => (typeof v === "number" && isFinite(v) ? v : null), (c) => (c === "LA" ? "LAR" : c), (v) => String(v), (w, a, h) => (w ? [w, a, h].join("-") : null)); return NFLU;
+  new Function("NFLU", "D", "TEAMS", "TM", "BT", "GAMES", "FIELD", "postWinner", "matchProb", "modeProb", "recordOf", "num", "statTeam", "statText", "pastId", "neutralGame", read("../src/universe/26-team.js"))(NFLU, D, T, E.TM, E.BT, E.GAMES, E.FIELD, E.postWinner, E.matchProb, () => 0.7, recordOf,
+    (v) => (typeof v === "number" && isFinite(v) ? v : null), (c) => (c === "LA" ? "LAR" : c), (v) => String(v), (w, a, h) => (w ? [w, a, h].join("-") : null), () => false); return NFLU;
 }
 test("there are 32 teams in the shared file the page is drawn from", () => assert.strictEqual(names.length, 32));
 test("a move between two teams reads from each team's own side", () => {

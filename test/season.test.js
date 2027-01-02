@@ -42,7 +42,7 @@ test("every line in the page holds in the simulation: with its results picked, t
 test("the card lists both conferences (an early version compared their names wrongly and said nobody could clinch)", () => { const t = read("src/template.html"); assert.ok(/TM\[r\.team\]\.c===ci/.test(t) && !/\]\.c===c\}/.test(t.slice(t.indexOf("function drawScen")))); });
 
 // ---- finished games ----
-const HEAD = "game_id,play_id,posteam,defteam,qtr,time,play_type,yards_gained,sp,home_team,away_team,home_score,away_score,total_home_score,total_away_score,fixed_drive,fixed_drive_result,vegas_home_wp,td_team,td_player_id,rush_touchdown,rush_attempt,field_goal_result,kick_distance,kicker_player_name,extra_point_result,yardline_100,drive_play_count,ydsnet,drive_time_of_possession,td_player_name,roof,desc".split(",");
+const HEAD = "game_id,play_id,posteam,defteam,qtr,time,play_type,yards_gained,sp,home_team,away_team,home_score,away_score,total_home_score,total_away_score,fixed_drive,fixed_drive_result,vegas_home_wp,td_team,td_player_id,rush_touchdown,rush_attempt,field_goal_result,kick_distance,kicker_player_name,extra_point_result,yardline_100,drive_play_count,ydsnet,drive_time_of_possession,td_player_name,roof,desc,defensive_two_point_conv,location".split(",");
 const play = (o) => HEAD.map((h) => (h in o ? o[h] : { game_id: "2026_01_LA_SEA", home_team: "SEA", away_team: "LA", home_score: 3, away_score: 7, qtr: 1, time: "10:00", vegas_home_wp: ".5", fixed_drive: 1, drive_time_of_possession: "2:00" }[h] ?? "")).join(",");
 const PLAYS = [{ play_id: 1, posteam: "LA", defteam: "SEA", play_type: "run", yards_gained: 9, sp: 1, td_team: "LA", td_player_id: "00-0000001", rush_touchdown: 1, total_away_score: 6, total_home_score: 0, fixed_drive_result: "Touchdown", yardline_100: 9 },
   { play_id: 2, posteam: "LA", defteam: "SEA", play_type: "extra_point", sp: 1, extra_point_result: "good", kicker_player_name: "K.Icker", total_away_score: 7, total_home_score: 0 },
@@ -57,6 +57,10 @@ test("a finished game: score by quarter, scoring plays in our own words, box sco
 });
 test("a repeated play counts once; a game that does not add up is left out and named", () => {
   assert.strictEqual(Object.keys(games(PLAYS.concat(PLAYS[2]))[0]).length, 1); const [out, left] = games(PLAYS.slice(0, 2)); assert.deepStrictEqual(out, {}); assert.match(left["2026_01_LA_SEA"], /7-0, the final was 7-3/);
+});
+test("a try the defense ran back is said, since it explains the other side's two points", () => {
+  const P = [PLAYS[0], { ...PLAYS[1], extra_point_result: "blocked", defensive_two_point_conv: 1, total_away_score: 6, total_home_score: 2 }, { ...PLAYS[2], total_away_score: 6, total_home_score: 5 }].map((p) => ({ ...p, home_score: 5, away_score: 6 }));
+  assert.strictEqual(games(P)[0]["2026_01_LA_SEA"].scoring[0].text, "Al Runner 9-yard run (K.Icker kick no good; the defense ran it back for two)");
 });
 test("nflverse's own team figures are used where there are any", () => { const t = games(PLAYS, true)[0]["2026_01_LA_SEA"].teamStats, v = (k) => t.find((x) => x.key === k).away; assert.deepStrictEqual([v("rushingYards"), v("totalPenaltiesYards"), v("turnovers"), v("fumblesLost")], ["31", "2-15", "1", "1"]); });
 test("every saved game passes the page's check and its parts add up", () => {
@@ -73,10 +77,28 @@ test("digest: results, an upset, what moved and why, what is settled, and news w
   const D = data(), { E } = day(D), a = 0, h = 1, A = D.teams[a].a, H = D.teams[h].a; D.played = D.played.concat([[a, h, 20, 17, 1]]); D.prev.probs["2026_01_" + A + "_" + H] = 0.8;
   D.news = [{ date: "2027-01-01", team: 3, headline: "H", summary: "S", source: "AP", url: "https://x.test/1" }, { date: "2027-01-01", team: 3, headline: "no link", url: "javascript:alert(1)" }, { date: "2026-12-01", team: 3, headline: "old", url: "https://x.test/2" }];
   const why = { teams: D.teams.map((_, i) => ({ team: i, was: 0.5, now: i ? 0.5 : 0.6, total: i ? 0 : 0.1, own: i ? 0 : 0.08, others: i ? 0 : 0.02, lines: 0, ratings: 0, results: i ? [] : [{ away: a, home: h, awayScore: 20, homeScore: 17 }], moves: [] })) }, flags = D.teams.map((_, i) => (i === 2 ? "e" : i === 4 ? "z" : ""));
-  const d = G.digestOf(E, why, flags, D.teams.map((_, i) => (i === 4 ? "x" : ""))), nick = (x) => x;
+  const yes = (f) => ({ v: 1, day: "2026-12-31", flags: f }), d = G.digestOf(E, why, flags, yes(D.teams.map((_, i) => (i === 4 ? "x" : "")))), nick = (x) => x;
   assert.deepStrictEqual([d.day, d.results.length, d.results[0].upset, d.movers.length, d.news.length], ["2027-01-02", 1, true, 1, 1]); assert.match(d.movers[0].why, /^Mostly beating the .* 20–17, then other teams' results\.$/);
   assert.deepStrictEqual(d.settled.map((s) => s.team), [D.teams[2].a, D.teams[4].a]); assert.match(d.settled[0].text, /out of the playoffs/); assert.match(d.settled[1].text, /won the division/); assert.match(G.digestResult(d.results[0], nick), /an upset: our chance for them was 20%/);
-  assert.deepStrictEqual(G.digestOf(E, why, flags, flags).settled, []); D.prev = null; assert.strictEqual(G.digestOf(E, null, flags, null), null);
+  assert.deepStrictEqual(G.digestOf(E, why, flags, yes(flags)).settled, []); D.prev = null; assert.strictEqual(G.digestOf(E, null, flags, null), null);
+});
+test("digest: a playoff game is a result, its loser is out, and the Super Bowl's winner has won it", () => {
+  const D = data(), { E } = day(D), a = (i) => D.teams[i].a, id = (w, x, y) => ["2026", w, a(x), a(y)].join("_"), flags = D.teams.map(() => "x"); D.played = []; D.built = "Feb. 15, 2027"; D.prev.probs = { [id(19, 0, 1)]: 0.3, [id(22, 2, 3)]: 0.5, [id(20, 4, 5)]: 0.5 };
+  D.post = [[id(19, 0, 1), 1, 0, 1, 0, "", 10, 24, null], [id(22, 2, 3), 4, 2, 3, 1, "", 30, 20, null], [id(20, 4, 5), 2, 4, 5, 0, "", null, null, null]];
+  const d = G.digestOf(E, null, flags, { v: 1, day: "2026-12-31", flags }); assert.deepStrictEqual([d.results.length, d.results[0].upset, G.digestRace(D.prev)], [2, true, false]); const n = (i) => D.teams[i].n;
+  assert.deepStrictEqual(d.settled.map((s) => s.text), [`The ${n(0)} are out after losing the wild card game to the ${n(1)}.`, `The ${n(3)} are out after losing the Super Bowl to the ${n(2)}.`, `The ${n(2)} have won the Super Bowl.`]);
+  const text = G.atomOf({ D, TM: D.teams }, [d], null, "https://h.test/"); assert.ok(!/A quiet day/.test(text));
+});
+test("digest: nothing told yesterday is told again, and the next one starts where it left off", () => {
+  const D = data(), { E } = day(D), A = D.teams[0].a, B = D.teams[1].a, one = "2026_01_" + A + "_" + B, two = "2026_01_" + B + "_" + A; D.built = "Jan. 3, 2027"; D.prev.date = "2027-01-02"; D.prev.probs = { [one]: 0.6, [two]: 0.6 }; D.prev.games = {}; D.played = [[0, 1, 20, 17, 1], [1, 0, 20, 17, 1]];
+  const url = "https://x.test/1"; D.news = [{ date: "2027-01-02", team: 3, headline: "H", url }]; const before = { v: 1, day: "2027-01-02", flags: [], news: [{ url }], moves: [], teams: { [A]: { now: 0.7 } }, state: { probs: { [two]: 0.55 }, lines: {} } }, d = G.digestOf(E, null, D.teams.map(() => ""), before);
+  assert.deepStrictEqual([d.results.map((r) => [r.id, r.was]), d.news.length, d.since], [[[two, 0.55]], 0, "2027-01-02"]); assert.strictEqual(G.digestBase(D.prev, before).playoffs[0], 0.7); assert.deepStrictEqual(D.prev.probs, { [one]: 0.6, [two]: 0.6 }, "the page's own data is left alone");
+  for (const old of [null, { v: 1, day: "2026-12-30", state: before.state }, { v: 1, day: "2027-01-02" }]) assert.strictEqual(G.digestOf(E, null, D.teams.map(() => ""), old).results.length, 2);
+});
+test("digest: the day the regular season ends still says whose chances moved", () => {
+  const { makeDigest } = require("../scripts/digest.js"), D = pageData(); if (!D.prev || !D.games.length) return; const ids = D.games.map((g) => g[0]); D.played = D.played.concat(D.games.map((g, i) => [g[2], g[3], i % 2 ? 30 : 10, 20, g[1]])); D.prev.probs = Object.fromEntries(ids.map((i) => [i, 0.5])); D.games = []; D.post = []; D.scen = null;
+  const d = makeDigest(require("../lib/follow.js").loadPage(read("public/index.html").replace(/^var D=(.*);\s*$/m, () => "var D=" + JSON.stringify(D) + ";")), null, 2000); assert.ok(d.movers.length > 0 && Object.keys(d.teams).length === 32 && d.results.length === ids.length && d.state);
+  for (const m of d.movers) assert.ok(m.sure === "In" || m.sure === "Out", "with no game left every team is in or out"); assert.ok(!/<1%|>99%/.test(G.digestLines({ ...d, results: [] }, (x) => x).join(" ").replace(/from (<1|>99)%/g, "")));
 });
 test("digest: a closed day is never written again, and the same news is not saved twice", () => {
   const { save } = require("../scripts/digest.js"), html = read("public/index.html"), D = pageData(), d = G.dgDay(D.built), dir = tmp("digest-"), at = new Date(d + "T15:00:00Z");

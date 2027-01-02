@@ -16,9 +16,11 @@ function findGame(key) {
 var NVID = TEAMS.map(function (t) { var u = ((typeof UT !== "undefined" && UT && UT.teams) || []).filter(function (x) { return x.a === t.a; })[0]; return (u && u.nv) || t.a; });
 function seasonOf() { return D.season || +(String((GAMES[0] || [])[0]).match(/^\d{4}/) || [0])[0] || (D.stats && D.stats.season) || null; }
 function pastId(week, a, h) { var y = seasonOf(); return y && week ? y + "_" + (week < 10 ? "0" : "") + week + "_" + NVID[a] + "_" + NVID[h] : null; }
+// Was this game at a neutral site? By the schedule (D.sched); the results themselves do not say.
+function neutralGame(id) { return !!id && (D.sched || []).some(function (r) { return r[0] === id && !!r[2]; }); }
 function pastGame(key) {
   var hit = null, make = function (week, a, h, as, hs, neutral, date) { var id = pastId(week, a, h); if (id && id === key) hit = Object.assign(mergeGame(-1, { id: id, week: week, away: TEAMS[a].a, home: TEAMS[h].a, state: "post", awayScore: as, homeScore: hs, period: 4 }), { past: true, gid: id, neutral: !!neutral, dateLabel: date || null }); };
-  (D.played || []).forEach(function (g) { make(g[4], g[0], g[1], g[2], g[3]); });
+  (D.played || []).forEach(function (g) { make(g[4], g[0], g[1], g[2], g[3], neutralGame(key)); });
   (D.post || []).forEach(function (g) { if (g[6] != null) make(18 + g[1], g[2], g[3], g[6], g[7], g[4] || g[1] === 4, g[5]); });
   return hit;
 }
