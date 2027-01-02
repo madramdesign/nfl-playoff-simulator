@@ -34,12 +34,13 @@ function jumpGames(M) {
   var out = [], cur = dict(), nowWeek = GAMES.length ? GAMES[0][1] : 18, add = function (key, week, a, h, note, when) { if (key) out.push({ kind: "game", key: key, week: week, a: a, h: h, title: TEAMS[a].nick + " at " + TEAMS[h].nick, note: weekName(week) + (note ? " · " + note : ""), when: when }); };
   ((M && M.games) || []).forEach(function (g) { if (g.gi >= 0) cur[g.gi] = g; });
   GAMES.forEach(function (g, gi) { var c = cur[gi], sc = c && num(c.awayScore) != null && num(c.homeScore) != null && c.state !== "pre" ? c.awayScore + "–" + c.homeScore + (c.state === "post" ? " final" : ", in progress") : null; add(c ? c.key : g[0], g[1], g[2], g[3], sc || g[5], c && c.state === "post" ? -1 : g[1] === nowWeek ? 0 : 1); });
+  ((M && M.games) || []).forEach(function (g) { if (g.gi < 0 && g.week > 18 && g.state !== "post" && g.away != null && g.home != null) add(g.key, g.week, g.away, g.home, g.state === "in" ? "in progress" : "", 0); });
   (D.played || []).forEach(function (g) { add(pastId(g[4], g[0], g[1]), g[4], g[0], g[1], g[2] + "–" + g[3] + " final", -1); });
   (D.post || []).forEach(function (g) { var done = g[6] != null; if (done) add(pastId(18 + g[1], g[2], g[3]), 18 + g[1], g[2], g[3], g[6] + "–" + g[7] + " final", -1); });
   return out;
 }
 function jumpIndex(M) {
-  return { teams: TEAMS.map(function (t, i) { return { kind: "team", i: i, title: t.name, note: t.div, words: jumpWords([t.a, t.name, t.nick, t.stadium ? t.stadium.city : ""].concat(t.aliases).join(" ")), go: { team: t.a } }; }),
+  return { teams: TEAMS.map(function (t, i) { return { kind: "team", i: i, title: t.name, note: t.div, words: jumpWords([t.a, t.name, t.nick, t.stadium ? t.stadium.city.split(",")[0] : ""].concat(t.aliases).join(" ")), names: [t.a, t.name, t.nick, t.name.slice(0, -t.nick.length)].concat(t.aliases).map(function (x) { return jumpWords(x).join(" "); }), go: { team: t.a } }; }),
     players: jumpPlayers(D.stats, D.fabric), games: jumpGames(M), pages: JUMP_PAGES.map(function (p) { return { kind: "page", title: p[0], note: "", words: jumpWords(p[0]), also: jumpWords(p[1]), go: p[2] }; }) };
 }
 // How well the typed words fit an entry: every one must begin one of its words. 0 is no match; whole words and the order typed count more.
@@ -58,7 +59,9 @@ function jumpFind(ix, text) {
   var q = jumpWords(text).slice(0, 8), hits = { team: [], player: [], game: [], page: [] };
   if (!q.length) return [{ kind: "page", items: ix.pages.filter(function (p) { return !/ statistics$/.test(p.title); }) }];
   var put = function (x, s) { if (s > 0) hits[x.kind].push({ x: x, s: s }); };
-  ix.teams.forEach(function (t) { put(t, jumpFit(q, t.words)); });
+  // a team's own name, whole or from its start, comes before a game it plays in or a man of that name
+  var said = q.join(" ");
+  ix.teams.forEach(function (t) { var s = jumpFit(q, t.words); put(t, s && t.names.indexOf(said) >= 0 ? s + 10 : s && said.length > 2 && t.names.some(function (n) { return n.indexOf(said) === 0; }) ? s + 4 : s); });
   ix.players.forEach(function (p) {     // somebody who plays before somebody who does not, and a last name before a first
     var s = jumpFit(q, p.words); if (!s) return; var w = p.words, last = /^(jr|sr|ii|iii|iv|v)$/.test(w[w.length - 1]) ? w.length - 2 : w.length - 1;
     put(p, s + (p.go.stat ? 0.6 : /on no roster|practice/.test(p.note) ? 0 : 0.3) + (q.length === 1 && w[last] === q[0] ? 1.5 : 0));
@@ -70,8 +73,8 @@ function jumpFind(ix, text) {
   if (left.length) ix.games.forEach(function (g) {
     if (week != null && g.week !== week) return;
     var A = ix.teams[g.a].words, H = ix.teams[g.h].words, used = [0, 0], s = 0;
-    for (var k = 0; k < left.length; k++) { var a = jumpFit([left[k]], A), h = jumpFit([left[k]], H); if (!a && !h) return; if (a) used[0] = 1; if (h) used[1] = 1; s += Math.max(a, h); }
-    var both = used[0] && used[1] && left.length > 1;
+    for (var k = 0; k < left.length; k++) { var a = jumpFit([left[k]], A), h = jumpFit([left[k]], H); if (!a && !h) return; if (a && !h) used[0] = 1; if (h && !a) used[1] = 1; s += Math.max(a, h); }
+    var both = used[0] && used[1];   // one word for each side, not one name that fits both
     put(g, s / left.length * (both || week != null ? 1.2 : 0.6) - (g.when === 0 ? 0 : g.when > 0 ? 0.01 + g.week / 1e4 : 0.02 + (30 - g.week) / 1e4));
   });
   if (week != null && left.length && !hits.game.length) ix.teams.forEach(function (t) { put(t, jumpFit(left, t.words)); });   // no game that week (a bye): offer the team
@@ -82,14 +85,19 @@ Object.assign(NFLU, { jumpIndex: jumpIndex, jumpFind: jumpFind, jumpFit: jumpFit
 
 // ---- drawing ----
 var jump = { ix: null, M: null, items: [], at: 0, back: null };
+// After a jump the cursor goes to the new page's heading, so the keyboard goes on from there and a screen reader says where it is.
+function jumpLand() {
+  var h = document.querySelector("#" + { team: "teamView", pool: "poolView", stats: "statsView", sim: "simView", digest: "digestView" }[store.get("view")] + " :is(h1,h2)") || byId("uJumpBtn");
+  if (h && document.activeElement === document.body) { if (h.tagName !== "BUTTON") h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+}
 function jumpGo(x) {
   closeJump(true);
-  if (x.kind === "team") return openTeamPage(x.i);
+  if (x.kind === "team") { openTeamPage(x.i); return void setTimeout(jumpLand, 0); }
   if (x.kind === "game") return openGame(x.key);
-  var g = x.go;
+  var g = x.go; if (g !== "brief" && g !== "health" && g.view !== "tv") setTimeout(jumpLand, 0);
   if (g === "brief") return openBrief();
   if (g === "health") { store.set({ view: "universe", team: null, game: null }); return focusHealth(); }
-  if (x.kind === "player" && g.team) return openTeamPage(TIDX[g.team]);
+  if (x.kind === "player" && g.team) { openTeamPage(TIDX[g.team]); return; }
   if (x.kind === "player") {
     var box = byId(g.stat ? "uStatQ" : "uPoolQ"); if (box) box.value = g.player;
     if (g.stat) Object.assign(statF, { q: g.player, team: "", season: null, every: false }); else Object.assign(poolF, { q: g.player, group: null });
@@ -131,7 +139,7 @@ function buildJump() {
   top.insertBefore(el("button", { type: "button", class: "u-theme u-jumpbtn", id: "uJumpBtn", "aria-haspopup": "dialog", title: "Go to a team, player, game or page (press /)", onclick: openJump }, ["Go to ", el("kbd", { "aria-hidden": "true", text: "/" })]), sw);
   var q = el("input", { type: "search", id: "uJumpQ", class: "u-jq", role: "combobox", "aria-expanded": "true", "aria-autocomplete": "list", "aria-controls": "uJumpList", "aria-label": "Go to a team, player, game or page", placeholder: "Team, player, game or page", autocomplete: "off", spellcheck: "false" });
   var m = el("div", { class: "u-modal u-jump", id: "uJump", role: "dialog", "aria-modal": "true", "aria-label": "Go to" }, el("div", { class: "u-mbox" }, [el("div", { class: "u-jbar" }, [q, el("button", { type: "button", class: "u-x", "aria-label": "Close", text: "×", onclick: function () { closeJump(); } })]),
-    el("div", { id: "uJumpList", role: "listbox", "aria-label": "Matches" }), el("p", { class: "u-note u-jtip", text: "Try “bills jets”, “week 5 chiefs” or a player’s name. Arrows to move, Enter to go, Esc to close." }), el("span", { class: "u-sr", id: "uJumpSay", role: "status" })]));
+    el("div", { id: "uJumpList", role: "listbox", "aria-label": "Matches" }), el("p", { class: "u-note u-jtip", text: "Try “bills jets”, “week 18 chiefs” or a player’s name. Arrows to move, Enter to go, Esc to close." }), el("span", { class: "u-sr", id: "uJumpSay", role: "status" })]));
   m.hidden = true; document.body.appendChild(m);
   q.addEventListener("input", drawJump);
   m.addEventListener("click", function (e) { if (e.target === m) closeJump(); });

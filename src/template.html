@@ -863,7 +863,13 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
   function dispProb(i){var L=live[GAMES[i][0]];return L&&!L.f?liveP1(i,L):baseProb(i)}
   function liveArr(){var any=false,a=GAMES.map(function(g,i){var L=live[g[0]];if(!L||L.f)return null;any=true;return liveP1(i,L)});return any?a:null}
   // Picks the visitor made, leaving out results the feed filled in.
-  function ownPicks(){return GAMES.filter(function(g,i){var L=live[g[0]];return picks[i]&&!(L&&L.f)}).length}
+  // What has happened in game i: 1 or 2 for the winner of a finished game, otherwise 0. A pick is ours when it differs from that.
+  function real(i){var L=live[GAMES[i][0]];return L&&L.f?(L.h>L.a?2:L.h<L.a?1:0):0}
+  function ownPicks(){return picks.filter(function(p,i){return p!==real(i)}).length}
+  // A game in play or finished can still be picked ("what if they had lost?"): over remembers it, so the next score check
+  // leaves it alone until the game's state changes. Taking the pick back gives the real result again. Not kept on a reload.
+  var over={};
+  function setPick(i,v){var id=GAMES[i][0],L=CC&&live[id];if(L&&L.f&&!v)v=real(i);if(L&&v!==real(i))over[id]=L.f?1:0;else delete over[id];picks[i]=v}
   function asIs(){return !ownPicks()&&tweakPts===0}
   for(var t=0;t<NT;t++)if(TM[t].a==="NYG")focus=t;
   try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){GAMES.forEach(function(g,i){if(s.p&&s.p[g[0]])picks[i]=s.p[g[0]]});if(s.f>=0&&s.f<NT)focus=s.f;if(s.m===0||s.m===1||s.m===2)setMode(s.m);if(s.l)for(var lk in s.l)if(s.l[lk]&&s.l[lk].auto)live[lk]=s.l[lk]}}catch(e){}
@@ -982,7 +988,7 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
         if(o[0]&&root){b.className=o[0]===root?"good":"bad";b.title=o[0]===root?"Helps the "+TM[focus].n:"Hurts the "+TM[focus].n}
         if(o[0]===0){b.setAttribute("aria-label","Simulate this game");b.setAttribute("aria-pressed","false")}
         else b.setAttribute("aria-pressed",picks[i]===o[0]?"true":"false");
-        b.addEventListener("click",function(){picks[i]=(o[0]===0||picks[i]===o[0])?0:o[0];save();rerun()});seg.appendChild(b)});
+        b.addEventListener("click",function(){setPick(i,o[0]===0||picks[i]===o[0]?0:o[0]);save();rerun()});seg.appendChild(b)});
       row.appendChild(lab);row.appendChild(seg);box.appendChild(row);
       if(openWhy===g[0])box.appendChild(whyPanel(i));
     });
@@ -1155,7 +1161,7 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     var ch=function(x){return won?"Won":out?"Out":shareText(x[t]/r.n)};set("tPo",ch(r.wSB),"Win the Super Bowl");set("tDiv",won||G[12].hi===t||G[12].lo===t?"Yes":ch(r.rSB),"Reach the Super Bowl");set("tWc",inF<0?"\u2013":"No. "+(inF+1),inF<0?"Missed the playoffs":"Playoff seed");$("tRecLab").textContent="Final record"}
   // --- what the followed team needs (F02): the sentences and figures come from needView in the engine ---
   var needGoal=null;
-  function drawNeed(r){var mine=GAMES.some(function(g,i){var L=live[g[0]];return picks[i]&&!(L&&L.f)}),tie=GAMES.some(function(g){var L=live[g[0]];return L&&L.f&&L.a===L.h});
+  function drawNeed(r){var mine=ownPicks()>0,tie=GAMES.some(function(g){var L=live[g[0]];return L&&L.f&&L.a===L.h});
     var v=needView(r.need,picks,needGoal,mine);if(!v)return;
     var T=TM[focus],col=["Playoffs","Division","No. 1 seed"][v.goal],cell=function(tr,x){var d=el("td","",x);tr.appendChild(d);return d};
     $("needTitle").textContent="What do the "+T.n+" need?";$("needCol").textContent=col;
@@ -1180,10 +1186,12 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
       l.forEach(function(r){var p=el("p","sc");p.appendChild(el("strong","",scenHead(r)+":"));to.appendChild(p);var u=el("ul","sc");r.sets.slice(0,8).forEach(function(s){u.appendChild(el("li","",s.map(function(c){return c.text+(c.done?" (done)":"")}).join(" + ")))});
         if(r.sets.length>8)u.appendChild(el("li","hint","and "+(r.sets.length-8)+" more ways"));to.appendChild(u)})});
       if(how>0&&!n)b.appendChild(el("p","hint","Nobody can clinch anything more with that few results this week."));if(how<0&&n)b.appendChild(out)})}
-  var timer=0,busy=false,again=false,waiting=[];
+  var timer=0,busy=false,again=false,waiting=[],failed=false;
+  // What a run was asked for. Until the run for the newest choice is in, the page keeps what it shows.
+  function asked(){return JSON.stringify([picks,focus,MODE,tweakPts])}
   // Runs the seasons and draws the page. One run at a time: what changes meanwhile is picked up by one more run at the end.
-  function go(){if(busy){again=true;return}busy=true;again=false;if(CC)readFeed();
-    season(WATCH,function(r){busy=false;if(again){go();return}if(r){last=r;withBase(draw)}else if(last)draw();var w=waiting;waiting=[];w.forEach(function(f){f()})})}
+  function go(){if(busy){again=true;return}busy=true;again=false;if(CC)readFeed();var k=asked();
+    season(WATCH,function(r){busy=false;if(again){go();return}failed=!r;if(r){last=r;last.k=k;withBase(draw)}else if(last)draw();var w=waiting;waiting=[];w.forEach(function(f){f()})})}
   // What the what-if is compared with: the same picks with the setting at 0.
   function withBase(then){if(tweakPts===0){baseRun=null;then();return}var k=JSON.stringify([picks,focus,MODE,liveArr()&&GAMES.map(function(g){return live[g[0]]&&live[g[0]].p})]);if(baseRun&&baseRun.k===k){then();return}
     var fin=function(r){if(tweakPts!==0&&r){baseRun=chances(r);baseRun.k=k}then()};
@@ -1194,15 +1202,15 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     CC.run({picks:picks.slice(),focus:focus,liveP:liveArr(),watch:watch||null,mode:MODE,tweak:tweakNow(),n:SIM_N},function(err,r){cb(err?null:r)})}
   function tweakNow(){if(tweakPts===0)return null;var a=[];a[focus]=tweakPts;return a}
   // With nothing picked, the league figures are the front page's own (which may be a deep run); the team's own detail stays.
-  function draw(){var b=CC?CC.base():null;render(b&&asIs()?CC.same(last,b):last);
-    var h=$("simSame"),n=ownPicks(),say="";if(CC){if(asIs())say="The same numbers as the front page, from "+shown.n.toLocaleString("en-US")+" simulated seasons.";
-      else say="Counting "+(n?"your "+(n===1?"pick":n+" picks"):"")+(n&&tweakPts!==0?" and ":"")+(tweakPts!==0?"your what-if setting":"")+", so these can differ from the front page"+(b?". There the "+TM[focus].n+" "+(function(x){return x==="In"?"are in the playoffs":x==="Out"?"are out of the playoffs":"are at "+x+" to make the playoffs"})(sayP(focus,"po",b.po[focus]/b.n,certain(GAMES.map(function(g,i){var L=live[g[0]];return L&&L.f?picks[i]:0})))):"")+"."}
+  function draw(){if(!failed&&last.k!==asked())return;var b=CC&&!failed?CC.base():null;render(b&&asIs()?CC.same(last,b):last);
+    var h=$("simSame"),n=ownPicks(),say="";if(failed)say="The simulation did not finish, so these are the numbers from before your last change. Change something to try again.";else if(CC){if(asIs())say="The same numbers as the front page, from "+shown.n.toLocaleString("en-US")+" simulated seasons.";
+      else say="Counting "+(n?"your "+(n===1?"pick":n+" picks"):"")+(n&&tweakPts!==0?" and ":"")+(tweakPts!==0?"your what-if setting":"")+", so these can differ from the front page"+(b?". There the "+TM[focus].n+" "+(function(x){return x==="In"?"are in the playoffs":x==="Out"?"are out of the playoffs":"are at "+x+" to make the playoffs"})(sayP(focus,"po",b.po[focus]/b.n,certain(GAMES.map(function(g,i){return real(i)})))):"")+"."}
     h.textContent=say;h.hidden=!say}
   // A chance in words: "In", "Won" or "Out" only when results and picks settle it; a simulated share is never 0% or 100%.
   function sayP(t,what,v,sure){var f=(sure||certain(picks))[t];if(f==="e")return"Out";if(what==="wc")return f==="z"?"\u2013":shareText(v);if(what==="dv")return f==="z"?"Won":proven(t,1)<0?"Out":shareText(v);return f?"In":shareText(v)}
-  // Scores as the command center has them. A finished game counts as its result, a game in progress is never a pick.
+  // Scores as the command center has them. A finished game counts as its result, and a game that starts drops its pick.
   function readFeed(){var F=CC.feed(),ch=false,was=JSON.stringify(live);if(!F)return false;var nl={};
-    GAMES.forEach(function(g,i){var L=F[i],o=live[g[0]];if(L){nl[g[0]]=L;var w=L.f?(L.h>L.a?2:L.h<L.a?1:0):0;if(picks[i]!==w){picks[i]=w;ch=true}}else if(o&&o.f&&o.auto&&picks[i]){picks[i]=0;ch=true}});
+    GAMES.forEach(function(g,i){var L=F[i],o=live[g[0]];if(L){nl[g[0]]=L;if(over[g[0]]===(L.f?1:0))return;delete over[g[0]];var w=L.f?(L.h>L.a?2:L.h<L.a?1:0):0;if(picks[i]!==w){picks[i]=w;ch=true}}else if(o&&o.f&&o.auto&&picks[i]){picks[i]=0;ch=true}});
     live=nl;if(ch||was!==JSON.stringify(live)){save();return true}return false}
   function rerun(){if(!FIELD)drawGames();clearTimeout(timer);timer=setTimeout(function(){go()},20)}
   // --- sharing ---
@@ -1219,7 +1227,7 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     if(touch&&navigator.share)navigator.share({title:text,url:url}).catch(function(e){if(!e||e.name!=="AbortError")copy()});else copy()})});
   // --- a picture of the picks (F06, DEC-080): drawn here, nothing is sent anywhere ---
   // What goes on it, as plain data: the followed team's chances with the picks counted, the bracket on screen and its champion.
-  function pictureFacts(){var r=shown,G=bracketOf(BR.seeds,brWon),n=GAMES.filter(function(g,i){var L=live[g[0]];return picks[i]&&!(L&&L.f)}).length,m=G.filter(function(g){return g.w!=null&&brReal(g.hi,g.lo)==null}).length,rows=[],sure=certain(picks)[focus],real=FIELD?bracketOf(FIELD.seeds,brReal):[],lost=real.some(function(g){return g.w!=null&&g.w!==focus&&(g.hi===focus||g.lo===focus)}),won=!!FIELD&&real[12].w===focus;
+  function pictureFacts(){var r=shown,G=bracketOf(BR.seeds,brWon),n=ownPicks(),m=G.filter(function(g){return g.w!=null&&brReal(g.hi,g.lo)==null}).length,rows=[],sure=certain(picks)[focus],real=FIELD?bracketOf(FIELD.seeds,brReal):[],lost=real.some(function(g){return g.w!=null&&g.w!==focus&&(g.hi===focus||g.lo===focus)}),won=!!FIELD&&real[12].w===focus;
     for(var k=1;k<=4;k++)(k<4?[1,0]:[2]).forEach(function(c){var g=G.filter(function(x){return x.r===k&&x.c===c&&x.hi!=null&&x.lo!=null});if(g.length)rows.push({round:ROUNDS[k],conf:c,games:g.map(function(x){return{hi:x.hi,lo:x.lo,w:x.w,real:x.w!=null&&brReal(x.hi,x.lo)!=null}})})});
     return{team:TM[focus].n,po:sure==="e"?"Out":sure?"In":shareText(r.po[focus]/r.n),dv:FIELD?null:sure==="z"?"Won":sure==="e"?"Out":shareText(r.dv[focus]/r.n),sb:won?"Won":sure==="e"||lost?"Out":shareText(r.wSB[focus]/r.n),games:n,bracket:m,rows:rows,champion:G[12].w,preview:BR.kind==="preview",seed:function(t){return BR.seeds[TM[t].c].indexOf(t)+1},built:D.built}}
   function drawPicture(F){var W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),cs=getComputedStyle(document.body),body=cs.fontFamily||"sans-serif",head=getComputedStyle($("title")).fontFamily||body;
@@ -1252,8 +1260,8 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
       var g=picks.some(Boolean),b=Object.keys(BPK).length>0;SH=null;if(g)save();if(b)saveBr();noLink();$("shCard").hidden=true;if(!g||!b)location.reload()});
     $("shBack").addEventListener("click",function(){noLink();location.reload()})})();
   $("fav").addEventListener("click",function(){GAMES.forEach(function(g,i){if(g[1]===week&&!picks[i])picks[i]=dispProb(i)>=.5?2:1});save();rerun()});
-  $("clrW").addEventListener("click",function(){GAMES.forEach(function(g,i){if(g[1]===week){picks[i]=0;delete live[g[0]]}});save();rerun()});
-  $("clrAll").addEventListener("click",function(){picks=GAMES.map(function(){return 0});live={};save();rerun()});
+  $("clrW").addEventListener("click",function(){GAMES.forEach(function(g,i){if(g[1]===week){picks[i]=0;delete live[g[0]];delete over[g[0]]}});save();rerun()});
+  $("clrAll").addEventListener("click",function(){picks=GAMES.map(function(){return 0});live={};over={};save();rerun()});
   function applyTweak(v){var arr=[];arr[focus]=v;setTweak(arr)}
   function chances(x){return{po:x.po[focus]/x.n,dv:x.dv[focus]/x.n,sb:x.wSB[focus]/x.n}}
   var wTimer=0;

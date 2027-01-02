@@ -24,6 +24,7 @@ test("three receivers start, each in his own place, and the next man is the one 
   assert.deepStrictEqual([p["One Wide"].starter, p["One Wide"].slot, p["One Wide"].nextUp], [true, "WR", { name: "Four Wide", status: "Questionable", skipped: [] }]);
   assert.deepStrictEqual([p["Three Wide"].starter, p["Three Wide"].depthRank, p["Three Wide"].nextUp], [true, 1, { name: null, status: null, skipped: [] }], "nobody listed behind him: said, not guessed");
   assert.deepStrictEqual([p["Four Wide"].starter, p["Four Wide"].depthRank, p["Four Wide"].nextUp], [false, 2, undefined], "a kick returner's first place does not make a starter");
+  const two = await injuries([["Cen Ter", 8, "C", "Out"]], DEPTH + "\n" + row("Cen Two", 9, "LG", 4, 1)); assert.deepStrictEqual(two["Cen Ter"].nextUp, { first: "LG", name: "Cen Two", status: null, skipped: [] }, "he already starts elsewhere, and that is said");
 });
 test("a next man who is out himself is passed over, by name", async () => {
   const p = await injuries([["Two Wide", 2, "WR", "Out"], ["Five Wide", 5, "WR", "Out"], ["Cen Ter", 8, "C", "Out"], ["Cen Two", 9, "C", "Doubtful"]]);
@@ -67,22 +68,34 @@ test("only a team with nothing left to play for gets the season review", () => {
   const c = U.certain(U.GAMES.map(() => 0)); U.TEAMS.forEach((t, i) => assert.strictEqual(U.NFLU.seasonOver(i), c[i] === "e", t.a)); const E = closed(); assert.ok(E.TEAMS.every((t, i) => E.NFLU.seasonOver(i)), "after the Super Bowl every season is over");
 });
 test("the review adds up, and its biggest win and loss are real games", () => {
-  const E = closed(), M = { games: [], results: [] }; let w = 0, l = 0;
+  const E = closed(), M = { games: [], results: [] }, NV = (i) => (E.TEAMS[i].a === "LAR" ? "LA" : E.TEAMS[i].a), flat = new Set(); let w = 0, l = 0;
+  E.D.season = 2025; E.D.played.forEach((g, k) => { g[4] = 1 + (k % 18); });   // the saved season has no weeks
+  E.D.played.slice(0, 40).forEach((g, k) => { if (k % 4 === 0) { flat.add([g[0], g[1], g[4]].join()); } }); E.D.sched = E.D.played.filter((g) => flat.has([g[0], g[1], g[4]].join())).map((g) => [`${E.D.season}_${String(g[4]).padStart(2, "0")}_${NV(g[0])}_${NV(g[1])}`, "2025-09-07T17:00Z", 1, ""]);
   E.TEAMS.forEach((t, i) => {
     const R = E.NFLU.seasonReview(i, M), mine = E.D.played.filter((g) => g[0] === i || g[1] === i), add = (a, b) => a.map((v, k) => v + b[k]); assert.strictEqual(R.n, mine.length); assert.deepStrictEqual(add(add(R.home, R.away), R.neutral), R.all); w += R.all[0]; l += R.all[1];
+    // the same figures counted another way; neutral sites from the schedule, close is 8 points or fewer
+    const side = (f) => mine.filter(f).reduce((c, g) => { const d = (g[1] === i ? 1 : -1) * (g[3] - g[2]); c[d > 0 ? 0 : d < 0 ? 1 : 2]++; return c; }, [0, 0, 0]), even = (g) => flat.has(g.slice(0, 2).concat(g[4]).join()), foe = (g) => E.TEAMS[g[0] === i ? g[1] : g[0]];
+    assert.deepStrictEqual([R.home, R.away, R.neutral, R.division, R.close], [side((g) => g[1] === i && !even(g)), side((g) => g[0] === i && !even(g)), side(even), side((g) => foe(g).c === t.c && foe(g).d === t.d), side((g) => Math.abs(g[2] - g[3]) <= 8)], t.a);
     const m = mine.map((g) => (g[1] === i ? g[3] - g[2] : g[2] - g[3])); assert.strictEqual(R.pf - R.pa, m.reduce((x, v) => x + v, 0)); if (R.best) assert.strictEqual(R.best.me - R.best.them, Math.max(...m)); if (R.worst) assert.strictEqual(R.worst.me - R.worst.them, Math.min(...m));
     for (const [k, v] of E.NFLU.reviewLines(i, M)) assert.ok(k && v && !/NaN|undefined|null/.test(v), k + ": " + v);
   }); assert.strictEqual(w, l);
+  // a final only the feed has counts once; one the page already has (gi -1) is not counted again
+  const g = U.GAMES[0], F = (gi) => ({ games: [{ gi, key: g[0], state: "post", away: g[2], home: g[3], awayScore: 10, homeScore: 30, week: g[1] }], recentFinals: [] }), n0 = U.NFLU.finishedGames(g[3], M).length; assert.strictEqual(U.NFLU.finishedGames(g[3], F(0)).length, n0 + 1); assert.strictEqual(U.NFLU.finishedGames(g[3], F(-1)).length, n0);
   const none = load({ ...fixture(), played: [] }); assert.strictEqual(none.NFLU.seasonReview(0, M), null); assert.deepStrictEqual(none.NFLU.reviewLines(0, M), []);
 });
 test("a place in the division is shared while records are level", () => {
   const E = closed(), M = { games: [], results: [] }; for (let i = 0; i < 32; i++) { const P = E.NFLU.divisionPlace(i, M); assert.ok(P.place >= 1 && P.place <= 4); }
-  const first = E.TEAMS.map((t, i) => E.NFLU.divisionPlace(i, M)).filter((p) => p.place === 1 && !p.tied).length; assert.strictEqual(first, 8, "the eight division winners, by the league's own order"); assert.deepStrictEqual([1, 2, 3, 4, 11, 12, 13, 21, 22].map(E.NFLU.ordinal), ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd"]);
+  const first = E.TEAMS.map((t, i) => E.NFLU.divisionPlace(i, M)).filter((p) => p.place === 1 && !p.tied).length; assert.strictEqual(first, 8, "the eight division winners, by the league's own order"); assert.ok(E.TEAMS.every((t, i) => { const P = E.NFLU.divisionPlace(i, M); return !(P.place === 1 && P.tied); }), "level with the winner is second, not tied first"); assert.deepStrictEqual([1, 2, 3, 4, 11, 12, 13, 21, 22].map(E.NFLU.ordinal), ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd"]);
 });
 
 // ---- quick jump ----
 const ix = () => U.NFLU.jumpIndex(null), find = (q, x = ix()) => U.NFLU.jumpFind(x, q), top = (q, x) => { const g = find(q, x)[0]; return g ? g.kind + ":" + g.items[0].title : null; };
-test("teams, by name, nickname, city or abbreviation", () => { for (const q of ["giants", "NYG", "new york gia", "Giants "]) assert.strictEqual(top(q), "team:New York Giants", q); assert.strictEqual(top("49ers"), "team:San Francisco 49ers"); });
+test("teams, by name, nickname, city or abbreviation", () => { for (const q of ["giants", "NYG", "new york gia", "Giants "]) assert.strictEqual(top(q), "team:New York Giants", q); 
+  const x = ix(); x.players = ["Ezra Cleveland", "Kc Concepcion", "Joe Washington", "Dallas Man"].map((n) => ({ kind: "player", title: n, note: "", words: n.toLowerCase().split(" "), go: { stat: "passing" } }));
+  U.TEAMS.forEach((t, i) => { for (const q of [t.a, t.name, t.nick, t.name.slice(0, -t.nick.length), ...t.aliases]) { const g = find(q, x)[0]; assert.ok(g.kind === "team" && g.items.some((y) => y.i === i), q + " leads to " + g.kind + " " + g.items[0].title); } }); });
+test("a draft place is called settled only once the field is known and every season agrees", () => {
+  const r = { n: 10, draftSum: U.TEAMS.map(() => 40), top5: U.TEAMS.map(() => 10) }; assert.strictEqual(U.NFLU.draftPlace(0, r).set, false); const E = closed(); assert.strictEqual(E.NFLU.draftPlace(0, r).set, true); assert.strictEqual(E.NFLU.draftPlace(0, { ...r, top5: U.TEAMS.map(() => 7) }).set, false);
+});
 test("two teams find their game; a week narrows it; a bye offers the team", () => {
   const g = U.GAMES[0], A = U.TEAMS[g[2]], H = U.TEAMS[g[3]]; for (const q of [A.nick + " " + H.nick, A.a + " at " + H.a, H.nick + " vs " + A.nick]) { const r = find(q)[0]; assert.strictEqual(r.kind, "game", q); assert.ok(r.items.every((x) => [x.a, x.h].sort().join() === [g[2], g[3]].sort().join()), q); }
   const r = find("week " + g[1] + " " + A.nick)[0]; assert.strictEqual(r.items.length, 1); assert.strictEqual(r.items[0].key, g[0]); assert.strictEqual(top("week 40 " + A.nick), "team:" + A.name);

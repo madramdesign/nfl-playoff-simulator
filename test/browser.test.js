@@ -76,6 +76,9 @@ async function main() {
     // /troubled/: a server with one news source down
     if (u.pathname === "/troubled/") return send("text/html; charset=utf-8", page);
     if (u.pathname === "/troubled/api/universe") { const t = JSON.parse(payload); Object.assign(t.sources["rss-yahoo"], { status: "down", lastError: "planted" }); return send("application/json", JSON.stringify(t)); }
+    // /final/: this week's first open game has just ended, home team ahead
+    if (u.pathname === "/final/") return send("text/html; charset=utf-8", page);
+    if (u.pathname === "/final/api/universe") { const t = JSON.parse(payload), id = (/"games": ?\[\["([^"]+)"/.exec(page) || [])[1], g = t.games.find((x) => x.gid === id); if (g) Object.assign(g, { state: "post", period: 4, clock: "0:00", awayScore: 10, homeScore: 27 }); return send("application/json", JSON.stringify(t)); }
     if (u.pathname === "/live/api/universe") return send("application/json", payload);
     r.writeHead(404); r.end();
   });
@@ -164,9 +167,14 @@ async function main() {
   // NU-040 to NU-043
   const V = "NFLU.store.get('sim')&&NFLU.store.get('sim').r", same = "(function(){if(!(" + V + "))return false;var s=document.querySelectorAll('#simView .tile b, #tiles b'),t=(document.getElementById('simSame')||{}).textContent||'';return /The same numbers as the front page/.test(t)})()";
   cases.push(["the simulator shows the front page's numbers, and says so", "/static/?view=sim", null, view("", "simView", 400, async (o) => { await o.run("localStorage.clear();location.reload()"); /* picks an earlier check left behind */ await sleep(500); await o.until(same, "the line that says so"); await o.until("!/NaN|undefined/.test(document.getElementById('simSame').textContent)", "no holes"); })]);
-  cases.push(["a team whose season is over gets its review", "/static/", null, async (o) => {
+  cases.push(["a finished game can still be picked the other way, and taken back", "/final/?view=sim", null, async (o) => {
+    await o.run("localStorage.clear();location.reload()"); await sleep(500); const btn = (n) => "document.querySelectorAll('#games .game')[window.__g].querySelectorAll('.seg button')[" + n + "]", on = (n) => btn(n) + ".getAttribute('aria-pressed')==='true'";
+    await o.until(V, "the forecast"); if (!(await o.run("GAMES.length"))) return; await o.until("(function(){var l=document.querySelectorAll('#games .game');for(var i=0;i<l.length;i++)if(/Final: .* 10, .* 27/.test(l[i].textContent)){window.__g=i;return true}return false})()&&" + on(2) + "&&" + same, "the result is in");
+    await o.run(btn(0) + ".click()"); await o.until("/^Counting your pick,/.test(document.getElementById('simSame').textContent)&&" + on(0), "the other result counts"); await sleep(700); if (!(await o.run(on(0)))) throw new Error("the pick went away by itself");
+    await o.run(btn(0) + ".click()"); await o.until(on(2) + "&&" + same, "the real result again"); }]);
+  cases.push(["a team whose season is over gets its review, phone", "/static/", PHONE, async (o) => {
     await o.until(V, "the forecast"); const a = await o.run("(function(){var c=certain(GAMES.map(function(){return 0})),i=c.indexOf('e');return i<0?null:TM[i].a})()"); if (!a) return;
-    await o.run("location.search='?view=team&team=" + a + "'"); await o.until("(function(){var t=document.getElementById('teamView');return t&&/Season review/i.test(t.textContent)&&/Who might they sign/.test(t.textContent)&&!/Seed distribution|NaN|undefined/i.test(t.textContent)&&document.querySelectorAll('#teamView .u-review tr').length>=6})()", "the review"); }]);
+    await o.run("location.search='?view=team&team=" + a + "'"); await o.until("(function(){var t=document.getElementById('teamView');return t&&/Season review/i.test(t.textContent)&&/Who might they sign/.test(t.textContent)&&!/Seed distribution|NaN|undefined/i.test(t.textContent)&&document.querySelectorAll('#teamView .u-review tr').length>=6})()", "the review"); await o.until(fits, "nothing is wider than the phone"); }]);
   const key = (k) => "document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'" + k + "',bubbles:true,cancelable:true}))", type = (q) => "(function(){var b=document.getElementById('uJumpQ');b.value='" + q + "';b.dispatchEvent(new Event('input'));return document.querySelectorAll('.u-jrow').length})()";
   const jumpCase = async (o) => {
     await o.until(V, "the forecast"); for (const [q, want] of [["giants", "/view=team&team=NYG/"], ["simulator", "/view=sim/"], ["digest", "/view=digest/"]]) { await o.run(key("/")); await o.until("document.activeElement.id==='uJumpQ'", "/ opens the box before " + q); if (!(await o.run(type(q)))) throw new Error("nothing for " + q); await o.until(fits, "fits"); await o.run(key("Enter")); await o.until(want + ".test(location.search)&&document.getElementById('uJump').hidden", q); }

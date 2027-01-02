@@ -36,8 +36,9 @@ function recWords(a) { return a[0] + "–" + a[1] + (a[2] ? "–" + a[2] : ""); 
 // Place in the division by record alone: teams level on record share a place (the league's tiebreakers are not applied here).
 function divisionPlace(i, M) {
   var pct = function (t) { var r = recordOf(t, M), n = r.w + r.l + r.t; return n ? (r.w + r.t / 2) / n : 0; }, mine = pct(i), up = 0, same = 0;
-  TEAMS.forEach(function (x, t) { if (t === i || x.c !== TEAMS[i].c || x.d !== TEAMS[i].d) return; var p = pct(t); if (p > mine + 1e-9) up++; else if (Math.abs(p - mine) <= 1e-9) same++; });
-  var f = certain(GAMES.map(function () { return 0; }))[i]; if (f === "z") return { place: 1, tied: false };
+  var f = certain(GAMES.map(function () { return 0; })); if (f[i] === "z") return { place: 1, tied: false };
+  TEAMS.forEach(function (x, t) { if (t === i || x.c !== TEAMS[i].c || x.d !== TEAMS[i].d) return; var p = pct(t); if (p > mine + 1e-9 || f[t] === "z") up++;   // the division is won: level on record with the winner is second
+    else if (Math.abs(p - mine) <= 1e-9) same++; });
   return { place: up + 1, tied: same > 0 };
 }
 function ordinal(n) { return n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"); }

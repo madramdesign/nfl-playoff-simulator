@@ -67,7 +67,7 @@ function nextUpNote(p) {
   var n = p && p.starter === true && p.nextUp; if (!n) return "";
   var sk = (n.skipped || []).slice(), also = sk.length ? sk.length > 1 ? sk.slice(0, -1).join(", ") + " and " + sk[sk.length - 1] + " are" : sk[0] + " is" : "", maybe = /^(Questionable|Day-To-Day)$/.test(p.status || "");
   if (!n.name) return sk.length ? "Nobody fit behind him on the depth chart: " + also + " also hurt or on a reserve list." : "Nobody is listed behind him on the depth chart.";
-  return (maybe ? "If he sits, next on the depth chart: " : "Next on the depth chart: ") + n.name + (n.status && n.status !== "Other" ? " (" + n.status.toLowerCase() + ")" : "") + (/\.$/.test(n.name) && !(n.status && n.status !== "Other") ? "" : ".") + (also ? " " + also + " ahead of him but also hurt or on a reserve list." : "");
+  return (maybe ? "If he sits, next on the depth chart: " : "Next on the depth chart: ") + n.name + (n.status && n.status !== "Other" ? " (" + n.status.toLowerCase() + ")" : "") + (/\.$/.test(n.name) && !(n.status && n.status !== "Other") ? "" : ".") + (n.first ? " He is also first at " + (SLOT_NAMES[n.first] || n.first) + "." : "") + (also ? " " + also + " ahead of him but also hurt or on a reserve list." : "");
 }
 NFLU.nextUpNote = nextUpNote;
 NFLU.starterNote = starterNote;

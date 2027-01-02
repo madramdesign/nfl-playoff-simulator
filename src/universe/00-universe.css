@@ -492,7 +492,7 @@ a.u-tk:hover{text-decoration:underline}
 .u-jtip{margin:8px 8px 0}
 @media (max-width:640px){.u-jumpbtn kbd{display:none}}
 .u-review th{text-align:left;font-weight:600;white-space:nowrap;padding-right:12px;vertical-align:top}
-.u-review td{text-align:left}
+.u-review td{text-align:left;white-space:normal}
 .u-tile-over b{font-size:19px;white-space:normal}
 .u-nextup{margin:2px 0 0}
 .u-brief{margin:0;padding-left:20px}
