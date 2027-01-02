@@ -1,0 +1,159 @@
+// nflverse's transaction list (lib/fabric/transactions.js, NU-033, DEC-074): reading it, its words, and which roster move
+// each one explains. No network. Run: node test/transactions.test.js
+"use strict";
+const assert = require("assert"), path = require("path"), root = path.join(__dirname, "..");
+const X = require("../lib/fabric/transactions"), POOL = require("../lib/fabric/pool"), pub = require("../lib/fabric/adapters/public"), C = require("../lib/contract");
+const { createFabric } = require("../lib/fabric"), { csvReader } = require("../lib/fabric/util"), { ABBRS } = require("../lib/fabric/entities"), { carryForward } = require("../lib/fabric/carry"), CHECK = require("../lib/fabric/checks");
+const tests = [], test = (n, f) => tests.push([n, f]), eq = assert.deepStrictEqual, ok = assert.ok;
+const HEAD = "season,date,transaction_type,transaction_code,description,gsis_id,esb_id,full_name,first_name,last_name,from_team,to_team", NOW = Date.parse("2027-01-02T18:00:00Z");
+const WORDS = { AW01: "Assigned via Waivers", WA02: '"Waived, No Recall"', RL01: '"Terminated Via Waivers, all contracts"', FA01: "Free Agent Signing", PS01: "Practice Squad", TR01: "Traded", RE01: "Reserve/Injured" };
+const row = (date, code, id, name, from, to, words) => ["2026", date, "t", code, words || WORDS[code] || code, id, "E", name, "F", "L", from, to].join(",");
+const read = (rows, { season = 2026, head = HEAD, now = NOW } = {}) => { const rd = X.transactionReader(season, now), c = csvReader((f) => rd.row(f)); c.push([head].concat(rows).join("\n") + "\n"); c.end(); return rd.done(); };
+const WENTZ = "00-0032950", waived = row("2026-12-31", "WA02", WENTZ, "Carson Wentz", "MIN", "MIN"), claimed = row("2027-01-01", "AW01", WENTZ, "Carson Wentz", "MIN", "NYG");
+const words = (d) => d.list.map((s) => s.date + " " + s.team + " " + X.textOf(s, "QB"));
+
+test("a waived player's claim is one story with both days", () => {
+  const d = read([waived, claimed]); eq(words(d), ["2027-01-01 NYG Giants claimed QB Carson Wentz off waivers from the Vikings", "2026-12-31 MIN Vikings waived QB Carson Wentz"]);
+  eq([d.list[0].from, d.list[0].waivedOn, d.list[0].latest, d.list[1].latest, d.newest], ["MIN", "2026-12-31", true, undefined, "2027-01-01"]);
+  eq(words(read([claimed, waived])), words(d), "whatever the order in the file");
+});
+test("the end of a waived player's contract dates his clearing and is not a second story; alone it is a release", () => {
+  const end = (d, from = "MIN") => row(d, "RL01", WENTZ, "Carson Wentz", from, ""), two = read([waived, end("2027-01-01")]);
+  eq([words(two), two.list[0].cleared], [["2026-12-31 MIN Vikings waived QB Carson Wentz"], "2027-01-01"]); eq(words(read([end("2027-01-01")])), ["2027-01-01 MIN Vikings released QB Carson Wentz"]);
+  eq(read([row("2026-11-01", "WA02", WENTZ, "Carson Wentz", "MIN", "MIN"), end("2027-01-01")]).list.length, 2, "two months apart: not the same story"); eq(read([waived, end("2027-01-01", "DAL")]).list.length, 2, "nor another team's");
+  eq(read([row("2026-12-31", "WA02", "", "Same Name", "MIN", "MIN"), row("2027-01-01", "RL01", "", "Same Name", "MIN", "")]).list.length, 2, "without an id two rows are not put together by name");
+});
+test("trades, signings, squads and reserve lists in plain words; staying with a team is not a change of team", () => {
+  const one = (...a) => { const s = read([row("2026-12-01", a[0], WENTZ, "A B", a[1], a[2], a[3])]).list[0]; return X.textOf(s, null) + (s.from ? " <" + s.from : ""); };
+  eq(one("TR01", "ATL", "JAX"), "Jaguars acquired A B in a trade with the Falcons <ATL"); eq(one("FA01", "", "DAL"), "Cowboys signed A B"); eq(one("FA02", "NYJ", "DAL"), "Cowboys signed A B, last with the Jets <NYJ"); eq(one("FA02", "PIT", "PIT"), "Steelers re-signed A B");
+  eq(one("PS07", "", "LA"), "Rams signed A B to the practice squad"); eq(one("RE01", "IND", "IND"), "Colts placed A B on injured reserve"); eq(one("WA46", "DET", "DET"), "Lions waived A B with an injury settlement"); eq(one("RE40", "LA", "LA"), "Rams placed A B on the suspended list"); eq(one("RL09", "CAR", ""), "Panthers released A B");
+});
+test("a code it does not know keeps nflverse's words and is named, never guessed", () => {
+  const d = read([row("2026-12-01", "ZZ99", WENTZ, "A B", "MIN", "MIN", "Something New"), row("2026-12-02", "EX05", WENTZ, "A B", "MIN", "MIN", "Exempt/Commissioner Permission")]);
+  eq([d.list[1].kind, X.textOf(d.list[1], null), d.unknown], ["other", "Vikings: A B listed as \u201cSomething New\u201d", { ZZ99: 1 }]); ok(/new codes shown in nflverse's words: ZZ99$/.test(X.noteOf(d)));
+});
+test("rows that cannot be used are counted: no id, unknown team, no team, no such day, a future day, twice", () => {
+  const d = read([claimed, claimed, row("2026-12-01", "FA01", "", "No Id", "", "DAL"), row("2026-12-01", "FA01", WENTZ, "X", "", "QQQ"), row("2026-12-01", "SU04", WENTZ, "X", "", ""), row("2026-02-31", "FA01", WENTZ, "X", "", "DAL"), row("2027-06-01", "FA01", WENTZ, "X", "", "DAL")]);
+  eq([d.list.length, d.noId, d.left], [2, 1, { undated: 1, future: 1, noTeam: 2, twice: 1, otherSeason: 0 }]); eq(read([row("2026-12-01", "PS07", WENTZ, "X", "", "LA")]).list[0].team, "LAR", "nflverse writes LA for the Rams");
+  ok(/1 without a player id/.test(X.noteOf(d)) && /4 left out/.test(X.noteOf(d))); eq(d.quality.noTeam, 1, "a row with no team at all is the file's way, an unknown team is not");
+});
+test("an empty file, one without a needed column and another season's are refused, so the last good one stays", () => {
+  assert.throws(() => read([]), /no transactions for season 2026/); assert.throws(() => read([waived], { head: HEAD.replace("gsis_id", "player") }), /missing columns gsis_id/); assert.throws(() => read([waived], { season: 2030 }), /no transactions for season 2030/);
+  assert.throws(() => X.transactionReader(2026, NOW).done(), /empty file/); eq(CHECK.checkSource("nflverse-transactions", read([waived, claimed]), { season: 2026, now: NOW }), [], "a good file passes its checks");
+});
+test("only the last week is listed, and after final cuts the most notable", () => {
+  const d = read([row("2026-12-20", "FA01", WENTZ, "Old", "", "DAL"), waived, claimed]); eq(X.recent(d, { nowMs: NOW }).items.map((x) => x.name), ["Carson Wentz", "Carson Wentz"]);
+  const x = X.recent(d, { nowMs: NOW, posOf: () => "QB" }).items[0]; eq([x.date, x.dateOnly, x.pos, x.source], ["2027-01-01T12:00:00.000Z", true, "QB", "nflverse-transactions"]);
+  const many = read(Array.from({ length: 300 }, (_, k) => row("2026-12-31", "FA01", "00-00" + (10000 + k), "P" + k, "", "DAL")).concat(claimed)), r = X.recent(many, { nowMs: NOW, weight: (y) => (y.kind === "claimed" || y.name === "P0" ? 9 : 1) });
+  eq([r.items.length, r.of], [X.SHOWN_MAX, 301]); ok(r.items.some((y) => y.kind === "claimed") && r.items.some((y) => y.name === "P0")); ok(/the 200 most notable of 301/.test(X.noteOf(many, r)), "it says so");
+  const cuts = read(Array.from({ length: 300 }, (_, k) => row("2026-12-31", k < 250 ? "RE01" : "PS01", "00-00" + (10000 + k), "P" + k, k < 250 ? "DAL" : "", "DAL")).concat(claimed)), c = X.recent(cuts, { nowMs: NOW, weight: (y) => (y.kind === "placed_ir" ? 35 : 15) }).items;
+  eq([c.filter((y) => y.kind === "claimed").length, c.filter((y) => y.kind === "signed").length, c.length], [1, 50, X.SHOWN_MAX], "injured lists do not push out who went where");
+});
+test("weeks start on Tuesdays, with one week off before the Super Bowl", () => {
+  const day = (f, w) => new Date(f(w)).toISOString().slice(0, 10), f = X.weekStarts(17, ["2027-01-04T01:15:00Z", "2026-12-31T01:15:00Z"]); eq([day(f, 17), day(f, 16), day(f, 1)], ["2026-12-29", "2026-12-22", "2026-09-08"]);
+  eq(day(X.weekStarts(22, ["2027-02-14T23:30:00Z"]), 21), "2027-01-26"); eq(day(X.weekStarts(22, ["2027-02-14T23:30:00Z"]), 22), "2027-02-09"); eq([X.weekStarts(null, []), X.weekStarts(3, [])], [null, null]);
+});
+const start = X.weekStarts(17, ["2027-01-01T01:15:00Z"]), mv = (o) => Object.assign({ id: "m", kind: "joined", team: "NYG", to: "active", from: "MIN", week: 18, prevWeek: 17, gsisId: WENTZ }, o);
+test("a roster move takes the day and the verb of its own transaction only", () => {
+  const d = read([waived, claimed]), got = (m, dd = d) => X.nameMoves([mv(m)], dd, start).moves[0].tx || null;
+  eq(got({}), { kind: "claimed", date: "2027-01-01", from: "MIN", waivedOn: "2026-12-31" });
+  for (const [why, m] of Object.entries({ "another player": { gsisId: "00-0000001" }, "no id": { gsisId: undefined }, "another team": { team: "DAL" }, "weeks earlier": { week: 10, prevWeek: 9 }, "a promotion is not a claim": { kind: "promoted" }, "nor a claim a release": { kind: "released" }, "an unknown kind": { kind: "new" } })) eq(got(m), null, why);
+  eq(got({ kind: "unlisted", team: "MIN", to: null, from: null, week: 17, prevWeek: 16 }), { kind: "waived", date: "2026-12-31" }, "a listing that just stopped gets its reason");
+  eq(got({ to: "squad" }, read([row("2027-01-01", "FA01", WENTZ, "X", "", "NYG")])), null, "a signing to the roster is not one to the practice squad");
+});
+test("one transaction explains one move, and the working fields do not reach the page", () => {
+  const r = X.nameMoves([mv({ id: "a" }), mv({ id: "b" })], read([claimed]), start); eq([!!r.moves[0].tx, !!r.moves[1].tx, Object.values(r.used)], [true, false, ["a"]]);
+  for (const x of [r, X.nameMoves([mv({})], null, start), X.nameMoves([mv({})], read([claimed]), null)]) for (const m of x.moves) ok(!("gsisId" in m) && !("prevWeek" in m)); eq(X.nameMoves(null, null, null).moves, []);
+});
+
+test("the window's edges, the listing before, and the waiver window", () => {
+  const on = (date, m) => !!X.nameMoves([mv(m)], read([row(date, "AW01", WENTZ, "X", "MIN", "NYG")]), start).moves[0].tx, day = (w, n) => new Date(start(w) + n * 86400000).toISOString().slice(0, 10), m = { week: 15, prevWeek: 14 };
+  eq([on(day(14, 1), m), on(day(14, 2), m), on(day(15, 6), m), on(day(16, 0), m)], [false, true, true, false], "from Thursday of the week before to the Monday that ends the week");
+  eq([on(day(11, 3), { week: 15, prevWeek: 11 }), on(day(11, 3), m)], [true, false], "after weeks on no list the window reaches back to the last one");
+  eq(X.nameMoves([mv({ kind: "promoted", from: null })], read([row("2027-01-01", "PS01", WENTZ, "X", "", "NYG")]), start).moves[0].tx, undefined, "a practice-squad signing is not a promotion");
+  const late = read([row("2026-12-20", "WA02", WENTZ, "X", "MIN", "MIN"), row("2026-12-31", "AW01", WENTZ, "X", "MIN", "NYG")]); eq(late.list[0].waivedOn, undefined, "eleven days apart is not the same waiver");
+  const same = read([row("2026-12-31", "PS01", WENTZ, "X", "", "MIN"), row("2026-12-31", "WA02", WENTZ, "X", "MIN", "MIN")]); eq(same.list.find((y) => y.latest).kind, "signed", "on one day he is waived first, then signed");
+});
+test("a waiver the roster change already tells belongs to it; one after it does not", () => {
+  const cov = (m, rows) => { const d = read(rows), r = X.nameMoves([mv(m)], d, start); return d.list.filter((y) => r.used[y.id]).map((y) => y.kind); };
+  eq(cov({}, [waived, claimed]), ["claimed", "waived"]); eq(cov({}, [waived]), ["waived"], "he is shown leaving that team, even with no claim on the list");
+  eq(cov({ kind: "to squad", team: "MIN", to: "squad", from: null }, [waived, row("2027-01-02", "PS01", WENTZ, "X", "", "MIN")]), ["signed", "waived"]);
+  eq(cov({}, [claimed, row("2027-01-02", "WA02", WENTZ, "X", "NYG", "NYG")]), ["claimed"], "waived by his new team since: still news"); eq(cov({ kind: "promoted", team: "MIN", from: null }, [waived]), [], "called up, then waived: still news");
+  eq([X.nameMoves([mv({})], read([claimed]), start).compared, X.nameMoves([mv({})], read([claimed]), null).compared, X.nameMoves([mv({ gsisId: undefined })], read([claimed]), start).compared, X.nameMoves([mv({})], null, start).compared], [true, false, false, false]);
+});
+
+// ---------- through the whole fabric, public sources only ----------
+const GAMES = ["game_id,season,game_type,week,gameday,gametime,away_team,away_score,home_team,home_score,location,espn,spread_line,total_line,roof,stadium", "2026_16_DAL_MIN,2026,REG,16,2026-12-27,13:00,DAL,20,MIN,24,Home,1,,,outdoors,X", "2026_17_DAL_NYG,2026,REG,17,2027-01-03,13:00,DAL,,NYG,,Home,2,,,outdoors,X"].join("\n");
+const ROST = ["season,week,team,position,status,full_name,gsis_id", "2026,16,MIN,QB,ACT,Carson Wentz," + WENTZ, "2026,16,NYG,QB,ACT,Other Arm,00-0000002", "2026,17,MIN,QB,ACT,Third Arm,00-0000003", "2026,17,NYG,QB,ACT,Other Arm,00-0000002"];
+const fab = (txt, { roster = ROST, games = GAMES, scopes = ["public"], now = NOW, seen = [] } = {}) => createFabric({ scopes, cacheDir: null, season: 2026, now: () => now, oddsApiKey: "", fetchImpl: async (u) => {
+  seen.push(u); const t = /nfldata/.test(u) ? games : /roster_weekly/.test(u) ? roster && roster.join("\n") : /transactions_/.test(u) ? (typeof txt === "function" ? txt(u) : txt) : scopes.includes("local") && /\/transactions/.test(u) ? JSON.stringify({ transactions: [{ date: "2027-01-01T20:00Z", team: { id: "19" }, description: "Claimed QB Carson Wentz off waivers." }] }) : null;
+  return t == null ? { ok: false, status: 404, json: async () => ({}), text: async () => "" } : { ok: true, status: 200, json: async () => JSON.parse(t), text: async () => t }; } });
+const FILE = [HEAD, waived, claimed].join("\n");
+test("the public snapshot says the Giants claimed Carson Wentz from the Vikings, with the day and the source", async () => {
+  const u = await fab(FILE).universe(); eq(C.validatePublicSnapshot(u, ABBRS), []);
+  const e = u.events.find((x) => x.type === "transaction" && x.teams[0] === "NYG"); eq([e.title, e.teams, e.ts, e.source, e.subtype, e.data.dateOnly, e.data.waivedOn], ["Giants claimed QB Carson Wentz off waivers from the Vikings", ["NYG", "MIN"], "2027-01-01T12:00:00.000Z", "nflverse-transactions", "claimed", true, "2026-12-31"]);
+  eq(u.transactions.map((x) => [x.team, x.from, x.kind]), [["NYG", "MIN", "claimed"], ["MIN", null, "waived"]]); ok(/^Newest transaction 2027-01-01/.test(u.sources["nflverse-transactions"].note)); eq(u.sources["nflverse-transactions"].records, 2);
+});
+test("when the rosters catch up the move says claimed, and the event points to it", async () => {
+  const u = await fab(FILE, { roster: ROST.concat("2026,17,NYG,QB,ACT,Carson Wentz," + WENTZ) }).universe(), m = u.pool.moves.find((x) => x.name === "Carson Wentz");
+  eq([m.kind, m.team, m.tx.kind, m.tx.date], ["joined", "NYG", "claimed", "2027-01-01"]); eq(u.events.find((e) => e.subtype === "claimed").data.move, m.id); eq(C.validatePublicSnapshot(u, ABBRS), []);
+  for (const tx of [{ kind: "guess", date: "2027-01-01" }, { kind: "claimed", date: "soon" }, { kind: "claimed", date: "2027-01-01", from: "ZZZ" }]) { const b = JSON.parse(JSON.stringify(u)); b.pool.moves.find((x) => x.id === m.id).tx = tx; ok(C.validateUniverse(b, ABBRS).length > 0, JSON.stringify(tx)); }
+});
+test("without the file the page is as before: no transactions, moves in the rosters' own words", async () => {
+  const u = await fab(null, { roster: ROST.concat("2026,17,NYG,QB,ACT,Carson Wentz," + WENTZ) }).universe(); eq([u.transactions, u.sources["nflverse-transactions"].status], [[], "down"]); ok(u.pool.moves.length && u.pool.moves.every((m) => !m.tx)); eq(C.validatePublicSnapshot(u, ABBRS), []);
+});
+test("a failed day keeps the last list, shown stale, with the moves' words", async () => {
+  const roster = ROST.concat("2026,17,NYG,QB,ACT,Carson Wentz," + WENTZ), prev = await fab(FILE, { roster }).universe(), next = await fab(null, { roster, now: NOW + 86400000 }).universe(), r = carryForward(prev, next, NOW + 86400000);
+  ok(r.carried.includes("nflverse-transactions")); eq(r.u.sources["nflverse-transactions"].status, "stale"); eq(r.u.transactions.length, 2); ok(r.u.events.some((e) => e.subtype === "claimed")); eq(r.u.pool.moves.find((m) => m.name === "Carson Wentz").tx.kind, "claimed"); eq(C.validatePublicSnapshot(r.u, ABBRS), []);
+});
+test("nothing is called missing from the rosters when the two lists were not compared", async () => {
+  const caught = ROST.concat("2026,17,NYG,QB,ACT,Carson Wentz," + WENTZ), T1 = NOW + 86400000, filed = (u) => U.filedMoves(u.pool, u.events.map(U.normEvent), "QB", NOW).map((e) => e.title);
+  const before = await fab(FILE).universe(), after = await fab(FILE, { roster: caught }).universe(); eq(filed(before), ["Giants claimed QB Carson Wentz off waivers from the Vikings"], "his exit is already in the rosters");  eq(filed(after), [], "the rosters tell both halves");
+  const noGames = await fab(FILE, { roster: caught, games: null }).universe(); ok(noGames.pool && !noGames.pool.txDay); eq(filed(noGames), [], "no schedule: no week dates");
+  const c = carryForward(before, await fab(null, { roster: caught, now: T1 }).universe(), T1).u; ok(!c.pool.txDay); eq(filed(c), [], "the rosters moved on after the list stopped"); eq(C.validatePublicSnapshot(c, ABBRS), []);
+  const d = carryForward(before, await fab(null, { now: T1 }).universe(), T1).u; eq(d.pool.txDay, before.pool.txDay, "the same rosters: the comparison still holds"); ok(filed(d).length >= 1);
+  const e = carryForward(before, await fab(FILE, { roster: null, now: T1 }).universe(), T1).u; ok(e.pool && !e.pool.txDay, "older rosters, newer list"); ok(before.pool.txDay && C.validateUniverse(Object.assign({}, before, { pool: Object.assign({}, before.pool, { txDay: "soon" }) }), ABBRS).length > 0);
+  ok(C.validateUniverse(Object.assign({}, before, { transactions: [Object.assign({}, before.transactions[0], { from: "ZZZ" })] }), ABBRS).length > 0, "an unknown team is refused"); const imp = (k) => before.events.find((x) => x.subtype === k).importance; eq([imp("claimed"), imp("waived")], [32, 24], "a quarterback's move weighs more");
+});
+test("the archive keeps what a transaction was, not its changing marks", () => {
+  const A = require("../scripts/event-archive.js"), e = { id: "tx-1", type: "transaction", ts: "2026-12-31T12:00:00.000Z", seenAt: "2026-12-31T18:00:00.000Z", title: "t", source: "nflverse-transactions", teams: ["NYG"], data: { kind: "claimed", dateOnly: true, latest: true, gsisId: WENTZ, waivedOn: "2026-12-30" } }, now = Object.assign({}, e, { data: Object.assign({}, e.data, { latest: false, move: "mv-1" }) });
+  const mk = (latestEvents) => A.buildEventArchive([{ name: "2026-12-31.json", text: JSON.stringify({ events: [e] }) }], { today: "2026-12-31", publicSources: [e.source], abbrs: ABBRS, latestEvents }).archive.events[0];
+  eq(mk([]).data, { kind: "claimed", dateOnly: true, waivedOn: "2026-12-30" }); eq(mk([now]), { id: "tx-1", seenAt: e.seenAt }, "a new mark does not store it twice");
+});
+test("the local server shows ESPN's transactions, not both", async () => {
+  const u = await fab(FILE, { scopes: ["public", "local"] }).universe(); eq(u.transactions.map((x) => x.source), ["espn-transactions"]); ok(!u.events.some((e) => e.source === "nflverse-transactions"));
+});
+test("in March, before the new season's file exists, last season's is read; at other times a missing file is a fault", async () => {
+  const run = async (now, season, empty) => { const seen = [], f = createFabric({ scopes: ["public"], cacheDir: null, season, now: () => now, oddsApiKey: "", fetchImpl: async (u) => { seen.push(u); if (empty && /transactions_2027/.test(u)) return { ok: true, status: 200, text: async () => HEAD + "\n" }; return /transactions_2026/.test(u) ? { ok: true, status: 200, text: async () => FILE } : { ok: false, status: 404, json: async () => ({}), text: async () => "" }; } }); const u = await f.universe(); return [seen.filter((x) => /transactions_/.test(x)).map((x) => x.match(/_(\d{4})\.csv/)[1]), u.sources["nflverse-transactions"].status]; };
+  const mar = await run(Date.parse("2027-03-05T12:00:00Z"), 2027); ok(mar[0].includes("2026") && mar[1] === "ok", JSON.stringify(mar)); const bare = await run(Date.parse("2027-03-12T12:00:00Z"), 2027, true); ok(bare[0].includes("2026") && bare[1] === "ok", "nflverse also publishes the new file without rows: " + JSON.stringify(bare)); const sep = await run(Date.parse("2027-09-05T12:00:00Z"), 2027); ok(!sep[0].includes("2026") && sep[1] === "down", JSON.stringify(sep));
+});
+// ---------- the page's own view, from its source files (the built page may be older) ----------
+const U = (() => {
+  const fs = require("fs"), rd = (f) => fs.readFileSync(path.join(root, f), "utf8"), dir = "src/universe/";
+  const engine = rd("src/template.html").match(/<script id="engine">([\s\S]*?)<\/script>/)[1].replace(/^var D=.*$/m, () => rd("test/fixtures/engine-data.js").trim());
+  return new Function(engine + "\nvar UT=" + rd("shared/teams.json") + ";\n(function(){\n" + fs.readdirSync(path.join(root, dir)).filter((f) => f.endsWith(".js")).sort().map((f) => rd(dir + f)).join("\n") + "\n})();\nreturn globalThis.NFLU")();
+})();
+test("the page says what a move was, shows what the rosters do not have yet, and matches by id only", () => {
+  const i = (a) => ABBRS.indexOf(a), at = Date.parse("2026-12-31T20:00:00Z"), rp = { rostersAt: "2026-12-31T12:00:00Z", txDay: "2026-12-31" };
+  const P = (o) => Object.assign({ gsisId: o.name, pos: "QB", group: "free", team: "PIT", stats: [] }, o), pr = P({ name: "Big Sample", group: "practice", team: "ATL" });
+  const mv = (o) => Object.assign({ id: o.name, pos: "QB", kind: "joined", team: "SEA", week: 17, from: null, fromPlace: null, to: "squad", seen: null }, o);
+  const tm = (o, tx) => U.moveText(mv(Object.assign({ name: "A", tx: Object.assign({ date: "2026-12-31" }, tx) }, o)));
+  eq(tm({ team: "NYG", to: "active", from: "MIN" }, { kind: "claimed", from: "MIN", waivedOn: "2026-12-31" }), "Claimed off waivers by the Giants from the Vikings, who waived him on Dec 31");
+  eq(tm({ team: "JAX", to: "active", from: "ATL" }, { kind: "traded", from: "ATL" }), "Traded to the Jaguars by the Falcons"); eq(tm({ to: "squad", from: "IND" }, { kind: "signed" }), "Signed to the Seahawks\u2019 practice squad (last with IND)");
+  eq(tm({ kind: "promoted", to: "active" }, { kind: "signed" }), "Signed by the Seahawks from the practice squad"); eq(tm({ kind: "unlisted", to: null }, { kind: "waived" }), "Waived by the Seahawks"); eq(tm({ kind: "released", fromPlace: "active" }, { kind: "other" }), "Released by SEA from the active roster", "a kind with no words here keeps the roster's");
+  const te = (o, d, teams) => Object.assign({ id: "t" + JSON.stringify(d), type: "transaction", source: "nflverse-transactions", title: "Claimed QB Big Sample off waivers", ts: Date.parse("2026-12-30T12:00:00Z"), teams: teams || [i("NYG")], players: [{ name: "Big Sample", pos: "QB" }], dateOnly: true, data: Object.assign({ kind: "claimed", gsisId: "00-1", latest: true, dateOnly: true }, d) }, o);
+  const fa = P({ name: "Big Sample", gsisId: "00-1" }), fsq = Object.assign({}, pr, { gsisId: "00-1" });
+  ok(U.reportedSigning(fa, rp, [te()], at).filed === true, "his claim is on the list"); ok(U.reportedSigning(P({ name: "Big Sample", gsisId: "00-2" }), rp, [te()], at) === null, "another player with the same name: the id decides");
+  ok(U.reportedSigning(Object.assign({}, fa, { namesake: true }), rp, [te()], at).filed === true, "an id is enough for a shared name");
+  ok([{ latest: false }, { move: "mv-1" }, { kind: "waived" }].every((d) => U.reportedSigning(fa, rp, [te({}, d)], at) === null), "undone since, already in the rosters, or not a signing"); ok(U.reportedSigning(fa, rp, [te({ ts: Date.parse("2026-12-10T12:00:00Z") })], at) === null, "too old");
+  ok(U.reportedSigning(fsq, rp, [te({}, { kind: "signed", list: "squad" }, [i("ATL")])], at) === null && U.reportedSigning(fsq, rp, [te({}, { kind: "signed", list: "active" }, [i("ATL")])], at), "his own practice squad again is no change; its active roster is");
+  ok(U.reportedSigning(fa, { rostersAt: rp.rostersAt }, [te()], at) === null, "not compared with the rosters: not said"); ok(U.reportedSigning(Object.assign({}, fa, { team: "NYG", last: "left practice squad" }), rp, [te({}, { kind: "signed", list: "squad" })], at) === null, "he has left that practice squad since");
+  ok(U.headlineFor("Big Sample", [te()]) === null, "a transaction is never found by name");
+  const fp = Object.assign({}, rp, { rosterWeek: 17, season: 2026, moves: [], needs: {}, fit: { weights: { active: {} } }, players: [fa] }), fl = (t) => U.fitList(fp, t, "QB", "active", [te()], [], at)[0].down;
+  eq([fl("NYG"), fl("DAL")], ["Already theirs, by the transaction list: Claimed QB Big Sample off waivers", "No longer available, by the transaction list: Claimed QB Big Sample off waivers"]);
+  eq(U.filedMoves(rp, [te(), te({}, { move: "mv-1" }), te({ players: [{ name: "W", pos: "WR" }] }), te({}, { kind: "placed_ir" }), te({ source: "espn-transactions" }), te({ players: [] })], "QB", at).length, 1);
+  const ne1 = (o) => U.normEvent(Object.assign({ id: "x", type: "transaction", ts: "2026-12-31T12:00:00Z", teams: ["NYG"], title: "t", data: { dateOnly: true } }, o)); ok(ne1().dateOnly === true && ne1({ data: {} }).dateOnly === false, "a transaction with a day only is shown as a day");
+  ok(U.eventKnownAt({ origin: "feed", dateOnly: true, seen: 5, ts: 1 }) === 5 && U.eventKnownAt({ origin: "feed", dateOnly: true, seen: NaN, ts: 1 }) > 1, "a transaction is known from when the server first saw it, not a day later");
+});
+
+(async () => { let bad = 0; for (const [n, f] of tests) try { await f(); console.log("ok   " + n); } catch (e) { bad++; console.error("FAIL " + n + "\n  " + String((e && e.stack) || e).split("\n").slice(0, 14).join("\n  ")); } if (bad) { console.error(bad + " of " + tests.length + " transaction tests failed"); process.exit(1); } console.log("all " + tests.length + " transaction tests passed"); })();

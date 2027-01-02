@@ -271,8 +271,11 @@ function renderTeamCenter(i, body, page) {   // page: drawn on the full team pag
     fkids.push(el("p", { class: "u-credit", text: "Trending data: Sleeper, last " + hrs + " hours across Sleeper fantasy leagues. Fan activity, not news or a forecast." }));
     body.appendChild(section("Fantasy trends", fkids));
   }
-  var evs = (M ? M.events : []).filter(function (e) { return e.origin !== "model" && e.teams.indexOf(i) >= 0; }).slice(0, 10), now = refNow();
-  body.appendChild(section("News and transactions", evs.length ? el("ul", { class: "u-evlist" }, eventRows(evs, now).rows) : el("p", { class: "u-note", text: "No events for this team in the current data." })));
+  var evs = (M ? M.events : []).filter(function (e) { return e.origin !== "model" && e.teams.indexOf(i) >= 0; }), now = refNow();
+  // transactions have a day and no time, so the day's headlines would push them out of the ten shown: the rest of them follow
+  // (only without the dated moves below, which reach further back: DEC-072)
+  var deals = (D.moves ? [] : evs.slice(10)).filter(function (e) { return e.type === "transaction"; }).slice(0, 8); evs = evs.slice(0, 10);
+  body.appendChild(section("News and transactions", evs.length ? [el("ul", { class: "u-evlist" }, eventRows(evs, now).rows), deals.length ? el("p", { class: "u-note", text: "Earlier transactions:" }) : null, deals.length ? el("ul", { class: "u-evlist" }, eventRows(deals, now).rows) : null].filter(Boolean) : el("p", { class: "u-note", text: "No events for this team in the current data." })));
   if (!page) body.appendChild(movesSection(i, false));
   body.appendChild(teamMediaSection(i));
   var ng = nextGameOf(i, M);

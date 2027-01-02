@@ -18,7 +18,7 @@ var LAYERS = [
   { id: "superbowl", label: "Super Bowl odds", group: "Model", defaultOn: false, modes: ALL_MODES, sourceIds: [], render: renderSuperBowl },
   { id: "momentum", label: "Momentum (week over week)", group: "Model", defaultOn: false, modes: ALL_MODES, sourceIds: [], render: renderMomentum },
   { id: "injuries", label: "Injuries (burden)", group: "Intelligence", defaultOn: true, modes: ALL_MODES, sourceIds: ["espn-injuries", "nflverse-injuries"], render: renderInjuries },
-  { id: "transactions", label: "Transactions", group: "Intelligence", defaultOn: false, modes: ALL_MODES, sourceIds: ["espn-transactions"], render: function (c, g) { renderCounts(c, g, ["transaction"], "tx", 3); } },
+  { id: "transactions", label: "Transactions", group: "Intelligence", defaultOn: false, modes: ALL_MODES, sourceIds: ["espn-transactions", "nflverse-transactions"], render: function (c, g) { renderCounts(c, g, ["transaction"], "tx", 3); } },
   { id: "news", label: "News", group: "Intelligence", defaultOn: true, modes: ALL_MODES, sourceIds: ["rss-*", "espn-news", "curated-news"], render: function (c, g) { renderCounts(c, g, ["news", "qb_change"], "news", 1); } },
   { id: "qb", label: "Quarterback status", group: "Intelligence", defaultOn: true, modes: ALL_MODES, sourceIds: [], render: renderQB },
   { id: "video", label: "Video", group: "Intelligence", defaultOn: false, modes: ALL_MODES, sourceIds: ["youtube-official"], render: renderVideoCounts },

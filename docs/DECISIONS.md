@@ -589,9 +589,19 @@ Record significant decisions with date, status, context, options, decision, rati
 - Date: 2027-01-02. Status: Accepted; merged into `main`.
 - **Team page** (`?view=team&team=NYG`, `src/universe/26-team.js`): the team panel's sections laid out as a page, plus the division, the whole schedule, statistics, draft position and roster moves. It reuses the panel's code, so the two cannot disagree.
 - **Roster moves**: nflverse's `transactions` file, read at build into `D.moves`. Days only. The source leaves out activations from a reserve list, practice-squad releases and the non-football lists, and the page says so; it is never used to say who is on a team today. A code we do not know, or whose meaning is not certain (FS01, SU04, EX05), keeps the file's own words. Rows are joined by player id only.
-- **Overlap to settle**: the unmerged branch `nflverse-transactions` (another session, owner: "Build nflverse") reads the same file live, for the news feed, the Free agents page and the team panel's last few days. This is the whole season for one team. They fit together, but both add `nflverse-transactions` to `shared/sources.json`: whichever merges second keeps one entry (that branch's, `used: "fabric"`, has the limits) and renumbers that branch's DEC-063 and NU-030, which are taken. Not an input to the forecast.
+- **Overlap with the live transactions source**: settled in DEC-074.
 
 ### DEC-073 — A type check for the server's code (NU-032)
 - Date: 2027-01-02. Status: Accepted; merged into `main`.
 - TypeScript reads the plain JavaScript in `server.js`, `lib/` and `mcp/` (`npm run typecheck`, `tsconfig.json`) and reports misspelled fields, missing arguments and wrong kinds of value. It runs on every push. The files stay JavaScript and nothing is added to what ships: npm fetches the two packages, at fixed versions, for the check alone.
 - The first run gave about 30 complaints, none a real fault; they were settled with comments and a few small edits. Strict mode is off: it would give thousands of complaints for little gain. The page's own modules are not checked: they are joined into one script, which the tool cannot follow.
+
+### DEC-074 — Roster moves from nflverse's transaction list (NU-033)
+- Date: 2027-01-01. Status: Built on the branch `nflverse-transactions` (owner: "Build nflverse"), not merged.
+- **What it adds**: the public site can say a player was claimed, signed, traded, waived or released, and on which day. The source is nflverse's `transactions` release (new Dec. 25, 2026), which takes it from the NFL. Before this, moves came only from weekly rosters, which cannot say "claimed" (DEC-038).
+- **The rosters still lead** for which team a player is on. The list adds words and a day to a roster move when player id, team and week agree. A move only on the list is shown apart, as having no matching change in the rosters. Players are matched by id, never by name. When the two could not be compared (no schedule, or rosters newer than the list), nothing is called missing (`pool.txDay` is absent).
+- **ESPN stays local** (DEC-006). The local server keeps showing ESPN's transactions; nflverse's are used where ESPN's are absent, never both.
+- **Label**: "Reported by NFL transactions via nflverse". It is not named as a leading source; that order is the owner's (DEC-053).
+- **Limits**: a new file twice a day (about 07:00 and 17:00 UTC), days without times. nflverse says practice-squad releases, returns from reserve and reserve/future deals are missing. In March last season's file is used until the new one has rows.
+- Descriptive only: not in the forecast.
+- **Beside the team page's roster moves** (DEC-072): those are made at each page build from the same file and go back to the start of the season; this source keeps the last seven days current between builds, for the feed, alerts and Free agents page. The team panel lists older transactions from here only when the page has no dated moves of its own.

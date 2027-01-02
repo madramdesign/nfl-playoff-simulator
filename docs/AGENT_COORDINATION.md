@@ -109,6 +109,9 @@ One session built it; a separate agent reviewed it (read only). Overlaps with th
 ## Jan. 1, 2027 (NU-030): playoff bracket (branch `claude/modest-ritchie-h5y8hw`)
 One session built it; a separate agent reviewed it (read only).
 
+## Jan. 1, 2027 (NU-033): roster moves from nflverse transactions (branch `nflverse-transactions`)
+One session built it; a separate agent reviewed it (read only).
+
 ## Jan. 1, 2027 (NU-029): practice report through the week (branch `claude/modest-ritchie-h5y8hw`)
 One session built it; a separate agent reviewed it (read only).
 

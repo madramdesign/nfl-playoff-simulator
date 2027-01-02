@@ -65,7 +65,7 @@ function clearAlerts(s) { return s.alerts.length ? Object.assign({}, s, { alerts
 function alertKey(e) { return (e.origin === "page" && e.url ? "page:" + e.url : String(e.id)).slice(0, KEY_MAX); }
 // When the page could first have known the item: the fabric's seenAt, else the item's own time. Items with a date and
 // no time count until the end of that day, so one dated today is not mistaken for old.
-function eventKnownAt(e) { var t = isFinite(e.seen) ? e.seen : e.ts; return e.dateOnly ? t + DAY_MS - 1 : t; }
+function eventKnownAt(e) { var t = isFinite(e.seen) ? e.seen : e.ts; return e.dateOnly && !(e.origin === "feed" && isFinite(e.seen)) ? t + DAY_MS - 1 : t; }
 function alertWorthy(e) { return ALERT_TYPES.indexOf(e.type) >= 0 || (e.importance != null && e.importance >= ALERT_MIN_IMPORTANCE); }
 
 // The alert rules. events: the model's events; s: watch state; opts.fixture: the data is synthetic.
@@ -281,7 +281,7 @@ function injuryCompareSummary(inj, sources) {
   return { sources: names, comparable: names.length >= 2, both: both, differ: differ };
 }
 
-Object.assign(NFLU, { emptyWatch: emptyWatch, sanitizeWatch: sanitizeWatch, toggleWatch: toggleWatch, isWatched: isWatched, unreadCount: unreadCount, markRead: markRead,
+Object.assign(NFLU, { eventKnownAt: eventKnownAt, emptyWatch: emptyWatch, sanitizeWatch: sanitizeWatch, toggleWatch: toggleWatch, isWatched: isWatched, unreadCount: unreadCount, markRead: markRead,
   clearAlerts: clearAlerts, planAlerts: planAlerts, alertWorthy: alertWorthy, alertKey: alertKey, alertText: alertText, rollVisit: rollVisit, windowSince: windowSince,
   changedEvents: changedEvents, forecastBaselines: forecastBaselines, pickBaseline: pickBaseline, whatChanged: whatChanged, injuryReports: injuryReports,
   eventReports: eventReports, injuryCompareSummary: injuryCompareSummary,

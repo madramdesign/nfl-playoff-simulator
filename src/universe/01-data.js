@@ -94,7 +94,7 @@ function normEvent(e) {
     source: typeof e.source === "string" ? e.source : null, importance: num(e.importance) != null ? clamp(e.importance, 0, 100) : null,
     confidence: num(e.confidence) != null ? clamp(e.confidence, 0, 1) : null, sourceCount: Math.max(1, num(e.sourceCount) || 1),
     sources: (Array.isArray(e.sources) ? e.sources : []).filter(function (s) { return s && typeof s === "object"; }).map(function (s) { return { publisher: String(s.publisher || ""), url: safeUrl(s.url) }; }),
-    gameId: typeof e.gameId === "string" ? e.gameId : null, data: e.data && typeof e.data === "object" ? e.data : {}, dateOnly: false, origin: "feed",
+    gameId: typeof e.gameId === "string" ? e.gameId : null, data: e.data && typeof e.data === "object" ? e.data : {}, dateOnly: e.type === "transaction" && !!e.data && e.data.dateOnly === true, origin: "feed",   // nflverse's transactions have a day, no time
     // already there when the server started watching its source: the real time is unknown and earlier than this
     before: e.data && typeof e.data === "object" && isFinite(Date.parse(e.data.beforeWatch)) ? Date.parse(e.data.beforeWatch) : null
   };
@@ -418,6 +418,6 @@ function liveScoresOff(meta) {
   return { why: "off", note: o && typeof o.note === "string" && o.note ? o.note : null };
 }
 
-Object.assign(NFLU, { buildGames: buildGames, buildEvents: buildEvents, buildModel: buildModel, freshness: freshness, matchSources: matchSources,
+Object.assign(NFLU, { normEvent: normEvent, buildGames: buildGames, buildEvents: buildEvents, buildModel: buildModel, freshness: freshness, matchSources: matchSources,
   looksLikeUniverse: looksLikeUniverse, TEAMS: TEAMS, BREAKING_MIN: BREAKING_MIN, pillState: pillState, gameIsLive: gameIsLive, gameDataAge: gameDataAge, TIDX: TIDX,
   liveScoresOff: liveScoresOff, LIVE_SCORE_SOURCES: LIVE_SCORE_SOURCES });
