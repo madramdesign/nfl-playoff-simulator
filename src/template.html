@@ -229,6 +229,7 @@ footer p{margin:0 0 8px}
     <div class="tile"><b id="tWc">–</b><span>Get in as a wild card</span></div>
     <div class="tile"><b id="tRec">–</b><span id="tRecLab">Projected record</span></div>
   </section>
+  <p class="hint" id="simSame" hidden></p>
 
   <section class="card" id="brCard">
     <h2 id="brTitle">Playoff bracket</h2>
@@ -415,7 +416,7 @@ footer p{margin:0 0 8px}
   <footer>
     <p><strong>Where the percentages come from.</strong> Two views of team strength are combined. Sportsbooks: the posted moneyline with the bookmaker's margin removed, or, where no line is posted yet, ratings fitted to this season's point spreads. Results: each team's scoring margin and its efficiency per play (expected points added), both adjusted for the strength of the opponents faced. Blend uses the posted line where there is one and averages the two ratings for later games; in a test on the 2021 to 2025 seasons that mix predicted later games better than either view alone. The buttons under the team menu switch between them. Lines as of <span class="asof"></span>.</p>
     <p><strong>Live scores.</strong> When the live score feed is connected, a game in progress uses an in-game win chance built from the current margin, the time left and the pregame line, and a finished game counts in the standings.</p>
-    <p>Unpicked games are simulated 8,000 times using those percentages with some random variation in team strength. These are estimates, not betting advice.</p>
+    <p>Unpicked games are simulated 20,000 times using those percentages with some random variation in team strength. These are estimates, not betting advice.</p>
     <p>Ties in the standings follow the NFL's procedure: head-to-head, division record, common games, conference record, strength of victory and strength of schedule. If teams are still level, scores are simulated for the remaining games and the points steps are applied: combined ranking in points scored and allowed within the conference, then league-wide, then net points in common games (division ties) or conference games (wild-card ties), then net points in all games. One rarely reached step is skipped (net touchdowns, for which there is no data) before the final coin flip. Injuries and quarterback changes are not modeled beyond what the betting lines reflect, and picks cannot be ties.</p>
     <p id="fpCredit" hidden>Quarterback projections are based on data obtained from FantasyPros.</p>
     <p id="qbCredit" hidden>Quarterback values from nfelo (nfeloapp.com). A team whose current starter rates better or worse than the quarterbacks behind its results so far has its results rating moved by the difference.</p>
@@ -511,9 +512,11 @@ function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15
 // picks[i]: 0 simulate, 1 away wins, 2 home wins
 // seed: optional; leave it out for the page's usual fixed seed. Independent batches (for example 10 x 10,000 seasons)
 // pass different seeds so their draws do not repeat.
+// SIM_N: how many seasons every page simulates unless told otherwise, so two places showing one team's chance agree (DEC-081).
+var SIM_N=20000;
 function simulate(picks,focus,nOverride,liveP,now,watch,seed){
   var open=0,i;for(i=0;i<GAMES.length;i++)if(!picks[i])open++;
-  var N=now?1:nOverride||8000,rnd=rng(seed==null?20261116:seed);
+  var N=now?1:nOverride||SIM_N,rnd=rng(seed==null?20261116:seed);
   var po=new Float64Array(NT),dv=new Float64Array(NT),sw=new Float64Array(NT),seedC=[],hist={},lev=GAMES.map(function(){return[0,0,0,0]});
   for(i=0;i<NT;i++)seedC.push([0,0,0,0,0,0,0]);
   var first=[null,null],pts,res,cnt,adj=new Float32Array(NT),out=new Uint8Array(GAMES.length),inP=new Uint8Array(NT);
@@ -851,9 +854,17 @@ var UT=/*TEAMS*/null;
 // its simulation and live-score polling do not run behind the command center.
 var nflSimStart=(function(){var started=false;return function(){if(started)return;started=true;
 (function(){
-  var KEY="nfl-picks-2026",picks=GAMES.map(function(){return 0}),focus=17,week=0,conf=1,last=null,live={};
-  function dispProb(i){var L=live[GAMES[i][0]];return L&&!L.f?liveProbFor(i,L):baseProb(i)}
-  function liveArr(){return GAMES.map(function(g,i){var L=live[g[0]];return L&&!L.f?liveProbFor(i,L):null})}
+  var KEY="nfl-picks-2026",picks=GAMES.map(function(){return 0}),focus=17,week=0,conf=1,last=null,shown=null,live={};
+  // One set of numbers (DEC-081): with the command center running, scores, in-game chances and the simulation itself come from
+  // it (simShared, 03-sim.js), so with no picks this page and the front page say the same. Without it, this page does its own.
+  var CC=window.NFLU&&window.NFLU.simShared&&!window.NFLU.bootFailed?window.NFLU.simShared:null;
+  function liveP1(i,L){var d=TWEAK[GAMES[i][3]]-TWEAK[GAMES[i][2]];if(L.p==null)return liveProbFor(i,L);if(!d)return L.p;
+    var fr=L.q>=5?.04:((4-L.q)*15+Math.min(15,L.m))/60;return Math.min(.999,Math.max(.001,1/(1+(1-L.p)/L.p*Math.pow(10,-d*fr/400))))}   // a what-if counts for what is left of the game
+  function dispProb(i){var L=live[GAMES[i][0]];return L&&!L.f?liveP1(i,L):baseProb(i)}
+  function liveArr(){var any=false,a=GAMES.map(function(g,i){var L=live[g[0]];if(!L||L.f)return null;any=true;return liveP1(i,L)});return any?a:null}
+  // Picks the visitor made, leaving out results the feed filled in.
+  function ownPicks(){return GAMES.filter(function(g,i){var L=live[g[0]];return picks[i]&&!(L&&L.f)}).length}
+  function asIs(){return !ownPicks()&&tweakPts===0}
   for(var t=0;t<NT;t++)if(TM[t].a==="NYG")focus=t;
   try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){GAMES.forEach(function(g,i){if(s.p&&s.p[g[0]])picks[i]=s.p[g[0]]});if(s.f>=0&&s.f<NT)focus=s.f;if(s.m===0||s.m===1||s.m===2)setMode(s.m);if(s.l)for(var lk in s.l)if(s.l[lk]&&s.l[lk].auto)live[lk]=s.l[lk]}}catch(e){}
   // picks from a link (DEC-070): shown in place of the visitor's own, which stay saved and untouched until "Keep as my picks"
@@ -865,7 +876,7 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
   (function(){for(var k=0;k<WEEKS.length;k++){var has=GAMES.some(function(g){return g[1]===WEEKS[k]&&(g[2]===focus||g[3]===focus)});if(has){week=WEEKS[k];break}}})();
   function $(id){return document.getElementById(id)}
   function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
-  function pct(x){var v=x*100;return v<=0?"0%":v<1?"<1%":v>=100?"100%":v>99?">99%":Math.round(v)+"%"}
+  function pct(x){return shareText(x)}
   function save(){if(SH)return;try{var p={};GAMES.forEach(function(g,i){if(picks[i])p[g[0]]=picks[i]});localStorage.setItem(KEY,JSON.stringify({p:p,f:focus,l:live,m:MODE}))}catch(e){}}
   function locked(t){var w=BW[t],l=BL[t],left=0;GAMES.forEach(function(g,i){if(g[2]!==t&&g[3]!==t)return;if(!picks[i]){left++;return}var won=(picks[i]===2)===(g[3]===t);if(won)w++;else l++});return{w:w,l:l,t:BT[t],left:left}}
   function recStr(r){return r.w+"-"+r.l+(r.t?"-"+r.t:"")}
@@ -984,10 +995,10 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     rows.forEach(function(r){var row=el("div","brow"+(r[2]?" "+r[2]:"")),bar=el("div","bar"),f=el("i");f.style.width=(mx?r[1]/mx*100:0).toFixed(1)+"%";bar.appendChild(f);
       row.appendChild(el("div","",r[0]));row.appendChild(bar);row.appendChild(el("div","pc",pct(r[1])));box.appendChild(row)})}
 
-  function render(r){
+  function render(r){shown=r;
     var T=TM[focus],lk=locked(focus);
     $("title").textContent=T.n+" Playoff Odds Simulator";
-    $("tPo").textContent=pct(r.po[focus]/r.n);$("tDiv").textContent=pct(r.dv[focus]/r.n);$("tWc").textContent=pct((r.po[focus]-r.dv[focus])/r.n);
+    $("tPo").textContent=sayP(focus,"po",r.po[focus]/r.n);$("tDiv").textContent=sayP(focus,"dv",r.dv[focus]/r.n);$("tWc").textContent=sayP(focus,"wc",(r.po[focus]-r.dv[focus])/r.n);
     if(lk.left===0){$("tRec").textContent=recStr(lk);$("tRecLab").textContent="Final record with your picks"}
     else{var w=r.sw[focus]/r.n-.5*BT[focus];$("tRec").textContent=w.toFixed(1)+"-"+(17-BT[focus]-w).toFixed(1)+(BT[focus]?"-"+BT[focus]:"");$("tRecLab").textContent="Projected record, "+lk.left+" games unpicked"}
     var sc=r.seedC[focus],rows=[];for(var i=0;i<7;i++)rows.push(["No. "+(i+1),sc[i]/r.n]);rows.push(["Miss",1-r.po[focus]/r.n,"miss"]);bars($("seedBars"),rows);
@@ -995,14 +1006,14 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     ks.slice(0,9).forEach(function(k){var wins=k/2-.5*BT[focus];hr.push([wins+"-"+(17-BT[focus]-wins)+(BT[focus]?"-"+BT[focus]:""),r.hist[k]/r.n])});
     if(ks.length>9){hr=[];var top=ks.slice().sort(function(a,b){return r.hist[b]-r.hist[a]}).slice(0,9).sort(function(a,b){return b-a});top.forEach(function(k){var wins=k/2-.5*BT[focus];hr.push([wins+"-"+(17-BT[focus]-wins)+(BT[focus]?"-"+BT[focus]:""),r.hist[k]/r.n])})}
     bars($("hist"),hr);
-    tabs($("confs"),[[1,"NFC"],[0,"AFC"]],conf,function(c){conf=c;render(last)});
+    tabs($("confs"),[[1,"NFC"],[0,"AFC"]],conf,function(c){conf=c;draw()});
     var ST=status();
     var tb=$("stand");tb.textContent="";
     for(var d=conf*4;d<conf*4+4;d++){var hd=el("tr","dv"),td=el("td","",TM[DIVT[d][0]].dn);td.colSpan=6;hd.appendChild(td);tb.appendChild(hd);
       DIVT[d].slice().sort(function(a,b){return r.sw[b]-r.sw[a]||r.dv[b]-r.dv[a]}).forEach(function(t){var k=locked(t),tr=el("tr",t===focus?"me":"");
         var nm=el("td","",TM[t].n),fl=ST[t];if(fl)nm.appendChild(el("span","tag",fl));
         tr.appendChild(nm);tr.appendChild(el("td",k.left?"":"final",recStr(k)));
-        tr.appendChild(el("td","",(r.sw[t]/r.n-.5*BT[t]).toFixed(1)));tr.appendChild(el("td","",pct(r.dv[t]/r.n)));tr.appendChild(el("td","",pct((r.po[t]-r.dv[t])/r.n)));tr.appendChild(el("td","",pct(r.po[t]/r.n)));tb.appendChild(tr)})}
+        tr.appendChild(el("td","",(r.sw[t]/r.n-.5*BT[t]).toFixed(1)));tr.appendChild(el("td","",sayP(t,"dv",r.dv[t]/r.n)));tr.appendChild(el("td","",sayP(t,"wc",(r.po[t]-r.dv[t])/r.n)));tr.appendChild(el("td","",sayP(t,"po",r.po[t]/r.n)));tb.appendChild(tr)})}
     var projW=function(t){var w=Math.round(r.sw[t]/r.n-.5*BT[t]);return w+"-"+(17-BT[t]-w)+(BT[t]?"-"+BT[t]:"")};
     var field=function(box,lists,info,outNote){box.textContent="";[1,0].forEach(function(c){var wrap=el("div"),ol=el("ol");wrap.appendChild(el("h3","",c?"NFC":"AFC"));
       lists[c].forEach(function(t,k){var li=el("li",(t===focus?"me":"")+(k===4?" wc1":""),TM[t].n+" ");li.appendChild(el("span","",info(t)+(k===0?" · bye":"")));ol.appendChild(li)});
@@ -1017,7 +1028,7 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
       rest=CONFT[c].filter(function(t){return win.indexOf(t)<0}).sort(function(a,b){return(r.po[b]-r.dv[b])-(r.po[a]-r.dv[a])}).slice(0,3).sort(function(a,b){return r.sw[b]-r.sw[a]});
       return win.concat(rest)});
     $("seedHint").textContent=r.open?"Your picks plus simulated results for the "+r.open+" games still open. Division favorites are seeded by projected wins, then the three likeliest wild cards. Shown: projected record and playoff chance.":"Final seeds with every game picked.";
-    field($("seeds"),proj,function(t){return r.open?projW(t)+" \u00b7 "+pct(r.po[t]/r.n)+" in":recStr(locked(t))},r.open?"projected to miss":"miss the playoffs");
+    field($("seeds"),proj,function(t){return r.open?projW(t)+" \u00b7 "+(ST[t]==="e"?"out":ST[t]?"in":pct(r.po[t]/r.n)+" in"):recStr(locked(t))},r.open?"projected to miss":"miss the playoffs");
     // --- what changed since the previous saved forecast ---
     (function(){var P=FIELD?null:D.prev,news=D.news||[];if(!P&&!news.length){$("chgCard").hidden=true;return}
       var nb=$("chgNews");nb.textContent="";
@@ -1065,12 +1076,12 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     var sbT=$("sb");sbT.textContent="";var favs=TM.map(function(x,i){return i}).sort(function(a,b){return r.wSB[b]-r.wSB[a]}).slice(0,6);if(favs.indexOf(focus)<0)favs.push(focus);
     favs.forEach(function(t){var tr=el("tr",t===focus?"me":"");tr.appendChild(el("td","",TM[t].n));tr.appendChild(el("td","",pct(r.rSB[t]/r.n)));tr.appendChild(el("td","",pct(r.wSB[t]/r.n)));sbT.appendChild(tr)});
     // --- chance at each seed ---
-    var setConf=function(c){conf=c;render(last)};
+    var setConf=function(c){conf=c;draw()};
     tabs($("confs2"),[[1,"NFC"],[0,"AFC"]],conf,setConf);tabs($("confs3"),[[1,"NFC"],[0,"AFC"]],conf,setConf);
     var gb=$("grid");gb.textContent="";
     CONFT[conf].slice().sort(function(a,b){return r.po[b]-r.po[a]||r.sw[b]-r.sw[a]}).forEach(function(t){var tr=el("tr",t===focus?"me":"");tr.appendChild(el("td","",TM[t].n));
       for(var s=0;s<7;s++){var v=r.seedC[t][s]/r.n;tr.appendChild(el("td",v>=.25?"hi":"",v<.005?"":pct(v).replace("%","")))}
-      tr.appendChild(el("td","",pct(1-r.po[t]/r.n).replace("%","")));gb.appendChild(tr)});
+      tr.appendChild(el("td","",ST[t]==="e"?"Out":ST[t]?"In":pct(1-r.po[t]/r.n).replace("%","")));gb.appendChild(tr)});
     // --- remaining schedule ---
     var sc=TM.map(function(x,t){var s=0,n=0;GAMES.forEach(function(g,i){if(picks[i])return;if(g[2]===t){s+=MR[g[3]];n++}else if(g[3]===t){s+=MR[g[2]];n++}});return{t:t,n:n,avg:n?s/n/25:null}});
     var ranked=sc.filter(function(x){return x.n}).sort(function(a,b){return b.avg-a.avg});ranked.forEach(function(x,k){x.rank=k+1});
@@ -1129,11 +1140,11 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     $("brCount").textContent=over?"":mine?mine+" picked"+(champ!=null?". Your champion: "+TM[champ].n:""):"No picks yet";
     $("brFav").hidden=$("brClr").hidden=over;
     if(hold){var f=B.querySelector('[data-br="'+hold+'"]');if(f)f.focus()}
-    var o=simBracket(S,brWon,10000),tb=$("brOdds"),reach=function(x,t,sure){return sure===true?"Yes":sure===false?"Out":shareText(x[t]/o.n)};tb.textContent="";
+    var o=FIELD&&!mine&&shown?{n:shown.n,div:shown.rDiv,conf:shown.rConf,sb:shown.rSB,win:shown.wSB}:simBracket(S,brWon,10000),tb=$("brOdds"),reach=function(x,t,sure){return sure===true?"Yes":sure===false?"Out":shareText(x[t]/o.n)};tb.textContent="";
     var inR=function(t,r){return G.some(function(g){return g.r===r&&(g.hi===t||g.lo===t)||g.r===r-1&&g.w===t})},gone=function(t){return G.some(function(g){return g.w!=null&&g.w!==t&&(g.hi===t||g.lo===t)})};
     S[0].concat(S[1]).sort(function(a,b){return o.win[b]-o.win[a]||o.sb[b]-o.sb[a]||o.conf[b]-o.conf[a]||o.div[b]-o.div[a]||sd(a)-sd(b)}).forEach(function(t){var tr=el("tr",t===focus?"me":""),x=gone(t),td=el("td","",TM[t].n+" ");td.appendChild(el("span","hint",(TM[t].c?"NFC ":"AFC ")+sd(t)));tr.appendChild(td);
       cell(tr,reach(o.div,t,inR(t,2)?true:x?false:null));cell(tr,reach(o.conf,t,inR(t,3)?true:x?false:null));cell(tr,reach(o.sb,t,inR(t,4)?true:x?false:null));cell(tr,reach(o.win,t,champ===t?true:x?false:null));tb.appendChild(tr)});
-    $("brNote").textContent=(mine?"With your picks counted. \u201cYes\u201d and \u201cOut\u201d follow from results and your picks. ":"")+"Estimates from "+o.n.toLocaleString("en-US")+" simulated brackets; they can be off by a point or two. The better seed hosts, and the best seed left plays the lowest. A game with a betting line uses it; the others use the ratings chosen under \u201cOdds from\u201d."+(BR.kind==="preview"?"":" Results come with the page's own update, about every three hours, not live.")}
+    $("brNote").textContent=(mine?"With your picks counted. \u201cYes\u201d and \u201cOut\u201d follow from results and your picks. ":"")+"Estimates from "+o.n.toLocaleString("en-US")+" simulated "+(FIELD&&!mine?"seasons":"brackets")+"; they can be off by a point or two. The better seed hosts, and the best seed left plays the lowest. A game with a betting line uses it; the others use the ratings chosen under \u201cOdds from\u201d."+(BR.kind==="preview"?"":" Results come with the page's own update, about every three hours, not live.")}
   $("brFav").addEventListener("click",function(){for(var k=0;k<4;k++)bracketOf(BR.seeds,brWon).forEach(function(g){if(g.hi!=null&&g.lo!=null&&g.w==null)BPK[pairKey(g.hi,g.lo)]=matchProb(g.hi,g.lo,g.r===4)>=.5?g.hi:g.lo});saveBr();drawBracket()});
   $("brClr").addEventListener("click",function(){BPK={};saveBr();drawBracket()});
   // After the regular season: cards about games still to play make no sense, so they go, and the tiles say how far the team can get.
@@ -1169,8 +1180,31 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
       l.forEach(function(r){var p=el("p","sc");p.appendChild(el("strong","",scenHead(r)+":"));to.appendChild(p);var u=el("ul","sc");r.sets.slice(0,8).forEach(function(s){u.appendChild(el("li","",s.map(function(c){return c.text+(c.done?" (done)":"")}).join(" + ")))});
         if(r.sets.length>8)u.appendChild(el("li","hint","and "+(r.sets.length-8)+" more ways"));to.appendChild(u)})});
       if(how>0&&!n)b.appendChild(el("p","hint","Nobody can clinch anything more with that few results this week."));if(how<0&&n)b.appendChild(out)})}
-  var timer=0;
-  function rerun(){if(!FIELD)drawGames();clearTimeout(timer);timer=setTimeout(function(){last=simulate(picks,focus,0,liveArr(),false,WATCH);render(last)},20)}
+  var timer=0,busy=false,again=false,waiting=[];
+  // Runs the seasons and draws the page. One run at a time: what changes meanwhile is picked up by one more run at the end.
+  function go(){if(busy){again=true;return}busy=true;again=false;if(CC)readFeed();
+    season(WATCH,function(r){busy=false;if(again){go();return}if(r){last=r;withBase(draw)}else if(last)draw();var w=waiting;waiting=[];w.forEach(function(f){f()})})}
+  // What the what-if is compared with: the same picks with the setting at 0.
+  function withBase(then){if(tweakPts===0){baseRun=null;then();return}var k=JSON.stringify([picks,focus,MODE,liveArr()&&GAMES.map(function(g){return live[g[0]]&&live[g[0]].p})]);if(baseRun&&baseRun.k===k){then();return}
+    var fin=function(r){if(tweakPts!==0&&r){baseRun=chances(r);baseRun.k=k}then()};
+    if(CC){CC.run({picks:picks.slice(),focus:focus,liveP:GAMES.map(function(g){var L=live[g[0]];return L&&!L.f&&L.p!=null?L.p:null}),mode:MODE,n:SIM_N},function(err,r){fin(err?null:r)});return}
+    var v=tweakPts,r=null;applyTweak(0);try{r=simulate(picks,focus,0,liveArr())}catch(e){}applyTweak(v);fin(r)}
+  function season(watch,cb){
+    if(!CC){var r=null;try{r=simulate(picks,focus,0,liveArr(),false,watch)}catch(e){r=null}cb(r);return}
+    CC.run({picks:picks.slice(),focus:focus,liveP:liveArr(),watch:watch||null,mode:MODE,tweak:tweakNow(),n:SIM_N},function(err,r){cb(err?null:r)})}
+  function tweakNow(){if(tweakPts===0)return null;var a=[];a[focus]=tweakPts;return a}
+  // With nothing picked, the league figures are the front page's own (which may be a deep run); the team's own detail stays.
+  function draw(){var b=CC?CC.base():null;render(b&&asIs()?CC.same(last,b):last);
+    var h=$("simSame"),n=ownPicks(),say="";if(CC){if(asIs())say="The same numbers as the front page, from "+shown.n.toLocaleString("en-US")+" simulated seasons.";
+      else say="Counting "+(n?"your "+(n===1?"pick":n+" picks"):"")+(n&&tweakPts!==0?" and ":"")+(tweakPts!==0?"your what-if setting":"")+", so these can differ from the front page"+(b?". There the "+TM[focus].n+" "+(function(x){return x==="In"?"are in the playoffs":x==="Out"?"are out of the playoffs":"are at "+x+" to make the playoffs"})(sayP(focus,"po",b.po[focus]/b.n,certain(GAMES.map(function(g,i){var L=live[g[0]];return L&&L.f?picks[i]:0})))):"")+"."}
+    h.textContent=say;h.hidden=!say}
+  // A chance in words: "In", "Won" or "Out" only when results and picks settle it; a simulated share is never 0% or 100%.
+  function sayP(t,what,v,sure){var f=(sure||certain(picks))[t];if(f==="e")return"Out";if(what==="wc")return f==="z"?"\u2013":shareText(v);if(what==="dv")return f==="z"?"Won":proven(t,1)<0?"Out":shareText(v);return f?"In":shareText(v)}
+  // Scores as the command center has them. A finished game counts as its result, a game in progress is never a pick.
+  function readFeed(){var F=CC.feed(),ch=false,was=JSON.stringify(live);if(!F)return false;var nl={};
+    GAMES.forEach(function(g,i){var L=F[i],o=live[g[0]];if(L){nl[g[0]]=L;var w=L.f?(L.h>L.a?2:L.h<L.a?1:0):0;if(picks[i]!==w){picks[i]=w;ch=true}}else if(o&&o.f&&o.auto&&picks[i]){picks[i]=0;ch=true}});
+    live=nl;if(ch||was!==JSON.stringify(live)){save();return true}return false}
+  function rerun(){if(!FIELD)drawGames();clearTimeout(timer);timer=setTimeout(function(){go()},20)}
   // --- sharing ---
   window.nflPicksLinkClosed=function(){if(!SH)noLink()};   // the Back button (99-boot.js)
   function noLink(){try{var q=new URLSearchParams(location.search);q.delete("picks");var s=q.toString();history.replaceState(null,"",location.pathname+(s?"?"+s:"")+location.hash)}catch(e){}}
@@ -1185,7 +1219,7 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     if(touch&&navigator.share)navigator.share({title:text,url:url}).catch(function(e){if(!e||e.name!=="AbortError")copy()});else copy()})});
   // --- a picture of the picks (F06, DEC-080): drawn here, nothing is sent anywhere ---
   // What goes on it, as plain data: the followed team's chances with the picks counted, the bracket on screen and its champion.
-  function pictureFacts(){var r=last,G=bracketOf(BR.seeds,brWon),n=GAMES.filter(function(g,i){var L=live[g[0]];return picks[i]&&!(L&&L.f)}).length,m=G.filter(function(g){return g.w!=null&&brReal(g.hi,g.lo)==null}).length,rows=[],sure=certain(picks)[focus],real=FIELD?bracketOf(FIELD.seeds,brReal):[],lost=real.some(function(g){return g.w!=null&&g.w!==focus&&(g.hi===focus||g.lo===focus)}),won=!!FIELD&&real[12].w===focus;
+  function pictureFacts(){var r=shown,G=bracketOf(BR.seeds,brWon),n=GAMES.filter(function(g,i){var L=live[g[0]];return picks[i]&&!(L&&L.f)}).length,m=G.filter(function(g){return g.w!=null&&brReal(g.hi,g.lo)==null}).length,rows=[],sure=certain(picks)[focus],real=FIELD?bracketOf(FIELD.seeds,brReal):[],lost=real.some(function(g){return g.w!=null&&g.w!==focus&&(g.hi===focus||g.lo===focus)}),won=!!FIELD&&real[12].w===focus;
     for(var k=1;k<=4;k++)(k<4?[1,0]:[2]).forEach(function(c){var g=G.filter(function(x){return x.r===k&&x.c===c&&x.hi!=null&&x.lo!=null});if(g.length)rows.push({round:ROUNDS[k],conf:c,games:g.map(function(x){return{hi:x.hi,lo:x.lo,w:x.w,real:x.w!=null&&brReal(x.hi,x.lo)!=null}})})});
     return{team:TM[focus].n,po:sure==="e"?"Out":sure?"In":shareText(r.po[focus]/r.n),dv:FIELD?null:sure==="z"?"Won":sure==="e"?"Out":shareText(r.dv[focus]/r.n),sb:won?"Won":sure==="e"||lost?"Out":shareText(r.wSB[focus]/r.n),games:n,bracket:m,rows:rows,champion:G[12].w,preview:BR.kind==="preview",seed:function(t){return BR.seeds[TM[t].c].indexOf(t)+1},built:D.built}}
   function drawPicture(F){var W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),cs=getComputedStyle(document.body),body=cs.fontFamily||"sans-serif",head=getComputedStyle($("title")).fontFamily||body;
@@ -1205,11 +1239,11 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     put("Chances are this site's estimates, not certainties. Data of "+F.built+".",60,H-62,22,"#a9b6d3",{max:W-120});put("nfl-universe.onrender.com",60,H-28,24,"#fff",{w:700});return c}
   Array.prototype.forEach.call(document.querySelectorAll("#simView [data-pic]"),function(b){b.addEventListener("click",function(){
     var tools=b.closest(".tools"),old=tools.nextElementSibling;if(old&&old.className==="hint shl")old.remove();var say=function(t){var p=el("p","hint shl",t);p.setAttribute("role","status");tools.parentNode.insertBefore(p,tools.nextSibling)};
-    if(!last)return;var go=function(){var c=drawPicture(pictureFacts());if(!c.toBlob){say("This browser cannot make the picture.");return}
+    if(!last)return;var make=function(){var c=drawPicture(pictureFacts());if(!c.toBlob){say("This browser cannot make the picture.");return}
       c.toBlob(function(bl){if(!bl){say("The picture could not be made.");return}var touch=false,f=null;try{touch=matchMedia("(pointer: coarse)").matches;f=new File([bl],"nfl-playoff-picks.png",{type:"image/png"})}catch(e){}
         var save=function(){var u=URL.createObjectURL(bl),a=el("a");a.href=u;a.download="nfl-playoff-picks.png";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},10000);say("Picture saved to your downloads. Send the link along too, so others can open your picks.")};
         if(touch&&f&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(e){if(!e||e.name!=="AbortError")save()});else save()},"image/png")};
-    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go,go);else go()})});
+    var ready=function(){if(document.fonts&&document.fonts.ready)document.fonts.ready.then(make,make);else make()};if(busy)waiting.push(ready);else ready()})});
   window.nflPicture=function(){return drawPicture(pictureFacts())};
   if(SH)(function(){var x=[],ov=SH.over+SH.br.over,n=SH.n-SH.br.over-SH.br.gone;if(ov)x.push(ov+(ov>1?" picked games have":" picked game has")+" finished since, so the real result counts instead.");if(SH.oldBracket)x.push("The bracket picks were made on "+(FIELD?"the preview, before the real bracket was set":"a different bracket")+", so they are left out.");if(SH.br.gone)x.push(SH.br.gone+(SH.br.gone>1?" bracket picks are":" bracket pick is")+" left out, because those teams no longer meet.");if(SH.odd)x.push(SH.odd+" could not be read.");
     $("shText").textContent="Someone shared these picks with you: "+n+(n===1?" pick is":" picks are")+" filled in below. "+x.join(" ")+(x.length?" ":"")+"Your own picks are still saved. Changes you make here are not saved unless you keep them. Keeping them replaces yours.";$("shCard").hidden=false;
@@ -1221,22 +1255,27 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
   $("clrW").addEventListener("click",function(){GAMES.forEach(function(g,i){if(g[1]===week){picks[i]=0;delete live[g[0]]}});save();rerun()});
   $("clrAll").addEventListener("click",function(){picks=GAMES.map(function(){return 0});live={};save();rerun()});
   function applyTweak(v){var arr=[];arr[focus]=v;setTweak(arr)}
-  function quick(n){var x=simulate(picks,focus,n||3000,liveArr());return{po:x.po[focus]/x.n,dv:x.dv[focus]/x.n,sb:x.wSB[focus]/x.n}}
+  function chances(x){return{po:x.po[focus]/x.n,dv:x.dv[focus]/x.n,sb:x.wSB[focus]/x.n}}
   var wTimer=0;
-  $("whatif").addEventListener("input",function(){tweakPts=+this.value;clearTimeout(wTimer);wTimer=setTimeout(function(){
-    if(tweakPts!==0){applyTweak(0);baseRun=quick()}applyTweak(tweakPts);last=simulate(picks,focus,0,liveArr(),false,WATCH);render(last)},120)});
+  $("whatif").addEventListener("input",function(){var v=+this.value;clearTimeout(wTimer);wTimer=setTimeout(function(){
+    tweakPts=v;applyTweak(v);go()},120)});
   function resetTweak(){tweakPts=0;baseRun=null;$("whatif").value=0;setTweak([]);$("sensOut").textContent=""}
   $("sens").addEventListener("click",function(){var out=$("sensOut"),btn=this;out.textContent="";btn.disabled=true;btn.textContent="Running…";
-    setTimeout(function(){var keepMode=MODE,keepT=tweakPts,rows=[];
-      applyTweak(0);var b0=simulate(picks,focus,4000,liveArr()),base=b0.po[focus]/b0.n;rows.push(["The model as it stands",base]);
-      applyTweak(3);rows.push([TM[focus].n+" 3 points stronger",quick().po]);applyTweak(-3);rows.push([TM[focus].n+" 3 points weaker",quick().po]);applyTweak(0);
-      setMode(0);rows.push(["Trust sportsbooks only",quick().po]);setMode(1);rows.push(["Trust results only",quick().po]);setMode(keepMode);
-      var best=null;GAMES.forEach(function(g,i){if(picks[i]||(g[2]!==focus&&g[3]!==focus))return;var V=b0.lev[i];if(!V[0]||!V[2])return;var w=g[3]===focus?V[1]/V[0]:V[3]/V[2],l=g[3]===focus?V[3]/V[2]:V[1]/V[0];if(!best||w-l>best[2]-best[3])best=[g,i,w,l]});
-      if(best){var opp=TM[best[0][2]===focus?best[0][3]:best[0][2]].n;rows.push(["Beat the "+opp+" (Week "+best[0][1]+")",best[2]]);rows.push(["Lose to the "+opp,best[3]])}
-      applyTweak(keepT);
+    var keepMode=MODE,rows=[],me=focus,pk=picks.slice(),lp=liveArr(),base=0,b0=null;
+    // each row is a full run with one thing changed, so the first row is the figure at the top of the page
+    var jobs=[[function(r){b0=r;base=r.po[me]/r.n;return"The model as it stands"},keepMode,0],[TM[me].n+" 3 points stronger",keepMode,3],[TM[me].n+" 3 points weaker",keepMode,-3],["Trust sportsbooks only",0,0],["Trust results only",1,0]];
+    (function next(k){if(k===jobs.length){finish();return}
+      var j=jobs[k],tw=null;if(j[2]){tw=[];tw[me]=j[2]}
+      var done=function(r){if(!r){fail();return}rows.push([typeof j[0]==="string"?j[0]:j[0](r),r.po[me]/r.n]);next(k+1)};
+      if(CC)CC.run({picks:pk,focus:me,liveP:lp,mode:j[1],tweak:tw,n:SIM_N},function(err,r){done(err?null:r)});
+      else setTimeout(function(){var r=null,kt=tweakPts;setTweak(tw||[]);if(MODE!==j[1])setMode(j[1]);try{r=simulate(pk,me,0,lp)}catch(e){}if(MODE!==keepMode)setMode(keepMode);applyTweak(kt);done(r)},20)})(0);
+    function free(){btn.disabled=false;btn.textContent="Run a sensitivity check"}
+    function fail(){free();out.textContent="This could not be worked out in this browser."}
+    function finish(){free();if(focus!==me||JSON.stringify(picks)!==JSON.stringify(pk)){out.textContent="Your picks changed while this ran. Run it again.";return}
+      var best=null;GAMES.forEach(function(g,i){if(pk[i]||(g[2]!==me&&g[3]!==me))return;var V=b0.lev[i];if(!V[0]||!V[2])return;var w=g[3]===me?V[1]/V[0]:V[3]/V[2],l=g[3]===me?V[3]/V[2]:V[1]/V[0];if(!best||w-l>best[2]-best[3])best=[g,i,w,l]});
+      if(best){var opp=TM[best[0][2]===me?best[0][3]:best[0][2]].n;rows.push(["Beat the "+opp+" (Week "+best[0][1]+")",best[2]]);rows.push(["Lose to the "+opp,best[3]])}
       var hd=el("tr");hd.appendChild(el("th","","Assumption"));hd.appendChild(el("th","","Playoffs"));hd.appendChild(el("th","","Change"));out.appendChild(hd);
-      rows.forEach(function(x,k){var tr=el("tr",k===0?"me":""),dlt=Math.round((x[1]-base)*100);tr.appendChild(el("td","",x[0]));tr.appendChild(el("td","",pct(x[1])));tr.appendChild(el("td","",k===0?"":(dlt>0?"+":dlt<0?"−":"")+Math.abs(dlt)));out.appendChild(tr)});
-      btn.disabled=false;btn.textContent="Run a sensitivity check"},30)});
+      rows.forEach(function(x,k){var tr=el("tr",k===0?"me":""),dlt=Math.round((x[1]-base)*100);tr.appendChild(el("td","",x[0]));tr.appendChild(el("td","",pct(x[1])));tr.appendChild(el("td","",k===0?"":(dlt>0?"+":dlt<0?"−":"")+Math.abs(dlt)));out.appendChild(tr)})}});
   // --- how this season's saved forecasts have done (scripts/calibration.py season_card, DEC-060) ---
   (function(){var A=D.accuracy;if(!A||A.v!==1||!A.last)return;$("accCard").hidden=false;
     var day=function(s){return new Date(s+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"})},P=function(v){return Math.round(v*100)+"%"};
@@ -1275,7 +1314,7 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     R.rejected.forEach(function(x){$("rejected").appendChild(el("li","",x.what+": "+x.why+"."))})})();
   buildTicker();
   if(D.fp)$("fpCredit").hidden=false;if(D.qbCredit)$("qbCredit").hidden=false;
-  drawModes();last=simulate(picks,focus,0,liveArr(),false,WATCH);render(last);
+  drawModes();go();
 
   // Live feed: only present when the page is served by server.js, which exposes /api/live.
   function applyFeed(list){var changed=false;
@@ -1300,11 +1339,14 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     }).catch(function(){clearTimeout(kill);fails++;if(!everOk&&fails>=3)return;schedule()})}
   function schedule(){clearTimeout(timerId);timerId=setTimeout(poll,20000*Math.min(4,Math.pow(2,fails)))}
   var everOk=false,fails=0,timerId=0;
-  if(typeof fetch==="function"&&location.protocol!=="file:")poll();
+  // With the command center running, its feed is the only one; the page's own request is for when it could not start.
+  if(CC){var said=function(){var s=CC.said();$("feed").hidden=!s;$("feed").textContent=s};said();
+    CC.watch(function(fed){if(fed){said();if(readFeed())rerun()}else if(last&&!busy)draw()})}
+  else if(typeof fetch==="function"&&location.protocol!=="file:")poll();
 })();
 }})();
 // Safety net: if the command center did not start (an old browser or a script error), show the simulator as before.
-document.addEventListener("DOMContentLoaded",function(){if(!(window.NFLU&&window.NFLU.booted)){var b=document.getElementById("uBody");if(b)b.hidden=true;document.getElementById("simView").hidden=false;nflSimStart()}});
+document.addEventListener("DOMContentLoaded",function(){if(!(window.NFLU&&window.NFLU.booted)){if(window.NFLU)window.NFLU.bootFailed=true;var b=document.getElementById("uBody");if(b)b.hidden=true;document.getElementById("simView").hidden=false;nflSimStart()}});
 </script>
 </body>
 </html>

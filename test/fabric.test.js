@@ -664,7 +664,7 @@ test("depth charts: each team's newest snapshot only, by rank; bad input is refu
   assert.deepStrictEqual(d.asOf, { NYG: "2026-11-22T10:00:00Z", KC: "2026-11-21T09:00:00Z" }, "newest snapshot per team, rows out of date order; unknown teams dropped");
   assert.strictEqual(d.teams.NYG.length, 4, "the older NYG snapshot is left out");
   assert.strictEqual(d.teams.NYG.find((r) => r.name === "Fixture Corner").rank, 2, "rank from the newest snapshot");
-  assert.deepStrictEqual(d.teams.NYG.find((r) => r.name === "Fixture Passer"), { name: "Fixture Passer", gsisId: "00-0000001", espnId: "123", group: "3WR 1TE", slot: "QB", rank: 1 });
+  assert.deepStrictEqual(d.teams.NYG.find((r) => r.name === "Fixture Passer"), { name: "Fixture Passer", gsisId: "00-0000001", espnId: "123", group: "3WR 1TE", slot: "QB", place: 1, rank: 1 });
   assert.throws(() => pub.normalizeDepthCharts("team,dt\nNYG,x"), /unexpected columns/);
   assert.throws(() => pub.normalizeDepthCharts(""), /no rows/);
   assert.throws(() => pub.normalizeDepthCharts(DEPTH_CSV.split("\n")[0] + "\n2026-11-22T10:00:00Z,XXX,Nobody,,,1,g,1,n,QB,1,1"), /no usable rows/);

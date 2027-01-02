@@ -34,7 +34,7 @@ function digestRace(P) { return !!P && Object.keys(P.probs || {}).some(function 
 function digestOf(E, why, flags, before) {
   var D = E.D, P = digestBase(D.prev, before), TM = E.TM, told = before && P !== D.prev ? before : null, day = dgDay(D.built), ix = {}; TM.forEach(function (t, i) { ix[t.a] = i; });
   if (!day || !P || !P.date) return null;
-  var out = { v: 1, day: day, since: P.date, built: D.built, results: [], movers: [], settled: [], lines: [], news: [], moves: [], teams: {}, flags: flags.slice() };
+  var out = { v: 1, day: day, since: P.date, sinceDigest: !!told, built: D.built, results: [], movers: [], settled: [], lines: [], news: [], moves: [], teams: {}, flags: flags.slice() };
   var left = {}; E.GAMES.forEach(function (g) { left[g[0]] = g; });
   Object.keys(P.probs || {}).forEach(function (id) {
     if (left[id]) return;
@@ -69,9 +69,9 @@ function digestOf(E, why, flags, before) {
   if (M && M.rows) {
     var rows = M.rows.filter(function (r) { return r[0] >= from && r[0] <= day; }), key = function (r) { return order[M.codes[r[3]][0]]; };
     out.movesAll = rows.length;
-    out.moves = rows.filter(function (r) { return key(r) < 2 || /waivers|active|roster$/i.test(M.codes[r[3]][1]) && key(r) === 2; }).sort(function (a, b) { return key(a) - key(b) || (a[0] < b[0] ? 1 : -1); }).slice(0, 12)
+    out.moves = rows.filter(function (r) { return key(r) < 2 || /waivers|active|roster$/i.test(M.codes[r[3]][1]) && key(r) === 2; }).sort(function (a, b) { return key(a) - key(b) || (a[0] < b[0] ? 1 : -1); })
       .map(function (r) { return { date: r[0], team: TM[r[1]].a, name: r[4], what: M.codes[r[3]][1], other: r[2] == null ? null : TM[r[2]].a }; })
-      .filter(function (m) { return !seen[m.date + m.team + m.name + m.what]; });
+      .filter(function (m) { return !seen[m.date + m.team + m.name + m.what]; }).slice(0, 12);   // told yesterday goes first: it must not use up places
   }
   return out;
 }

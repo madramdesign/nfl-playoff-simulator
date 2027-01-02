@@ -107,7 +107,7 @@ function teamStatsSection(i) {
     el("p", { class: "u-note", text: "Through week " + D.stats.through + ". Rank 1 is best of 32." }), el("button", { type: "button", class: "u-btn", "data-fk": "tp-stats", text: "All statistics", onclick: function () { store.set({ view: "stats", stat: "teams", team: null }); ROOT.scrollTo(0, 0); } })]);
 }
 function draftSection(i, r) {
-  var own = D.owners && D.owners[i], at = r.draftSum[i] / r.n, set = FIELD && at === Math.round(at) && (r.top5[i] === 0 || r.top5[i] === r.n);
+  var own = D.owners && D.owners[i], pl = draftPlace(i, r), at = pl.at, set = pl.set;   // 29-offseason.js
   // once every simulated season gives the same place, the results have settled it: no average, and no label of an estimate
   var kids = set ? [el("p", {}, ["Their own first-round pick is No. ", el("b", { text: String(at) }), ", by this page's working-out of the order."])] : [estimateLabel("From this page's simulation."), el("p", {}, ["Their own first-round pick lands at No. ", el("b", { text: (r.draftSum[i] / r.n).toFixed(1) }), " on average. No. 1: " + shareText(r.pick1[i] / r.n) + ". Top five: " + shareText(r.top5[i] / r.n) + "."])];
   if (own != null && own !== i && TEAMS[own]) kids.push(el("p", { text: "That pick now belongs to the " + TEAMS[own].nick + "." }));
@@ -147,10 +147,10 @@ function renderTeamPage() {
       var all = el("div"), head = el("div", { class: "u-tphead" }), cols = el("div", { class: "u-tpcols" }), secs = [];
       renderTeamCenter(i, all, true);
       Array.prototype.slice.call(all.childNodes).forEach(function (n) { if (n.tagName === "SECTION") secs.push(n); else if (!secs.length) head.appendChild(n); });
-      var first = secs.shift(); if (first) cols.appendChild(first);
+      for (var lead = r && seasonOver(i) ? secs.filter(function (s) { return /^u-(run|review|ahead)$/.test(s.id); }).length : 1; lead > 0; lead--) { var first = secs.shift(); if (first) cols.appendChild(first); }
       [divisionSection(i, r, M), scheduleSection(i, M), movesSection(i, true), teamStatsSection(i)].forEach(function (s) { cols.appendChild(s); });
       secs.forEach(function (s) { cols.appendChild(s); });
-      var dt = divisionTrend(i, r); if (dt) cols.appendChild(dt); if (r) cols.appendChild(draftSection(i, r));
+      var dt = divisionTrend(i, r); if (dt && !seasonOver(i)) cols.appendChild(dt); if (r && !seasonOver(i)) cols.appendChild(draftSection(i, r));
       var fo = followSection(i); if (fo) cols.appendChild(fo);
       host.appendChild(head); host.appendChild(cols);
     } catch (e) { uReport("team page", e); host.appendChild(el("p", { class: "u-state u-error", text: "This page could not be drawn (" + (e && e.message || e) + ")." })); }

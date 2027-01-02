@@ -151,7 +151,7 @@ function filterEvents(u, { types, team, hours, minImportance, limit = 20 }) {
 function injuryView(t, u) {
   return { burden: t.burden, out: t.out, doubtful: t.doubtful, questionable: t.questionable, injuredReserve: t.ir, onReserveLists: (t.ir || 0) + (t.reserve || []).length, startingQbOut: t.qbOut,
     players: t.players.map((p) => ({ name: p.name, pos: p.pos || null, status: p.status, injury: p.type || null, returnDate: p.returnDate || null, reportedAt: p.date || null,
-      starter: p.starter == null ? null : p.starter, source: p.source || null, label: LB.labelFact("injury-status", p.source, u.sources, { more: ageOf(u), week: p.source === "nflverse-injuries" ? t.reportWeek : null, now: u.week, conflict: !!p.disagree || (u.conflicts || []).some((c) => c.kind === "injury" && p.gsisId && c.entity === "player:" + p.gsisId) }).text, otherReport: p.also || null, sourcesDisagree: !!p.disagree })) };
+      starter: p.starter == null ? null : p.starter, place: p.slot || null, nextOnDepthChart: p.nextUp || null, source: p.source || null, label: LB.labelFact("injury-status", p.source, u.sources, { more: ageOf(u), week: p.source === "nflverse-injuries" ? t.reportWeek : null, now: u.week, conflict: !!p.disagree || (u.conflicts || []).some((c) => c.kind === "injury" && p.gsisId && c.entity === "player:" + p.gsisId) }).text, otherReport: p.also || null, sourcesDisagree: !!p.disagree })) };
 }
 function okCount(list) { return list.filter((s) => s.status === "ok").length; }
 

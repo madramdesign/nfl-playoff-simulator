@@ -55,12 +55,21 @@ function bars(rows) {
     return el("div", { class: "u-barrow" + (r[2] ? " " + r[2] : "") }, [el("span", { text: r[0] }), el("div", { class: "u-bar" }, [el("i", { style: { width: (mx ? r[1] / mx * 100 : 0).toFixed(1) + "%" } })]), el("span", { class: "u-num", text: fmtPct(r[1]) })]);
   }));
 }
+var SLOT_NAMES = { LT: "left tackle", LG: "left guard", C: "center", RG: "right guard", RT: "right tackle", QB: "quarterback", RB: "running back", FB: "fullback", WR: "receiver", TE: "tight end", LDE: "left end", RDE: "right end", LDT: "left tackle (defense)", RDT: "right tackle (defense)", NT: "nose tackle", DT: "defensive tackle", WLB: "weak-side linebacker", SLB: "strong-side linebacker", MLB: "middle linebacker", LILB: "left inside linebacker", RILB: "right inside linebacker", LCB: "left cornerback", RCB: "right cornerback", NB: "nickel back", SS: "strong safety", FS: "free safety", PK: "kicker", P: "punter", LS: "long snapper" };
 // Pure: " · starter" / " · backup" for an injured player, with where that comes from; "" when unknown.
 function starterNote(p) {
   if (!p || (p.starter !== true && p.starter !== false)) return "";
   var src = p.starterSource === "depth chart" ? "depth chart" : p.starterSource === "last start" ? "started last game" : p.starterSource === "ESPN" ? "ESPN" : null;
-  return " · " + (p.starter ? "starter" : "backup") + (src ? " (" + src + ")" : "");
+  return " · " + (p.starter ? "starter" : "backup") + (p.slot ? " at " + (SLOT_NAMES[p.slot] || p.slot) : "") + (src ? " (" + src + ")" : "");
 }
+// Pure: who the depth chart names next behind an injured starter (DEC-082), as a sentence; "" when there is nothing to say.
+function nextUpNote(p) {
+  var n = p && p.starter === true && p.nextUp; if (!n) return "";
+  var sk = (n.skipped || []).slice(), also = sk.length ? sk.length > 1 ? sk.slice(0, -1).join(", ") + " and " + sk[sk.length - 1] + " are" : sk[0] + " is" : "", maybe = /^(Questionable|Day-To-Day)$/.test(p.status || "");
+  if (!n.name) return sk.length ? "Nobody fit behind him on the depth chart: " + also + " also hurt or on a reserve list." : "Nobody is listed behind him on the depth chart.";
+  return (maybe ? "If he sits, next on the depth chart: " : "Next on the depth chart: ") + n.name + (n.status && n.status !== "Other" ? " (" + n.status.toLowerCase() + ")" : "") + (/\.$/.test(n.name) && !(n.status && n.status !== "Other") ? "" : ".") + (also ? " " + also + " ahead of him but also hurt or on a reserve list." : "");
+}
+NFLU.nextUpNote = nextUpNote;
 NFLU.starterNote = starterNote;
 // Availability history (F56, DEC-026): official designations only. Pure: the summary sentence for one player's
 // history, or "" when there is none. Counts games, never judges the player.
@@ -203,7 +212,13 @@ function renderTeamCenter(i, body, page) {   // page: drawn on the full team pag
     el("button", { type: "button", class: "u-btn", "data-fk": "focus-team", "aria-pressed": st.focus === T.a ? "true" : "false", text: st.focus === T.a ? "Focused on this team" : "Focus on this team", title: "Narrow the map, feed, games and media to the " + T.nick, onclick: function () { store.set({ focus: st.focus === T.a ? null : T.a }); } }),
     watchButton(i),   // S-D: watchlist (17-watch.js)
     el("button", { type: "button", class: "u-btn", "data-fk": "prove", text: "Prove this wrong", onclick: function () { var s = byId("u-prove"); if (s) { s.scrollIntoView({ behavior: prefersReduced() ? "auto" : "smooth", block: "start" }); s.classList.add("is-flash"); var f = s.querySelector("li"); if (f) f.classList.add("is-strong"); setTimeout(function () { s.classList.remove("is-flash"); }, 1600); } } })]));
-  if (r) {
+  var over = seasonOver(i);   // nothing left to play for: a review and the draft in place of settled odds (29-offseason.js)
+  if (r && over) {
+    body.appendChild(overTiles(i, r, M));
+    if (FIELD && seed) body.appendChild(runSection(i, r));
+    var rv = reviewSection(i, M); if (rv) body.appendChild(rv);
+    body.appendChild(aheadSection(i, r));
+  } else if (r) {
     var w = r.sw[i] / r.n - 0.5 * BT[i];
     body.appendChild(el("div", { class: "u-tiles" }, [["Playoffs", chanceText(i, "po", r.po[i] / r.n)], ["Division", chanceText(i, "dv", r.dv[i] / r.n)], ["Win Super Bowl", chanceText(i, "sb", r.wSB[i] / r.n)], ["Projected record", w.toFixed(1) + "-" + (17 - BT[i] - w).toFixed(1) + (BT[i] ? "-" + BT[i] : "")]].map(function (x) {
       return el("div", { class: "u-tile" }, [el("b", { text: x[1] }), el("span", { text: x[0] })]);
@@ -211,9 +226,10 @@ function renderTeamCenter(i, body, page) {   // page: drawn on the full team pag
     if (!FIELD) { var rows = []; for (var s = 0; s < 7; s++) rows.push(["No. " + (s + 1), r.seedC[i][s] / r.n]); rows.push(["Miss", 1 - r.po[i] / r.n, "is-miss"]);
     body.appendChild(section("Seed distribution", [estimateLabel("From this page's simulation, like the chances above it."), bars(rows), el("p", { class: "u-note", text: r.n.toLocaleString() + " simulated seasons" + (st.sim.deep ? " (deep run)" : "") + ", " + MODE_NAMES[st.sim.mode] + " win chances." })])); }
   } else body.appendChild(el("p", { class: "u-state u-loading", text: "Simulating the season…" }));
-  if (r && FIELD) body.appendChild(runSection(i, r));
+  if (r && over) { /* drawn above */ }
+  else if (r && FIELD) body.appendChild(runSection(i, r));
   else { var sc = scenSection(i, M); if (sc) body.appendChild(sc); if (r) { requestNeed(i); body.appendChild(needSection(i, st.need)); } }
-  if (D.prev && !FIELD) { requestWhySim(); body.appendChild(whySection(i, st.why)); }
+  if (D.prev && !FIELD && !over) { requestWhySim(); body.appendChild(whySection(i, st.why)); }
   var rt = el("tbody");
   [["Spread-based", RATE], ["Results", RATE2], ["Elo", RATEL], ["Efficiency (EPA)", RATEE]].forEach(function (x) {
     if (!x[1]) return; rt.appendChild(el("tr", {}, [el("td", { text: x[0] }), el("td", { class: "u-num", text: fmtSigned(x[1][i] / 25) }), el("td", { class: "u-num", text: "#" + ratingRank(x[1], i) })]));
@@ -224,8 +240,8 @@ function renderTeamCenter(i, body, page) {   // page: drawn on the full team pag
     qs && D.qbCredit ? el("p", { class: "u-credit", text: "Quarterback values from nfelo (nfeloapp.com)." }) : null]));
   var H = D.history, pts = [];
   if (H) H.weeks.forEach(function (wk, k) { pts.push(["Wk " + wk, H.po[k][i]]); });
-  if (r) pts.push(["Now", r.po[i] / r.n]);
-  if (pts.length) body.appendChild(section("Playoff chance by week", [sparkline(pts, T.name + " playoff chance by week"), el("p", { class: "u-note", text: "After each completed week, rebuilt from what was known then (Blend). Now: this page's simulation." })]));
+  if (r && !over) pts.push(["Now", r.po[i] / r.n]);
+  if (pts.length) body.appendChild(section("Playoff chance by week", [sparkline(pts, T.name + " playoff chance by week"), el("p", { class: "u-note", text: "After each completed week, rebuilt from what was known then (Blend)." + (over ? "" : " Now: this page's simulation.") })]));
   var q = qbStatusOf(i, M);
   var qsv = qbStartView(D.qbStart, i), qKids = [];
   if (qsv) {
@@ -255,12 +271,14 @@ function renderTeamCenter(i, body, page) {   // page: drawn on the full team pag
     });
     injKids.push(el("p", { class: "u-note", text: "Burden index " + inj.burden.toFixed(2) + ": " + (inj.out || 0) + " out, " + (inj.doubtful || 0) + " doubtful, " + (inj.questionable || 0) + " questionable, " + onReserve(inj) + " on reserve lists. Descriptive only, not part of the forecast." }));
     injKids.push(el("ul", { class: "u-list" }, (inj.players || []).map(function (p) { return el("li", {}, [el("b", { text: p.name }), " " + (p.pos || "") + " · " + p.status + (p.type ? " (" + p.type + ")" : "") + starterNote(p) + (p.source ? " · " + sourceLabel(p.source) : ""),
+      nextUpNote(p) ? el("div", { class: "u-note u-nextup", text: nextUpNote(p) }) : null,
       p.history ? el("div", { class: "u-avrow" }, [availabilityStrip(p.history), el("span", { class: "u-note", text: availabilitySummary(p.history) + (p.idMatch === "name on the team's roster" ? " Matched to the roster by name." : "") })]) : null]); })));
     if (inj.reserve && inj.reserve.length) injKids.push(el("details", { class: "u-reserve" }, [el("summary", { text: "On reserve lists: " + inj.reserve.length + (inj.rosterWeek ? " (roster week " + inj.rosterWeek + ")" : "") }),
-      el("ul", { class: "u-list" }, inj.reserve.map(function (r) { return el("li", {}, [el("b", { text: r.name }), " " + (r.pos || "") + " · " + ({ RES: "reserve list", PUP: "PUP list", RSN: "non-football injury list" }[r.status] || r.status) + (r.since ? " since week " + r.since : ""),
+      el("ul", { class: "u-list" }, inj.reserve.map(function (r) { return el("li", {}, [el("b", { text: r.name }), " " + (r.pos || "") + " · " + ({ RES: "reserve list", PUP: "PUP list", RSN: "non-football injury list" }[r.status] || r.status) + (r.since ? " since week " + r.since : "") + (r.starter === true && r.slot ? " · still first on the depth chart at " + (SLOT_NAMES[r.slot] || r.slot) : ""),
+        nextUpNote(r) ? el("div", { class: "u-note u-nextup", text: nextUpNote(r) }) : null,
         r.history ? el("div", { class: "u-avrow" }, [availabilityStrip(r.history), el("span", { class: "u-note", text: availabilitySummary(r.history) })]) : null]); }))]));
     if ((inj.players || []).some(function (p) { return p.history; }) || (inj.reserve || []).length) injKids.push(el("p", { class: "u-note", text: "Week by week, from the league's official injury reports and roster lists (nflverse): O out, D doubtful, Q questionable, L practice report only, R reserve list, U PUP list, N non-football injury list, – bye, blank not listed. Official designations only: no diagnoses, and not part of the forecast." }));
-    if (inj.depthAsOf && isFinite(Date.parse(inj.depthAsOf))) injKids.push(el("p", { class: "u-note", text: "Starter or backup: reported by ESPN's depth chart (via nflverse), as of " + new Date(Date.parse(inj.depthAsOf)).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + "." }));
+    if (inj.depthAsOf && isFinite(Date.parse(inj.depthAsOf))) injKids.push(el("p", { class: "u-note", text: "Starter, backup and who is next: ESPN's depth chart (via nflverse), which is not the team's own word on who will play. Not part of the forecast. As of " + new Date(Date.parse(inj.depthAsOf)).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + "." }));
     // S-D: where two sources list a player differently, both reports side by side, no winner chosen (17-watch.js)
     var cmpS = st.payload && st.payload.sources;
     (inj.players || []).forEach(function (p) { var v = injuryReports(p, cmpS); if (v && !v.agree) injKids.push(el("div", { class: "u-ev-cmp" }, [el("b", { text: p.name + " " }), el("span", { class: "u-chip is-warn", text: "Sources disagree" }), reportsNode(v)])); });

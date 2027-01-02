@@ -8,10 +8,11 @@ function todayDigest() {
 }
 // The saved digest is asked for first, so every reader sees the same one; without a server today's is worked out here.
 function requestDigest(day) {
-  if (digestBusy[day] || !canPoll()) return; digestBusy[day] = true;
-  var ask = function (d) { return fetch("api/digest/" + d, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (x) { if (!x || x.v !== 1 || !x.digest || !DAY_RE.test(x.digest.day)) throw new Error("shape"); digestDays = (x.days || []).filter(function (k) { return DAY_RE.test(k); }); digestShown[x.digest.day] = x.digest; return x.digest; }); };
+  if (digestBusy[day] || !canPoll()) return; digestBusy[day] = true; var missing = false;
+  var ask = function (d) { return fetch("api/digest/" + d, { cache: "no-store" }).then(function (r) { if (r.status === 404 && d === day) missing = true; if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (x) { if (!x || x.v !== 1 || !x.digest || !DAY_RE.test(x.digest.day)) throw new Error("shape"); digestDays = (x.days || []).filter(function (k) { return DAY_RE.test(k); }); digestShown[x.digest.day] = x.digest; return x.digest; }); };
   ask(day).then(function (d) { if (d.day !== day) throw new Error("shape"); })
-    .catch(function () { digestShown[day] = { day: day, none: true }; renderDigest(); return digestDays.length ? null : ask("latest").catch(function () {}); })   // no digest for this day: the newest one brings the list of days there are
+    .catch(function () { digestShown[day] = { day: day, none: true, failed: !missing }; digestBusy[day] = false;   // only "not found" means there is none
+      renderDigest(); return digestDays.length ? null : ask("latest").catch(function () {}); })   // no digest for this day: the newest one brings the list of days there are
     .then(renderDigest);
 }
 function teamBtn(a) { return TIDX[a] == null ? a : el("button", { type: "button", class: "u-linkb", "data-fk": "dg-" + a, text: digestNick(a), onclick: function () { store.set({ view: "team", team: a, game: null }); } }); }
@@ -24,8 +25,12 @@ function renderDigest() {
     clearNode(host); host.appendChild(el("h1", { text: "Daily digest: " + dgDate(day) }));
     var days = uniqList([today].concat(digestDays)).sort().reverse(), at = days.indexOf(day);
     if (days.length > 1) host.appendChild(el("label", { class: "u-dgday" }, ["Day ", el("select", { "data-fk": "dg-day", onchange: function () { store.set({ day: this.value === today ? null : this.value }); } }, (at < 0 ? [day] : []).concat(days).map(function (x) { var o = el("option", { value: x, text: dgDate(x) }); if (x === day) o.selected = true; return o; }))]));
+    if (d && d.failed) {
+      host.appendChild(el("p", { class: "u-state", role: "status", text: "The server did not answer, so this day's digest could not be loaded." }));
+      host.appendChild(el("button", { type: "button", class: "u-btn", "data-fk": "dg-again", text: "Try again", onclick: function () { delete digestShown[day]; renderDigest(); } })); return;
+    }
     if (!d || d.none) { host.appendChild(el("p", { class: "u-state", text: !d && canPoll() && day !== today ? "Loading the digest\u2026" : "There is no digest for this day." })); return; }
-    host.appendChild(el("p", { class: "u-note", text: "What changed since the forecast saved on " + dgDate(d.since) + ". Chances are this page's estimates; results and roster moves come from nflverse." }));
+    host.appendChild(el("p", { class: "u-note", text: (d.sinceDigest ? "What changed since the digest of " : "What changed since the forecast saved on ") + dgDate(d.since) + ". Chances are this page's estimates; results and roster moves come from nflverse." }));
     var add = function (title, kids) { if (kids && kids.length) host.appendChild(section(title, el("ul", { class: "u-list u-dg" }, kids))); }, li = function (k) { return el("li", {}, k); };
     add("Settled", d.settled.map(function (x) { return li([x.text]); }));
     var wait = !saved && !store.get("why") && digestRace(D.prev);

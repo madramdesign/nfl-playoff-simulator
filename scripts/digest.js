@@ -11,9 +11,10 @@ function makeDigest(E, before, n = 20000) {
   const P = digestBase(E.D.prev, before);
   if (digestRace(P)) { const w = E.changeWatch(P); why = w && E.explainChange(P, E.simulate(none, 0, n, null, false, w)); }
   const d = digestOf(E, why, E.certain(none), before); if (!d) return null;
-  // where this digest left off, for tomorrow's: the chance and line of every game still to be played
-  const r3 = (v) => Math.round(v * 1000) / 1000, left = (E.D.post || []).filter((g) => g[6] == null && E.postWinner(g[2], g[3]) == null);
-  d.state = { probs: Object.fromEntries(E.GAMES.map((g, i) => [g[0], r3(E.blendProb(i))]).concat(left.map((g) => [g[0], r3(E.matchProb(g[3], g[2], g[1] === 4 || !!g[4]))]))), lines: Object.fromEntries(E.GAMES.filter((g) => g[6] != null).map((g) => [g[0], g[6]]).concat(left.filter((g) => g[8] != null).map((g) => [g[0], g[8]]))) };
+  // where this digest left off, for tomorrow's: the chance and line of every game whose score
+  // is not in yet (a playoff winner can be known a day before the score is: that game is still to be told)
+  const r3 = (v) => Math.round(v * 1000) / 1000, left = (E.D.post || []).filter((g) => g[6] == null), had = (before && before.state && before.state.probs) || {};
+  d.state = { probs: Object.fromEntries(E.GAMES.map((g, i) => [g[0], r3(E.blendProb(i))]).concat(left.map((g) => [g[0], had[g[0]] != null && E.postWinner(g[2], g[3]) != null ? had[g[0]] : r3(E.matchProb(g[3], g[2], g[1] === 4 || !!g[4]))]))), lines: Object.fromEntries(E.GAMES.filter((g) => g[6] != null).map((g) => [g[0], g[6]]).concat(left.filter((g) => g[8] != null).map((g) => [g[0], g[8]]))) };
   return d;
 }
 const read = (p) => { try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch (_) { return null; } };

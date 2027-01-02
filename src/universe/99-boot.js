@@ -47,6 +47,7 @@ function boot() {
   buildPool();   // the Free agents page (20-pool.js)
   buildStats();   // the Statistics page (25-stats.js)
   buildTeamPage();   // the full team page (26-team.js)
+  buildJump();   // quick jump: / or Go to (30-jump.js)
   buildCast();   // the TV screen and the Cast button (23-cast.js)
   initLayout();   // the viewer's panel arrangement (17-layout.js), once every panel exists
 
@@ -126,6 +127,7 @@ if (HAS_DOM && document.getElementById("uapp")) {
     try { boot(); }
     catch (e) {
       uReport("boot", e);
+      NFLU.bootFailed = true;   // the simulator then reads scores and simulates by itself
       // The command center failed: fall back to the simulator exactly as before.
       var u = byId("uBody"); if (u) u.hidden = true;
       var sv = byId("simView"); if (sv) sv.hidden = false;

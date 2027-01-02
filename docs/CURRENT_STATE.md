@@ -2,6 +2,13 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Jan. 2, 2027 (branch `claude/modest-ritchie-h5y8hw`): one set of numbers, who is next, seasons over, quick jump (NU-040 to NU-043)
+- Added (owner: "Build all six"; phone alerts: "Skip alerts for now"): DEC-081 to DEC-084, and a second review of the last round's fixes: four faults in the digest, all fixed with tests (`test/next.test.js`).
+- After a merge: injuries show who is next once the server or the next data fetch runs the new code; the rest with the next forecast rebuild.
+- Checked: see `docs/INTEGRATION_QUEUE.md`. The finished-games and digest steps have run on GitHub; the scenarios step has been skipped so far (no new result since).
+- Not checked: the simulator beside the front page during a real game.
+- **Not merged.** Waiting for the owner.
+
 ## Jan. 2, 2027 (branch `claude/modest-ritchie-h5y8hw`): the seven (NU-033 to NU-039)
 - Added (owner: "Build all seven"): the finished `nflverse-transactions` branch (DEC-074), what can be settled this week (DEC-075), Back and Forward (DEC-076), a page for each finished game (DEC-077), a daily digest (DEC-078), team calendars and feeds (DEC-079), a picture of the picks (DEC-080).
 - Checked: 23 suites on today's page and on rehearsed January pages (season over, wild card round played), 46 browser checks, the type check. The scenarios were checked on 15 past weeks (DEC-075). A separate review found the two test files then out of date (already fixed) and eight faults: playoff results missing from the digest, no chances on the season's last day, results told on two days, a digest page that could stick, older digests out of reach, a knocked-out team given a Super Bowl chance in the picture, neutral sites not named, and two scoring lines that hid a two-point return. All fixed with tests, not reviewed again.
