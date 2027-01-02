@@ -96,7 +96,9 @@ function fitTeams(p, pool, events, games, now, tables) {
 function fitList(pool, abbr, pos, to, events, games, now) {
   var ti = TIDX[abbr], w = pool.fit && pool.fit.weights && pool.fit.weights[to]; if (ti == null || !w) return [];
   var staff = staffFor(pool, abbr, pos), news = recentNews(events, now), looks = poolWorkouts(events, now), main = poolMain(pos)[0], nick = TEAMS[ti].nick;
-  return pool.players.filter(function (p) { return p.pos === pos && !(p.group === "practice" && (p.team === abbr || to === "squad")); }).map(function (p) {
+  // a player who has since signed to another team's practice squad is no longer this team's own, so it could sign him too
+  var movedOn = function (p) { var s = filedSigning(p, pool, events, now); return !!(s && s.squad && s.squad !== abbr); };
+  return pool.players.filter(function (p) { return p.pos === pos && !(p.group === "practice" && (to === "squad" || (p.team === abbr && !movedOn(p)))); }).map(function (p) {
     var facts = tieFacts(p, abbr, staff, pool.season), reasons = facts.reasons, ties = facts.ties, exThis = facts.exThis, exPast = facts.exPast;
     var before = p.stats.filter(function (s) { return s.season < pool.season && s.season >= pool.season - 2; }).reduce(function (n, s) { return n + (num(s.games) || 0); }, 0);
     if (p.active) reasons.push("On an active roster for " + p.active + (p.active === 1 ? " week" : " weeks") + " this season");
@@ -108,7 +110,7 @@ function fitList(pool, abbr, pos, to, events, games, now) {
     if (rep && rep.filed && !from) down = (rep.event.teams[0] === TIDX[abbr] ? "Already theirs, by the transaction list: " : "No longer available, by the transaction list: ") + rep.event.title;
     else if (rep && !from && !kinds.signing) down = "A headline says he has signed elsewhere: " + rep.event.title;
     else if (p.conflict && p.conflict.team && p.conflict.team !== abbr && p.conflict.team !== from) down = "Sources disagree: he may already be with " + p.conflict.team;
-    else if (p.group === "practice" && p.depthRank === 1) down = "No. 1 on " + p.team + "'s depth chart, so they would likely keep him";
+    else if (p.group === "practice" && p.depthRank === 1 && !from) down = "No. 1 on " + p.team + "'s depth chart, so they would likely keep him";
     else if (opp && opp.blocked && opp.opp === abbr) down = "Cannot be signed this week: the " + nick + " play his team next";
     return { p: p, reasons: reasons, links: links, down: down, ties: ties.length, use: main === "act" ? num(p.active) || 0 : poolTotals(p.stats)[main], score: fitScore(fitFeatures({ group: p.group, exThis: exThis, exPast: exPast, coach: ties.length > 0, weeks: p.active, games: before }), w) + add };
   }).sort(function (a, b) { return (a.down ? 1 : 0) - (b.down ? 1 : 0) || b.score - a.score || b.use - a.use || a.p.name.localeCompare(b.p.name); });

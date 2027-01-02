@@ -2,6 +2,12 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Jan. 2, 2027 (branch `nflverse-transactions`): when a signing is over (NU-033), not merged
+- A separate review of the earlier fixes found that "Cleared waivers" holds, but a signing could be told as standing after newer rosters showed the player gone. All six findings are fixed with tests: the rule now reads his newest listing and the one before it (DEC-074); the list's newest day counts rows that only end a waiver; an old team's depth chart no longer counts against a player on a new practice squad, and that old team sees him too; an old release's day is not put on a later exit.
+- Checked: all 27 suites with the type check, 53 browser checks, 45 deliberate breaks (every one that changes an answer is caught), and the page replayed over the 2024 to 2026 seasons with the list up to three days behind: 2 signings wrongly told as standing (16 before), both let go by a transaction the late list did not have yet and the rosters did not show; no false "Cleared waivers". Nothing changes for any player in today's data.
+- Not checked: these fixes have not been reviewed again; past weeks use each week's final roster file, not what it said mid-week.
+- Next: the owner decides on the merge; the page then needs a forecast rebuild.
+
 ## Jan. 2, 2027 (branch `data-coverage`): the referee and crew of each finished game (NU-044)
 - Added (owner: "Officials"): each finished game names its referee and crew under "Game info" (DEC-085), from nflverse's officials file, by `scripts/games.py` in the data fetch. Nothing else, and not in the forecast.
 - Checked: all 241 games have a crew of eight, and nothing else in their files changed; one game (Ravens at Bengals) matches ESPN's list; every suite, the browser checks and the type check; desktop and phone. A separate review found no blocking fault and three small ones (repeated downloads, a file cut short, a slow answer); all three fixed with tests, not reviewed again.
