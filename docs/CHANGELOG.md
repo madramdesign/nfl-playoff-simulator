@@ -1,5 +1,8 @@
 # Changelog
 
+## 2027-01-01 (FOX Sports headlines, DEC-067)
+- New: FOX Sports NFL headlines in the feed, the ticker and the summary, each linking to FOX.
+
 ## 2027-01-01 (dashboard fixes, DEC-066)
 - Fixed: players on reserve lists are counted in the injury summary, the team panel and the map. The summary used to say 0 for every team.
 - Fixed: the news panel has room for several headlines; choosing "Breaking" beside "News" no longer hides the news; stories several days old no longer lead the ticker.

@@ -173,6 +173,22 @@ test("RSS keeps unmodified headlines with https links only", () => {
   assert.throws(() => pub.normalizeRss("<html>not a feed</html>", "rss-yahoo", "Y"), /not an RSS/);
 });
 
+test("FOX's feed: headline, link and time only, its article text and byline never read (DEC-067)", () => {
+  const xml = '<rss version="2.0"><channel><item><title>\n  <![CDATA[Steelers work out a passer]]>\n </title><link>https://www.foxsports.com/stories/nfl/a</link><pubDate>Fri, 01 Jan 2027 19:12:22 -0500</pubDate><dc:creator>Adam Schefter</dc:creator><content:encoded><![CDATA[<p>The Steelers worked out Al Arm.</p>]]></content:encoded></item></channel></rss>';
+  const [fox] = pub.normalizeRss(xml, "rss-fox", "FOX Sports"), [other] = pub.normalizeRss(xml, "rss-yahoo", "Y");
+  assert.deepStrictEqual([fox.title, fox.url, fox.ts, fox.publisher, fox.author, fox.workouts.length], ["Steelers work out a passer", "https://www.foxsports.com/stories/nfl/a", "2027-01-02T00:12:22.000Z", "FOX Sports", null, 0]);
+  assert.ok(other.workouts.some((w) => w.name === "Al Arm") && other.author === "Adam Schefter" && !JSON.stringify(fox).includes("Al Arm"), "the same text is read where the feed allows it");
+});
+
+test("FOX's headlines are on the site and never handed to the AI tools (DEC-067)", async () => {
+  const calls = [], base = fakeFetch(), fox = '<rss><channel><item><title>Broncos name a captain</title><link>https://www.foxsports.com/stories/nfl/b</link><pubDate>Sat, 21 Nov 2026 12:00:00 GMT</pubDate></item></channel></rss>';
+  const fetchImpl = async (url, o) => { calls.push(String(url)); return String(url).includes("api.foxsports.com") ? { ok: true, status: 200, text: async () => fox } : base(url, o); };
+  const site = await createFabric({ scopes: ["public"], cacheDir: null, season: 2026, now: NOW, fetchImpl }).universe(), e = site.events.find((x) => x.source === "rss-fox");
+  assert.ok(e && e.publisher === "FOX Sports" && e.title === "Broncos name a captain" && e.url === "https://www.foxsports.com/stories/nfl/b" && e.teams[0] === "DEN", "shown with its publisher and link");
+  calls.length = 0; const ai = await require(path.join(root, "mcp/universe.js")).createProvider({ env: { NFLU_SCOPES: "public" }, fetchImpl }).universe();
+  assert.ok(ai.sources["rss-fox"].status === "disabled" && /AI tools/.test(ai.sources["rss-fox"].note) && !calls.some((u) => u.includes("foxsports")) && !JSON.stringify(ai.events).includes("foxsports"), "off for the AI tools, and not asked");
+});
+
 // ---------- public adapters ----------
 test("nflverse games: current week, kickoff in UTC, home-side spread, no-vig chance", () => {
   const g = pub.normalizeGames(GAMES_CSV, 2026, Date.parse("2026-11-21T16:00:00Z"));
@@ -429,6 +445,7 @@ function fakeFetch(broken = new Set()) {
     if (host.startsWith("api.weather.gov/points/")) return host.includes("51.") ? { ok: false, status: 404, json: async () => ({}), text: async () => "" } : body(NWS_POINT);
     if (host.startsWith("api.weather.gov/gridpoints/")) return body(nwsHourly("2026-11-22T18:00:00Z", { windSpeed: "22 mph", shortForecast: "Windy" }));
     if (host.includes("yahoo") || host.includes("espn.com/espn/rss")) return body(null, RSS);
+    if (host.includes("api.foxsports.com")) return body(null, "<rss><channel></channel></rss>");
     if (host.endsWith("/scoreboard")) return body(SB);
     if (host.endsWith("/news")) return body(NEWS);
     if (host.endsWith("/injuries")) return body(ESPN_INJ);

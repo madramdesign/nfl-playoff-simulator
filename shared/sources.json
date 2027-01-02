@@ -110,7 +110,8 @@
    "then": [
     "curated-news",
     "rss-yahoo",
-    "rss-espn"
+    "rss-espn",
+    "rss-fox"
    ],
    "flag": "a claim against the official report",
    "show": "both, labelled claim and report"
@@ -629,6 +630,30 @@
    "keep": "headline",
    "keepNote": "Title, link and time only.",
    "credit": "ESPN",
+   "limits": {
+    "everyH": 0.2,
+    "checkedH": 12,
+    "factsH": null
+   }
+  },
+  {
+   "id": "rss-fox",
+   "name": "NFL headlines",
+   "provider": "FOX Sports",
+   "origin": "FOX Sports",
+   "used": "fabric",
+   "scope": "public",
+   "addresses": [
+    "https://api.foxsports.com/v2/content/optimized-rss"
+   ],
+   "label": "claim",
+   "terms": {
+    "url": "https://www.foxsports.com/rss-feeds",
+    "read": "2027-01-01"
+   },
+   "keep": "headline",
+   "keepNote": "Title, link and time only; the article text in the feed is not read. Not given to AI tools (DEC-067).",
+   "credit": "FOX Sports",
    "limits": {
     "everyH": 0.2,
     "checkedH": 12,

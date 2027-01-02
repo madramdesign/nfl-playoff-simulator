@@ -63,6 +63,8 @@ function withTimeout(promise, ms) {
     .finally(() => clearTimeout(timer));
 }
 
+// Sources whose headlines are not handed to an AI tool (FOX's terms, DEC-067).
+const NOT_FOR_AI = ["rss-fox"];
 // fetchImpl: tests only (a fake fetch for the fabric); the server never passes one.
 function createProvider({ env = process.env, log = () => {}, fetchImpl } = {}) {
   const scopes = parseScopes(env.NFLU_SCOPES, log);
@@ -72,7 +74,7 @@ function createProvider({ env = process.env, log = () => {}, fetchImpl } = {}) {
 
   function getFabric() {
     // cacheDir null: the MCP server keeps last-good answers in memory only and never writes files.
-    if (!fabric) fabric = require(path.join(ROOT, "lib", "fabric")).createFabric(Object.assign({ scopes, cacheDir: null }, fetchImpl ? { fetchImpl } : {}));
+    if (!fabric) fabric = require(path.join(ROOT, "lib", "fabric")).createFabric(Object.assign({ scopes, cacheDir: null, off: String(env.FABRIC_OFF || "").split(",").concat(NOT_FOR_AI) }, fetchImpl ? { fetchImpl } : {}));
     return fabric;
   }
 
@@ -105,4 +107,4 @@ function createProvider({ env = process.env, log = () => {}, fetchImpl } = {}) {
   return { universe, scopes, mode: fixture ? "fixture" : "live", fixture };
 }
 
-module.exports = { createProvider, parseScopes, restrictToScopes };
+module.exports = { NOT_FOR_AI, createProvider, parseScopes, restrictToScopes };
