@@ -1028,6 +1028,14 @@
   {
    "address": "https://creativecommons.org/licenses/",
    "why": "Link"
+  },
+  {
+   "address": "https://nflseedr.com",
+   "why": "credit link for nflseedR (MIT), which works out who has clinched from the results above"
+  },
+  {
+   "address": "https://packagemanager.posit.co/cran/__linux__/noble/",
+   "why": "R packages for that job, as they stood on one date"
   }
  ],
  "authorityMeans": "the leader speaks for whoever decides the fact, so its value can be labelled Verified; elsewhere a leader is only the one shown first"

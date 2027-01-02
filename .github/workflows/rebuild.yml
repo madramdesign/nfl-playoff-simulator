@@ -2,7 +2,7 @@ name: Forecast rebuild
 
 # Rebuilds the page's forecast several times a day (DEC-036), so playoff chances, ratings, the likely-starter estimate,
 # FantasyPros status and the line charts follow the day's results, lines and reports instead of waiting for the next
-# morning's refresh. It runs the same build and the same tests as the daily refresh and commits only public/index.html.
+# morning's refresh. It runs the same build and the same tests as the daily refresh and commits public/index.html and data/clinch.json.
 # It does not fetch the data snapshot (data-fetch.yml does), does not save a dated forecast (the daily refresh keeps the
 # first one of the day), and does not republish the claude.ai page (the scheduled refresh does that). The build reads
 # nflverse and nfelo files on GitHub and the data already in this repository; it needs no key.
@@ -19,9 +19,60 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  rebuild:
-    # only from main: a manual run on another branch must never push that branch's code to main
+  # Who has clinched or is out, tiebreakers included (DEC-069). nflseedR runs in a job of its own that can only read, from
+  # packages as they stood on one date; the rebuild takes one small file from it. If this fails, the last good file stays.
+  clinch:
     if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # a clinch can only change when a game ends, so most runs stop here, in seconds
+      - name: Is there a new result?
+        id: new
+        run: |
+          curl -sSfL --retry 3 --max-time 60 -o games.csv https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv
+          python3 scripts/clinch_due.py games.csv | tee -a "$GITHUB_OUTPUT"
+      # the install once hung for eight minutes (Jan. 2, 2027, UTC), so it gets three, and a second try
+      - name: Set up R
+        id: r
+        if: steps.new.outputs.due == 'true'
+        timeout-minutes: 3
+        continue-on-error: true
+        uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
+        with:
+          r-version: "4.5.2"
+          use-public-rspm: true
+      - name: Set up R, second try
+        if: steps.new.outputs.due == 'true' && steps.r.outcome != 'success'
+        timeout-minutes: 3
+        uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
+        with:
+          r-version: "4.5.2"
+          use-public-rspm: true
+      - name: Install nflseedR
+        if: steps.new.outputs.due == 'true'
+        timeout-minutes: 3
+        run: Rscript -e 'options(repos = c(CRAN = "https://packagemanager.posit.co/cran/__linux__/noble/2026-12-20")); install.packages("nflseedR"); stopifnot(packageVersion("nflseedR") == "2.1.0")'
+      - name: Work out who has clinched
+        if: steps.new.outputs.due == 'true'
+        timeout-minutes: 2
+        run: Rscript scripts/clinch.R games.csv "${{ steps.new.outputs.season }}" clinch.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.new.outputs.due == 'true'
+        with:
+          name: clinch
+          path: clinch.json
+          retention-days: 3
+
+  rebuild:
+    needs: [clinch]
+    # only from main: a manual run on another branch must never push that branch's code to main
+    if: always() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
@@ -37,6 +88,11 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true   # no new file: data/clinch.json stays as it was
+        with:
+          name: clinch
+          path: data
       - name: Build the page from fresh results and lines
         run: python3 scripts/build.py
       # A build that fails its tests is never published: the page on main stays as it was.
@@ -52,7 +108,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/index.html
+          git add public/index.html data/clinch.json
           if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
           git commit -m "Forecast rebuild (GitHub Actions)"
           git fetch origin main
@@ -66,7 +122,7 @@ jobs:
 
   # its own job, so nothing that goes wrong above can skip it (DEC-047)
   alert:
-    needs: [rebuild]
+    needs: [clinch, rebuild]
     if: always() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -90,3 +146,13 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           GH_TOKEN: ${{ github.token }}
           HC_PING_KEY: ${{ secrets.HEALTHCHECKS_PING_KEY }}   # optional: a missed run is then noticed from outside GitHub
+      # the page is still rebuilt when only the clinching job fails, so that fault has its own notice
+      - name: The same for the clinching job
+        if: always()
+        run: node scripts/job-alert.js
+        env:
+          JOB_KEY: clinch
+          JOB_NAME: Who has clinched
+          JOB_RESULT: ${{ needs.clinch.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GH_TOKEN: ${{ github.token }}

@@ -46,6 +46,10 @@ test("while anything is open the card gives no score, and only certain fates", (
   const r = open.reportCard(S(open, open.TM.map(() => 0.4))); assert.strictEqual(r.done, false); assert.strictEqual(r.saved[0].bpo, undefined); assert.ok(r.po.some((v) => v === null));
   const b = before.reportCard(S(before, before.TM.map(() => 0.4))); assert.ok(b.done && !b.doneSB); assert.strictEqual(b.sb.filter((v) => v === null).length, 14, "fourteen can still win it");
 });
+test("what the tiebreakers have settled counts as settled (DEC-069)", () => {
+  const D = { ...open.D, clinch: { games: 1, teams: open.TM.map((_, t) => (t === 0 ? [1, -1, -1] : t === 1 ? [-1, -1, -1] : t === 2 ? [1, 1, 0] : [0, 0, 0])) } }, r = load(D).reportCard(S(open, open.TM.map(() => 0.4)));
+  assert.deepStrictEqual([0, 1, 2].map((t) => [r.po[t], r.dv[t]]), [[1, 0], [0, 0], [1, 1]]);
+});
 test("saved chances in another team order are matched by team; a damaged card shows nothing", () => {
   const po = over.TM.map((t, i) => i / 32), a = over.reportCard(S(over, po)), s = S(over, po.slice().reverse()); s.teams.reverse(); s.saved[0].dv.reverse(); s.saved[0].sb.reverse(); assert.deepStrictEqual(over.reportCard(s).saved[0].po, a.saved[0].po);
   for (const x of [null, {}, { v: 2 }, { v: 1, saved: [] }, { ...S(over, po), teams: over.TM.map(() => "NYG") }]) assert.strictEqual(over.reportCard(x), null);

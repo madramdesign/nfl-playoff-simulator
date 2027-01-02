@@ -57,3 +57,21 @@ Conclusion: no free source gives multi-book line history for a public page. The 
 - **Live win probability:** refit a model in the nflfastR style (possession, timeouts, down, distance) only with a backtest, per the house rule.
 - **Players:** a canonical player table needs an id crosswalk; the best candidate is GPL-licensed data, so it waits for an owner decision.
 - **MCP:** follow gtonic/nfl_mcp's idea of a scheduled check that alerts when a source's shape changes, and cyanheads' habit of listing unavailable sources inside each answer.
+
+## Second search, Jan. 1, 2027
+
+22 searches, 234 repositories, 203 of them new to these notes. Most are student projects, fantasy-draft tools, betting bots or Big Data Bowl entries (player tracking, which we have no licensed data for). Stars and dates read from GitHub that day. **Nothing was installed.** Verdicts are proposals.
+
+| Project | License | Stars / last push | For this project | Verdict |
+|---|---|---|---|---|
+| [nflverse/nflseedR](https://github.com/nflverse/nflseedR) 2.1, `nfl_clinching_status()` | MIT | 40 / 2026-12-29 | Proves who has clinched or is out, tiebreakers included. Its authors report agreement with the NFL's flags for every week of 2006 to 2025. **Today our page misses six:** Denver, Chicago and Detroit are in, the Jets, Texans and Raiders are out. Our simulator found all six at 200,000 of 200,000 or 0 | **Tried and built, Jan. 1, 2027 (DEC-069).** Runs unchanged in a GitHub job in under a minute; matched the NFL on 3,040 team-weeks |
+| nflverse in-game model (in [nflfastR](https://github.com/nflverse/nflfastR) 7) | MIT | 565 / 2027-01-01 | Measured against ours: see `BACKTESTING.md`, last section. Two small corrections to our formula get most of the gain | Our formula is corrected (DEC-069); the full model is **WATCH** until there is a public feed with a clock |
+| [dequelabs/axe-core](https://github.com/dequelabs/axe-core) | MPL-2.0 | 8,110 / 2027-01-01 | Accessibility checks inside the browser test we already run. Development only | **EXPERIMENT**, small. Benefit not measured |
+| [nflverse/nflverse-games](https://github.com/nflverse/nflverse-games) | MIT | 0 / 2026-12-25 | Likely successor to the games file we build from. Same 7,548 games and columns (less `pff` and `nfl_detail_id`), but 2026 lines differ in 52 games and it calls itself work in progress | **WATCH**: switch when nflreadr uses it |
+| [nflverse/dictionary](https://github.com/nflverse/dictionary) | none stated | 1 / 2027-01-01 | Describes every column of 29 nflverse tables; could warn when a column changes | **WATCH**: no license yet |
+| [nflverse/nflverse-data-archives](https://github.com/nflverse/nflverse-data-archives) | none stated | 1 / 2026-12-31 | Quarterly copies of nflverse's files | Reference: a fallback if a file is lost |
+| [SubwooferLullaby/scoreline](https://github.com/SubwooferLullaby/scoreline) | MIT | 2 / 2026-12-31 | Plays replayed on a small animated field | **WATCH**: needs a play-by-play feed the public site does not have |
+| [minimallysufficient/NFLWinProb](https://github.com/minimallysufficient/NFLWinProb) | MIT | 1 / 2026-08-21 | Plays the rest of a game out, play by play | Rejected: Julia, one author, one day of commits |
+| [AwfulGitGuy/Road-to-the-Super-Bowl](https://github.com/AwfulGitGuy/Road-to-the-Super-Bowl) | all rights reserved | 0 / 2027-01-02 | Closest project to ours. Used once as an independent check: its playoff chances and ours agree within about 3 points for every team | Look only; copy nothing |
+| [sports-data-hq/nfl-mcp-server](https://github.com/sports-data-hq/nfl-mcp-server) and about ten other NFL or Sleeper MCP servers | mostly MIT | under 50 | We have our own MCP server; most wrap a vendor's API or fantasy leagues | Rejected |
+| [ERGO-Code/highs-js](https://github.com/ERGO-Code/highs-js) | MIT | 100 / 2026-12-17 | A solver that could prove clinching in the browser | Rejected: tiebreakers would have to be written by hand; nflseedR has them |

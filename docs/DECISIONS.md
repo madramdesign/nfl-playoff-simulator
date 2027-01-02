@@ -563,6 +563,16 @@ Record significant decisions with date, status, context, options, decision, rati
 - None of 14 statistics lowered the error on 14 unseen seasons (`docs/BACKTESTING.md`, last section). The likely reason: point spreads and scoring margin already carry what they say.
 - Look again when: FTN charting has about eight seasons, or a forecast is wanted that does not use betting lines.
 
+### DEC-069 — Clinching with tiebreakers, and a corrected in-game chance
+- Date: 2027-01-01. Status: shown to the owner, then published ("Publish both").
+- **Clinching:** nflseedR 2.1.0 (MIT) runs unchanged in its own job in `rebuild.yml`. It can only read, and its packages are locked to one date. `scripts/clinch.R` writes `data/clinch.json`; the build embeds it as `D.clinch` only if every result it used is unchanged. An older file is still right, only incomplete.
+- Checked against the NFL's own flags for 2016 to 2025, weeks 9 to 18 (3,040 team-weeks): nothing missed. Two flags came a week early, both in week 15 of 2022, before the Buffalo and Cincinnati game that was later cancelled and is not in the file.
+- `certain()` uses it beside the page's own arithmetic. Visitors' picks only add results, so they cannot undo a clinch. What a pick would settle is still simple arithmetic.
+- R is installed only after a new result (`scripts/clinch_due.py`); other runs take seconds. One trial install hung, so each try is stopped after three minutes and made twice.
+- A failed clinching job does not stop the rebuild; it has an alert of its own. A season with a cancelled game stops the script (it expects 272 games) and needs a look.
+- **In-game chance:** see `BACKTESTING.md`, last section.
+- Undo: delete `data/clinch.json` and the `clinch` job; the page goes back to its own arithmetic.
+
 ### DEC-070 — Playoff games in the saved forecasts, and picks in a link (NU-032)
 - Date: 2027-01-02. Status: Accepted; merged into `main` (owner: "build all of these", "Merge it to main").
 - **Playoff games** are added to each day's saved forecast once the league's own matchups are in the schedule file, never from our preview. They are scored apart from the regular season: 13 games a year would only blur its figures. The leakage rule is unchanged (only a file dated before the game's day counts).

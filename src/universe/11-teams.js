@@ -173,6 +173,7 @@ function chanceText(i, what, share) {
   if (f === "e") return "Out";
   if (what === "po" && f) return "In";
   if (what === "dv" && (f === "z" || (FIELD && FIELD.official))) return f === "z" ? "Won" : "Out";
+  if (what === "dv" && proven(i, 1) < 0) return "Out";   // through tiebreakers (DEC-069)
   if (B && B[12].w === i) return "Won";
   if (B && B.some(function (g) { return g.w != null && g.w !== i && (g.hi === i || g.lo === i); })) return "Out";
   return share == null ? "\u2026" : shareText(share);

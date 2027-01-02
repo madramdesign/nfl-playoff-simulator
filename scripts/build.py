@@ -154,6 +154,25 @@ def fantasypros_status(path=None, today=None, week=None):
     print(f"FantasyPros quarterback status: {sum(len(v) for v in out.values())} quarterbacks on {len(out)} teams, week {wk}")
     return {"fetched": raw["fetched"], "week": wk, "credit": "Based on data obtained from FantasyPros", "teams": out}
 
+def clinch_status(text, season, path=None):
+    """Who has clinched or is out, from data/clinch.json (scripts/clinch.R: nflseedR, tiebreakers included). Used only when every
+    result it was worked out from is still the same here: later results can never undo a clinch, a changed one can."""
+    path = path or os.path.join(ROOT, "data", "clinch.json")
+    if not os.path.exists(path): return None
+    try:
+        raw = json.load(open(path)); teams, results = raw["teams"], raw["results"]
+        if raw["season"] != season: print(f"clinching file is for {raw['season']}, not {season}; skipped"); return None
+        now = {r["game_id"]: int(r["home_score"]) - int(r["away_score"]) for r in csv.DictReader(io.StringIO(text)) if r["season"] == str(season) and r["game_type"] == "REG" and r["home_score"] not in ("", "NA")}
+        wrong = [k for k, v in results.items() if now.get(k) != v]
+        if wrong or not results: print(f"clinching file does not match the results now ({', '.join(wrong[:3]) or 'none in it'}); skipped"); return None
+        num = {"clinched": 1, "eliminated": -1, "alive": 0, "undecided": 0}; order = ["LA" if t == "LAR" else t for ts in DIV.values() for t in ts]
+        rows = [[num[teams[t][k]] for k in ("playoffs", "division", "top")] for t in order]
+    except Exception as err:
+        print("clinching file could not be used:", repr(err)); return None
+    if len(rows) != 32 or any((d > 0 or s > 0) and p <= 0 or s > 0 >= d for p, d, s in rows) or sum(r[0] > 0 for r in rows) > 14: print("clinching file contradicts itself; skipped"); return None
+    print(f"clinching: {sum(r[0] > 0 for r in rows)} in, {sum(r[0] < 0 for r in rows)} out, from {len(results)} results")
+    return {"source": str(raw.get("source", ""))[:40], "games": len(results), "teams": rows}
+
 def qb_start(text, season, inj_text, today=None):
     """Who is likely to start each team's next game (scripts/qb_starter.py: rates from past seasons' official injury
     reports and actual starters, in data/qb_starter_model.json). An estimate shown on the page; it is not used in the
@@ -588,6 +607,7 @@ def main():
         except Exception as err: print("injury report unavailable, quarterback flags skipped:", err); inj = None
     data["qb"], data["qbWeek"] = qb_flags(text, a.season, inj)
     data["qbStart"] = qb_start(text, a.season, inj)
+    data["clinch"] = clinch_status(text, a.season)
     data["fpStatus"] = fantasypros_status(week=min((g[1] for g in data["games"]), default=None))
     data["fp"] = fantasypros_qb(text, a.season)
     report_path = os.path.join(ROOT, "data", "model_report.json")

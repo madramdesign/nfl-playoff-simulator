@@ -18,6 +18,7 @@ const { readText } = require("./lib/fabric/source"), { retryAfterMs } = require(
 let liveFetch = (url, init) => fetch(url, init);
 let cache = { at: 0, games: [], failedAt: 0, inflight: null };
 
+const possessor = (s, home, away, ab) => { const id = s && s.possession != null ? String(s.possession) : ""; const t = id && [home, away].find((x) => String(x.team.id) === id); return t ? { possession: ab(t) } : {}; };
 function normalize(board) {
   return (board.events || []).map((ev) => {
     const comp = (ev.competitions || [])[0] || {};
@@ -34,6 +35,7 @@ function normalize(board) {
       period: Number(st.period) || 0,
       clock: st.displayClock || "0:00",
       minutes: (Number(st.clock) || 0) / 60,            // minutes left in the period
+      ...possessor(comp.situation, home, away, ab),     // {possession: team} when the feed says who has the ball
     };
   }).filter(Boolean);
 }
