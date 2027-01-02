@@ -641,7 +641,7 @@ Record significant decisions with date, status, context, options, decision, rati
 - Drawn in the visitor's browser; nothing is uploaded. It carries the date and says the chances are estimates. No team logos or photographs.
 
 ### DEC-081 — One set of numbers (F07, NU-040)
-- Date: 2027-01-02. Status: Accepted. Merge waits for the owner.
+- Date: 2027-01-02. Status: Accepted. Merged into `main` Jan. 2, 2027.
 - The simulator and the command center run the same forecast: 20,000 seasons, one seed, the same results and in-game chances, through one worker (`NFLU.simShared` in `03-sim.js`). With nothing picked the simulator shows the front page's counts and says so; with picks or a what-if it says the numbers can differ, and gives the front page's.
 - The engine has no state shared between the two beyond that. Where the browser allows no worker both use 8,000. The simulator keeps its own run and its own live feed only for a page where the command center could not start.
 - Fixed on the way: the front page's in-game chance ignored who has the ball (a wrong field name), though DEC-069 had added it.
@@ -649,17 +649,17 @@ Record significant decisions with date, status, context, options, decision, rati
 - A game in play or finished can still be picked the other way ("what if they had lost?"). That counts as the visitor's pick, lasts until the game's state changes or the page is reloaded, and taking it back restores the result.
 
 ### DEC-082 — Who is next behind an injured starter (F16 in part, NU-041)
-- Date: 2027-01-02. Status: Accepted. Merge waits for the owner.
+- Date: 2027-01-02. Status: Accepted. Merged into `main` Jan. 2, 2027.
 - From ESPN's depth chart by nflverse, already read. Shown as what the chart says, never as who will play. Somebody who is out himself is passed over by name; nobody listed is said as such, and so is a next man who already starts elsewhere.
 - The chart numbers all receivers in one run (1 to 7) but they fill three places (`pos_slot`). Only number 1 was called a starter; now the first man in each place is. This changes the starter flag of second and third receivers, and with it the descriptive burden index. Neither is a model input.
 - Not done: any effect on the forecast. That needs a backtest (F16).
 
 ### DEC-083 — A season that is over (F64, NU-042)
-- Date: 2027-01-02. Status: Accepted. Merge waits for the owner.
+- Date: 2027-01-02. Status: Accepted. Merged into `main` Jan. 2, 2027.
 - A team that `certain()` says is out, was knocked out, or won it all gets a season review and the next draft in place of settled odds (`29-offseason.js`), in the panel and on its page. Every figure is counted from final scores. The draft place is an estimate until results settle it.
 - A place in the division is by record; teams level share it, until the league's tiebreakers decide a winner: whoever is level with the winner is then second.
 
 ### DEC-084 — Quick jump (F38, NU-043)
-- Date: 2027-01-02. Status: Accepted. Merge waits for the owner.
+- Date: 2027-01-02. Status: Accepted. Merged into `main` Jan. 2, 2027.
 - `/` or the Go to button. It searches only what the page already holds, and sends nothing. A player leads to his statistics, else the Free agents page, else his team; there is no player page to lead to. A team's own name always leads to the team first.
 - Not on the TV screen, whose keys have other jobs. Phone alerts (F10) were left out (owner: "Skip alerts for now").

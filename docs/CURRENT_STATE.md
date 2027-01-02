@@ -7,7 +7,7 @@
 - After a merge: injuries show who is next once the server or the next data fetch runs the new code; the rest with the next forecast rebuild.
 - Checked: see `docs/INTEGRATION_QUEUE.md`. The finished-games and digest steps have run on GitHub; the scenarios step has been skipped so far (no new result since).
 - Not checked: the simulator beside the front page during a real game.
-- **Not merged.** Waiting for the owner.
+- Merged into `main` Jan. 2, 2027 (owner: "Merge it to main").
 
 ## Jan. 2, 2027 (branch `claude/modest-ritchie-h5y8hw`): the seven (NU-033 to NU-039)
 - Added (owner: "Build all seven"): the finished `nflverse-transactions` branch (DEC-074), what can be settled this week (DEC-075), Back and Forward (DEC-076), a page for each finished game (DEC-077), a daily digest (DEC-078), team calendars and feeds (DEC-079), a picture of the picks (DEC-080).
