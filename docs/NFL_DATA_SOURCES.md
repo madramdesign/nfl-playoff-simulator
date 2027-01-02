@@ -82,3 +82,7 @@ The backups for schedule, injuries and rosters are weak, because nearly all road
 | Pass rate over expected, coaching habits | Play-by-play | 2001 | Head coach only |
 | Line movement, closing-line value | Our own copies | Nov. 2026 | Earlier needs the $30 plan. nflverse's line is not documented as a closing line |
 | Player tracking, DVOA, PFF grades | | | Not legally available free |
+
+## 7. Used since Jan. 1, 2027 (NU-031)
+
+The free files in section 6 are now read (DEC-064), except win probability and line movement. What each season really holds is counted in `STATISTICAL_COVERAGE.md`. Sample check on Jan. 1 against ESPN's season totals for six teams: 78 of 84 numbers match. The six that do not are all passes defended, where nflverse has 1 to 8 more a team. ESPN's answers were only read for the comparison, not saved.

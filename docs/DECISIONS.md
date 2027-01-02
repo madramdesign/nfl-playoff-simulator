@@ -507,3 +507,17 @@ Record significant decisions with date, status, context, options, decision, rati
 - **Limits, said on the page**: two equal marks running can mean no new report; a dash means no practice line. Days exist from Dec. 30, 2026; earlier weeks show the last listing only. It is made at each page build (every three hours), so the live injury list above it can be newer.
 - **Checked** against FantasyPros's own daily lines for quarterbacks on Jan. 1: on Sunday teams all eight with both days match on both, and one more (New Orleans) on the only day FantasyPros had. Saturday teams' days are numbered from Tuesday there, so they were not counted.
 - Descriptive only: not in the forecast, the burden index or the starter estimate. Practice trends for the starter estimate need a season of days first.
+
+### DEC-064 — Season statistics from nflverse's files (NU-031)
+- Date: 2027-01-01. Status: Proposed; built on `data-coverage`, waiting for the owner's approval to merge.
+- **What**: `scripts/stats.py` reads nflverse's play-by-play, team, player, weekly, snap, FTN charting and participation files, and saves one small file a season in `data/stats/` (1999 on). The Statistics page shows them, with the source and formula of each number.
+- **Why not an API**: no free NFL API found gives both the depth and the right to publish. nflverse's files do, cost nothing and need no key.
+- **Three kinds** are marked everywhere: raw, calculated, estimated. A statistic the source did not record in a season is empty, never zero.
+- **Left out on purpose**: nflverse also carries Next Gen Stats, Pro Football Reference, contract and pre-2023 participation data. The upstream sites' terms do not allow republishing them.
+- **FTN's charting is share-alike** (CC BY-SA 4.0), so what is derived from it sits in its own files (`data/stats/charting/`) with that licence.
+- **Two sources that disagree** are both kept and the difference is shown. Team sacks are counted from the plays, because the team file leaves out sacks credited to no player (nine in 2026); the plays match ESPN for the six teams compared.
+- **A changed past number** is logged with both values. A file with fewer games, a missing team or a repeated player is refused and the last good one stays.
+- **Refresh**: a step in the data fetch, every three hours, that downloads only files with a newer date. It may fail without costing the data fetch anything.
+- **Reviewed** by a separate agent: 13 findings, all fixed with tests, not reviewed again. The worst: penalty plays left out of 1999 and 2000, refused files reported as working, a late team file logged as corrections, and a cut-short charting file replacing a good one.
+- **Not in the forecast.** The engine and the model scripts do not read it, and a test checks that. Using any of it needs a backtest first.
+- Undo: remove the step, the button and `data/stats/`. Nothing else depends on it.

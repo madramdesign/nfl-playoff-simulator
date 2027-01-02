@@ -5,12 +5,13 @@
 // until it is over 12 hours old (a saved page is always hours old, and says so): a list that always has lines is not read.
 var ATT_STATE = typeof sourceState === "function" ? sourceState : require("./04-labels.js").sourceState;
 var ATT_BACKUP = { "open-meteo": ["open-meteo-saved", "nws"], nws: ["open-meteo", "open-meteo-saved"] };   // who fills in
-var ATT_REPORT_MAX_H = 30, ATT_DAY = 864e5;   // the longest good gap between data fetches seen was 25.9 hours (DEC-047)
+var ATT_REPORT_MAX_H = 30, ATT_DAY = 864e5, ATT_STATS_MAX_H = 72;   // the longest good gap between data fetches seen was 25.9 hours (DEC-047)
 function attAge(sec) { return sec < 5400 ? Math.max(1, Math.round(sec / 60)) + " min" : sec < 172800 ? Math.round(sec / 3600) + " hours" : Math.round(sec / 86400) + " days"; }
 function attNames(l, n) { return l.slice(0, n).join(", ") + (l.length > n ? " and " + (l.length - n) + " more" : ""); }
 // o: {sources, base: seconds since the payload was made, conflicts, report (lib/health.js) or null, now: ms,
 // loaded: when the page was opened (ms): the saved report comes with the page, so a tab left open does not age it
 // server: {fails, sec} on a page whose server has answered before: failures in a row, seconds since its last answer
+// stats: D.stats.sync, when the statistics were last checked and what failed (DEC-064); left out where they are not at hand
 // needReport: false where no saved report can be expected, as on the server}
 function attention(o) {
   var out = [], S = o.sources || {}, R = o.report || null, aged = [], base = o.base || 0;
@@ -32,6 +33,11 @@ function attention(o) {
   });
   if (unborn.length) add(2, "season", "No file for the new season yet: " + unborn.join(", "), "expected until nflverse publishes it");
   if (aged.length && base > 12 * 3600) add(2, "aged", aged.length + " source" + (aged.length > 1 ? "s have" : " has") + " passed the time limit since this data was put together", attAge(base) + " ago: " + attNames(aged, 4));
+  if (o.stats) {
+    var bad = Object.keys(o.stats.sources || {}).filter(function (id) { var x = o.stats.sources[id]; return x.error && !x.missing; }), chk = ((o.loaded || o.now) - Date.parse(o.stats.checked)) / 1000;
+    if (bad.length) add(2, "stats", "Statistics not refreshed, last good ones shown: " + attNames(bad, 3), o.stats.sources[bad[0]].error);
+    if (!(chk <= ATT_STATS_MAX_H * 3600) && (month >= 8 || month < 2)) add(2, "stats", "The statistics were last checked " + (isFinite(chk) ? attAge(chk) + " ago" : "at an unknown time"), "the limit is " + ATT_STATS_MAX_H + " hours in the season");
+  }
   (o.conflicts || []).forEach(function (c) { if (!c.timing) add(2, "conflict", "Sources differ: " + c.title, c.rule); });
   if (!R) { if (o.needReport !== false) add(2, "report", "This page carries no saved health report", "jobs, corrections, gaps and the trend are unknown"); }
   else {

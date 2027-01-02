@@ -109,6 +109,11 @@ async function fabricRoute(url, res) {
       for (const id of Object.keys(u.sources)) if (/^nflverse-(rosters|players|player-stats|depth|games)$/.test(id)) src[id] = u.sources[id];
       return sendJson(res, 200, { v: 1, generatedAt: u.generatedAt, season: u.season, sources: src, pool: u.pool || null });
     }
+    if (p === "/api/stats") {   // one season, as it is on disk (DEC-064)
+      const s = await require("./lib/stats.js").season(url.searchParams.get("season"));
+      if (!s) return sendJson(res, 404, { error: "no statistics for this season" });
+      res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache", "x-content-type-options": "nosniff" }); return res.end(s);
+    }
     if (p === "/api/health") return sendJson(res, 200, f.health());
     let m = p.match(/^\/api\/game\/(\d{6,12})$/);
     if (m) { const g = await f.game(m[1]); return g ? sendJson(res, 200, g) : sendJson(res, 404, { error: "no detail for this game" }); }

@@ -2,6 +2,13 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Jan. 1, 2027 (branch `data-coverage`): season statistics (NU-031), not merged
+- Added (DEC-064): `scripts/stats.py`, `data/stats/` (1999 to 2026), the Statistics page with its sources and coverage, `/api/stats`, a refresh step in the data fetch. Status of every part: `docs/IMPLEMENTATION_STATUS.md`.
+- Checked: every suite and the browser checks, on this branch and on a trial merge with `main` at `cf75cae`; six teams against ESPN's totals; desktop, phone and light theme.
+- Reviewed by a separate agent: 13 findings, all fixed with tests; the fixes were not reviewed again.
+- Not checked: the refresh step on GitHub; a real correction by nflverse.
+- Next: the owner's yes to commit and merge. Merge `main` first and rebuild the page.
+
 ## Jan. 1, 2027 (branch `claude/modest-ritchie-h5y8hw`): practice report through the week (NU-029)
 - Added: N5 in the team and game panels, from the permanent record (`lib/practice.js`, `src/universe/19-practice.js`, `D.practice`; DEC-062). New suite `test/practice.test.js`, one browser case.
 - Checked: 16 suites, 19 browser checks and 5 MCP tests pass; screenshots on desktop and phone. A separate review found one blocking fault (a test that would have stopped every rebuild once the 2027 season's record starts) and six smaller ones; all seven fixed and tested, not reviewed again.

@@ -70,6 +70,19 @@
 | nfelo quarterback values | Quarterback value per game | `raw.githubusercontent.com/greerreNFL/nfeloqb/main/qb_elos.csv` | None | Free | Weekly | Several seasons | **Owner decision** (NU-018): `nfeloqb` has no licence; nfelo's licence covers only the `nfelo` repository's `output_data/`. Ask nfelo, or switch to those outputs or our own quarterback metric | Used by builds |
 | FantasyPros | Quarterback projections; only each team's top-projected quarterback (name, points) is kept | FantasyPros API v2 (`<season>/projections?position=QB&scoring=STD`) | Key (repository secret `FANTASYPROS_API_KEY`, set Nov. 25) | Owner's paid personal key (NU-018: the free key is "non-production use" with sample data; production keys come with the HOF subscription, from $8.99 a month billed annually; redistribution only in the Commercial tier). The published spec of the projections endpoint has no `scoring` parameter; the answer's own `scoring` field says what was returned | Daily, one call | | **Conditions** (Terms of Use, Oct. 27, 2020, read Nov. 25): personal, non-commercial use only; historical player statistics and player image URLs not licensed; key confidential; 1 call a second, 100 a day by default (500 on the owner's plan, the owner's figure; not stated on a public page); cache rather than poll; no giving third parties access to the API materials; no competing with FantasyPros; published work based on the data must conspicuously say it uses "Data obtained from FantasyPros" (the page: "Quarterback projections are based on data obtained from FantasyPros"). The raw answer is not kept in this public repository; only `data/fantasypros/qb_top.json` is committed | Nov. 25 (first real run): answer keys `count, experts, last_updated, last_updated_ts, players, positions, public_api, scoring, season, tier, week`; 77 quarterbacks, week 12; all 32 teams mapped (plus `FA`, free agents, now dropped). Names carry suffixes ("Patrick Mahomes II", "Anthony Richardson Sr."), so names are compared without them |
 
+## Season statistics (NU-031, wired Jan. 1, 2027)
+
+All at `github.com/nflverse/nflverse-data/releases/download/`, no key, no stated limit, downloaded only when the file's date changes. Every address answered on Jan. 1, 2027. Used by `scripts/stats.py`; fields and formulas are in `STATISTICAL_COVERAGE.md`.
+
+| Id | File | Seasons used | Updated | Licence and credit |
+|---|---|---|---|---|
+| `nflverse-pbp` | `pbp/play_by_play_<season>.csv.gz` | 1999 on | Nightly in season | CC BY 4.0, nflverse |
+| `nflverse-team-stats` | `stats_team/stats_team_reg_<season>.csv` | 1999 on | Nightly | CC BY 4.0 |
+| `nflverse-player-stats` | `stats_player/stats_player_reg_<season>.csv`, `stats_player_week_<season>.csv` | 1999 on | Nightly | CC BY 4.0 |
+| `nflverse-snaps` | `snap_counts/snap_counts_new_<season>.csv` (from game books) | 2012 on | Nightly | CC BY 4.0. The older file without `new` comes from Pro Football Reference and is not used |
+| `nflverse-ftn` | `ftn_charting/ftn_charting_<season>.csv` | 2022 on | 2 to 3 days after the games | CC BY-SA 4.0, "FTN Data via nflverse" |
+| `nflverse-participation` | `pbp_participation/pbp_participation_<season>.csv` | 2023 on | Once, after the season | As FTN. 2016 to 2022 come from Next Gen Stats and are not used |
+
 ## nflverse datasets by upstream (NU-018, verified Nov. 25, 2026)
 
 nflverse's CC-BY-4.0 label licenses its own work, not its sources' rights. Checked in nflverse's own code, workflows and release metadata (evidence: `docs/research/nfl-data-universe/tracks/V1-nflverse-provenance.md`). "Publish" means the committed snapshot and the public page; "local" means analysis on the owner's machine.

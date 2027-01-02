@@ -297,6 +297,108 @@
    "limits": null
   },
   {
+   "id": "nflverse-pbp",
+   "name": "Play-by-play",
+   "provider": "nflverse",
+   "origin": "NFL game feed; EPA, win chance and expected completion are nflverse's models",
+   "used": "build",
+   "scope": "public",
+   "addresses": [
+    "https://github.com/nflverse/nflverse-data/releases/download/pbp/"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://github.com/nflverse/nflverse-data/blob/HEAD/LICENSE.md",
+    "read": "2027-01-01"
+   },
+   "keep": "derived",
+   "keepNote": "Season averages and counts by team and player, in data/stats; never the plays themselves.",
+   "credit": "Data: nflverse (CC BY 4.0)",
+   "limits": {
+    "everyH": 3,
+    "checkedH": 72,
+    "factsH": null,
+    "note": "Checked at every rebuild, read again only when the file is newer (DEC-064)."
+   }
+  },
+  {
+   "id": "nflverse-snaps",
+   "name": "Snap counts",
+   "provider": "nflverse",
+   "origin": "NFL game books (the snap_counts_new files, from 2012)",
+   "used": "build",
+   "scope": "public",
+   "addresses": [
+    "https://github.com/nflverse/nflverse-data/releases/download/snap_counts/"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://github.com/nflverse/nflverse-data/blob/HEAD/LICENSE.md",
+    "read": "2027-01-01"
+   },
+   "keep": "derived",
+   "keepNote": "Season totals, and weekly shares in the season being played. Not the older snap_counts files, which come from Pro Football Reference.",
+   "credit": "Data: nflverse (CC BY 4.0)",
+   "limits": {
+    "everyH": 3,
+    "checkedH": 72,
+    "factsH": null,
+    "note": "Checked at every rebuild, read again only when the file is newer (DEC-064)."
+   }
+  },
+  {
+   "id": "nflverse-ftn",
+   "name": "FTN charting",
+   "provider": "FTN Data via nflverse",
+   "origin": "FTN Data's charters, from 2022",
+   "used": "build",
+   "scope": "public",
+   "addresses": [
+    "https://github.com/nflverse/nflverse-data/releases/download/ftn_charting/"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://github.com/nflverse/nflverse-data/blob/HEAD/LICENSE.md",
+    "read": "2027-01-01",
+    "note": "CC BY-SA 4.0: credit FTN Data, and share what is made from it under the same licence."
+   },
+   "keep": "derived",
+   "keepNote": "Season averages, in their own share-alike files (data/stats/charting).",
+   "credit": "FTN Data via nflverse",
+   "limits": {
+    "everyH": 3,
+    "checkedH": 72,
+    "factsH": null,
+    "note": "Checked at every rebuild, read again only when the file is newer (DEC-064)."
+   }
+  },
+  {
+   "id": "nflverse-participation",
+   "name": "FTN participation",
+   "provider": "FTN Data via nflverse",
+   "origin": "FTN Data, from 2023; each season's file comes after it ends",
+   "used": "build",
+   "scope": "public",
+   "addresses": [
+    "https://github.com/nflverse/nflverse-data/releases/download/pbp_participation/"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://github.com/nflverse/nflverse-data/blob/HEAD/LICENSE.md",
+    "read": "2027-01-01",
+    "note": "CC BY-SA 4.0 from 2023. The 2016 to 2022 files come from NFL Next Gen Stats and are not used."
+   },
+   "keep": "derived",
+   "keepNote": "Season averages from 2023 on, in their own share-alike files (data/stats/charting).",
+   "credit": "FTN Data via nflverse",
+   "limits": {
+    "everyH": 3,
+    "checkedH": 72,
+    "factsH": null,
+    "note": "Checked at every rebuild, read again only when the file is newer (DEC-064)."
+   }
+  },
+  {
    "id": "nfelo-qb",
    "name": "Quarterback values",
    "provider": "nfelo",
@@ -875,6 +977,10 @@
   },
   {
    "address": "https://www.naturalearthdata.com/",
+   "why": "Link"
+  },
+  {
+   "address": "https://creativecommons.org/licenses/",
    "why": "Link"
   }
  ],

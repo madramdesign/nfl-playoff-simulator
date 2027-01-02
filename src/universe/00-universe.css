@@ -682,9 +682,9 @@ html.u-view-sim .u-wcbtn{display:none}
 .u-chipbtn[data-chip="report"][aria-pressed="true"]{background:var(--u-tx);color:var(--u-panel)}
 
 /* the Free agents page (20-pool.js, ?view=pool) */
-html.u-view-pool body{background:var(--u-bg)}
-html.u-view-pool .u-ask,html.u-view-pool #uSearch,html.u-view-pool .u-pmenu,html.u-view-pool .u-bell,html.u-view-pool .u-wcbtn{display:none}
-#poolView{gap:0;max-width:1180px;margin:0 auto;padding:20px 16px 48px;color:var(--ink);font:14px/1.45 var(--body)}
+html.u-view-stats body,html.u-view-pool body{background:var(--u-bg)}
+html.u-view-pool .u-ask,html.u-view-pool #uSearch,html.u-view-pool .u-pmenu,html.u-view-pool .u-bell,html.u-view-pool .u-wcbtn,html.u-view-stats .u-ask,html.u-view-stats #uSearch,html.u-view-stats .u-pmenu,html.u-view-stats .u-bell,html.u-view-stats .u-wcbtn{display:none}
+#statsView,#poolView{gap:0;max-width:1180px;margin:0 auto;padding:20px 16px 48px;color:var(--ink);font:14px/1.45 var(--body)}
 .u-poolhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .u-poolhead h1{font-size:26px;margin:0}
 .u-poollead{margin:6px 0 14px;color:var(--muted);max-width:70ch}
@@ -855,3 +855,28 @@ html.u-view-tv #uTop,html.u-view-tv .u-toasts,html.u-view-tv #uFoot{display:none
 .u-prac td{vertical-align:top}.u-prac td:first-child{white-space:normal}.u-prac .u-note{margin:1px 0 0}
 .u-pr{font-weight:600}.u-pr.is-d{color:var(--bad)}.u-pr.is-f{color:var(--good)}.u-pr.is-n{color:var(--muted);font-weight:400}
 .u-prt{font-size:10.5px}.u-prt.is-up{color:var(--good)}.u-prt.is-down{color:var(--bad)}
+/* the Statistics page (25-stats.js) */
+#statsView{max-width:1400px}
+#statsView .u-search{flex:1 1 200px;width:auto;max-width:320px}
+.u-stat{background:var(--u-panel);border:1px solid var(--line);border-radius:10px;max-height:76vh;overflow:auto;margin-bottom:10px}
+.u-stat table{font-size:13px;border-collapse:separate;border-spacing:0}
+.u-stat thead th{position:sticky;top:0;z-index:2;background:var(--u-panel);border-bottom:1px solid var(--line);padding:0;vertical-align:bottom;white-space:normal;text-transform:none;letter-spacing:0}
+.u-stat thead button{all:unset;box-sizing:border-box;display:block;width:100%;min-width:74px;max-width:150px;padding:8px 10px;font:600 11.5px/1.3 var(--body);color:var(--muted);cursor:pointer;text-align:inherit}
+.u-stat thead button:focus-visible{outline:2px solid var(--u-tx);outline-offset:-2px}
+.u-stat thead th[aria-sort="ascending"] button,.u-stat thead th[aria-sort="descending"] button{color:var(--ink)}
+.u-stat thead th.u-num{text-align:right}
+.u-stat thead th.u-num button{margin-left:auto}
+.u-stat td,.u-stat tbody th{padding:7px 10px;border-bottom:1px solid var(--line);font-weight:400;font-size:13px;color:var(--ink);white-space:nowrap;text-align:left}
+.u-stat td.u-num{text-align:right;font-variant-numeric:tabular-nums}
+.u-stat td.is-on{font-weight:700}
+.u-stat tbody th,.u-stat thead th:first-child{position:sticky;left:0;background:var(--u-panel);z-index:1}
+.u-stat thead th:first-child{z-index:3;text-align:left}
+.u-stat tbody th b{display:block}
+.u-stat tbody th .u-note{display:block;margin:0;font-size:11.5px}
+#statsView>.u-poolbar[hidden],#statsView select[hidden]{display:none}
+#statsView .u-hblock{margin:10px 0}
+#statsView .u-hblock td,.u-statsec td{white-space:normal;vertical-align:top}
+.u-statsec{margin:0 0 26px}
+.u-statsec h2{font-size:17px;margin:0 0 8px}
+.u-statsec ul{margin:0 0 8px;padding-left:18px}
+@media (max-width:640px){.u-stat tbody th{max-width:42vw;white-space:normal}}

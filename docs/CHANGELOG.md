@@ -1,5 +1,8 @@
 # Changelog
 
+## 2027-01-01 (season statistics, NU-031; not merged)
+- New: a Statistics page with team and player numbers from 1999 on, and a page that shows where each comes from and what is missing (DEC-064).
+
 ## 2026-12-31 (outside check on the scheduled jobs)
 - The scheduled GitHub jobs now report to Healthchecks.io, which emails the owner when one fails or stops running (DEC-047). No code changed.
 

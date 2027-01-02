@@ -113,3 +113,10 @@ The final score's "seen" is the latest snapshot, not the first that had it. In t
 ```
 
 It holds public football facts. It holds no keys, no account details and nothing about the owner. The last row shows why labels matter: the chart still lists McCarthy first, though news on Dec. 29 said he broke his thumb and Jameis Winston would start.
+
+## 8. Season statistics (DEC-064)
+
+- `data/stats/<season>.json`: derived from nflverse files, CC BY 4.0, credit nflverse. May be kept and published.
+- `data/stats/charting/<season>.json`: derived from FTN's charting, CC BY-SA 4.0, credit "FTN Data via nflverse". May be kept and published under the same licence. Never mix its columns into the files above.
+- Never read nflverse's `nextgen_stats`, `pfr_advstats`, `contracts`, the old `snap_counts` or participation before 2023 into a published file.
+- A past number that changes goes to `data/stats/corrections.ndjson` with both values. Do not edit any of these files by hand.

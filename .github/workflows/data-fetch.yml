@@ -57,6 +57,11 @@ jobs:
         env:
           # optional: The Odds API stays off when this secret is not set (DEC-019); only its median line is published
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+      # season statistics, read again only when nflverse has a newer file (DEC-064); a failure keeps the last good ones
+      - name: Refresh the season's statistics
+        continue-on-error: true   # never costs the data
+        timeout-minutes: 6        # of the job's 20, so a slow source cannot cost the snapshot
+        run: python3 scripts/stats.py
       - name: Save when each scheduled job last worked
         continue-on-error: true   # never costs the data
         run: node scripts/run-watch.js --save
@@ -70,7 +75,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/fabric
+          git add data/fabric data/stats
           if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
           git commit -m "Data fetch (GitHub Actions)"
           for attempt in 1 2 3; do

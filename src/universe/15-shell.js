@@ -18,10 +18,11 @@ function cycleTheme() {
 // ---- view switch ----
 var simStarted = false;
 function applyView() {
-  var v = store.get("view"), sim = v === "sim", pool = v === "pool", tv = v === "tv", home = !sim && !pool && !tv;
+  var v = store.get("view"), sim = v === "sim", pool = v === "pool", tv = v === "tv", stats = v === "stats", home = !sim && !pool && !tv && !stats;
   document.documentElement.classList.toggle("u-view-sim", sim);
   document.documentElement.classList.toggle("u-view-universe", home);
   document.documentElement.classList.toggle("u-view-pool", pool);
+  document.documentElement.classList.toggle("u-view-stats", stats);
   document.documentElement.classList.toggle("u-view-tv", tv);
   byId("uBody").hidden = !home;
   var fb = byId("uFocus"); if (fb) fb.hidden = !home;
@@ -29,16 +30,18 @@ function applyView() {
   if (home) fitZones();   // panel sizes depend on the command center's own page layout, which starts here
   var sv = byId("simView"); if (sv) sv.hidden = !sim;
   var pv = byId("poolView"); if (pv) pv.hidden = !pool;
+  var xv = byId("statsView"); if (xv) xv.hidden = !stats;
   byId("tvView").hidden = !tv;
   Array.prototype.forEach.call(document.querySelectorAll("[data-view]"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-view") === v ? "true" : "false"); });
   if (sim) { closePlayer(); closeDrawer(true); if (typeof ROOT.nflSimStart === "function") { ROOT.nflSimStart(); simStarted = true; } }
   else if (pool) { closePlayer(); closeDrawer(true); renderPool(); }
+  else if (stats) { closePlayer(); closeDrawer(true); renderStats(); }
   else if (tv) { closePlayer(); closeDrawer(true); }
   else if (simStarted) {
     // the simulator may have changed the win-chance mode: rerun if it did (the key includes MODE) and redraw what shows it
     requestBaseSim(); renderRail(); renderGames(); renderTeamsPanel(); drawMapSoon();
   }
-  document.title = sim ? "NFL Playoff Simulator · NFL Universe" : pool ? "Free agents · NFL Universe" : tv ? "TV screen · NFL Universe" : "NFL Universe";
+  document.title = sim ? "NFL Playoff Simulator · NFL Universe" : pool ? "Free agents · NFL Universe" : stats ? "Statistics · NFL Universe" : tv ? "TV screen · NFL Universe" : "NFL Universe";
   applyTheme();
   castView(tv);   // 23-cast.js
 }

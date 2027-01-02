@@ -156,7 +156,7 @@ footer p{margin:0 0 8px}
     <button type="button" class="u-pill" id="uStatus" data-state="loading" aria-live="polite">Loading</button>
     <button type="button" class="u-ask" id="uAsk">What is happening in the NFL?</button>
     <input type="search" id="uSearch" class="u-search" placeholder="Search teams and events" aria-label="Search teams and events" autocomplete="off">
-    <div class="u-viewsw" role="group" aria-label="View"><button type="button" data-view="universe" aria-pressed="true">Command center</button><button type="button" data-view="pool" aria-pressed="false">Free agents</button><button type="button" data-view="sim" aria-pressed="false">Simulator</button></div>
+    <div class="u-viewsw" role="group" aria-label="View"><button type="button" data-view="universe" aria-pressed="true">Command center</button><button type="button" data-view="pool" aria-pressed="false">Free agents</button><button type="button" data-view="stats" aria-pressed="false">Statistics</button><button type="button" data-view="sim" aria-pressed="false">Simulator</button></div>
     <div class="u-pmenu"><button type="button" class="u-theme" id="uPanels" aria-expanded="false" aria-controls="uPanelsMenu">Panels</button><div class="u-menu" id="uPanelsMenu" role="group" aria-label="Show, hide and order panels" hidden></div></div>
     <button type="button" class="u-theme u-castbtn" id="uCast" aria-haspopup="dialog" title="Show scores, the playoff race and headlines on your TV">Cast</button>
     <button type="button" class="u-theme" id="uTheme">Theme</button>
@@ -191,6 +191,8 @@ footer p{margin:0 0 8px}
 </div>
 <!-- The Free agents page (?view=pool): filled by src/universe/20-pool.js -->
 <main id="poolView" hidden></main>
+<!-- The Statistics page (?view=stats): filled by src/universe/25-stats.js -->
+<main id="statsView" hidden></main>
 <!-- The TV screen (?view=tv): filled by src/universe/23-cast.js -->
 <main id="tvView" hidden></main>
 <main id="simView" hidden>

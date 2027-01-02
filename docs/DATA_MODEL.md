@@ -150,3 +150,10 @@ DEC-043 adds: `events[].data.workouts` and `pool.headlines[].workouts: [{id, nam
 | `data/fabric/latest.json` | `scripts/fabric-snapshot.js` | yes (daily), permitted sources only (DEC-006) |
 | `data/fabric/events/YYYY-MM-DD.json` | `scripts/fabric-snapshot.js`, events first seen that day | yes: the point-in-time record, permitted sources only |
 | `.cache/fabric/*.json` | the server's last good answer per source | no |
+
+## Season statistics (`data/stats/`, version 1; DEC-064)
+
+- `<season>.json`: `{season, version, type, through, games, made, credit, players: {id: [name, position, team]}, tables: {name: {cols, rows}}, sources, checks, notes}`. The first column is the player's GSIS id or nflverse's team code (`LA` for the Rams; `nv` in `shared/teams.json`). `null` means unknown.
+- `charting/<season>.json`: tables `teamChart`, `passChart`, `recChart` with `licence` and `credit`.
+- `coverage.json`: what each season holds. `sync.json`: last check and last error of each source. `corrections.ndjson`: one changed past number a line.
+- `shared/stat_defs.json` defines the columns. `GET /api/stats?season=<year>` returns both files of a season, or 404. The page carries the current season as `D.stats` (at most 260,000 bytes) and asks the server for older ones; the static copy shows the current season only.
