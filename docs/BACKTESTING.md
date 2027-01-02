@@ -83,3 +83,19 @@ Run: `python3 scripts/backtest_stats.py <games.csv> <folder with team_week> <fol
 - **The EPA part now in the model** adds nothing measurable either (0.6335 without it, 0.6336 with it). It does no harm and was left. This also means nflverse's new EPA version cannot matter much; the 2021 to 2025 score on its rebuilt files is 0.6384, against 0.6383 before.
 - **Can this test see a gain?** A made-up statistic that knows a little of the result passes (0.0020); noise does not. A gain under about 0.001 would be missed: the quarterback adjustment shows 0.0004 here and would not pass either.
 - **Limits:** the page's constants were tuned on 2021 to 2025. The one-weight version of the test was added after the first run showed nothing. nflverse's EPA model is trained on all seasons, which could only flatter EPA. FTN's charting was not tried: four full seasons are too few.
+
+## In-game win chance (Jan. 1, 2027)
+
+Run: `python3 scripts/backtest_live.py <folder with play_by_play>`. Log loss, seasons 2019 to 2026, 2,104 games at each moment; corrections fitted on earlier seasons only.
+
+| Time left | Page's formula | Late overconfidence fixed | And who has the ball | nflverse's model |
+|---|---|---|---|---|
+| Halftime | 0.479 | 0.470 | 0.466 | 0.462 |
+| 15:00 | 0.403 | 0.385 | 0.384 | 0.369 |
+| 5:00 | 0.345 | 0.298 | 0.288 | 0.280 |
+| 2:00 | 0.358 | 0.265 | 0.238 | 0.221 |
+
+- **Fault found:** late in close games the formula is far too sure. Two minutes left and a 3-point lead: it says 91%, leaders won 72% (284 games since 2016). A 7-point lead: 99.6% against 86%.
+- **Cause:** the scoring spread left shrinks to almost nothing as time runs out, but a team down one score can still get the ball and score. Adding a constant to the time term and points for possession removes most of the error without any new software.
+- **Reach:** the public site has no game clock, so it shows no in-game chance. The fault shows only where ESPN's feed is on (the owner's local copy), in the simulator and in the page's own in-game figure.
+- Status: **not changed**, waiting for the owner.

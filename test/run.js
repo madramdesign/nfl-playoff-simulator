@@ -15,6 +15,7 @@ assert.deepStrictEqual(E.cleanLiveGame(Object.assign({}, lg, { period: 9, minute
 [{ away: "XXX" }, { awayScore: -1 }, { homeScore: 3.5 }, { awayScore: "7" }, { state: "halftime" }, { home: null }].forEach((bad, k) =>
   assert.strictEqual(E.cleanLiveGame(Object.assign({}, lg, bad)), null, "bad live game " + k + " is ignored"));
 assert.strictEqual(E.cleanLiveGame(null), null);
+{ const own = E.cleanLiveGame(E.cleanLiveGame(Object.assign({ possession: lg.home }, lg))); assert.strictEqual(own.possession, lg.home, "who has the ball survives cleaning twice"); assert.ok(!("possession" in E.cleanLiveGame(Object.assign({ possession: "XXX" }, lg)))); }
 // a score with no clock (The Odds API on the hosted server, DEC-027): flagged, never given a quarter or time, and the flag
 // survives a second pass (the page cleans the list twice)
 const nc = E.cleanLiveGame({ away: "JAX", home: "NYG", awayScore: 7, homeScore: 3, state: "in", period: null, minutes: null, clock: null, clockKnown: false });
@@ -40,6 +41,13 @@ if (g >= 0) {
   const pre = E.baseProb(g);
   assert.ok(Math.abs(E.liveProbFor(g, { a: 0, h: 0, q: 1, m: 15 }) - pre) < 1e-9, "kickoff equals pregame line");
   assert.ok(E.liveProbFor(g, { a: 0, h: 21, q: 4, m: 2 }) > 0.99, "big late lead is near certain");
+  // DEC-069: room for a late score, who has the ball, and the last seconds
+  const at = (h, m, b, q = 4) => E.liveProbFor(g, { a: 0, h, q, m, b });
+  assert.ok(at(3, 2) > 0.6 && at(3, 2) < 0.8, "three up with two minutes left is no certainty: " + at(3, 2));
+  assert.ok(at(3, 2, -1) < at(3, 2, 0) && at(3, 2, 0) < at(3, 2, 1), "having the ball helps");
+  assert.strictEqual(at(3, 2), at(3, 2, 0), "not knowing who has the ball is not an error"); assert.ok(at(3, 1 / 60) > 0.97, "one second left");
+  assert.ok(Math.abs(at(0, 15, 1, 1) - pre) < 1e-9, "at kickoff the ball changes nothing"); assert.ok([at(3, 0), at(-3, 0), at(0, 0)].join() === "0.999,0.001,0.5", "no time left");
+  for (const h of [0, 3, 7, 14]) for (let m = 15; m > 0; m -= 0.25) assert.ok(at(h + 1, m) >= at(h, m), "more points never hurt");
 }
 const tot = (arr) => Math.round(Array.from(arr).reduce((x, y) => x + y, 0) / r.n);
 assert.deepStrictEqual([tot(r.rDiv), tot(r.rConf), tot(r.rSB), tot(r.wSB)], [8, 4, 2, 1], "bracket sends 8, 4, 2 and 1 teams through each round");
