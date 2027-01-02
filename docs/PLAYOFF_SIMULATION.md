@@ -5,7 +5,7 @@
 
    How often it matters (data built Nov. 23, 2026, 110 games open, 600,000 simulated seasons over three seeds): a tie reached the points steps in about 1 season in 8,500, and reached the net-points steps once. The rate depends on the standings and on how many games are still open, so it will differ on other dates.
 3. **Bracket.** 2 hosts 7, 3 hosts 6, 4 hosts 5; the top seed then hosts the lowest seed left; the better seed hosts the conference final; the Super Bowl is neutral. Game odds come from the mode's team ratings with the 0.8 shrink, home field and the same wobble.
-4. **Draft.** Non-playoff teams by record, then playoff teams by round of exit; weaker schedule first among equals, then the NFL's tiebreakers (DEC-086). Traded first-round picks from `data/pick_owners.json`.
+4. **Draft.** Non-playoff teams by record, then playoff teams by round of exit; weaker schedule first among equals, then the NFL's tiebreakers (DEC-087). Traded first-round picks from `data/pick_owners.json`.
 
 Because seeds and bracket come from the same simulated season, path dependency is built in: a team's Super Bowl chance already reflects whom it is likely to face and where.
 

@@ -1,4 +1,4 @@
-// The saved copy of the page (F39, DEC-089): the last page this device loaded, shown when the network or the server does
+// The saved copy of the page (F39, DEC-090): the last page this device loaded, shown when the network or the server does
 // not answer. Only the page itself is saved. Nothing under /api/ is ever touched, so no old score, line or status can be
 // passed off as a fresh answer. The saved copy carries the time it was saved, and the page says so (33-install.js).
 // To switch it off for everyone: publish a sw.js whose install handler deletes CACHE and calls registration.unregister().

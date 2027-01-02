@@ -1,4 +1,4 @@
-// A player's page (DEC-087), two teams side by side (DEC-088), the app and its saved copy (DEC-089).
+// A player's page (DEC-088), two teams side by side (DEC-089), the app and its saved copy (DEC-090).
 // Run: node test/player.test.js (part of `npm test`).
 "use strict";
 const assert = require("assert"), fs = require("fs"), path = require("path"), os = require("os"), root = path.join(__dirname, ".."), read = (f) => fs.readFileSync(path.join(root, f), "utf8");

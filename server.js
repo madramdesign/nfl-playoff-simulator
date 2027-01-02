@@ -117,7 +117,7 @@ async function fabricRoute(url, res) {
       if (!s) return sendJson(res, 404, { error: "no statistics for this season" });
       res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache", "x-content-type-options": "nosniff" }); return res.end(s);
     }
-    if (p.startsWith("/api/player/")) {   // one player's seasons, from the same files (DEC-087)
+    if (p.startsWith("/api/player/")) {   // one player's seasons, from the same files (DEC-088)
       let t; try { t = await require("./lib/players.js").player(p.slice(12)); } catch (e) { if (!e.busy) throw e; return sendJson(res, 503, { error: "busy, try again shortly" }); } if (!t) return sendJson(res, 404, { error: "no statistics for this player" });
       res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache", "x-content-type-options": "nosniff" }); return res.end(t);
     }

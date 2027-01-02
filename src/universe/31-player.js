@@ -1,4 +1,4 @@
-// A player's page (F65, DEC-087, ?view=player&who=00-0039337): what the page already knows about one player, put together
+// A player's page (F65, DEC-088, ?view=player&who=00-0039337): what the page already knows about one player, put together
 // by his league id and never by his name alone. His earlier seasons come from /api/player. The first half is pure (tested
 // in test/player.test.js). Nothing here is used by the forecast.
 var WHO_ID_RE = /^\d\d-\d{7}$/;

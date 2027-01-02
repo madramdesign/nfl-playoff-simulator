@@ -669,7 +669,7 @@ Risk: pretty but hard to read. Prototype before committing.
 
 ## FEATURE-F28 — Complete tiebreakers (nflseedR rule fixes)
 
-Status: Built Jan. 2, 2027 (DEC-086), on the branch. Remaining: net touchdowns
+Status: Built Jan. 2, 2027 (DEC-087), on the branch. Remaining: net touchdowns
 Priority: P2 · Score 55.8 · Size M
 Category: Simulation
 Tag: EXISTING—IMPROVE (three steps skipped)
@@ -802,7 +802,7 @@ Proposed Solution: page search adds injured players and game ids (MCP search alr
 
 ## FEATURE-F39 — Installable app and offline (hosted only)
 
-Status: Built Jan. 2, 2027 (DEC-089), on the branch. Remaining: a try on a real phone
+Status: Built Jan. 2, 2027 (DEC-090), on the branch. Remaining: a try on a real phone
 Priority: P2 · Score 53.9 · Size S
 Category: Mobile
 Tag: NEW
@@ -965,7 +965,7 @@ Next: phase 2 with nflverse play-by-play (check the season file's size and the r
 - Status: built Jan. 2, 2027 (DEC-083). Remaining: what changes after the season (coaches, free agents by contract) needs a source; none is read today.
 
 ## FEATURE-F65 — A page for every player
-- Status: built Jan. 2, 2027 (DEC-087), on the branch. Remaining: a game log, which needs ids in the saved box scores.
+- Status: built Jan. 2, 2027 (DEC-088), on the branch. Remaining: a game log, which needs ids in the saved box scores.
 
 ## FEATURE-F66 — Two teams side by side
-- Status: built Jan. 2, 2027 (DEC-088), on the branch.
+- Status: built Jan. 2, 2027 (DEC-089), on the branch.

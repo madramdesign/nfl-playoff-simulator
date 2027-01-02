@@ -481,7 +481,7 @@ def calendar_rows(text, season):
     return [[r["game_id"], when(r), 1 if r["location"] == "Neutral" else 0, (r.get("stadium") or "")[:60]] for r in rows] or None
 
 def meetings(text, season, back=5):
-    """Every finished game of the last seasons, playoffs included, for the matchup page's earlier meetings (DEC-088):
+    """Every finished game of the last seasons, playoffs included, for the matchup page's earlier meetings (DEC-089):
     [season, week, away index, home index, away score, home score]. This season's own games are in `played` and `post`."""
     order = {t: i for i, t in enumerate(t for ts in DIV.values() for t in ts)}; old = {"OAK": "LV", "SD": "LAC", "STL": "LA"}
     out = []

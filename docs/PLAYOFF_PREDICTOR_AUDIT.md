@@ -55,8 +55,8 @@ Fourteen playoff teams and eight division winners per season, bracket round coun
 | 3 Bull/bear case, assumptions | Partial | Per-game "what could make this wrong", generated from model inputs |
 | 4 Ensemble A (Elo), B (efficiency), F (opponent-adjusted), H (simulation), I (market), J (weights from validation) | Done | Weights and what was rejected are in `MODELS.md` |
 | 4 Ensemble C (situational), E (recent form) | Tested, rejected | Rest and recency weighting did not improve out-of-sample prediction |
-| 4 Ensemble D (injuries) | Tested, rejected | Missing starters other than the quarterback added nothing the line does not have (DEC-090) |
-| 4 Ensemble G (matchups) | Not built | Shown side by side, not used (DEC-088) |
+| 4 Ensemble D (injuries) | Tested, rejected | Missing starters other than the quarterback added nothing the line does not have (DEC-091) |
+| 4 Ensemble G (matchups) | Not built | Shown side by side, not used (DEC-089) |
 | 4 H at 100,000+ simulations | Not done | 8,000 per interactive run in a phone browser; the sampling error is about half a point. A batch job could run more |
 | 5 Bracket with path dependency | Done | Seeds and bracket are simulated together |
 | 6 Factor framework | Partial | Every adopted or rejected factor has a measured effect and sample size |

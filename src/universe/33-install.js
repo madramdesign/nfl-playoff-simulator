@@ -1,4 +1,4 @@
-// The site as an app on a phone or computer, and the saved copy when offline (F39, DEC-089). Only where our own server
+// The site as an app on a phone or computer, and the saved copy when offline (F39, DEC-090). Only where our own server
 // answers: a copy of the page published elsewhere has no icons or sw.js, so nothing is asked for there.
 // What to say about a page that came from the saved copy. Pure; "" for a page fresh from the server.
 function savedNote(iso, now) {

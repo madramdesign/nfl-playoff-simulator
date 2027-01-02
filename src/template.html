@@ -606,7 +606,7 @@ function simulate(picks,focus,nOverride,liveP,now,watch,seed){
   // Draft order for clubs level on round, record and strength of schedule, first to pick first. Within a conference the one
   // lower in its order picks first; between conferences each sends its lowest and the loser of these steps picks first:
   // head-to-head, common games (minimum of four), strength of victory, points ranking in the league, net points, coin toss.
-  // Checked against nflseedR (scripts/seeding-check.R, DEC-086). It has its own random numbers, so no playoff chance depends on it.
+  // Checked against nflseedR (scripts/seeding-check.R, DEC-087). It has its own random numbers, so no playoff chance depends on it.
   var coin=rng(20270102),SEEDS=[null,null];
   function byPlace(ts){var had={},at={};ts.forEach(function(t){var c=TM[t].c,s=SEEDS[c],k=s.indexOf(t),g=c+"/"+pts[t];
       at[t]=k>=0?k:7+(had[g]=had[g]||order(CONFT[c].filter(function(o){return s.indexOf(o)<0&&pts[o]===pts[t]}),16)).indexOf(t)});

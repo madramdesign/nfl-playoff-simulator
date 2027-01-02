@@ -2,9 +2,9 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
-## Jan. 2, 2027 (branch `claude/modest-ritchie-h5y8hw`): draft order, player pages, matchups, app, missing starters (NU-045 to NU-049)
-- Added (owner: "Build all five"): DEC-086 to DEC-090. Not merged yet; the pages appear with the next forecast rebuild after a merge.
-- **Open, for the owner:** the Rams and Raiders get no quarterback adjustment (DEC-090); scores during playoff games from The Odds API's free plan (`PLAN_LIVE_SCORES_PUBLIC.md`, section 2).
+## Jan. 2, 2027 (branch `claude/modest-ritchie-h5y8hw`): draft order, player pages, matchups, app, missing starters (NU-046 to NU-050)
+- Added (owner: "Build all five"): DEC-087 to DEC-091. Not merged yet; the pages appear with the next forecast rebuild after a merge.
+- **Open, for the owner:** the Rams and Raiders get no quarterback adjustment (DEC-091); scores during playoff games from The Odds API's free plan (`PLAN_LIVE_SCORES_PUBLIC.md`, section 2).
 - Checked: see `docs/INTEGRATION_QUEUE.md`. Not checked: installing on a real phone.
 
 ## Jan. 2, 2027 (branch `data-coverage`): the referee and crew of each finished game (NU-044)

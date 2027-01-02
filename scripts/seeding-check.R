@@ -1,5 +1,5 @@
 # Hard cases for the playoff seeds and the draft order, answered by nflseedR (MIT, https://nflseedr.com), to hold the engine
-# to (test/seeding.test.js, DEC-086). Run by hand, only if the league changes a tiebreaker:
+# to (test/seeding.test.js, DEC-087). Run by hand, only if the league changes a tiebreaker:
 #   Rscript scripts/seeding-check.R <games.csv> test/fixtures/seeding.json
 # It plays random endings of five seasons, asks nflseedR for every seed and draft place, and keeps the endings that between
 # them use each tiebreaker step most. 2022 is left out: a cancelled game gave two clubs 16 games, which cannot happen here.

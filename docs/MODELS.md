@@ -24,7 +24,7 @@ Each team's results rating is moved by (current starter's pre-game adjustment in
 - **Blend for later games.** The blend beat both of its halves. An outside analysis (nfelo) found about 65% market weight optimal on its own model; ours came out near 50%.
 - **Shrink rating gaps by 20%.** Best scale in the backtest. Unshrunk ratings were overconfident.
 - **Elo not in the blend.** 10% Elo: 0.6393. 20%: 0.6396. No gain over 0.6391.
-- **Missing starters not in.** Eight measures on 2018 to 2025 (`scripts/backtest_starters.py`): 0.0004 at best in the blend for later games, and worse than the closing line alone (DEC-090).
+- **Missing starters not in.** Eight measures on 2018 to 2025 (`scripts/backtest_starters.py`): 0.0004 at best in the blend for later games, and worse than the closing line alone (DEC-091).
 - **Fumble luck in.** 0.6391 with, 0.6396 without. A small gain; the regression of fumble recovery is well documented elsewhere.
 - **Left out after testing:** quarterback-change discount, return-touchdown discount, recency weighting, rest days.
 

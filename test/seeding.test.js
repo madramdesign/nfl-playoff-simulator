@@ -1,5 +1,5 @@
 // The engine's playoff seeds and draft order against nflseedR's, over 40 season endings picked to use every tiebreaker
-// step (scripts/seeding-check.R, DEC-086). Run: node test/seeding.test.js (part of `npm test`).
+// step (scripts/seeding-check.R, DEC-087). Run: node test/seeding.test.js (part of `npm test`).
 "use strict";
 const assert = require("assert"), fs = require("fs"), path = require("path"), root = path.join(__dirname, ".."), read = (f) => fs.readFileSync(path.join(root, f), "utf8");
 const F = JSON.parse(read("test/fixtures/seeding.json")), D0 = new Function(read("test/fixtures/engine-data.js") + ";return D")();

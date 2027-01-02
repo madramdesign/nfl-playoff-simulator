@@ -1,4 +1,4 @@
-// Two teams side by side (F66, DEC-088): a tab in every game's panel, and a page of its own for any two teams
+// Two teams side by side (F66, DEC-089): a tab in every game's panel, and a page of its own for any two teams
 // (?view=match&who=BUF-KC, away team first), so a playoff game can be looked at before it is on the schedule. The first
 // half is pure (tested in test/player.test.js). It describes; nothing here changes the forecast.
 var MATCH_UNITS = [["Passing", "o_pepa", "d_pepa"], ["Running", "o_repa", "d_repa"], ["Big pass plays", "o_xpass", "d_xpass"], ["Big runs", "o_xrun", "d_xrun"], ["Sacks", "o_sack", "d_sack"], ["Third down", "o_3d", "d_3d"], ["Red zone", "o_rz", "d_rz"]];
