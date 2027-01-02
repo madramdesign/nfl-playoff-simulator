@@ -2,6 +2,7 @@
 
 ## 2027-01-01 (season statistics, NU-031)
 - New: a Statistics page with team and player numbers from 1999 on, and a page that shows where each comes from and what is missing (DEC-065).
+- Statistics page: total and average rows at the bottom of the team table, and a total when one team is chosen in a player table.
 ## 2027-01-01 (Yahoo headlines)
 - Headlines saying a player is out, will miss a game or was claimed off waivers now rank with other injury and roster news (DEC-064). Yahoo's feed is read at its current address.
 

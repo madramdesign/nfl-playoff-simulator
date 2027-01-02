@@ -1026,6 +1026,11 @@ html.u-view-tv #uTop,html.u-view-tv .u-toasts,html.u-view-tv #uFoot{display:none
 .u-stat tbody th,.u-stat thead th:first-child{position:sticky;left:0;background:var(--u-panel);z-index:1}
 .u-stat thead th:first-child{z-index:3;text-align:left}
 .u-stat tbody th b{display:block}
+.u-stat .u-tlink{text-align:left}
+.u-stat tfoot{position:sticky;bottom:0;z-index:2}
+.u-stat tfoot td,.u-stat tfoot th{background:var(--u-panel);border-top:1px solid var(--line);border-bottom:0;font-weight:700}
+.u-stat tfoot th{position:sticky;left:0;z-index:1;padding:7px 10px;font-size:13px;color:var(--ink);text-align:left;text-transform:none;letter-spacing:0;white-space:nowrap}
+.u-stat tfoot th .u-note{margin:0 0 0 6px;font-size:11.5px;font-weight:400}
 .u-stat tbody th .u-note{display:block;margin:0;font-size:11.5px}
 #statsView>.u-poolbar[hidden],#statsView select[hidden]{display:none}
 #statsView .u-hblock{margin:10px 0}
@@ -8342,7 +8347,7 @@ function statText(v, unit, share) {
   if (unit === "dec2") return v.toFixed(2);
   if (unit === "min") { var s = Math.round(v * 60); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
   if (unit === "weeks") { var l = statLast(v, 5); return l.length ? l.map(function (x) { return share ? Math.round(x * 100) + "%" : String(x); }).join(" · ") : "–"; }
-  return Math.round(v).toLocaleString("en-US");
+  return (Math.round(v * 10) / 10).toLocaleString("en-US", { minimumFractionDigits: Math.round(v * 10) % 10 ? 1 : 0 });   // half sacks
 }
 function statLast(v, n) { return Array.isArray(v) ? v.filter(function (x) { return x != null; }).slice(-n) : []; }
 // What a column sorts by: a list of weeks by the average of its last three.
@@ -8391,6 +8396,19 @@ function statRows(set, tab, cols, f, aliases) {
   });
   return { rows: hit, of: T.of || T.rows.length, min: mi >= 0 ? Math.ceil(least) + " " + m[2] : null };
 }
+// The bottom rows: counts added up, and for teams the plain average of the teams. A rate cannot be added, so its total is a dash.
+function statTotals(rows, cols, teams) {
+  var sum = function (l) { return l.reduce(function (a, b) { return a + b; }, 0); }, of = function (f) { return rows.map(f).filter(function (x) { return typeof x === "number"; }); };
+  var adds = function (c) { return (c.unit === "n" || c.unit === "epa1" || /^(std|half|ppr)$/.test(c.id)) && !/longest/i.test(c.label); };
+  var total = { name: "Total", g: "–", v: dict() }, avg = { name: "Average", g: "–", v: dict() }, games = of(function (r) { return r.g; });
+  if (games.length) avg.g = statText(sum(games) / games.length, "dec");
+  cols.forEach(function (c) {
+    var l = of(function (r) { return r.v[c.key]; }), m = l.length ? sum(l) / l.length : null;
+    total.v[c.key] = l.length && adds(c) ? statText(sum(l), c.unit) : "–"; avg.v[c.key] = c.unit !== "n" || m == null ? statText(m, c.unit) : Math.abs(m) < 100 ? statText(m, "dec") : statText(Math.round(m), "n");
+  });
+  var any = cols.some(function (c) { return total.v[c.key] !== "–"; });     // nothing but rates: no total row
+  return (any ? [total] : []).concat(teams ? [avg] : []);
+}
 function statSort(cols, tab) { var c = STAT_START[tab].map(function (k) { return cols.filter(function (x) { return x.id === k; })[0]; }).filter(Boolean)[0] || cols[0]; return c ? { sort: c.key, dir: c.good === -1 ? 1 : -1 } : { sort: "name", dir: 1 }; }
 // A season as the server sends it, in the shape of D.stats.
 function statSeason(x) {
@@ -8399,7 +8417,7 @@ function statSeason(x) {
 }
 function statSpan(x, last) { return !x ? "no season" : x[0] === x[1] ? String(x[0]) : x[0] + " to " + x[1] + (x[2] < x[1] - x[0] + 1 ? " (" + x[2] + " seasons)" : ""); }
 function statPct(a, b) { if (!b) return "unknown"; if (a === b) return "100%"; return (Math.floor(a / b * 1000) / 10).toFixed(1) + "%"; }   // never rounded up to 100%
-Object.assign(NFLU, { stats: { text: statText, groups: statGroups, rows: statRows, sort: statSort, season: statSeason, key: statKey, span: statSpan, pct: statPct, tabs: STAT_TAB_NAMES } });
+Object.assign(NFLU, { stats: { text: statText, groups: statGroups, rows: statRows, totals: statTotals, sort: statSort, season: statSeason, key: statKey, span: statSpan, pct: statPct, tabs: STAT_TAB_NAMES } });
 
 // ---------------------------------------------------------------- the page
 var statF = { group: dict(), q: "", team: "", all: false, every: false, sort: dict(), season: null }, statGot = dict(), statTabDrawn = null;
@@ -8444,7 +8462,7 @@ function renderStats() {
   segButtons(byId("uStatTabs"), "stat-", Object.keys(STAT_TAB_NAMES).filter(function (t) { return t === "about" || S.tables[statTable(t)] || canPoll(); }).map(function (t) { return [t, STAT_TAB_NAMES[t]]; }), tab, function (t) { statF.every = false; store.set({ stat: t }); });
   byId("uStatBar").hidden = about; byId("uStatGroups").parentNode.hidden = about;
   if (byId("uStatSeason")) byId("uStatSeason").value = String(y);
-  byId("uStatTeam").hidden = tab === "teams"; byId("uStatWho").hidden = !STAT_MIN[tab];
+  byId("uStatTeam").hidden = tab === "teams"; byId("uStatWho").hidden = !STAT_MIN[tab] || !!statF.team;      // one team: all its players, so the total is whole
   if (about) { clearNode(body); drawStatAbout(body, S); return; }
   if (!set || !set.tables[statTable(tab)]) {
     byId("uStatGroups").parentNode.hidden = true; clearNode(body);
@@ -8453,7 +8471,7 @@ function renderStats() {
   var G = statGroups(S.defs, set, tab), names = G.groups.map(function (g) { return g.name; }), pick = names.indexOf(statF.group[tab]) >= 0 ? statF.group[tab] : names[tab === "teams" ? Math.max(0, names.indexOf("Offense")) : 0], g = G.groups[names.indexOf(pick)];
   byId("uStatGroups").parentNode.hidden = names.length < 2;
   segButtons(byId("uStatGroups"), "statg-", names.map(function (n) { return [n, n]; }), pick, function (n) { statF.group[tab] = n; renderStats(); });
-  var sk = tab + "/" + pick, o = statF.sort[sk] || statSort(g.cols, tab), R = statRows(set, tab, g.cols, { q: statF.q, team: tab === "teams" ? "" : statF.team, all: statF.all, sort: o.sort, dir: o.dir }, STAT_ALIAS);
+  var sk = tab + "/" + pick, o = statF.sort[sk] || statSort(g.cols, tab), R = statRows(set, tab, g.cols, { q: statF.q, team: tab === "teams" ? "" : statF.team, all: statF.all || !!statF.team && tab !== "teams", sort: o.sort, dir: o.dir }, STAT_ALIAS);
   var wrap = body.querySelector(".u-stat"), left = wrap ? wrap.scrollLeft : 0, same = statTabDrawn === sk; statTabDrawn = sk;
   keepFocus(body, function () { clearNode(body); drawStatTable(body, set, tab, g, R, o, function (key, first) { statF.sort[sk] = { sort: key, dir: o.sort === key ? -o.dir : first }; renderStats(); }); drawStatNotes(body, S, set, tab, g, G.none, R); });
   if (same && body.querySelector(".u-stat")) body.querySelector(".u-stat").scrollLeft = left;
@@ -8467,15 +8485,18 @@ function drawStatTable(body, set, tab, g, R, o, sortBy) {
     return el("tr", {}, [el("th", { scope: "row" }, tab === "teams" ? t ? el("button", { type: "button", class: "u-tlink", "data-fk": "statt-" + r.team, text: t.name, onclick: function () { openTeam(ti); } }) : r.name : [el("b", { text: r.name }), el("span", { class: "u-note", text: [r.pos, r.team].filter(Boolean).join(" · ") })]), el("td", { class: "u-num", text: r.g == null ? "–" : String(r.g) })]
       .concat(g.cols.map(function (c) { return el("td", { class: "u-num" + (o.sort === c.key ? " is-on" : ""), text: statText(r.v[c.key], c.unit, c.id === "wksnap") }); })));
   }));
-  body.appendChild(el("div", { class: "u-scrollx u-stat", tabindex: "0", role: "region", "aria-label": STAT_TAB_NAMES[tab] + ": " + g.name }, el("table", { class: "u-table" }, [el("thead", {}, el("tr", {}, [head("name", tab === "teams" ? "Team" : "Player", 1), head("g", "Games", -1, "", true)].concat(g.cols.map(function (c) { return head(c.key, c.label.replace(/^Allowed: (.)/, function (m, x) { return x.toUpperCase(); }), c.good === -1 ? 1 : -1, c.how, true); })))), tb])));
+  var kind = tab === "teams" ? "teams" : "players", foot = R.rows.length < 2 || tab !== "teams" && !statF.team ? null : el("tfoot", {}, statTotals(R.rows, g.cols, tab === "teams").map(function (x) {
+    return el("tr", {}, [el("th", { scope: "row" }, [el("b", { text: x.name }), el("span", { class: "u-note", text: R.rows.length + " " + kind })]), el("td", { class: "u-num", text: x.g })].concat(g.cols.map(function (c) { return el("td", { class: "u-num", text: x.v[c.key] }); })));
+  }));
+  body.appendChild(el("div", { class: "u-scrollx u-stat", tabindex: "0", role: "region", "aria-label": STAT_TAB_NAMES[tab] + ": " + g.name }, el("table", { class: "u-table" }, [el("thead", {}, el("tr", {}, [head("name", tab === "teams" ? "Team" : "Player", 1), head("g", "Games", -1, "", true)].concat(g.cols.map(function (c) { return head(c.key, c.label.replace(/^Allowed: (.)/, function (m, x) { return x.toUpperCase(); }), c.good === -1 ? 1 : -1, c.how, true); })))), tb, foot])));
   if (n < R.rows.length) body.appendChild(el("button", { type: "button", class: "u-btn", "data-fk": "stat-more", text: "Show all " + R.rows.length, onclick: function () { statF.every = true; renderStats(); } }));
 }
 function drawStatNotes(body, S, set, tab, g, none, R) {
   var said = [];
   if (g.name === "Defense" && tab === "teams") said.push("What opponents did against this defense, so lower is better for most columns.");
-  if (R.min && !statF.all && !statF.q) said.push("Regulars: at least " + R.min + ". Choose Everyone for the rest.");
+  if (R.min && !statF.all && !statF.q && !statF.team) said.push("Regulars: at least " + R.min + ". Choose Everyone for the rest.");
   if (!set.full && R.of > set.tables[statTable(tab)].rows.length) said.push("The leading " + set.tables[statTable(tab)].rows.length + " of " + R.of + " players. The live site has everyone" + (S.seasons.length > 1 ? ", and seasons back to " + S.seasons[0].y : "") + ".");
-  if (tab !== "teams" && tab !== "snaps") said.push("A player traded during the season is listed once, with the latest team.");
+  if (tab !== "teams" && tab !== "snaps") said.push("A player traded during the season is listed once, with the latest team." + (statF.team ? " So the total can differ from the team's own." : ""));
   if (none.length) said.push("Not available for " + set.season + ": " + none.map(function (d) { return d.label.charAt(0).toLowerCase() + d.label.slice(1); }).join("; ") + ".");
   if (g.cols.some(function (c) { return /ftn|participation/.test(c.from); })) said.push("Charting: FTN Data via nflverse, CC BY-SA 4.0. Play callers and teams do not confirm it.");
   said.forEach(function (t) { body.appendChild(el("p", { class: "u-note", text: t })); });
