@@ -7,7 +7,7 @@
 - Checked: 20 suites and 38 browser checks on today's page and on rehearsed January pages, and the type check. A separate review found one blocking fault (simulated chances printed as 0% and 100% in the division table, and already in the team panel) and eight smaller ones. Eight are fixed with tests where a test can hold them, not reviewed again; the one left is that the browser's Back button leaves the site, as it always has.
 - Not checked: a real playoff game in a saved forecast (the first is about Jan. 15); the report card's final figures (after Jan. 10).
 - To settle: overlap with the unmerged branch `nflverse-transactions` (DEC-071).
-- Not merged.
+- Merged into `main` on Jan. 2, 2027 (owner: "Merge it to main").
 
 ## Jan. 1, 2027 (branch `dashboard-fixes`): FOX Sports headlines (DEC-067)
 - Follow-up: "to miss" followed by a week, game or stretch of time now ranks as a player being out (`OUT` in `lib/fabric/score.js`; owner: "Fix the ranking").

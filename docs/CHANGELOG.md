@@ -1,6 +1,6 @@
 # Changelog
 
-## 2027-01-02 (NU-032, not merged)
+## 2027-01-02 (NU-032)
 - New: a page for every team (Teams, or "Full team page" in the team panel), with the schedule, division, statistics and the season's roster moves by date.
 - New: "Share my picks" in the simulator makes a link that opens with the same picks. Opening one leaves your own picks alone.
 - New: a season report card: the chances we gave each team beside what happened.

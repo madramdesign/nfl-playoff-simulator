@@ -744,7 +744,7 @@ Proposed Solution: a CI-only headless browser check (Chrome DevTools protocol th
 
 ## FEATURE-F34 — Team dossier (complete team page)
 
-> Built Jan. 2, 2027 (DEC-071), not merged.
+> Built Jan. 2, 2027 (DEC-071).
 
 Status: Research
 Priority: P1 · Score 70.8 · Size M
