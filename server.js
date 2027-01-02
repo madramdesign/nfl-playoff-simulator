@@ -63,7 +63,7 @@ async function liveGames() {
   return cache.inflight;
 }
 
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".css": "text/css" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 
 // NFL Universe data fabric (lib/fabric): public sources plus ESPN, which is for local use only (docs/DECISIONS.md DEC-006).
 // FABRIC_SCOPES=public serves public sources only.
@@ -116,6 +116,10 @@ async function fabricRoute(url, res) {
       const s = await require("./lib/stats.js").season(url.searchParams.get("season"));
       if (!s) return sendJson(res, 404, { error: "no statistics for this season" });
       res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache", "x-content-type-options": "nosniff" }); return res.end(s);
+    }
+    if (p.startsWith("/api/player/")) {   // one player's seasons, from the same files (DEC-087)
+      let t; try { t = await require("./lib/players.js").player(p.slice(12)); } catch (e) { if (!e.busy) throw e; return sendJson(res, 503, { error: "busy, try again shortly" }); } if (!t) return sendJson(res, 404, { error: "no statistics for this player" });
+      res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache", "x-content-type-options": "nosniff" }); return res.end(t);
     }
     if (p.startsWith("/api/digest/")) { const d = await require("./lib/follow.js").digest(p.slice(12)); return d ? sendJson(res, 200, d) : sendJson(res, 404, { error: "no digest for this day" }); }
     if (p.startsWith("/api/past/")) {   // one finished game, as it is on disk (DEC-077)

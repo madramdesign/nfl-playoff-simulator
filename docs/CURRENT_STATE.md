@@ -2,6 +2,11 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Jan. 2, 2027 (branch `claude/modest-ritchie-h5y8hw`): draft order, player pages, matchups, app, missing starters (NU-045 to NU-049)
+- Added (owner: "Build all five"): DEC-086 to DEC-090. Not merged yet; the pages appear with the next forecast rebuild after a merge.
+- **Open, for the owner:** the Rams and Raiders get no quarterback adjustment (DEC-090); scores during playoff games from The Odds API's free plan (`PLAN_LIVE_SCORES_PUBLIC.md`, section 2).
+- Checked: see `docs/INTEGRATION_QUEUE.md`. Not checked: installing on a real phone.
+
 ## Jan. 2, 2027 (branch `data-coverage`): the referee and crew of each finished game (NU-044)
 - Added (owner: "Officials"): each finished game names its referee and crew under "Game info" (DEC-085), from nflverse's officials file, by `scripts/games.py` in the data fetch. Nothing else, and not in the forecast.
 - Checked: all 241 games have a crew of eight, and nothing else in their files changed; one game (Ravens at Bengals) matches ESPN's list; every suite, the browser checks and the type check; desktop and phone. A separate review found no blocking fault and three small ones (repeated downloads, a file cut short, a slow answer); all three fixed with tests, not reviewed again.

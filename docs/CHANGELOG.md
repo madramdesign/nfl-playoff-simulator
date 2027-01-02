@@ -1,5 +1,12 @@
 # Changelog
 
+## 2027-01-02 (NU-045 to NU-049, not merged yet)
+- New: a page for every player: status, this season, roster moves, every season since 1999, week by week. Names across the site lead to it.
+- New: any two teams side by side, as a tab in each game and a page of its own, linked from the playoff bracket.
+- New: the site can be installed as an app, and opens from its last saved copy when there is no connection, saying how old it is.
+- Fixed: teams with equal records are put in the NFL's draft order, not a random one. Playoff chances are unchanged.
+- Tested and left out of the forecast: missing starters other than the quarterback.
+
 ## 2027-01-02 (officials, DEC-085)
 - New: each finished game names its referee and the rest of the crew, under "Game info".
 

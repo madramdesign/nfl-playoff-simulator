@@ -4,7 +4,7 @@ var JUMP_PAGES = [
   ["Command center", "home front page map news feed", { view: "universe" }], ["Teams", "team page", { view: "team" }], ["Free agents", "players available signings pool", { view: "pool" }],
   ["Statistics", "stats season numbers", { view: "stats", stat: "teams" }], ["Passing statistics", "stats quarterbacks", { view: "stats", stat: "passing" }], ["Rushing statistics", "stats running backs", { view: "stats", stat: "rushing" }],
   ["Receiving statistics", "stats receivers", { view: "stats", stat: "receiving" }], ["Defense statistics", "stats sacks interceptions", { view: "stats", stat: "defense" }], ["Simulator", "playoff picks bracket odds draft order", { view: "sim" }],
-  ["Daily digest", "what changed yesterday", { view: "digest" }], ["TV screen", "cast", { view: "tv" }], ["What is happening in the NFL?", "brief summary", "brief"], ["System health", "sources status", "health"]];
+  ["Daily digest", "what changed yesterday", { view: "digest" }], ["Compare two teams", "matchup preview versus", { view: "match" }], ["TV screen", "cast", { view: "tv" }], ["What is happening in the NFL?", "brief summary", "brief"], ["System health", "sources status", "health"]];
 var JUMP_MAX = { team: 4, player: 6, game: 4, page: 4 }, JUMP_HEADS = { team: "Teams", player: "Players", game: "Games", page: "Pages" };
 function jumpWords(s) {
   s = String(s == null ? "" : s).toLowerCase(); if (s.normalize) s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -18,14 +18,15 @@ function statTabOf(S, id, pos) {
 // Everybody the page knows by name. One entry per name and team; where he leads: his statistics, else the Free agents
 // page, else his team. Two players with one name on different teams stay two entries.
 function jumpPlayers(S, fabric) {
-  var out = [], seen = dict(), add = function (name, pos, team, go, note) {
+  var out = [], seen = dict(), add = function (name, pos, team, go, note, id) {
+    if (id && WHO_ID_RE.test(id)) go = Object.assign({}, go, { who: id });
     if (!name) return; var w = jumpWords(name), k = w.join(" ").replace(/ (jr|sr|ii|iii|iv|v)$/, "") + "|" + (team || ""); if (!w.length || seen[k]) return;
     seen[k] = 1; out.push({ kind: "player", title: name, note: [pos, team, note].filter(Boolean).join(" · "), words: w, go: go });
   };
-  if (S && S.players) Object.keys(S.players).forEach(function (id) { var p = S.players[id], t = statTabOf(S, id, p[1]), team = statTeam(p[2]); if (t) add(p[0], p[1], team, { player: p[0], stat: t }, "statistics"); });
+  if (S && S.players) Object.keys(S.players).forEach(function (id) { var p = S.players[id], t = statTabOf(S, id, p[1]), team = statTeam(p[2]); if (t) add(p[0], p[1], team, { player: p[0], stat: t }, "statistics", id); });
   var F = fabric || {}, pool = F.pool || {};
-  (pool.players || []).forEach(function (p) { add(p.name, p.pos, p.team, { player: p.name, pos: p.pos }, p.group === "practice" ? "practice squad" : "on no roster"); });
-  Object.keys(F.injuries || {}).forEach(function (a) { var t = F.injuries[a]; (t.players || []).concat(t.reserve || []).forEach(function (p) { add(p.name, p.pos, a, { team: a }, "on the injury list"); }); });
+  (pool.players || []).forEach(function (p) { add(p.name, p.pos, p.team, { player: p.name, pos: p.pos }, p.group === "practice" ? "practice squad" : "on no roster", p.gsisId); });
+  Object.keys(F.injuries || {}).forEach(function (a) { var t = F.injuries[a]; (t.players || []).concat(t.reserve || []).forEach(function (p) { add(p.name, p.pos, a, { team: a }, "on the injury list", p.gsisId); }); });
   Object.keys(pool.charts || {}).forEach(function (a) { Object.keys(pool.charts[a]).forEach(function (pos) { var c = pool.charts[a][pos]; (c.first || []).concat(c.next || []).forEach(function (n) { add(n, pos, a, { team: a }, "on the depth chart"); }); }); });
   return out;
 }
@@ -87,7 +88,7 @@ Object.assign(NFLU, { jumpIndex: jumpIndex, jumpFind: jumpFind, jumpFit: jumpFit
 var jump = { ix: null, M: null, items: [], at: 0, back: null };
 // After a jump the cursor goes to the new page's heading, so the keyboard goes on from there and a screen reader says where it is.
 function jumpLand() {
-  var h = document.querySelector("#" + { team: "teamView", pool: "poolView", stats: "statsView", sim: "simView", digest: "digestView" }[store.get("view")] + " :is(h1,h2)") || byId("uJumpBtn");
+  var h = document.querySelector("#" + { team: "teamView", pool: "poolView", stats: "statsView", sim: "simView", digest: "digestView", player: "playerView", match: "matchView" }[store.get("view")] + " :is(h1,h2)") || byId("uJumpBtn");
   if (h && document.activeElement === document.body) { if (h.tagName !== "BUTTON") h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
 }
 function jumpGo(x) {
@@ -97,6 +98,7 @@ function jumpGo(x) {
   var g = x.go; if (g !== "brief" && g !== "health" && g.view !== "tv") setTimeout(jumpLand, 0);
   if (g === "brief") return openBrief();
   if (g === "health") { store.set({ view: "universe", team: null, game: null }); return focusHealth(); }
+  if (x.kind === "player" && g.who) return openPlayer(g.who);
   if (x.kind === "player" && g.team) { openTeamPage(TIDX[g.team]); return; }
   if (x.kind === "player") {
     var box = byId(g.stat ? "uStatQ" : "uPoolQ"); if (box) box.value = g.player;
@@ -139,7 +141,7 @@ function buildJump() {
   top.insertBefore(el("button", { type: "button", class: "u-theme u-jumpbtn", id: "uJumpBtn", "aria-haspopup": "dialog", title: "Go to a team, player, game or page (press /)", onclick: openJump }, ["Go to ", el("kbd", { "aria-hidden": "true", text: "/" })]), sw);
   var q = el("input", { type: "search", id: "uJumpQ", class: "u-jq", role: "combobox", "aria-expanded": "true", "aria-autocomplete": "list", "aria-controls": "uJumpList", "aria-label": "Go to a team, player, game or page", placeholder: "Team, player, game or page", autocomplete: "off", spellcheck: "false" });
   var m = el("div", { class: "u-modal u-jump", id: "uJump", role: "dialog", "aria-modal": "true", "aria-label": "Go to" }, el("div", { class: "u-mbox" }, [el("div", { class: "u-jbar" }, [q, el("button", { type: "button", class: "u-x", "aria-label": "Close", text: "×", onclick: function () { closeJump(); } })]),
-    el("div", { id: "uJumpList", role: "listbox", "aria-label": "Matches" }), el("p", { class: "u-note u-jtip", text: "Try “bills jets”, “week 18 chiefs” or a player’s name. Arrows to move, Enter to go, Esc to close." }), el("span", { class: "u-sr", id: "uJumpSay", role: "status" })]));
+    el("div", { id: "uJumpList", role: "listbox", "aria-label": "Matches" }), el("p", { class: "u-note u-jtip", text: "Try “bills jets”, “week 18 chiefs” or a player’s name. Arrows to move, Enter to go, Esc to close." }), installButton(), el("span", { class: "u-sr", id: "uJumpSay", role: "status" })]));
   m.hidden = true; document.body.appendChild(m);
   q.addEventListener("input", drawJump);
   m.addEventListener("click", function (e) { if (e.target === m) closeJump(); });

@@ -19,7 +19,7 @@ function teamMoves(moves, i, group) {
       else if (g === "add") { t = away ? "Left for the " + o.nick + " (" + t.charAt(0).toLowerCase() + t.slice(1) + ")" : t + ", from the " + o.nick; if (away) g = "other"; }
       else t += " (" + (away ? "now with the " : "before that with the ") + o.nick + ")";
     }
-    if (!group || group === "all" || g === group) out.push({ date: r[0], group: g, name: r[4], text: t });
+    if (!group || group === "all" || g === group) out.push({ date: r[0], group: g, name: r[4], text: t, id: r[5] });
   });
   return out;
 }
@@ -75,7 +75,7 @@ function movesSection(i, full) {
   if (full) kids.push(el("div", { class: "u-seg u-mvseg", role: "group", "aria-label": "Kind of move" }, MOVE_GROUPS.map(function (g) {
     return el("button", { type: "button", "data-fk": "mv-" + g[0], "aria-pressed": teamPg.group === g[0] ? "true" : "false", text: g[1], onclick: function () { teamPg.group = g[0]; teamPg.all = false; renderTeamPage(); } }); })));
   if (!rows.length) kids.push(el("p", { class: "u-note", text: "No moves of this kind for the " + nick + " in the list." }));
-  else kids.push(el("ul", { class: "u-list u-mvlist" }, shown.map(function (x) { return el("li", {}, [el("span", { class: "u-mvday", text: shortDay(x.date) }), " ", el("b", { text: x.name }), " · " + x.text]); })));
+  else kids.push(el("ul", { class: "u-list u-mvlist" }, shown.map(function (x) { return el("li", {}, [el("span", { class: "u-mvday", text: shortDay(x.date) }), " ", playerLink(x.id, x.name), " · " + x.text]); })));
   if (full && rows.length > MOVES_SHOWN) kids.push(el("button", { type: "button", class: "u-btn", "data-fk": "mv-more", text: teamPg.all ? "Show fewer" : "Show all " + rows.length, onclick: function () { teamPg.all = !teamPg.all; renderTeamPage(); } }));
   if (!full) kids.push(el("button", { type: "button", class: "u-btn", "data-fk": "mv-page", text: "All moves", onclick: function () { openTeamPage(i); } }));
   kids.push(el("p", { class: "u-note", text: "Through " + shortDay(m.through) + "." + (full ? " The source leaves out players activated from a reserve list, practice-squad releases and the non-football lists, so this is not a full roster history. “Signed to the roster” includes practice-squad players moving up. Before " + shortDay(m.since) + " only trades, free agents who changed teams and retirements are listed." : "") }));

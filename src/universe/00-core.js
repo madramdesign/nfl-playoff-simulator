@@ -110,9 +110,11 @@ function filterByTime(items, range, now) {
 }
 
 // ---- URL state ----
-var VIEWS = ["universe", "team", "pool", "stats", "sim", "digest", "tv"];   // team: the full team page (26-team.js); stats: the Statistics page (25-stats.js); pool: the Free agents page (20-pool.js); tv: the TV screen (23-cast.js)
+var VIEWS = ["universe", "team", "pool", "stats", "sim", "digest", "tv", "player", "match"];   // player: 31-player.js; match: two teams side by side, 32-matchup.js
+   // team: the full team page (26-team.js); stats: the Statistics page (25-stats.js); pool: the Free agents page (20-pool.js); tv: the TV screen (23-cast.js)
 var MAP_MODES = ["geo", "div", "intel"];
-var URL_KEYS = ["view", "mode", "layers", "timeRange", "focus", "team", "game", "asOf", "pos", "fit", "stat", "day"];   // asOf: [S-C time machine]
+var URL_KEYS = ["view", "mode", "layers", "timeRange", "focus", "team", "game", "asOf", "pos", "fit", "stat", "day", "who"];   // who: a player id, or two teams as BUF-KC (away first)
+   // asOf: [S-C time machine]
 var POOL_POS = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB", "K", "P", "LS"];   // pos, fit: the Free agents page's position and team
 var STAT_TABS = ["teams", "passing", "rushing", "receiving", "fantasy", "defense", "kicking", "punting", "returns", "snaps", "about"];   // stat: the Statistics page's table
 var GAME_ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
@@ -154,6 +156,10 @@ function sanitizeState(raw, allow) {
   if (POOL_POS.indexOf(raw.pos) >= 0) out.pos = raw.pos;
   if (STAT_TABS.indexOf(raw.stat) >= 0) out.stat = raw.stat;
   if (DAY_RE.test(raw.day)) out.day = raw.day;
+  if (typeof raw.who === "string" && raw.who) {
+    var wh = raw.who.toUpperCase(), two = /^([A-Z]{2,3})-([A-Z]{2,3})$/.exec(wh);
+    if (/^\d\d-\d{7}$/.test(wh) || two && two[1] !== two[2] && (!allow.teams || allow.teams.indexOf(two[1]) >= 0 && allow.teams.indexOf(two[2]) >= 0)) out.who = wh;
+  }
   if (typeof raw.fit === "string" && raw.fit) {
     var ft = raw.fit.toUpperCase();
     if (allow.teams ? allow.teams.indexOf(ft) >= 0 : /^[A-Z]{2,3}$/.test(ft)) out.fit = ft;
@@ -197,7 +203,7 @@ function lsSet(patch) { try { var o = lsGet(); for (var k in patch) o[k] = patch
 // A place is a page, a team or a game. Going to another place adds a step to the browser's history; every other change
 // (map settings, filters) only rewrites the address. nav.fix: the page is correcting itself, which is not a step.
 var nav = { at: null, fix: false };
-function placeOf(st) { return [st.view || "", st.team || "", st.game || ""].join("|"); }
+function placeOf(st) { return [st.view || "", st.team || "", st.game || ""].join("|") + (st.view === "player" || st.view === "match" ? "|" + (st.who || "") : ""); }
 // "push", "replace" or null for a change of state. from: the place the address shows now.
 function navStep(from, st, fix) { var to = placeOf(st); return to === from ? null : from == null || fix ? "replace" : "push"; }
 function urlFor(st, defaults) {
@@ -213,7 +219,7 @@ function notePlace(st, defaults) {
 }
 function setQuietly(s, patch) { var was = nav.fix; nav.fix = true; try { s.set(patch); } finally { nav.fix = was; } }
 function goToAddress(s, allow) {
-  var u = parseUrlState(location.search, allow), to = { view: u.view || "universe", team: u.team || null, game: u.team ? null : u.game || null };
+  var u = parseUrlState(location.search, allow), to = { view: u.view || "universe", who: u.who || null, team: u.team || null, game: u.team ? null : u.game || null };
   setQuietly(s, to);
 }
 

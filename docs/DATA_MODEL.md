@@ -145,6 +145,7 @@ DEC-043 adds: `events[].data.workouts` and `pool.headlines[].workouts: [{id, nam
 | `/api/team/<abbr>` | Team slice: events, injuries, transactions and the current depth chart |
 | `/api/past/<season_week_away_home>` | One finished game in the same shape, from `data/games/` (DEC-077), or 404 |
 | `/api/digest/<day>` or `/latest` | One day's digest (DEC-078), or 404 |
+| `/api/player/<league id>` | One player's regular seasons by table (DEC-087), or 404 |
 | `/calendar/<TEAM>.ics`, `/feed/<TEAM>.xml`, `/feed/all.xml` | Calendar and Atom feeds (DEC-079) |
 | `/api/live` | The original trimmed scoreboard, kept for the simulator view |
 

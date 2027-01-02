@@ -91,6 +91,8 @@
 
 **Worst month:** about 14,500 of 20,000 credits (72%). That leaves room for pacing (§3.2) and an occasional extra odds look.
 
+**Looked at again on Jan. 2, 2027:** the line below holds for regular-season months. January's 12 playoff games are few enough for one score about every 10 minutes (about 276 credits) if the odds looks drop to one a day. It gives the score only, no quarter or clock, and needs new pacing and wording ("score as of 8:40 PM"). Read from search summaries, since the provider's site is blocked here. Waiting for the owner.
+
 **The free 500 credits are not enough at any useful cadence.** They give about 4 hours of 30-second polling a month. Even one call every 5 minutes needs about 1,400 in November.
 
 **Real use is lower than this worst case:**

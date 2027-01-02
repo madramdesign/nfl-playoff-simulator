@@ -79,6 +79,8 @@ async function main() {
     // /final/: this week's first open game has just ended, home team ahead
     if (u.pathname === "/final/") return send("text/html; charset=utf-8", page);
     if (u.pathname === "/final/api/universe") { const t = JSON.parse(payload), id = (/"games": ?\[\["([^"]+)"/.exec(page) || [])[1], g = t.games.find((x) => x.gid === id); if (g) Object.assign(g, { state: "post", period: 4, clock: "0:00", awayScore: 10, homeScore: 27 }); return send("application/json", JSON.stringify(t)); }
+    if (u.pathname === "/old/") return send("text/html; charset=utf-8", page);      // a new week whose injury reports have not come yet
+    if (u.pathname === "/old/api/universe") { const t = JSON.parse(payload); t.week = Math.min(18, t.week + 1); for (const a in t.injuries) t.injuries[a].reportWeek = t.week - 1; return send("application/json", JSON.stringify(t)); }
     if (u.pathname === "/live/api/universe") return send("application/json", payload);
     r.writeHead(404); r.end();
   });
@@ -189,11 +191,41 @@ async function main() {
     cases.push(["the team view names who is already theirs, apart from who they might sign", "/tx/?view=pool&pos=QB&fit=NYG", null, view("", "poolView", 200, async (o) => { const l = ".u-fitlist>li"; await o.until(inRow(l, "Arm Three", wv), "the list");
       if (!(await o.run("/Already theirs, by the transaction list: Giants claimed QB Arm One/.test(document.querySelector('.u-fitroom').textContent)"))) throw new Error("not named with the team's own players"); if (await o.run("/Arm One/.test(document.querySelector('.u-fitlist').textContent)")) throw new Error("still listed as one to sign");
       if (!(await o.run(inRow(l, "Arm Two", "/On another team.s practice squad/"))) || await o.run(inRow(l, "Arm Two", "/No longer available|may still be on waivers/"))) throw new Error("Arm Two: " + await o.run("document.querySelector('.u-fitlist').innerText")); })]); }
+  // NU-046 to NU-048: a player's page, two teams side by side, the saved copy
+  const leader = (/"passing":\{"cols":\[[^\]]*\],"rows":\[\["(\d\d-\d{7})"/.exec(page) || [])[1], tidy = (id) => "!/NaN|undefined|\\bnull\\b/.test(document.getElementById('" + id + "').textContent)&&!document.querySelector('#" + id + " .u-error')&&" + fits;
+  if (leader) { const pl = (o) => o.until("/Passing by season/i.test(document.getElementById('playerView').textContent)&&document.querySelectorAll('#playerView .u-ptile').length>1&&/this season.s leaders only/.test(document.getElementById('playerView').textContent)&&document.title.indexOf('Player')!==0&&" + tidy("playerView"), "his season, and what this copy lacks");
+    cases.push(["a player's page", "/static/?view=player&who=" + leader, null, view("", "playerView", 200, pl)], ["a player's page, phone", "/static/?view=player&who=" + leader, PHONE, view("", "playerView", 200, pl)]); }
+  const hurt = Object.keys(P.injuries || {}).map((t) => [t, (P.injuries[t].players || []).find((x) => x.starter && x.gsisId && /Out|Questionable/.test(x.status || ""))]).find((x) => x[1]);
+  if (hurt) cases.push(["last week's injury report is not called current, on a matchup and a player's page", "/old/?view=match&who=" + hurt[0] + "-" + (hurt[0] === "KC" ? "BUF" : "KC"), null, async (o) => {
+    const lab = (id) => "(function(){var e=document.getElementById('" + id + "');return /Week 17 report|week 17/i.test(e.textContent)&&!/Verified: NFL injury/.test(e.textContent)&&/injury report via/.test(e.textContent)})()".replace(/17/g, String(P.injuries[hurt[0]].reportWeek));
+    await o.until(lab("matchView"), "the matchup names the week"); await o.run("document.querySelector('#matchView .u-pname').click()"); await o.until(lab("playerView") + "&&document.activeElement.tagName==='H1'", "and so does his page, with the keyboard at its top"); }]);
+  cases.push(["a player nobody has", "/static/?view=player&who=00-9999999", null, view("", "playerView", 10, (o) => o.until("/Nobody here has that player id/.test(document.getElementById('playerView').textContent)", "it says so"))]);
+  cases.push(["any two teams side by side, swapped, and back; phone", "/static/?view=match&who=BUF-KC", PHONE, view("", "matchView", 400, async (o) => { await o.until("document.querySelectorAll('#matchView .u-units').length===2&&/Earlier meetings/i.test(document.getElementById('matchView').textContent)&&" + tidy("matchView"), "the comparison");
+    await o.run("document.querySelector('#matchView .u-poolpick .u-btn').click()"); await o.until("document.getElementById('uMatchH').value==='BUF'&&/KC-BUF/.test(location.search)", "swapped"); await o.run("history.back()"); await o.until("document.getElementById('uMatchH').value==='KC'&&/Chiefs$/.test(document.getElementById('uMatchH1').textContent)", "the back button"); })]);
+  cases.push(["every pair's comparison is drawn", "/static/?view=match&who=BUF-KC", null, async (o) => { await o.until("document.querySelectorAll('#matchView .u-units').length===2", "the first");
+    const bad = await o.run("(function(){var b=[];for(var i=0;i<32;i++){var j=(i*7+5)%32;if(i===j)continue;NFLU.openMatchup(i,j);var e=document.getElementById('matchView');if(e.querySelector('.u-error')||/NaN|undefined|\\bnull\\b/.test(e.textContent)||document.getElementById('uMatchH').value!==TM[j].a)b.push(i+'-'+j)}return b.join()})()"); if (bad) throw new Error(bad); }]);
+  const open1 = ((P.games || []).filter((g) => g.state === "pre")[0] || {}).id;
+  if (open1) cases.push(["a game's matchup tab", "/static/?game=" + open1, null, view("", "uDrawer", 100, async (o) => { await o.until("(function(){var b=Array.prototype.filter.call(document.querySelectorAll('#uDrawer button'),function(x){return x.textContent==='Matchup'})[0];if(b){b.click();return true}})()", "the tab"); await o.until("document.querySelectorAll('#uDrawer .u-units').length===2&&" + tidy("uDrawer"), "the comparison"); })]);
   if (game) cases.push(["a game", "/static/?game=" + game, null, view("", "uDrawer", 100)]);
   const one = async ([name, url, size, f]) => { const o = await open(c, at + url, size || undefined); try { await f(o); await sleep(400); if (o.errors.length) throw new Error("script errors: " + o.errors.join(" | ").slice(0, 600)); } finally { await o.close().catch(() => {}); } };
   const check = async (name, f) => { n++; const t = Date.now(); try { await f(); console.log("ok   " + name + " (" + (Date.now() - t) + " ms)"); } catch (e) { bad++; console.error("FAIL " + name + "\n     " + e.message); } };
   try {
-    for (const x of cases) await check(x[0], () => one(x));
+    // BROWSER_PART=1/2 and 2/2: two halves to run side by side; without it, everything
+    const [part, parts] = (process.env.BROWSER_PART || "1/1").split("/").map(Number); for (const [i, x] of cases.entries()) if (i % parts === part - 1) await check(x[0], () => one(x));
+    await check("the page opens from its saved copy when the site is down, and says so; nothing else is answered from it", async () => {
+      let down = false; const TYPE = { ".js": "text/javascript", ".png": "image/png", ".webmanifest": "application/manifest+json" }, app = http.createServer((q, r) => {
+        const u = new URL(q.url, "http://x").pathname; if (down === "busy") { r.writeHead(502, { "content-type": "text/html" }); return r.end("<html><body>starting</body></html>"); } if (down) return void q.socket.destroy();
+        if (u === "/") { r.writeHead(200, { "content-type": "text/html; charset=utf-8" }); return r.end(page); } if (u === "/api/universe") { r.writeHead(200, { "content-type": "application/json" }); return r.end(payload); }
+        const f = path.join(root, "public", u); if (/^\/(sw\.js|app\.webmanifest|icons\/[\w-]+\.png)$/.test(u) && fs.existsSync(f)) { r.writeHead(200, { "content-type": TYPE[path.extname(f)] }); return r.end(fs.readFileSync(f)); } r.writeHead(404); r.end(); });
+      await new Promise((ok) => app.listen(0, "127.0.0.1", ok)); const base2 = "http://127.0.0.1:" + app.address().port, o = await open(c, base2 + "/"), note = "document.querySelector('.u-saved')";
+      try {
+        await o.until("!!navigator.serviceWorker.controller&&!!document.querySelector('link[rel=manifest]')", "the saved copy's helper is in place");
+        await o.until("caches.open('nflu-page-1').then(function(c){return c.keys()}).then(function(k){return k.length===1&&k[0].url===location.origin+'/'})", "only the page is saved, on the first visit"); if (await o.run("!!" + note)) throw new Error("a fresh page is called saved");
+        for (const how of [true, "busy"]) { down = how; await o.run("location.href='/?view=team&team=BUF'"); await sleep(300); await o.until("!!" + note + "&&/saved on this device less than an hour ago/.test(" + note + ".textContent)&&" + shown("teamView", 400), "the saved copy (" + how + ")");
+          if (await o.run("fetch('/api/universe').then(function(r){return r.ok},function(){return false})")) throw new Error("an old answer was given as fresh"); if (how === true) { down = false; await o.until(note + ".querySelector('span').textContent===NFLU.savedLive", "the note changes once the site answers", 40000); }
+          down = false; await o.run("location.href='/'"); await sleep(300); await o.until("!" + note + "&&" + shown("uBody", 400), "fresh again"); }
+      } finally { await o.close().catch(() => {}); app.closeAllConnections && app.closeAllConnections(); app.close(); }
+    });
     // the test itself: a page with a broken script, and one that fails a moment later, must both be caught
     for (const k of ["broken", "late"]) await check("a planted fault is caught (" + k + ")", async () => { const o = await open(c, at + "/" + k + "/"); try { for (let i = 0; i < 50 && !o.errors.length; i++) await sleep(100); if (!o.errors.length) throw new Error("the fault was not seen"); } finally { await o.close().catch(() => {}); } });
   } finally { const gone = new Promise((r) => p.once("exit", r)); await c.send("Browser.close").catch(() => {}); await Promise.race([gone, sleep(5000)]); c.close(); p.kill(); srv.closeAllConnections && srv.closeAllConnections(); srv.close(); try { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch (_) { /* Chrome may still be writing its profile; the folder is temporary */ } }
