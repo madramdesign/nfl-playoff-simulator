@@ -147,7 +147,7 @@ ok(cal.wilson(0, 0) is None and cal.wilson(5, 10) == [0.237, 0.763], "the range 
 old = dict(gm, **{"2025_10_Z": {"day": D("2026-01-01"), "result": 1, "season": "2025", "reg": True}})
 ok(cal.season_card([sn("2025-12-01", {"2025_10_Z": 0.9}, {})] + days, old, 2026) == c, "last season's games and files change nothing")
 ok(cal.season_card([sn("2025-12-01", {"2025_10_Z": 0.9}, {})], old, 2026) is None, "and alone they give no card")
-# --- playoff games are scored apart from the regular season (DEC-069)
+# --- playoff games are scored apart from the regular season (DEC-070)
 pg = dict(gm, **{"2026_19_P": {"day": D("2027-01-16"), "result": 1, "season": "2026", "reg": False}})
 c2 = cal.season_card(days + [sn("2027-01-15", {"2026_19_P": 0.7}, {"2026_19_P": 0.7}), sn("2027-01-16", {"2026_19_P": 0.99}, {})], pg, 2026)
 ok(c2["post"]["last"]["n"] == 1 and c2["post"]["own"] is None, "one playoff game, scored on the last forecast before its day")
@@ -157,7 +157,7 @@ _, pm = cal.evaluate([dict(snaps[0], lines={"2026_02_G2": 0.5, "2026_19_P": 0.9}
 ok(pm["blend"]["allForecasts"]["n"] == 1, "the full report leaves playoff games out of the regular season's score too")
 ok(c["post"] is None and c2["through"] == "2027-01-16", "no playoff group before there is one")
 
-# --- the report card's saved forecasts (DEC-070): the first, then the last before each later week
+# --- the report card's saved forecasts (DEC-071): the first, then the last before each later week
 TE = [f"T{i}" for i in range(32)]
 def save(d, name, v, **more): json.dump(dict({"date": name, "teams": TE, "playoffs": [v] * 32, "division": [v] * 32, "superBowl": [v] * 32}, **more), open(os.path.join(d, name + ".json"), "w"))
 wk = {f"2026_{w}_X": {"day": D(x), "result": None, "season": "2026", "reg": True, "week": w} for w, x in ((11, "2026-11-19"), (12, "2026-11-26"), (13, "2026-12-03"))}
@@ -168,7 +168,7 @@ with tempfile.TemporaryDirectory() as d:
     k = cal.odds_card(d, wk, 2026)
     ok([(s["date"], s["week"], s["po"][0]) for s in k["saved"]] == [("2026-11-20", 12, .1), ("2026-11-25", 12, .3), ("2026-12-02", 13, .5)], "first saved, then the last before each week; the week's own day, damaged files and last season are not used: " + str([(s["date"], s["week"]) for s in k["saved"]]))
 
-# --- dated roster moves (DEC-071)
+# --- dated roster moves (DEC-072)
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
 import build as B
 HEAD = "date,transaction_code,description,full_name,gsis_id,from_team,to_team\n"

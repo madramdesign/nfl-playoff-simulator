@@ -1,4 +1,4 @@
-// The type check for the server's code (DEC-072): `npm run typecheck`. TypeScript reads the plain JavaScript in server.js,
+// The type check for the server's code (DEC-073): `npm run typecheck`. TypeScript reads the plain JavaScript in server.js,
 // lib/ and mcp/ and reports calls with missing arguments, misspelled fields and wrong kinds of value. It changes no file, and
 // nothing of it ships: npm fetches it for the check alone, at the version in package.json.
 const { spawnSync } = require("child_process"), path = require("path"), root = path.join(__dirname, "..");

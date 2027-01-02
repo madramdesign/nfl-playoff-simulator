@@ -1,5 +1,5 @@
 // Picks in a link, playoff forecasts in the saved files, the season's report card, and the full team page (NU-032,
-// DEC-069 to DEC-071). Engine and module code come from their source files: the built page may be older.
+// DEC-070 to DEC-072). Engine and module code come from their source files: the built page may be older.
 "use strict";
 const assert = require("assert"), fs = require("fs"), path = require("path"), read = (f) => fs.readFileSync(path.join(__dirname, f), "utf8");
 const engine = read("../src/template.html").match(/<script id="engine">([\s\S]*?)<\/script>/)[1], SNAP = require("../scripts/snapshot.js");

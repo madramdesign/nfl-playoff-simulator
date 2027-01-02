@@ -28,7 +28,7 @@ jobs:
           python-version: "3.12"
       - name: Every test (the page, the data fabric, the contracts, the MCP server, the models)
         run: npm test
-      # TypeScript, fetched for this step only, reads the server's JavaScript for mistakes (DEC-072)
+      # TypeScript, fetched for this step only, reads the server's JavaScript for mistakes (DEC-073)
       - name: Type check
         run: npm run typecheck
 

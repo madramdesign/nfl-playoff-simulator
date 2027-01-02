@@ -416,7 +416,7 @@ def stats_block(season=None):
 
 def report_card(text, season, folder=None):
     """What our saved forecasts said about every team's playoff, division and Super Bowl chances through the season
-    (scripts/calibration.py, DEC-070), for the page to set beside how it ended. None when there is nothing saved."""
+    (scripts/calibration.py, DEC-071), for the page to set beside how it ended. None when there is nothing saved."""
     try:
         import calibration as C
         card = C.odds_card(folder or os.path.join(ROOT, "data", "snapshots"), C.load_games(text, weeks=True), season)
@@ -434,7 +434,7 @@ MOVES = {"FA01": ["add", "Signed to the roster"], "FA02": ["add", "Signed as an 
          "RE40": ["reserve", "Suspended by the league"], "RE02": ["other", "Placed on the reserve/retired list"]}
 MOVE_COLUMNS = ("date", "transaction_code", "description", "full_name", "gsis_id", "from_team", "to_team")
 def moves_block(text, season, opening=None):
-    """Dated roster moves by team (DEC-071), from nflverse's transactions file: everything since a week before the season's first game;
+    """Dated roster moves by team (DEC-072), from nflverse's transactions file: everything since a week before the season's first game;
     before that only trades, unrestricted free agents who changed teams and retirements, since spring and camp bring
     thousands of short-lived moves. Shown only. rows: [date, team index, other team index or null, code index, name]."""
     order = {t: i for i, t in enumerate(t for ts in DIV.values() for t in ts)}
@@ -601,8 +601,8 @@ def main():
         data["owners"] = [order.index(raw[t]) if t in raw else None for t in order]
         data["ownersAsOf"] = datetime.date.fromtimestamp(os.path.getmtime(owners_path)).strftime("%b. ") + str(datetime.date.fromtimestamp(os.path.getmtime(owners_path)).day)
     data["accuracy"] = accuracy(text, a.season)   # DEC-060
-    data["card"] = report_card(text, a.season)   # DEC-070
-    data["moves"] = moves(text, a.season, a.transactions)   # DEC-071
+    data["card"] = report_card(text, a.season)   # DEC-071
+    data["moves"] = moves(text, a.season, a.transactions)   # DEC-072
     data["inputs"] = inputs   # which files this forecast was made from (DEC-054)
     data["fabric"] = fabric_bootstrap()
     data["eventArchive"] = event_archive()   # [S-C time machine]

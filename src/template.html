@@ -744,7 +744,7 @@ function simBracket(seeds,won,n,seed){var rnd=rng(seed==null?20261116:seed),adj=
     B.forEach(function(g){if(g.r===1)return;var x=g.r===2?o.div:g.r===3?o.conf:o.sb;x[g.hi]++;x[g.lo]++;if(g.r===4)o.win[g.w]++})}
   return o}
 FIELD=playoffField();
-// ---- picks in a link (DEC-069) ----
+// ---- picks in a link (DEC-070) ----
 // packPicks: one short text for the address, readable and the same whatever order the games are in, since a team plays once
 // a week: "1*NYG*2*17-NYG-KC*18-BUF*r-BUF.NE-KC.DEN" is a version, the team followed, the win-chance mode, the winners picked by week,
 // and the bracket's winners over losers (r: the real bracket, p: the preview).
@@ -766,7 +766,7 @@ function unpackPicks(t){if(typeof t!=="string"||t.length>1500||!/^1\*[A-Z]{2,3}\
       GAMES.forEach(function(g,i){if(g[1]===w&&(g[2]===t||g[3]===t))hit=i});
       if(hit<0)o.over++;else if(!o.picks[hit]){o.picks[hit]=GAMES[hit][3]===t?2:1;o.n++}})});
   return o}
-// ---- the season's report card (DEC-070) ----
+// ---- the season's report card (DEC-071) ----
 // What the forecasts saved through the season said about each team, beside how it ended. Brier: the average squared miss
 // over 32 teams, lower is better; plain: giving every team the same chance (14, 8 or 1 in 32). done: every team's fate is
 // known, which for the playoffs and the divisions is when no regular-season game is left.
@@ -822,7 +822,7 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
   function liveArr(){return GAMES.map(function(g,i){var L=live[g[0]];return L&&!L.f?liveProbFor(i,L):null})}
   for(var t=0;t<NT;t++)if(TM[t].a==="NYG")focus=t;
   try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){GAMES.forEach(function(g,i){if(s.p&&s.p[g[0]])picks[i]=s.p[g[0]]});if(s.f>=0&&s.f<NT)focus=s.f;if(s.m===0||s.m===1||s.m===2)setMode(s.m);if(s.l)for(var lk in s.l)if(s.l[lk]&&s.l[lk].auto)live[lk]=s.l[lk]}}catch(e){}
-  // picks from a link (DEC-069): shown in place of the visitor's own, which stay saved and untouched until "Keep as my picks"
+  // picks from a link (DEC-070): shown in place of the visitor's own, which stay saved and untouched until "Keep as my picks"
   var SH=null;try{SH=unpackPicks(new URLSearchParams(location.search).get("picks"))}catch(e){}
   if(SH){picks=SH.picks.slice();focus=SH.focus;live={};setMode(SH.mode)}
   conf=TM[focus].c;
@@ -1182,7 +1182,7 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     A.games.forEach(function(g){var q=g[0].split("_"),a=q[2],h=q[3],tr=el("tr");td(tr,a+" at "+h+", "+day(g[1]));td(tr,fav(g[3],a,h)+(g[4]?" ("+day(g[4])+")":""));td(tr,fav(g[5],a,h));td(tr,g[2]?h:a);$("accGames").appendChild(tr)});
     var L=A.left,x=[];if(L.ties)x.push(L.ties+(L.ties>1?" ties":" tie"));if(L.other)x.push(L.other+" that could not be matched to a game");
     $("accLeft").textContent="Games before "+day(A.since)+" are not scored: no game chances were saved then."+(x.length?" Left out: "+x.join(", ")+".":"")+" These numbers are shown only; they do not change the model."})();
-  // --- season report card (DEC-070) ---
+  // --- season report card (DEC-071) ---
   (function(){var R=reportCard(D.card);if(!R)return;$("repCard").hidden=false;
     var day=function(s){return new Date(s+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"})},P=function(v){return v<=0?"<1%":v>=1?">99%":shareText(v)},A=R.saved[0],Z=R.saved[R.saved.length-1];
     var td=function(tr,t){tr.appendChild(el("td","",t))},n=R.po.filter(function(v){return v!=null}).length;

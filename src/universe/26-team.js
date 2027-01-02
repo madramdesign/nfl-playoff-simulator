@@ -1,4 +1,4 @@
-// The full team page (F34, DEC-071, ?view=team&team=NYG): the team panel's sections (11-teams.js) laid out as a page, with
+// The full team page (F34, DEC-072, ?view=team&team=NYG): the team panel's sections (11-teams.js) laid out as a page, with
 // the schedule, the division, statistics, the draft and the dated roster moves added. The first half is pure (tested in
 // test/team.test.js). Nothing here is used by the forecast.
 var MOVE_GROUPS = [["all", "All"], ["add", "Signed"], ["cut", "Cut"], ["reserve", "Reserve lists"], ["trade", "Trades"]];

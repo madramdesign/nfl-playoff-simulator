@@ -32,7 +32,7 @@ function makeSnapshot(E, n = 20000, date = new Date().toLocaleDateString("en-CA"
     gaps, games,
   };
 }
-// Playoff games whose two teams are known and that have no score yet (DEC-069): the home team's chance, from the line where
+// Playoff games whose two teams are known and that have no score yet (DEC-070): the home team's chance, from the line where
 // one is posted. Empty until the league's own matchups are in the schedule, and for pages made before the bracket existed.
 function postForecasts(E) {
   if (!E.FIELD || !E.FIELD.official) return [];

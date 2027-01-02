@@ -205,7 +205,7 @@ Implementation Plan:
 
 ## FEATURE-F06 — Shareable scenarios and share cards
 
-> Partly built Jan. 2, 2027 (DEC-069): picks and the bracket in a link. Share pictures are not built.
+> Partly built Jan. 2, 2027 (DEC-070): picks and the bracket in a link. Share pictures are not built.
 
 Status: Research
 Priority: P1 · Score 72.3 · Size S
@@ -744,7 +744,7 @@ Proposed Solution: a CI-only headless browser check (Chrome DevTools protocol th
 
 ## FEATURE-F34 — Team dossier (complete team page)
 
-> Built Jan. 2, 2027 (DEC-071).
+> Built Jan. 2, 2027 (DEC-072).
 
 Status: Research
 Priority: P1 · Score 70.8 · Size M

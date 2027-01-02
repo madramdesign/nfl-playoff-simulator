@@ -136,7 +136,7 @@ def evaluate(snaps, games):
             g = games.get(gid); p = None if isinstance(raw, bool) else num(raw)
             if g is None: excluded["unknownGame"] += 1
             elif g.get("ambiguous"): excluded["ambiguousGame"] += 1
-            elif not g["reg"]: excluded["playoffGame"] += 1                  # scored apart, on the page's card (DEC-069)
+            elif not g["reg"]: excluded["playoffGame"] += 1                  # scored apart, on the page's card (DEC-070)
             elif p is None or not 0 <= p <= 1: excluded["badProbability"] += 1
             elif g["day"] is None: excluded["noGameDate"] += 1
             elif g["day"] <= s["day"]: excluded["notAfterSnapshot"] += 1       # the leakage rule
@@ -200,7 +200,7 @@ def season_card(snaps, games, season):
             b = [(max(r["p"], 1 - r["p"]), (r["p"] >= 0.5) == (r["y"] == 1)) for r in rows if lo <= round(max(r["p"], 1 - r["p"]), 6) < hi and r["p"] != 0.5]
             if b: out.append({"lo": lo, "hi": min(hi, 1), "n": len(b), "said": round(mean([x[0] for x in b]), 3), "won": sum(x[1] for x in b)})
         return out
-    # playoff games are scored apart (DEC-069): at most 13 a year, so they would only blur the regular season's figures
+    # playoff games are scored apart (DEC-070): at most 13 a year, so they would only blur the regular season's figures
     late = {k: v for k, v in last.items() if not games[k]["reg"]}; late_own = [own[k] for k in late if k in own]; everything = last
     own = {k: v for k, v in own.items() if games[k]["reg"]}; last = {k: v for k, v in last.items() if games[k]["reg"]}
     o = [own[k] for k in own]; both = [k for k in own if k in line]
@@ -211,7 +211,7 @@ def season_card(snaps, games, season):
             "games": [[x["id"], x["day"].isoformat(), x["y"], round(own[k]["p"], 3) if k in own else None, own[k]["saved"].isoformat() if k in own else None, round(x["p"], 3)] for k, x in sorted(last.items(), key=lambda kv: (kv[1]["day"], kv[0]), reverse=True)]}
 
 def odds_card(directory, games, season):
-    """Every team's saved chances through the season (DEC-070): the first saved forecast, then the last one saved before
+    """Every team's saved chances through the season (DEC-071): the first saved forecast, then the last one saved before
     each later week's first game. Read from the files as they are; what happened is added by the page, from the engine.
     Returns {v, teams, saved: [{date, week, po, dv, sb}]}, or None."""
     first = {}
