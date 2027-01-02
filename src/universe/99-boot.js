@@ -46,13 +46,14 @@ function boot() {
   renderFooter(byId("uFoot"));
   buildPool();   // the Free agents page (20-pool.js)
   buildStats();   // the Statistics page (25-stats.js)
+  buildTeamPage();   // the full team page (26-team.js)
   buildCast();   // the TV screen and the Cast button (23-cast.js)
   initLayout();   // the viewer's panel arrangement (17-layout.js), once every panel exists
 
   byId("uAsk").addEventListener("click", openBrief);
   byId("uStatus").addEventListener("click", focusHealth);
   byId("uTheme").addEventListener("click", cycleTheme);
-  Array.prototype.forEach.call(document.querySelectorAll(".u-viewsw [data-view]"), function (b) { b.addEventListener("click", function () { store.set({ view: b.getAttribute("data-view") }); }); });
+  Array.prototype.forEach.call(document.querySelectorAll(".u-viewsw [data-view]"), function (b) { b.addEventListener("click", function () { var v = b.getAttribute("data-view"); store.set(store.get("view") === "team" && v !== "team" ? { view: v, team: null } : { view: v }); }); });
   var sTimer = 0, sBox = byId("uSearch");
   sBox.addEventListener("input", function () { clearTimeout(sTimer); sTimer = setTimeout(function () { store.set({ search: sBox.value }); }, 150); });
   byId("uDrawer").querySelector(".u-x").addEventListener("click", function () { closeDrawer(); });
@@ -94,6 +95,7 @@ function boot() {
     if (has("model", "mediaBlocked", "view")) renderTv();   // view: the TV screen has its own player
     if (has("model", "mediaBlocked", "focus")) castVideoData();   // 24-castvideo.js
     if (has("model", "payload", "origin", "pollFails", "pos", "fit", "view", "sim")) renderPool();   // draws only while that page is open
+    if (st.view === "team" && !has("view") && has("team", "model", "sim", "why", "need", "focus", "mediaBlocked")) renderTeamPage();
     if (has("stat") && !has("view")) renderStats();
     if (has("model", "payload", "origin", "pollFails", "sim", "simError", "focus")) renderCast();   // the same
   });

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-02 (NU-032, not merged)
+- New: a page for every team (Teams, or "Full team page" in the team panel), with the schedule, division, statistics and the season's roster moves by date.
+- New: "Share my picks" in the simulator makes a link that opens with the same picks. Opening one leaves your own picks alone.
+- New: a season report card: the chances we gave each team beside what happened.
+- Changed: playoff games are forecast and scored like the rest, in a row of their own.
+
 ## 2027-01-01 (headline ranking)
 - Fixed: headlines such as "Garrett To Miss Week 17" now rank as a player being out, like "will miss" and "expected to miss". Missed practices and teams missing the playoffs do not.
 

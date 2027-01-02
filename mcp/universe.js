@@ -66,6 +66,7 @@ function withTimeout(promise, ms) {
 // Sources whose headlines are not handed to an AI tool (FOX's terms, DEC-067).
 const NOT_FOR_AI = ["rss-fox"];
 // fetchImpl: tests only (a fake fetch for the fabric); the server never passes one.
+/** @param {{env?: any, log?: (m: string) => void, fetchImpl?: typeof fetch}} [o] */
 function createProvider({ env = process.env, log = () => {}, fetchImpl } = {}) {
   const scopes = parseScopes(env.NFLU_SCOPES, log);
   const fixture = env.NFLU_FIXTURE ? path.resolve(env.NFLU_FIXTURE) : null;
@@ -95,8 +96,8 @@ function createProvider({ env = process.env, log = () => {}, fetchImpl } = {}) {
       if (err && err.code === "TIMEOUT") {
         // the load keeps running in the background; the next call usually gets it
         const wait = timeoutMs >= 1000 ? Math.round(timeoutMs / 1000) + " s" : timeoutMs + " ms";
-        const e = new Error("the data sources did not all answer within " + wait + " (the first call after start fetches every source); try again shortly. " +
-          "Sources shown as down without a lastError may still be loading.");
+        const e = /** @type {Error & {health?: any}} */ (new Error("the data sources did not all answer within " + wait + " (the first call after start fetches every source); try again shortly. " +
+          "Sources shown as down without a lastError may still be loading."));
         e.health = f.health().sources;
         throw e;
       }

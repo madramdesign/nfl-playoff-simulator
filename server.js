@@ -14,7 +14,8 @@ const ABBR = { WSH: "WAS", LA: "LAR", JAC: "JAX" }; // feed abbreviation -> the 
 const liveTimeoutMs = () => Number(process.env.LIVE_TIMEOUT_MS || 8000);
 const liveRetryMs = () => Number(process.env.LIVE_RETRY_MS || 30000);
 const { readText } = require("./lib/fabric/source"), { retryAfterMs } = require("./lib/fabric/polite");   // size limit, and waiting as long as asked (DEC-058)
-let liveFetch = (...a) => fetch(...a);
+/** @type {typeof fetch} */
+let liveFetch = (url, init) => fetch(url, init);
 let cache = { at: 0, games: [], failedAt: 0, inflight: null };
 
 function normalize(board) {
@@ -213,7 +214,7 @@ function serveStatic(url, res) {
 
 // Listens on this machine only by default: ESPN data is for the owner's local use (DEC-006). HOST=0.0.0.0 opens it to the network.
 const HOST = process.env.HOST || "127.0.0.1";
-if (require.main === module) server.listen(PORT, HOST, () => {
+if (require.main === module) server.listen(/** @type {any} */ (PORT), HOST, () => {
   console.log("NFL Universe running at http://" + (HOST === "127.0.0.1" ? "localhost" : HOST) + ":" + PORT);
   // Keep live scores and game events current with no page open: only where the live scoreboard is read (local
   // scope); FABRIC_WATCH=0 turns it off. Hosted public servers have no live scoreboard, so they don't poll.

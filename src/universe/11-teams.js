@@ -166,19 +166,31 @@ function runSection(i, r) {
   kids.push(el("p", { class: "u-note", text: "The full bracket, with picks, is in the simulator. Results come with the page's own update, not live." }));
   return section(title, kids, "u-run");
 }
-function renderTeamCenter(i, body) {
+// A team's chance as the page may say it: "In", "Won" or "Out" only when results settle it (certain(), the real bracket);
+// otherwise the simulated share, which is never 0% or 100%. what: po, dv or sb.
+function chanceText(i, what, share) {
+  var f = certain(GAMES.map(function () { return 0; }))[i], B = what === "sb" && FIELD && FIELD.official ? bracketOf(FIELD.seeds, postWinner) : null;
+  if (f === "e") return "Out";
+  if (what === "po" && f) return "In";
+  if (what === "dv" && (f === "z" || (FIELD && FIELD.official))) return f === "z" ? "Won" : "Out";
+  if (B && B[12].w === i) return "Won";
+  if (B && B.some(function (g) { return g.w != null && g.w !== i && (g.hi === i || g.lo === i); })) return "Out";
+  return share == null ? "\u2026" : shareText(share);
+}
+function renderTeamCenter(i, body, page) {   // page: drawn on the full team page (26-team.js), which adds its own moves
   var st = store.get(), T = TEAMS[i], r = st.sim && st.sim.r, M = st.model, rec = recordOf(i, M), seed = seedToday(i), late = feedFinalsCount(M);
   body.appendChild(el("div", { class: "u-dhead" }, [
     el("span", { class: "u-swatch", style: T.color ? { background: T.color } : null }),
     el("div", {}, [el("h2", { id: "u-drawer-title", text: T.name }), el("p", { class: "u-sub", text: T.conf + " · " + T.div + " · " + recStr(rec) + (rec.feed ? " (incl. " + rec.feed + " from the feed)" : "") + " · " + (FIELD ? (seed ? "No. " + seed + " seed" : "Missed the playoffs") : seed ? "Seed " + seed + " if the season ended today" : "Outside the field if the season ended today") + (late ? ", counting games through the build only (this week's " + late + " feed final" + (late > 1 ? "s" : "") + " not included)" : "") })])]));
   body.appendChild(el("div", { class: "u-actions" }, [
-    el("button", { type: "button", class: "u-btn u-primary", "data-fk": "open-sim", text: "Open in simulator", onclick: function () { openSimulator(i); } }),
+    page ? null : el("button", { type: "button", class: "u-btn u-primary", "data-fk": "team-page", text: "Full team page", onclick: function () { openTeamPage(i); } }),
+    el("button", { type: "button", class: page ? "u-btn u-primary" : "u-btn", "data-fk": "open-sim", text: "Open in simulator", onclick: function () { openSimulator(i); } }),
     el("button", { type: "button", class: "u-btn", "data-fk": "focus-team", "aria-pressed": st.focus === T.a ? "true" : "false", text: st.focus === T.a ? "Focused on this team" : "Focus on this team", title: "Narrow the map, feed, games and media to the " + T.nick, onclick: function () { store.set({ focus: st.focus === T.a ? null : T.a }); } }),
     watchButton(i),   // S-D: watchlist (17-watch.js)
     el("button", { type: "button", class: "u-btn", "data-fk": "prove", text: "Prove this wrong", onclick: function () { var s = byId("u-prove"); if (s) { s.scrollIntoView({ behavior: prefersReduced() ? "auto" : "smooth", block: "start" }); s.classList.add("is-flash"); var f = s.querySelector("li"); if (f) f.classList.add("is-strong"); setTimeout(function () { s.classList.remove("is-flash"); }, 1600); } } })]));
   if (r) {
     var w = r.sw[i] / r.n - 0.5 * BT[i];
-    body.appendChild(el("div", { class: "u-tiles" }, [["Playoffs", fmtPct(r.po[i] / r.n)], ["Division", fmtPct(r.dv[i] / r.n)], ["Win Super Bowl", fmtPct(r.wSB[i] / r.n)], ["Projected record", w.toFixed(1) + "-" + (17 - BT[i] - w).toFixed(1) + (BT[i] ? "-" + BT[i] : "")]].map(function (x) {
+    body.appendChild(el("div", { class: "u-tiles" }, [["Playoffs", chanceText(i, "po", r.po[i] / r.n)], ["Division", chanceText(i, "dv", r.dv[i] / r.n)], ["Win Super Bowl", chanceText(i, "sb", r.wSB[i] / r.n)], ["Projected record", w.toFixed(1) + "-" + (17 - BT[i] - w).toFixed(1) + (BT[i] ? "-" + BT[i] : "")]].map(function (x) {
       return el("div", { class: "u-tile" }, [el("b", { text: x[1] }), el("span", { text: x[0] })]);
     })));
     if (!FIELD) { var rows = []; for (var s = 0; s < 7; s++) rows.push(["No. " + (s + 1), r.seedC[i][s] / r.n]); rows.push(["Miss", 1 - r.po[i] / r.n, "is-miss"]);
@@ -260,6 +272,7 @@ function renderTeamCenter(i, body) {
   }
   var evs = (M ? M.events : []).filter(function (e) { return e.origin !== "model" && e.teams.indexOf(i) >= 0; }).slice(0, 10), now = refNow();
   body.appendChild(section("News and transactions", evs.length ? el("ul", { class: "u-evlist" }, eventRows(evs, now).rows) : el("p", { class: "u-note", text: "No events for this team in the current data." })));
+  if (!page) body.appendChild(movesSection(i, false));
   body.appendChild(teamMediaSection(i));
   var ng = nextGameOf(i, M);
   if (ng >= 0) {

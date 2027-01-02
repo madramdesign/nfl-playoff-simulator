@@ -227,6 +227,27 @@
    "by": "NFL rosters via nflverse"
   },
   {
+   "id": "nflverse-transactions",
+   "name": "Roster transactions",
+   "provider": "nflverse",
+   "origin": "NFL",
+   "used": "build",
+   "scope": "public",
+   "addresses": [
+    "https://github.com/nflverse/nflverse-data/releases/download/transactions/"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://github.com/nflverse/nflverse-data/blob/HEAD/LICENSE.md",
+    "read": "2026-11-25"
+   },
+   "keep": "yes",
+   "keepNote": "Date, kind of move, name and teams, credited 'NFL via nflverse'. The source leaves out activations from reserve, practice-squad releases, reserve/future deals and the non-football lists.",
+   "credit": "Data: nflverse (CC BY 4.0)",
+   "limits": null,
+   "by": "NFL transactions via nflverse"
+  },
+  {
    "id": "nflverse-players",
    "name": "Player list",
    "provider": "nflverse",

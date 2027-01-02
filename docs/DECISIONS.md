@@ -562,3 +562,26 @@ Record significant decisions with date, status, context, options, decision, rati
 - Date: 2027-01-01. Status: Accepted (owner asked for the test). No change to the model.
 - None of 14 statistics lowered the error on 14 unseen seasons (`docs/BACKTESTING.md`, last section). The likely reason: point spreads and scoring margin already carry what they say.
 - Look again when: FTN charting has about eight seasons, or a forecast is wanted that does not use betting lines.
+
+### DEC-069 — Playoff games in the saved forecasts, and picks in a link (NU-032)
+- Date: 2027-01-02. Status: Built on `claude/modest-ritchie-h5y8hw` (owner: "build all of these"); not merged.
+- **Playoff games** are added to each day's saved forecast once the league's own matchups are in the schedule file, never from our preview. They are scored apart from the regular season: 13 games a year would only blur its figures. The leakage rule is unchanged (only a file dated before the game's day counts).
+- **Picks in a link**: `?view=sim&picks=1*NYG*2*17-NYG-KC*p-DEN.NE`. Version, team, win-chance mode, winners by week, then the bracket (`r` the real field, `p` a preview). Everything is in the address: no account, nothing stored on a server. The reader trusts nothing in it.
+- Opening a link never touches the visitor's own picks: they are replaced only on "Keep as my picks". Picks for games already played are left out and counted on the page. A preview bracket is not laid over the real one.
+
+### DEC-070 — Season report card (NU-032)
+- Date: 2027-01-02. Status: Built, not merged.
+- For all 32 teams, the playoff, division and Super Bowl chances saved through the season beside what happened. `odds_card` in `scripts/calibration.py` picks the files (the first saved, then the last before each later week's first game); `reportCard` in the engine works out the outcomes from results. Neither is stored or typed.
+- No score is shown until every team's fate is known (after Jan. 10). Before that only certain fates are marked.
+- Stated on the page: nothing was saved before Nov. 20, 2026, and one season of 32 linked outcomes proves little. It does not change the model.
+
+### DEC-071 — Full team page and dated roster moves (NU-032)
+- Date: 2027-01-02. Status: Built, not merged.
+- **Team page** (`?view=team&team=NYG`, `src/universe/26-team.js`): the team panel's sections laid out as a page, plus the division, the whole schedule, statistics, draft position and roster moves. It reuses the panel's code, so the two cannot disagree.
+- **Roster moves**: nflverse's `transactions` file, read at build into `D.moves`. Days only. The source leaves out activations from a reserve list, practice-squad releases and the non-football lists, and the page says so; it is never used to say who is on a team today. A code we do not know, or whose meaning is not certain (FS01, SU04, EX05), keeps the file's own words. Rows are joined by player id only.
+- **Overlap to settle**: the unmerged branch `nflverse-transactions` (another session, owner: "Build nflverse") reads the same file live, for the news feed, the Free agents page and the team panel's last few days. This is the whole season for one team. They fit together, but both add `nflverse-transactions` to `shared/sources.json`: whichever merges second keeps one entry (that branch's, `used: "fabric"`, has the limits) and renumbers that branch's DEC-063 and NU-030, which are taken. Not an input to the forecast.
+
+### DEC-072 — A type check for the server's code (NU-032)
+- Date: 2027-01-02. Status: Built, not merged.
+- TypeScript reads the plain JavaScript in `server.js`, `lib/` and `mcp/` (`npm run typecheck`, `tsconfig.json`) and reports misspelled fields, missing arguments and wrong kinds of value. It runs on every push. The files stay JavaScript and nothing is added to what ships: npm fetches the two packages, at fixed versions, for the check alone.
+- The first run gave about 30 complaints, none a real fault; they were settled with comments and a few small edits. Strict mode is off: it would give thousands of complaints for little gain. The page's own modules are not checked: they are joined into one script, which the tool cannot follow.
