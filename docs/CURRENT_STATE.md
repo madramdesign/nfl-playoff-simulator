@@ -2,6 +2,10 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Jan. 1, 2027 (branch `dashboard-fixes`): FOX Sports headlines (DEC-067)
+- A third headline feed, title, link and time only; kept away from the MCP server. Not separately reviewed.
+- Merged into `main` on Jan. 1, 2027 (owner: "Add FOX Sports"). Not yet known: whether FOX answers GitHub's servers, which save the headlines for the static page.
+
 ## Jan. 1, 2027 (branch `dashboard-fixes`): seven dashboard fixes (DEC-066)
 - Owner asked for a look at the live site in Chrome, then "Fix all seven": reserve lists counted as injuries, room for the news, feed buttons that add up, older stories giving way, "nothing moved" said as such, team names on the map, "Checked 4m ago" in place of "LIVE".
 - Checked: every suite, the browser checks (two new, on the panels' places), and by eye at desktop, laptop and phone width. Reviewed by a separate agent: 9 findings, one left (next line); the fixes were not reviewed again.

@@ -71,7 +71,7 @@ The repository is public, so keeping something there publishes it.
 | The Odds API | Consensus yes; each bookmaker's price stays on the owner's computer (DEC-019) | Its terms allow storing for good, but not offering the data as files or a feed |
 | FantasyPros | The two small files already kept, nothing more | Personal, non-commercial key |
 | Open-Meteo, National Weather Service | Yes, with credit and issue time | Open data; Open-Meteo's is CC BY 4.0 |
-| Yahoo and ESPN news feeds | Title, link and time only | Feed rules |
+| Yahoo, ESPN and FOX Sports news feeds | Title, link and time only. FOX: not given to AI tools either | Feed rules |
 | Curated news, coaching staff | Yes | Written here, with links |
 | Sleeper trending | No: shown on the live site only | Owner's decision. Terms changed Dec. 22 and have not been read |
 | YouTube, podcasts | Not in the permanent record | Links only |

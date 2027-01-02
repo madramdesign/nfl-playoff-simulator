@@ -21,7 +21,7 @@ Two sources count as independent only if their **origin** differs.
 | `odds-api` | Bookmakers | Market price | Consensus line | Consensus yes; each book's price local only (DEC-019) |
 | FantasyPros | Its analysts and model | Opinion and estimate | Nothing; second opinion | Only the small derived files already committed |
 | `open-meteo`, `nws`, `nws-alerts` | Weather services | Forecast | Weather | Yes, with credit and issue time |
-| `rss-yahoo`, `rss-espn` | Journalists | Claim | Nothing; claims only | Title, link and time, as today |
+| `rss-yahoo`, `rss-espn`, `rss-fox` | Journalists | Claim | Nothing; claims only | Title, link and time, as today |
 | `curated-news` | Written here, linked | Claim | Nothing | Yes |
 | `sleeper-trending` | Sleeper users | Activity count | Trends only | No: live site only until its Dec. 22 terms are read (owner, Dec. 31) |
 | `youtube-official`, `youtube-reel`, `podcasts-nfl` | NFL, clubs | Link to media | Nothing | Not needed in the log |

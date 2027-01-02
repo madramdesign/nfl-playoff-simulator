@@ -549,3 +549,11 @@ Record significant decisions with date, status, context, options, decision, rati
 - **"Checked 4m ago" instead of "LIVE · 4m"** on healthy badges: the time is when the source was last checked, which is neither a live score nor proof of something new. Red LIVE marks on games in progress are unchanged.
 - **Reviewed** by a separate agent: 9 findings. Fixed: league-wide wording under a focus, two columns beside a visible scrollbar, map names after a resize, a starting quarterback on a reserve list not reported as out, the roster source missing from MCP answers, and three wordings. Left: data saved before this change keeps its old burden until the next data fetch. The fixes were not reviewed again.
 - The 8 points a day and the 2-point line threshold are judgment, not measured.
+
+### DEC-067 — FOX Sports headlines
+- Date: 2027-01-01. Status: Accepted; merged into `main` on the owner's word ("Add FOX Sports").
+- Context: the owner asked whether we read the feeds on rssfinder.app. Of its seven, only ESPN's was in use. FOX's RSS page says its feeds are free for non-commercial use with attribution.
+- Decision: read FOX's NFL feed (`rss-fox`) like Yahoo's and ESPN's: a headline is a claim, scored and grouped by the same fixed rules. Only the title, link and time are used. The feed also carries the article text and byline; neither is read, so FOX stories add no workout names, and a reporter is recognized only when the headline names him.
+- FOX's general terms bar using its content to train AI, so the MCP server, which hands data to AI tools, does not read this feed.
+- Left out: CBS and ProFootballTalk (general terms restrict reuse; the owner chose not to), The Guardian and Yardbarker (terms not read), The Athletic's Cowboys feed (gone).
+- Undo: remove the address from `URLS.rss` in `lib/fabric/adapters/public.js` and the entry in `shared/sources.json`.
