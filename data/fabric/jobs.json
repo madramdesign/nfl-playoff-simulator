@@ -1,13 +1,13 @@
 {
- "at": "2027-01-02T13:38:46.119Z",
+ "at": "2027-01-02T16:21:41.139Z",
  "jobs": [
   {
    "key": "data-fetch",
    "name": "Daily data fetch",
    "limitH": 30,
-   "good": "2027-01-02T06:35:34Z",
+   "good": "2027-01-02T13:38:26Z",
    "last": {
-    "at": "2027-01-02T06:35:34Z",
+    "at": "2027-01-02T13:38:26Z",
     "result": "success"
    }
   },
@@ -15,9 +15,9 @@
    "key": "rebuild",
    "name": "Forecast rebuild",
    "limitH": 30,
-   "good": "2027-01-02T07:14:07Z",
+   "good": "2027-01-02T15:49:55Z",
    "last": {
-    "at": "2027-01-02T07:14:07Z",
+    "at": "2027-01-02T15:49:55Z",
     "result": "success"
    }
   },
@@ -35,9 +35,9 @@
    "key": "fantasypros",
    "name": "Fetch FantasyPros data",
    "limitH": 40,
-   "good": "2027-01-01T16:36:13Z",
+   "good": "2027-01-02T15:16:17Z",
    "last": {
-    "at": "2027-01-01T16:36:13Z",
+    "at": "2027-01-02T15:16:17Z",
     "result": "success"
    }
   },
