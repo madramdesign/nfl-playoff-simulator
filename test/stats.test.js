@@ -14,7 +14,7 @@ const names = (r) => r.rows.map((x) => x.id).join("");
 
 test("values read as people write them, and a missing one is a dash, never zero", () => {
   assert.deepStrictEqual([X.text(null, "n"), X.text(undefined, "pct"), X.text([null, null], "weeks")], ["–", "–", "–"]); assert.deepStrictEqual([X.text(0, "n"), X.text(0, "pct"), X.text(0, "epa")], ["0", "0.0%", "0.000"]);
-  assert.deepStrictEqual([X.text(4543, "n"), X.text(0.5636, "pct"), X.text(0.1257, "epa"), X.text(-0.0004, "epa"), X.text(-6.27, "pts"), X.text(30.99, "min"), X.text(29.999, "min"), X.text(4.34, "dec2")], ["4,543", "56.4%", "+0.126", "0.000", "−6.3", "30:59", "30:00", "4.34"]);
+  assert.deepStrictEqual([X.text(4543, "n"), X.text(12.5, "n"), X.text(0.5636, "pct"), X.text(0.1257, "epa"), X.text(-0.0004, "epa"), X.text(-6.27, "pts"), X.text(30.99, "min"), X.text(29.999, "min"), X.text(4.34, "dec2")], ["4,543", "12.5", "56.4%", "+0.126", "0.000", "−6.3", "30:59", "30:00", "4.34"]);
   assert.strictEqual(X.text([1, null, 2.5, 3, 4, 5, 6], "weeks"), "2.5 · 3 · 4 · 5 · 6"); assert.strictEqual(X.text([0.74, 1], "weeks", true), "74% · 100%"); assert.strictEqual(X.text([0.4, -1.9, 1], "weeks"), "0.4 · -1.9 · 1"); assert.strictEqual(X.key([9, 1, null, 2, 3]), 2);
 });
 test("columns are grouped by where they come from; one with no value at all is named as missing", () => { const g = X.groups(defs, set, "passing"); assert.deepStrictEqual(g.groups.map((x) => [x.name, x.cols.map((c) => c.id)]), [["Totals", ["att"]], ["Play by play", ["epadb"]], ["Charted by FTN", ["iw"]]]); assert.deepStrictEqual(g.none.map((x) => x.id), ["cpoe"]); });
@@ -23,6 +23,11 @@ test("rows: regulars first, everyone when asked or searched, missing values last
   assert.strictEqual(names(go({})), "bad"); assert.strictEqual(go({}).min, "28 passes"); assert.strictEqual(names(go({ all: true })), "cbad"); assert.strictEqual(names(go({ all: true, dir: 1 })), "abcd"); assert.strictEqual(names(go({ q: "cee" })), "c"); assert.strictEqual(names(go({ q: "buffalo" })), "b"); assert.strictEqual(names(go({ team: "KC", all: true })), "ca");
   assert.strictEqual(names(go({ sort: "name", dir: 1, all: true })), "abcd"); assert.strictEqual(go({ sort: "passChart.iw" }).rows[0].id, "a"); assert.strictEqual(go({}).rows[0].v["passChart.iw"], null);
   assert.deepStrictEqual(X.sort(cols, "passing"), { sort: "passing.epadb", dir: -1 }); assert.deepStrictEqual(X.sort(cols.filter((c) => c.id === "iw"), "passing"), { sort: "passChart.iw", dir: 1 });
+});
+test("the bottom rows add counts, average everything, and never add a rate", () => {
+  const c = [{ key: "a", id: "pf", unit: "n", label: "Points for" }, { key: "b", id: "o_sr", unit: "pct", label: "Success" }, { key: "c", id: "lng", unit: "n", label: "Longest" }, { key: "d", id: "x", unit: "n", label: "None" }], r = [{ g: 15, v: { a: 300, b: 0.4, c: 50, d: null } }, { g: 16, v: { a: 401, b: 0.5, c: 40, d: null } }, { g: 15, v: { a: null, b: null, c: 30, d: null } }];
+  const [t, m] = X.totals(r, c, true); assert.deepStrictEqual([t.g, t.v.a, t.v.b, t.v.c, t.v.d], ["–", "701", "–", "–", "–"]); assert.deepStrictEqual([m.g, m.v.a, m.v.b, m.v.c, m.v.d], ["15.3", "351", "45.0%", "40.0", "–"]); assert.strictEqual(X.totals(r, c, false).length, 1); assert.deepStrictEqual(X.totals(r, [c[1]], true).map((x) => x.name), ["Average"]);
+  const cols = X.groups(S.defs, S, "teams").groups.flatMap((g) => g.cols), all = X.totals(X.rows(S, "teams", cols, { sort: "name", dir: 1 }, {}).rows, cols, true)[0].v; assert.strictEqual(all["team.w"], all["team.l"]); assert.strictEqual(all["team.pf"], all["team.pa"]);
 });
 test("shares never round up to 100%, and a gap in the seasons is said", () => { assert.deepStrictEqual([X.pct(1, 1), X.pct(99999, 100000), X.pct(0, 0)], ["100%", "99.9%", "unknown"]); assert.deepStrictEqual([X.span(null), X.span([2026, 2026, 1]), X.span([2009, 2026, 18]), X.span([2009, 2026, 17])], ["no season", "2026", "2009 to 2026", "2009 to 2026 (17 seasons)"]); });
 test("an answer of another shape is not shown", () => { for (const x of [null, {}, { v: 2, stats: {} }, { v: 1, stats: { tables: {} } }]) assert.strictEqual(X.season(x), null); });
