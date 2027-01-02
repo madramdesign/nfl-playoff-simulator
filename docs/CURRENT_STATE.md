@@ -3,7 +3,7 @@
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
 ## Jan. 2, 2027 (branch `claude/modest-ritchie-h5y8hw`): draft order, player pages, matchups, app, missing starters (NU-046 to NU-050)
-- Added (owner: "Build all five"): DEC-087 to DEC-091. Not merged yet; the pages appear with the next forecast rebuild after a merge.
+- Added (owner: "Build all five"): DEC-087 to DEC-091. Merged into `main` Jan. 2, 2027 (owner: "Merge to main"); the pages appear with the next forecast rebuild.
 - **Open, for the owner:** the Rams and Raiders get no quarterback adjustment (DEC-091); scores during playoff games from The Odds API's free plan (`PLAN_LIVE_SCORES_PUBLIC.md`, section 2).
 - Checked: see `docs/INTEGRATION_QUEUE.md`. Not checked: installing on a real phone.
 

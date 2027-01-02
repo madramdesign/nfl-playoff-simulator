@@ -683,30 +683,30 @@ Record significant decisions with date, status, context, options, decision, rati
 - **Layout**: on windows at least 1100 px wide and at most 1100 px tall the panel column runs down beside the bottom row, so the news has room under NFL TV, which stays on top. The map legend starts closed; the old saved choice is not read, since the page itself could write it.
 
 ### DEC-087 — Draft order between equal teams (F28, NU-046)
-- Date: 2027-01-02. Status: Accepted (owner: "Build all five"). Not merged yet.
+- Date: 2027-01-02. Status: Accepted (owner: "Build all five"). Merged into `main` Jan. 2, 2027 (owner: "Merge to main").
 - The engine was compared with nflseedR on 10,000 random endings of 2021 and 2023 to 2026 (2022 left out: its cancelled game gave two teams 16 games). **Playoff seeds matched in every one.** The draft order did not in about 27%: teams equal on record and on strength of schedule were put in random order.
 - Now equal teams go through the NFL's own steps (`draftTie` in the engine). It matches in all but one of the 10,000; that one is tied on everything the engine can check and was not run down. The coin the last step needs has its own random numbers, so no playoff chance changes; the chance of a top-five pick moves by 0.09 points at most.
 - `test/seeding.test.js` holds 40 endings, four of them real (`test/fixtures/seeding.json`, made by hand with `scripts/seeding-check.R`). Net touchdowns is still not known for simulated games.
 
 ### DEC-088 — A page for every player (F65, NU-047)
-- Date: 2027-01-02. Status: Accepted (owner: "Build all five"). Not merged yet.
+- Date: 2027-01-02. Status: Accepted (owner: "Build all five"). Merged into `main` Jan. 2, 2027 (owner: "Merge to main").
 - `?view=player&who=<league id>`: status and who is next, this season with ranks, roster moves, every regular season since 1999, week by week. Put together by league id, never by name. The practice report has names only, so it is shown only when exactly one line of his own team's report has the name the injury report gives him.
 - Earlier seasons come from `/api/player/<id>` (`lib/players.js`), from the files in `data/stats/`, one look at a time because the free server has little memory. A copy of the page with no server shows this season's leaders only, says so, and gives no ranks.
 - "On no injury report" is never written as fit. Box scores have no ids, so there is no game log from them.
 
 ### DEC-089 — Two teams side by side (F66, NU-048)
-- Date: 2027-01-02. Status: Accepted (owner: "Build all five"). Not merged yet.
+- Date: 2027-01-02. Status: Accepted (owner: "Build all five"). Merged into `main` Jan. 2, 2027 (owner: "Merge to main").
 - A "Matchup" tab for every game not finished, and `?view=match&who=BUF-KC` (away first) for any two teams, linked from the playoff bracket. The chance shown is the page's own: the scheduled game's number, else the ratings. Teams of different conferences with no game left on the schedule could meet only in the Super Bowl, so that is a neutral site.
 - A "mismatch" is an offense and a defense 16 places or more apart. It describes; it is not in the forecast.
 - `D.meet`: finished games of the last five seasons, from the schedule file.
 
 ### DEC-090 — The site as an app, and its saved copy (F39, NU-049)
-- Date: 2027-01-02. Status: Accepted (owner: "Build all five"). Not merged yet.
+- Date: 2027-01-02. Status: Accepted (owner: "Build all five"). Merged into `main` Jan. 2, 2027 (owner: "Merge to main").
 - `public/app.webmanifest`, `public/icons/`, `public/sw.js`, `33-install.js`. Asked for only after our own server has answered, so a copy published elsewhere never looks for them.
 - Only the page is saved, never anything under `/api/`: an old score cannot pass for a fresh one. The saved copy is used when the site does not answer, answers with a server error, or takes over 8 seconds, and a bar at the top says how old it is.
 - To take it back: publish a `sw.js` that deletes its cache and unregisters itself.
 
 ### DEC-091 — Missing starters stay out of the forecast (NU-050)
-- Date: 2027-01-02. Status: Accepted (rule set before the first run). Not merged yet.
+- Date: 2027-01-02. Status: Accepted (rule set before the first run). Merged into `main` Jan. 2, 2027 (owner: "Merge to main").
 - `scripts/backtest_starters.py`: eight ways of counting missing starters other than the quarterback, scored on 2018 to 2025 with weights from earlier seasons only. None passed. Each is worth about 0.7 points against our own ratings, but the betting line already has nearly all of it, and for games two or more weeks away the gain was 0.0004, within the noise. An effect under about half a point a starter could not have been seen. Results: `data/starters_backtest.json`.
 - **Found on the way, not changed:** the quarterback file writes the Rams and Raiders as LAR and OAK inside its game ids too, and `qb_shift` in `build.py` (with `evaluate.py` and `backtest_qb.py`) matches on the id. So those two teams get no quarterback adjustment, and their opponents lose those games from theirs. With the ids matched, on 2021 to 2025: later weeks 0.6387 against 0.6384 (slightly worse), next week 0.6162 against 0.6165 (slightly better), both within the noise. Today it would lower the Raiders' results rating by 1.5 points and the Rams' by 0.6. It changes the live forecast, so it waits for the owner.
