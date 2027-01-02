@@ -184,7 +184,8 @@ report = dict(qbAdjusted=bool(QB_PATH), holdout=holdout, seasons=[Y0, Y1], horiz
                         dict(what="Elo in the blend", why="no gain (0.6393 at 10%)"),
                         dict(what="Discount for return touchdowns", why="made predictions worse (0.6411 against 0.6396)"),
                         dict(what="Weighting recent games more in the results rating", why="worse than equal weighting (0.6459 against 0.6438)"),
-                        dict(what="Rest-day adjustment", why="effect was inconsistent between home and road teams")])
+                        dict(what="Rest-day adjustment", why="effect was inconsistent between home and road teams"),
+                        dict(what="Season statistics (EPA per play, success rate, explosive plays, third downs, red zone and nine more)", why="no gain from any of 14, added or in place of the EPA part, on 14 unseen seasons (best 0.6331 against 0.6336, within the noise)")])
 os.makedirs(os.path.dirname(out_path), exist_ok=True); json.dump(report, open(out_path, "w"), indent=1)
 print("far n", len(far), "| near n", len(near))
 for m in models: print(f"  {m['name']:36s} brier {m['brier']:.4f} logloss {m['logloss']:.4f} acc {m['acc']:.3f}")

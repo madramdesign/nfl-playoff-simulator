@@ -72,3 +72,14 @@ Shifting the results rating by the current starter's nfelo value against the sea
 5. **No hindsight quarterback data is used**, which avoids the most common leak in public NFL backtests.
 
 Benchmarks from outside: published models land at 64-68% of winners and Brier scores of 0.21-0.23; none reliably beats the closing line. Our numbers sit in that range, which is what an honest backtest should show.
+
+## Season statistics (Jan. 1, 2027; DEC-067)
+
+Run: `python3 scripts/backtest_stats.py <games.csv> <folder with team_week> <folder with play_by_play> <qb_elos.csv>` (13 seconds). All results: `data/stats_backtest.json`.
+
+- **Question:** do the new statistics improve forecasts of games two or more weeks ahead? Fourteen were tried, each opponent-adjusted and rebuilt after every week from plays up to that week.
+- **Method:** seasons 2012 to 2025 (15,068 forecasts), each scored with weights fitted on earlier seasons only. Rule, set before the first run: 0.001 lower log loss, better in two thirds of the seasons, and a 95% range without zero.
+- **Result: none passes**, whether added to the model (best 0.0002) or put in place of its EPA part (best 0.0005, explosive plays and EPA per play, ranges from about -0.001 to +0.002). All 14 together made it worse by 0.007.
+- **The EPA part now in the model** adds nothing measurable either (0.6335 without it, 0.6336 with it). It does no harm and was left. This also means nflverse's new EPA version cannot matter much; the 2021 to 2025 score on its rebuilt files is 0.6384, against 0.6383 before.
+- **Can this test see a gain?** A made-up statistic that knows a little of the result passes (0.0020); noise does not. A gain under about 0.001 would be missed: the quarterback adjustment shows 0.0004 here and would not pass either.
+- **Limits:** the page's constants were tuned on 2021 to 2025. The one-weight version of the test was added after the first run showed nothing. nflverse's EPA model is trained on all seasons, which could only flatter EPA. FTN's charting was not tried: four full seasons are too few.

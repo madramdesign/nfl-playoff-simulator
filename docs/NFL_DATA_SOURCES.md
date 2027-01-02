@@ -53,7 +53,7 @@ Ease of adding: the nflverse files, small; Odds API scores, already built; any c
 
 ## 4. A risk to our own model
 
-nflverse released new play models (nflfastR 7.0.0) this season and warns not to mix their figures with older ones. Our results-based ratings use its passing and rushing EPA (`scripts/build.py`, `rate2`). If the constants were fitted on older figures, the ratings may be slightly off. This was **not tested**. Rerunning the backtest on one consistent set of files would settle it, and is in the roadmap.
+nflverse released new play models (nflfastR 7.0.0) this season and warns not to mix their figures with older ones. Our results-based ratings use its passing and rushing EPA (`scripts/build.py`, `rate2`). If the constants were fitted on older figures, the ratings may be slightly off. Tested Jan. 1, 2027: the score on the rebuilt files is the same (0.6384 against 0.6383), and the EPA part adds nothing measurable (DEC-067).
 
 ## 5. Which source leads, and the backup
 
