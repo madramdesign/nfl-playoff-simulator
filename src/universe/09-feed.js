@@ -22,15 +22,14 @@ function teamReports(events, i, now, days) {
     .sort(function (a, b) { return b.ts - a.ts; }).slice(0, 6);
 }
 NFLU.reportLabel = reportLabel; NFLU.teamReports = teamReports;
-// Pure: the feed's filter. chips: selected chip ids ([] = all types); "breaking" narrows to importance >= BREAKING_MIN.
+// Pure: the feed's filter. chips: selected chip ids ([] = everything). Each chip adds its items, so choosing a second one
+// never hides what the first showed: "breaking" is importance >= BREAKING_MIN of any type, "report" a named reporter's item.
 function filterFeed(events, chips, range, now, query) {
   var types = [], breaking = chips.indexOf("breaking") >= 0, reports = chips.indexOf("report") >= 0;
   FEED_CHIPS.forEach(function (c) { if (c[2] && chips.indexOf(c[0]) >= 0) types = types.concat(c[2]); });
   var out = filterByTime(events, range, now).filter(function (e) {
-    if (types.length && types.indexOf(e.type) < 0) return false;
-    if (breaking && !(e.importance != null && e.importance >= BREAKING_MIN)) return false;
-    if (reports && !reportLabel(e)) return false;
-    return true;
+    if (!types.length && !breaking && !reports) return true;
+    return types.indexOf(e.type) >= 0 || (breaking && e.importance != null && e.importance >= BREAKING_MIN) || (reports && !!reportLabel(e));
   });
   return query ? searchEvents(out, query) : out;
 }
@@ -147,10 +146,10 @@ function eventRows(list, now) {
   list.forEach(function (e) { try { rows.push(eventRow(e, now)); } catch (err) { skipped++; uReport("event " + (e && e.id), err); } });
   return { rows: rows, skipped: skipped };
 }
-// Pure: which events the ticker shows (the highest importance in range). Items with an unknown time are left out.
+// Pure: which events the ticker shows (the highest importance in range, older items losing weight by the day). Items with an unknown time are left out.
 function tickerEvents(events, range, now) {
   return filterByTime(events || [], range, now).filter(function (e) { return e.importance != null && e.before == null; })
-    .sort(function (a, b) { return b.importance - a.importance || b.ts - a.ts; }).slice(0, 12);
+    .sort(function (a, b) { return currentWeight(b, now) - currentWeight(a, now) || b.ts - a.ts; }).slice(0, 12);
 }
 var tickerKey = null;
 function renderTicker(host) {

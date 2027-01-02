@@ -8,7 +8,7 @@ const path = require("path");
 const ROOT = path.join(__dirname, "..");
 const C = require(path.join(ROOT, "lib", "contract.js"));
 const { ABBRS } = require(path.join(ROOT, "lib", "fabric", "entities.js"));
-const { injuryWeight } = require(path.join(ROOT, "lib", "fabric", "score.js"));
+const { teamBurden, starterQbOut } = require(path.join(ROOT, "lib", "fabric", "score.js"));
 
 function parseScopes(raw, log) {
   if (raw == null || String(raw).trim() === "") return ["public", "local"];
@@ -40,14 +40,15 @@ function restrictToScopes(u, scopes) {
       if (q.also && q.also.source && !allowed(q.also.source)) { delete q.also; delete q.disagree; }
       return q;
     });
-    if (!players.length) continue;
-    if (players.length === t.players.length) { injuries[a] = Object.assign({}, t, { players }); continue; }
+    const reserve = (t.reserve || []).filter((r) => !r.source || allowed(r.source));
+    if (!players.length && !reserve.length) continue;
+    if (players.length === t.players.length) { injuries[a] = Object.assign({}, t, { players, reserve }); continue; }
     const n = (s) => players.filter((p) => p.status === s).length;
-    injuries[a] = { burden: Math.round(players.reduce((s, p) => s + injuryWeight(p.status, p.pos, p.starter), 0) * 100) / 100,
+    injuries[a] = { burden: teamBurden(players, reserve),
       out: n("Out"), doubtful: n("Doubtful"), questionable: n("Questionable"), ir: n("Injured Reserve"),
       // same rule as lib/fabric/index.js: only the quarterback known to have started the last game counts
-      qbOut: players.some((p) => p.pos === "QB" && p.starter === true && ["Out", "Doubtful", "Injured Reserve", "Suspended", "Physically Unable to Perform"].includes(p.status)),
-      reportWeek: t.reportWeek == null ? null : t.reportWeek, players };
+      qbOut: starterQbOut(players, reserve),
+      reportWeek: t.reportWeek == null ? null : t.reportWeek, players, reserve };
   }
   return Object.assign({}, u, {
     sources, games, injuries,

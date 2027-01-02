@@ -116,7 +116,6 @@ function buildRail(host) {
   MAP_MODES.forEach(function (m) {
     modes.appendChild(el("button", { type: "button", "data-mode": m, text: MODE_LABELS[m], disabled: m === "geo" && !HAS_GEO, onclick: function () { store.set({ mode: m }); } }));
   });
-  [["Network", "Team network view: planned for a later phase"], ["Schedule", "Schedule view: planned for a later phase"]].forEach(function (x) { modes.appendChild(el("button", { type: "button", disabled: true, title: x[1], text: x[0] + " · soon" })); });
   var range = el("select", { id: "uRange", "aria-label": "Time range" });
   TIME_RANGES.forEach(function (r) { range.appendChild(el("option", { value: r, text: RANGE_LABEL[r] })); });
   range.addEventListener("change", function () { if (TIME_RANGES.indexOf(range.value) >= 0) store.set({ timeRange: range.value }); });

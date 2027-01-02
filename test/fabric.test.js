@@ -360,6 +360,15 @@ test("noise headlines rank low; quarterback injuries rank high", () => {
   const later = score.newsImportance({ title: "Eagles practice notes", tier: 2, ts: "2026-11-24T15:00:00Z", teams: ["PHI"], now });
   assert.ok(later <= score.newsImportance({ title: "Eagles practice notes", tier: 2, ts: "2026-11-21T16:00:00Z", teams: ["PHI"], now }), "a future date is never extra-recent");
 });
+test("a team's burden counts its reserve lists once (DEC-066)", () => {
+  const out = { status: "Out", pos: "CB", starter: true }, res = { status: "RES", pos: "T" };
+  assert.strictEqual(score.teamBurden([out], []), 0.4);
+  assert.strictEqual(score.teamBurden([out], [res]), Math.round((0.4 + score.injuryWeight("Injured Reserve", "T", null)) * 100) / 100);
+  assert.ok(score.teamBurden([], [{ pos: "QB", starter: false }]) < score.teamBurden([], [{ pos: "QB" }]), "a backup quarterback on reserve weighs less than one whose role is not known");
+  assert.strictEqual(score.teamBurden(undefined, undefined), 0);
+  assert.ok(score.starterQbOut([], [{ pos: "QB", starter: true }]) && !score.starterQbOut([], [{ pos: "QB" }, { pos: "QB", starter: false }, { pos: "T", starter: true }]), "a starting quarterback on a reserve list is out; an unknown or backup one is not counted");
+  assert.ok(!score.starterQbOut([{ pos: "QB", starter: true, status: "Questionable" }], []));
+});
 test("the same story from two publishers becomes one corroborated item", () => {
   const items = [
     { title: "Giants QB ruled out for Sunday against Jaguars", url: "https://e.com/1", ts: "2026-11-21T15:00:00Z", publisher: "Yahoo Sports", source: "rss-yahoo", tier: 2, teams: ["NYG"] },

@@ -167,7 +167,7 @@ function gridRows(spans, cols) {
   spans.forEach(function (sp) { sp = Math.max(1, Math.min(cols, sp)); if (used + sp > cols) { rows++; used = 0; } used += sp; });
   return Math.max(1, rows);
 }
-// The panel column's width for a map share (null: the default 384 px). The clamp keeps both sides usable at any width.
+// The panel column's width for a map share (null: the default, 384 px, or 632 px on a wide screen). The clamp keeps both sides usable at any width.
 function panelWidthCss(split) {
   if (split == null || !isFinite(split)) return null;
   return "clamp(" + LIM.panMin + "px, calc((100% - " + LIM.fixedW + "px) * " + (1 - clampSplit(split)).toFixed(3) + "), calc(100% - " + (LIM.fixedW + LIM.mapMin) + "px))";
@@ -286,6 +286,8 @@ function fitZones() {
       vis.forEach(function (id, i) {
         var s = lay.slots[id], span = spanFor(LAYOUT, id, z, cols, vis.length, i), hd = lay.handles[id];
         s.style.gridColumn = wide && cols > 1 ? "span " + span : "";
+        // the news takes two rows when more panels are shown than fit in one (00-universe.css)
+        if (id === "feed") s.classList.toggle("is-tall", wide && z === "right" && cols > 1 && vis.length > cols);
         hd.w.hidden = !wide || cols < 2;
         hd.w.setAttribute("aria-valuemax", String(cols)); hd.w.setAttribute("aria-valuenow", String(span));
         hd.w.setAttribute("aria-valuetext", span + " of " + cols + " columns");

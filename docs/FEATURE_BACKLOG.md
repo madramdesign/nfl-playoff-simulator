@@ -650,7 +650,7 @@ Dependencies: owner key; F23.
 Status: Research
 Priority: P2 · Score 60.3 · Size S
 Category: UX
-Tag: EXISTING—IMPROVE (disabled "Schedule · soon")
+Tag: EXISTING—IMPROVE (its disabled "Schedule · soon" button was removed, DEC-066)
 
 Proposed Solution: a week × team grid with opponents, rest, home or away, game probability and remaining strength of schedule. All data is in `GAMES` and the schedule; descriptors only.
 
@@ -659,7 +659,7 @@ Proposed Solution: a week × team grid with opponents, rest, home or away, game 
 Status: Experimental
 Priority: Experimental · Score 53.1 · Size M
 Category: UX
-Tag: EXISTING—IMPROVE (disabled "Network · soon")
+Tag: EXISTING—IMPROVE (its disabled "Network · soon" button was removed, DEC-066)
 
 Proposed Solution: teams as nodes; edges weighted by how much each one's remaining games affect the other's odds (from `watch`).
 
