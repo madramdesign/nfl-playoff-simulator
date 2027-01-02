@@ -537,3 +537,15 @@ Record significant decisions with date, status, context, options, decision, rati
 - **Reviewed** by a separate agent: 13 findings, all fixed with tests, not reviewed again. The worst: penalty plays left out of 1999 and 2000, refused files reported as working, a late team file logged as corrections, and a cut-short charting file replacing a good one.
 - **Not in the forecast.** The engine and the model scripts do not read it, and a test checks that. Using any of it needs a backtest first.
 - Undo: remove the step, the button and `data/stats/`. Nothing else depends on it.
+
+### DEC-066 — Dashboard fixes from a look at the live site
+- Date: 2027-01-01. Status: Accepted by the owner ("Fix all seven"); merged into `main` on the owner's word ("Put it live").
+- **Reserve lists count as injuries.** The brief said "0 on injured reserve" for every team, because the public injury report lists nobody there; the roster file does. The brief, the team panel, the map and the MCP answers now count both, each player once. The burden index weighs a reserve player like injured reserve, so its values are higher than before and the order of teams changes. Still descriptive, not a forecast input.
+- **Room for the news.** From 1660 px wide the right side has two columns, with the news as tall as NFL TV and the panel under it. Narrower, the news is at least 320 px high and the column scrolls. A saved layout, size or divider still wins.
+- **Feed buttons add up.** "News" with "Breaking" shows both. Before, the second choice hid most of the first.
+- **Old stories give way.** In the ticker and the brief's first line an item loses 8 points of importance for each day after the first. The saved score, the alerts and the feed do not change.
+- **Nothing moved is said as such.** Under 3 points of playoff chance (the simulation's noise) or 2 points of win chance from the lines, the brief says no team or line moved that much.
+- **Map.** Team abbreviations show without zooming when the map is drawn large enough to read them; division names keep off dots and labels. The two "soon" buttons, which did nothing, are gone. The helmet in the legend was blank because two files defined `helmetIcon`; every file in `src/universe` shares one scope, so the later one won.
+- **"Checked 4m ago" instead of "LIVE · 4m"** on healthy badges: the time is when the source was last checked, which is neither a live score nor proof of something new. Red LIVE marks on games in progress are unchanged.
+- **Reviewed** by a separate agent: 9 findings. Fixed: league-wide wording under a focus, two columns beside a visible scrollbar, map names after a resize, a starting quarterback on a reserve list not reported as out, the roster source missing from MCP answers, and three wordings. Left: data saved before this change keeps its old burden until the next data fetch. The fixes were not reviewed again.
+- The 8 points a day and the 2-point line threshold are judgment, not measured.

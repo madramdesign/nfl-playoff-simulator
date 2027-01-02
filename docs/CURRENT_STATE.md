@@ -2,6 +2,12 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Jan. 1, 2027 (branch `dashboard-fixes`): seven dashboard fixes (DEC-066)
+- Owner asked for a look at the live site in Chrome, then "Fix all seven": reserve lists counted as injuries, room for the news, feed buttons that add up, older stories giving way, "nothing moved" said as such, team names on the map, "Checked 4m ago" in place of "LIVE".
+- Checked: every suite, the browser checks (two new, on the panels' places), and by eye at desktop, laptop and phone width. Reviewed by a separate agent: 9 findings, one left (next line); the fixes were not reviewed again.
+- Until the first data fetch with the new code, the saved snapshot keeps the old burden index beside the new reserve counts. The hosted server works it out afresh.
+- Merged into `main` on Jan. 1, 2027 (owner: "Put it live").
+
 ## Jan. 1, 2027 (branch `data-coverage`): season statistics (NU-031)
 - Added (DEC-065): `scripts/stats.py`, `data/stats/` (1999 to 2026), the Statistics page with its sources and coverage, `/api/stats`, a refresh step in the data fetch. Status of every part: `docs/IMPLEMENTATION_STATUS.md`.
 - Checked: every suite and the browser checks, on this branch and on a trial merge with `main` at `cf75cae`; six teams against ESPN's totals; desktop, phone and light theme.

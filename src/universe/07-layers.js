@@ -60,12 +60,15 @@ function renderDivisions(c, g) {
     for (var d = 0; d < 8; d++) { var b = DIV_BLOCKS[d]; g.appendChild(svgEl("rect", { x: b.x, y: b.y + 8, width: 3, height: b.h - 16, rx: 1.5, class: "u-divedge u-conf" + (d < 4 ? 0 : 1) })); }
     return;
   }
+  // what the division names must not cover: every dot with its badges, and every team label
+  var taken = c.pos.map(function (p) { return [p[0] - 15, p[1] - 15, p[0] + 15, p[1] + 15]; }).concat((c.labs || []).filter(Boolean).map(function (l) { return l.box; }));
   for (var dv = 0; dv < 8; dv++) {
     var ts = DIVT[dv], pts = ts.map(function (t) { return c.pos[t]; }), cx = 0, cy = 0;
     pts.forEach(function (p) { cx += p[0]; cy += p[1]; }); cx /= pts.length; cy /= pts.length;
     var ord = pts.slice().sort(function (a, b) { return Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx); });
     g.appendChild(svgEl("polygon", { points: ord.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" "), class: "u-divpoly u-conf" + TM[ts[0]].c }));
-    if (!c.detail) g.appendChild(svgEl("text", { x: cx.toFixed(1), y: (cy + 4).toFixed(1), class: "u-divname u-conf" + TM[ts[0]].c, "text-anchor": "middle", text: TM[ts[0]].dn.toUpperCase() }));
+    var at = c.detail ? null : clearSpot(cx, cy + 4, 7.5 * TM[ts[0]].dn.length, taken);
+    if (at) g.appendChild(svgEl("text", { x: at[0].toFixed(1), y: at[1].toFixed(1), class: "u-divname u-conf" + TM[ts[0]].c, "text-anchor": "middle", text: TM[ts[0]].dn.toUpperCase() }));
   }
 }
 function renderRivalries(c, g) {
@@ -137,6 +140,19 @@ function renderPlayoffRing(c, g) {
     if (v > 0.004) g.appendChild(svgEl("circle", { cx: p[0], cy: p[1], r: r, class: "u-ring" + (c.dim(i) ? " is-dim" : ""), "stroke-dasharray": (C * v).toFixed(2) + " " + C.toFixed(2), transform: "rotate(-90 " + p[0].toFixed(1) + " " + p[1].toFixed(1) + ")" }));
   });
 }
+// Pure: the free spot nearest to (x, y) for a centred text of width w; taken: boxes [x0, y0, x1, y1]. The spot's own box is
+// added to taken, so the next text keeps clear of it. With no free spot nearby, the one that overlaps least.
+function clearSpot(x, y, w, taken) {
+  var best = null, cost = Infinity, box = null;
+  for (var ring = 0; ring <= 5 && cost > 0; ring++) for (var a = 0; a < (ring ? 12 : 1) && cost > 0; a++) {
+    var px = x + Math.cos(a * Math.PI / 6) * ring * 14, py = y + Math.sin(a * Math.PI / 6) * ring * 12, b = [px - w / 2, py - 9, px + w / 2, py + 2], c = 0;
+    taken.forEach(function (t) { c += Math.max(0, Math.min(b[2], t[2]) - Math.max(b[0], t[0])) * Math.max(0, Math.min(b[3], t[3]) - Math.max(b[1], t[1])); });
+    if (c < cost) { cost = c; best = [px, py]; box = b; }
+  }
+  taken.push(box);
+  return best;
+}
+NFLU.clearSpot = clearSpot;
 // Pure: where each team's label goes so that labels do not sit on each other or on a neighbor's dot (the Northeast is
 // crowded). pts: [x, y] per team; r: dot radius; names: label text per team; skip(i): teams with no label; pad: room
 // kept around every dot for its count badges, which sit in a ring just outside it.
@@ -167,8 +183,7 @@ function placeLabels(pts, r, names, skip, pad) {
 NFLU.placeLabels = placeLabels;
 var LABEL_PAD = 10;   // the badge ring: 5 out from the dot plus a badge radius
 function renderTeams(c, g) {
-  var showLabs = (c.mode !== "geo" || c.detail) && c.mode !== "div";
-  var labs = showLabs ? placeLabels(c.pos, c.r, TEAMS.map(function (t) { return t.a; }), null, LABEL_PAD) : [];
+  var labs = c.labs || [];
   TEAMS.forEach(function (t, i) {
     var p = c.pos[i], pw = teamPower(i), fill = c.mode === "intel" ? momentumColor(momentumOf(i)) : powerColor(pw);
     var po = c.po ? fmtPct(c.po[i]) : "simulating";
@@ -200,8 +215,8 @@ function renderInjuries(c, g) {
   var inj = c.M ? c.M.injuries : {};
   for (var k in inj) {
     var t = inj[k], i = +k; if (!t || typeof t.burden !== "number" || t.burden <= 0) continue;
-    var rad = Math.min(9, 3 + Math.sqrt(t.burden) * 2.6);
-    badgeAt(c, g, i, "ne", "u-b-inj", c.detail || c.mode !== "geo" ? String(t.out + (t.ir || 0)) : null, TEAMS[i].name + ": injury burden " + t.burden.toFixed(2) + " (" + (t.out || 0) + " out, " + (t.doubtful || 0) + " doubtful, " + (t.questionable || 0) + " questionable, " + (t.ir || 0) + " IR). Descriptive index, not part of the forecast.", rad);
+    var rad = Math.min(9, 2.5 + t.burden * 1.1);   // about 1 to 6 with reserve lists counted
+    badgeAt(c, g, i, "ne", "u-b-inj", c.detail || c.mode !== "geo" ? String((t.out || 0) + onReserve(t)) : null, TEAMS[i].name + ": injury burden " + t.burden.toFixed(2) + " (" + (t.out || 0) + " out, " + (t.doubtful || 0) + " doubtful, " + (t.questionable || 0) + " questionable, " + onReserve(t) + " on reserve lists). Descriptive index, not part of the forecast.", rad);
   }
 }
 function renderCounts(c, g, types, cls, slot) {

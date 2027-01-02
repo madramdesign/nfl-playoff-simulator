@@ -75,7 +75,7 @@ function renderHelmets(c, g) {
   });
 }
 // The helmet in the legend, in neutral colours.
-function helmetIcon() {
+function legendHelmet() {   // not "helmetIcon": 20-pool.js has one, and every file here shares one scope
   var svg = svgEl("svg", { viewBox: "0 0 26 20", width: "26", height: "20", class: "u-lsw-helm", "aria-hidden": "true" });
   drawHelmet(svg, 13, 20, null, false, 0.95);
   return svg;

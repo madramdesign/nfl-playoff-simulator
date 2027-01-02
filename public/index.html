@@ -237,7 +237,7 @@ html.u-view-sim .u-ask,html.u-view-sim .u-search,html.u-view-sim .u-pill,html.u-
 @media (min-width:1100px){
   html.u-view-universe,html.u-view-universe body{height:100%;overflow:hidden}
   html.u-view-universe .u-app{display:flex;flex-direction:column;height:100vh}
-  .u-body{flex:1 1 auto;min-height:0;display:grid;gap:8px;padding:8px;grid-template-columns:252px minmax(0,1fr) 0 var(--u-panw,384px);
+  .u-body{flex:1 1 auto;min-height:0;display:grid;gap:8px;padding:8px;grid-template-columns:252px minmax(0,1fr) 0 var(--u-panw,var(--u-panw0,384px));
     grid-template-rows:minmax(0,1fr) auto auto auto;grid-template-areas:"left map split right" "dock dock dock dock" "ticker ticker ticker ticker" "foot foot foot foot"}
   /* no shown panel in the panel column: the map takes its place (while a panel is dragged the column returns as a drop target) */
   html:not(.u-dragging) .u-body.u-noright{grid-template-columns:252px minmax(0,1fr);grid-template-areas:"left map" "dock dock" "ticker ticker" "foot foot"}
@@ -264,6 +264,7 @@ html.u-view-sim .u-ask,html.u-view-sim .u-search,html.u-view-sim .u-pill,html.u-
   /* one-column zones share their height; a panel given a height keeps it; a folded panel is only its header */
   .u-zone:not(.u-dock)>.u-host:not(.is-folded){flex:1 1 0;min-height:150px}
   .u-zone>#uFeedHost:not(.has-h):not(.is-folded){flex-grow:1.2}
+  .u-zone:not(.u-dock)>#uFeedHost:not(.has-h):not(.is-folded){min-height:320px}   /* room for a few headlines; the column scrolls */
   .u-zone>#uHealthHost:not(.has-h):not(.is-folded){flex-grow:.6}
   .u-zone:not(.u-dock)>#uTvHost:not(.has-h):not(.is-folded){flex:0 0 auto;min-height:0}   /* the player's own height */
   #uZoneLeft>.u-host:not(.is-folded){min-height:260px}
@@ -271,6 +272,10 @@ html.u-view-sim .u-ask,html.u-view-sim .u-search,html.u-view-sim .u-pill,html.u-
   .u-zone>.u-host.is-folded{flex:0 0 auto}
   /* grid zones: every panel has a height, its own or half the column's */
   .u-zone[data-cols]:not([data-cols="1"]):not(.u-dock)>.u-host:not(.is-folded){height:var(--h,var(--u-defh,320px))}
+  .u-zone[data-cols]:not([data-cols="1"]):not(.u-dock){grid-auto-rows:max-content}   /* else the rows shrink to the column and panels overlap */
+  .u-zone[data-cols]:not([data-cols="1"]):not(.u-dock)>#uTvHost:not(.has-h):not(.is-folded){height:auto}   /* the player's own height */
+  /* the news beside NFL TV and the panel under it: as tall as both rows, never taller because its list is long */
+  .u-zone[data-cols]:not([data-cols="1"]):not(.u-dock)>#uFeedHost.is-tall:not(.has-h):not(.is-folded){grid-row:span 2;height:auto;min-height:320px;align-self:stretch;contain:size}
   .u-dock>.u-host:not(.is-folded){max-height:40vh}
   .u-dock>.u-host.has-h:not(.is-folded){height:min(var(--h),60vh);max-height:none}
   .u-ticker{grid-area:ticker}
@@ -307,6 +312,8 @@ html.u-view-sim .u-ask,html.u-view-sim .u-search,html.u-view-sim .u-pill,html.u-
   html.u-dragging .u-zone.is-empty::before{content:"Drop a panel here";margin:auto;color:var(--muted);font-size:12px}
   .u-zone.is-droptarget{outline:2px dashed var(--accent);outline-offset:-2px;border-radius:10px}
 }
+/* wide enough for two panel columns beside a map of useful size */
+@media (min-width:1660px){.u-body{--u-panw0:632px}}
 .u-dropmark{position:fixed;z-index:60;background:var(--accent);border-radius:2px;pointer-events:none}
 
 /* ---- panels ---- */
@@ -2220,7 +2227,8 @@ function freshness(ids, meta, now) {
   if (meta.origin === "snapshot") return { state: "snapshot", label: "SNAPSHOT · " + (youngest == null ? "age unknown" : fmtAge(youngest) + " old"), title: "Saved snapshot, not live. " + tip };
   var allStale = !ss.some(cur);
   if (meta.fails > 0 || allStale) return { state: "stale", label: "STALE · " + (youngest == null ? "age unknown" : fmtAge(youngest)), title: (meta.fails > 0 ? "The feed stopped answering; showing the last data received. " : "Every source here is stale. ") + tip };
-  return { state: "live", label: "LIVE · " + fmtAge(youngest) + (bad ? " · " + bad + " degraded" : "") + (loading ? " · " + loading + " loading" : ""), title: tip, degraded: bad, loading: loading };
+  // says when, not "live": a fresh answer is not a live score
+  return { state: "live", label: (youngest == null ? "Check time unknown" : "Checked " + fmtAge(youngest) + " ago") + (bad ? " · " + bad + " degraded" : "") + (loading ? " · " + loading + " loading" : ""), title: tip, degraded: bad, loading: loading };
 }
 
 // The top bar's status: every source in the payload, read the same way as a panel badge.
@@ -2605,8 +2613,9 @@ function qbStatusOf(i, M) {
   if (qs && qs.shift == null) out.push({ level: 3, kind: "change", text: qs.qb + " replaces " + qs.was + " at quarterback; no rating for him this season, so the results rating still reflects " + qs.was + "." });
   (D.news || []).forEach(function (n) { if (n.team === i && n.kind === "qb_change" && !(qs && qs.shift == null)) out.push({ level: 3, kind: "change", text: (n.to || "A new quarterback") + " replaces " + (n.from || "the starter") + " (" + (n.source || "news") + ", " + n.date + ")." }); });
   if (inj && inj.qbOut) {
-    var who = (inj.players || []).filter(function (p) { return p.pos === "QB" && (p.status === "Out" || p.status === "Injured Reserve"); }).map(function (p) { return p.name + " (" + p.status + ")"; });
-    out.push({ level: 3, kind: "out", text: "Quarterback listed out on the injury report" + (who.length ? ": " + who.join(", ") : "") + "." });
+    var who = (inj.players || []).filter(function (p) { return p.pos === "QB" && (p.status === "Out" || p.status === "Injured Reserve"); }).map(function (p) { return p.name + " (" + p.status + ")"; }), held = (inj.reserve || []).filter(function (p) { return p.pos === "QB" && p.starter === true; }).map(function (p) { return p.name + " (reserve list)"; });
+    who = who.concat(held);
+    out.push({ level: 3, kind: "out", text: "Quarterback listed out" + (held.length ? "" : " on the injury report") + (who.length ? ": " + who.join(", ") : "") + "." });
   }
   if (q && D.qbWeek != null) out.push({ level: 2, kind: "report", text: q.name + " is on the week " + D.qbWeek + " injury report (" + (q.status || q.practice) + ")." });
   if (qs && qs.shift != null && Math.abs(qs.shift) >= 1) out.push({ level: 1, kind: "adjusted", text: "Results rating moved " + fmtSigned(qs.shift) + " points for " + qs.qb + " (" + qs.starts + " of " + qs.games + " starts)." });
@@ -2698,20 +2707,30 @@ function proveWrong(i, M) {
 // ---- the brief's ranking functions (pure: inputs in, one ranked answer out) ----
 // set: optional lookup of team indexes in focus (focusSet); without it every team counts. A game counts when either side does.
 function inFocus(set, i) { return !set || !!set[i]; }
-function topEvent(events) {
-  var best = null;
-  (events || []).forEach(function (e) { if (e.importance == null || e.before != null || e.origin === "model") return; if (!best || e.importance > best.importance || (e.importance === best.importance && e.ts > best.ts)) best = e; });
+// What an event is worth today: its importance, less 8 points for every day after the first. Ranking only (the brief's top
+// line, the ticker); the feed keeps the score it came with. Without this a fixed score from last week leads for days.
+function currentWeight(e, now) { var d = now == null || !isFinite(e.ts) ? 0 : (now - e.ts) / 86400e3 - 1; return e.importance - 8 * Math.max(0, d); }
+// Everyone out through a reserve list: those the injury source lists itself, and those only the roster shows.
+function onReserve(t) { return ((t && t.ir) || 0) + ((t && Array.isArray(t.reserve) && t.reserve.length) || 0); }
+// Moves smaller than this are not called a movement: 3 points is the simulation's noise, 2 a half-point line change.
+var MIN_PO_MOVE = 0.03, MIN_LINE_MOVE = 0.02;
+function pointsBetween(a, b) { return Math.round(b * 100) - Math.round(a * 100); }   // agrees with the two percentages shown
+function savedOn(d) { var t = Date.parse(d); return isFinite(t) ? fmtDateUTC(t) : String(d); }
+function topEvent(events, now) {
+  var best = null, w = function (e) { return currentWeight(e, now); };
+  (events || []).forEach(function (e) { if (e.importance == null || e.before != null || e.origin === "model") return; if (!best || w(e) > w(best) || (w(e) === w(best) && e.ts > best.ts)) best = e; });
   return best;
 }
 function biggestInjury(injuries, set) {
-  var best = null, qbOut = [];
+  var best = null, qbOut = [], teams = 0, listed = 0;
   for (var k in (injuries || {})) {
     var t = injuries[k], i = +k;
     if (!t || typeof t.burden !== "number" || !inFocus(set, i)) continue;
+    teams++; if ((t.players || []).length) listed++;
     if (t.qbOut) qbOut.push(i);
     if (!best || t.burden > best.burden) best = { team: i, burden: t.burden, rec: t };
   }
-  if (best) best.qbOut = qbOut;
+  if (best) { best.qbOut = qbOut; best.teams = teams; best.listed = listed; }
   return best;
 }
 function biggestHistoryMove(H, set) {
@@ -2788,26 +2807,28 @@ function intelligenceGaps(payload) {
 function buildBrief(ctx) {
   var M = ctx.M, r = ctx.sim, lines = [], po = r ? Array.prototype.map.call(r.po, function (v) { return v / r.n; }) : null;
   var add = function (id, label, x) { lines.push(Object.assign({ id: id, label: label }, x)); };
-  var set = ctx.focus || null;
-  var te = topEvent(ctx.events);
+  var set = ctx.focus || null, none = set ? "For " + (ctx.scope || "the teams in focus") + ", no" : "No";   // never a league-wide claim about a focus
+  var te = topEvent(ctx.events, ctx.now);
   if (te) add("development", "Biggest development", { text: te.title + " (" + te.publisher + ", importance " + Math.round(te.importance) + " of 100)", team: te.teams[0], url: te.url, eventId: te.id });
   else {
     var qbn = (ctx.events || []).filter(function (e) { return e.type === "qb_change"; })[0];
     add("development", "Biggest development", qbn ? { text: qbn.title + " (" + qbn.publisher + ", " + fmtDateUTC(qbn.ts) + "; no importance score)", team: qbn.teams[0], url: qbn.url } : { text: "No scored events in this time range." });
   }
   var bi = biggestInjury(M && M.injuries, set);
-  if (bi) add("injury", "Biggest injury burden", { text: "The " + TEAMS[bi.team].nick + " carry the heaviest injury burden (index " + bi.burden.toFixed(2) + ": " + (bi.rec.out || 0) + " out, " + (bi.rec.ir || 0) + " on injured reserve)" + (bi.qbOut.length ? ". Quarterback listed out: " + bi.qbOut.map(function (t) { return TEAMS[t].nick; }).join(", ") : "") + ". Descriptive, not part of the forecast.", team: bi.team });
+  if (bi) add("injury", "Biggest injury burden", { text: "The " + TEAMS[bi.team].nick + " carry the heaviest injury burden (index " + bi.burden.toFixed(2) + ": " + (bi.rec.out || 0) + " out, " + onReserve(bi.rec) + " on reserve lists)" + (bi.qbOut.length ? ". Quarterback listed out: " + bi.qbOut.map(function (t) { return TEAMS[t].nick; }).join(", ") : "") + (bi.teams > 1 && bi.listed * 2 < bi.teams ? ". Only " + bi.listed + " of " + bi.teams + " teams have game statuses in the current data" : "") + ". Descriptive, not part of the forecast.", team: bi.team });
   else add("injury", "Biggest injury burden", { text: "No injury report in the current data, which does not mean there are no injuries." });
   var hm = biggestHistoryMove(D.history, set);
-  if (hm) add("team", "Biggest team movement", { text: "The " + TEAMS[hm.team].nick + " moved " + fmtSigned(hm.delta * 100, 0) + " points in playoff chance in week " + hm.week + " (" + fmtPct(hm.from) + " to " + fmtPct(hm.to) + ").", team: hm.team });
+  if (hm) add("team", "Biggest team movement", { text: "The " + TEAMS[hm.team].nick + " moved " + fmtSigned(pointsBetween(hm.from, hm.to), 0) + " points in playoff chance in week " + hm.week + " (" + fmtPct(hm.from) + " to " + fmtPct(hm.to) + ").", team: hm.team });
   var pm = biggestPrevMove(D.prev, po, set);
-  if (pm) add("playoff", "Biggest playoff movement", { text: "The " + TEAMS[pm.team].nick + " are " + fmtPct(pm.to) + " to make the playoffs, from " + fmtPct(pm.from) + " in the forecast saved " + pm.date + " (" + fmtSigned(pm.delta * 100, 0) + " points)." + (Math.abs(pm.delta) < 0.03 ? " That is within simulation noise." : ""), team: pm.team });
+  if (pm && Math.abs(pm.delta) < MIN_PO_MOVE) add("playoff", "Biggest playoff movement", { text: (set ? none : "No team's") + " playoff chance has moved by " + MIN_PO_MOVE * 100 + " points or more since the forecast saved " + savedOn(pm.date) + "." });
+  else if (pm) add("playoff", "Biggest playoff movement", { text: "The " + TEAMS[pm.team].nick + " are " + fmtPct(pm.to) + " to make the playoffs, from " + fmtPct(pm.from) + " in the forecast saved " + savedOn(pm.date) + " (" + fmtSigned(pointsBetween(pm.from, pm.to), 0) + " points).", team: pm.team });
   else if (!r) add("playoff", "Biggest playoff movement", { text: "Waiting for the simulation." });
   var mm = biggestMarketMove(M && M.games, D.prev, set);
-  if (mm && mm.game) {
+  if (mm && Math.abs(mm.size) < MIN_LINE_MOVE - 1e-9) add("market", "Biggest market movement", { text: none + " betting line has moved a team's win chance by " + MIN_LINE_MOVE * 100 + " points or more" + (mm.game ? " since it opened." : " since the forecast saved " + savedOn(mm.date) + ".") });
+  else if (mm && mm.game) {
     var g = mm.game, src = M.sources[mm.src];
     add("market", "Biggest market movement", { text: teamAbbr(g.away) + " at " + teamAbbr(g.home) + ": " + (mm.kind === "prob" ? "home win chance " + fmtPct(mm.from) + " to " + fmtPct(mm.to) : "home spread " + fmtSigned(mm.from) + " to " + fmtSigned(mm.to)) + " (" + (mm.provider || "") + (src ? ", " + src.label : "") + ", open to current).", gameKey: g.key });
-  } else if (mm) add("market", "Biggest market movement", { text: TEAMS[GAMES[mm.gi][2]].a + " at " + TEAMS[GAMES[mm.gi][3]].a + ": home win chance " + fmtPct(mm.from) + " in the forecast saved " + mm.date + ", " + fmtPct(mm.to) + " at the build (nflverse line, " + (D.built || "") + ").", gi: mm.gi });
+  } else if (mm) add("market", "Biggest market movement", { text: TEAMS[GAMES[mm.gi][2]].a + " at " + TEAMS[GAMES[mm.gi][3]].a + ": home win chance " + fmtPct(mm.from) + " in the forecast saved " + savedOn(mm.date) + ", " + fmtPct(mm.to) + " at the build (nflverse line, " + (D.built || "") + ").", gi: mm.gi });
   else add("market", "Biggest market movement", { text: "No line movement in the current data (nflverse gives one current line and no opening line)." });
   var dg = disagreementGames().filter(function (x) { return inFocus(set, GAMES[x.gi][2]) || inFocus(set, GAMES[x.gi][3]); })[0];
   if (dg) { var G = GAMES[dg.gi]; add("disagree", "Biggest model disagreement", { text: TEAMS[G[2]].a + " at " + TEAMS[G[3]].a + " (week " + G[1] + "): ratings give the home team " + fmtPct(dg.ratings) + ", the market " + fmtPct(dg.market) + ".", gi: dg.gi }); }
@@ -2828,7 +2849,7 @@ function buildBrief(ctx) {
 }
 
 Object.assign(NFLU, { modeProb: modeProb, ratingsBlendProb: ratingsBlendProb, teamPower: teamPower, disagreementGames: disagreementGames, qbStatusOf: qbStatusOf,
-  proveWrong: proveWrong, recordOf: recordOf, topEvent: topEvent, biggestInjury: biggestInjury, biggestHistoryMove: biggestHistoryMove, biggestPrevMove: biggestPrevMove,
+  proveWrong: proveWrong, recordOf: recordOf, topEvent: topEvent, currentWeight: currentWeight, onReserve: onReserve, biggestInjury: biggestInjury, biggestHistoryMove: biggestHistoryMove, biggestPrevMove: biggestPrevMove,
   biggestMarketMove: biggestMarketMove, mostImportantGame: mostImportantGame, biggestUncertainty: biggestUncertainty, overlookedFactor: overlookedFactor,
   intelligenceGaps: intelligenceGaps, buildBrief: buildBrief, momentumOf: momentumOf, DISAGREE_MIN: DISAGREE_MIN });
 
@@ -3202,7 +3223,7 @@ function renderHelmets(c, g) {
   });
 }
 // The helmet in the legend, in neutral colours.
-function helmetIcon() {
+function legendHelmet() {   // not "helmetIcon": 20-pool.js has one, and every file here shares one scope
   var svg = svgEl("svg", { viewBox: "0 0 26 20", width: "26", height: "20", class: "u-lsw-helm", "aria-hidden": "true" });
   drawHelmet(svg, 13, 20, null, false, 0.95);
   return svg;
@@ -3273,12 +3294,15 @@ function renderDivisions(c, g) {
     for (var d = 0; d < 8; d++) { var b = DIV_BLOCKS[d]; g.appendChild(svgEl("rect", { x: b.x, y: b.y + 8, width: 3, height: b.h - 16, rx: 1.5, class: "u-divedge u-conf" + (d < 4 ? 0 : 1) })); }
     return;
   }
+  // what the division names must not cover: every dot with its badges, and every team label
+  var taken = c.pos.map(function (p) { return [p[0] - 15, p[1] - 15, p[0] + 15, p[1] + 15]; }).concat((c.labs || []).filter(Boolean).map(function (l) { return l.box; }));
   for (var dv = 0; dv < 8; dv++) {
     var ts = DIVT[dv], pts = ts.map(function (t) { return c.pos[t]; }), cx = 0, cy = 0;
     pts.forEach(function (p) { cx += p[0]; cy += p[1]; }); cx /= pts.length; cy /= pts.length;
     var ord = pts.slice().sort(function (a, b) { return Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx); });
     g.appendChild(svgEl("polygon", { points: ord.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" "), class: "u-divpoly u-conf" + TM[ts[0]].c }));
-    if (!c.detail) g.appendChild(svgEl("text", { x: cx.toFixed(1), y: (cy + 4).toFixed(1), class: "u-divname u-conf" + TM[ts[0]].c, "text-anchor": "middle", text: TM[ts[0]].dn.toUpperCase() }));
+    var at = c.detail ? null : clearSpot(cx, cy + 4, 7.5 * TM[ts[0]].dn.length, taken);
+    if (at) g.appendChild(svgEl("text", { x: at[0].toFixed(1), y: at[1].toFixed(1), class: "u-divname u-conf" + TM[ts[0]].c, "text-anchor": "middle", text: TM[ts[0]].dn.toUpperCase() }));
   }
 }
 function renderRivalries(c, g) {
@@ -3350,6 +3374,19 @@ function renderPlayoffRing(c, g) {
     if (v > 0.004) g.appendChild(svgEl("circle", { cx: p[0], cy: p[1], r: r, class: "u-ring" + (c.dim(i) ? " is-dim" : ""), "stroke-dasharray": (C * v).toFixed(2) + " " + C.toFixed(2), transform: "rotate(-90 " + p[0].toFixed(1) + " " + p[1].toFixed(1) + ")" }));
   });
 }
+// Pure: the free spot nearest to (x, y) for a centred text of width w; taken: boxes [x0, y0, x1, y1]. The spot's own box is
+// added to taken, so the next text keeps clear of it. With no free spot nearby, the one that overlaps least.
+function clearSpot(x, y, w, taken) {
+  var best = null, cost = Infinity, box = null;
+  for (var ring = 0; ring <= 5 && cost > 0; ring++) for (var a = 0; a < (ring ? 12 : 1) && cost > 0; a++) {
+    var px = x + Math.cos(a * Math.PI / 6) * ring * 14, py = y + Math.sin(a * Math.PI / 6) * ring * 12, b = [px - w / 2, py - 9, px + w / 2, py + 2], c = 0;
+    taken.forEach(function (t) { c += Math.max(0, Math.min(b[2], t[2]) - Math.max(b[0], t[0])) * Math.max(0, Math.min(b[3], t[3]) - Math.max(b[1], t[1])); });
+    if (c < cost) { cost = c; best = [px, py]; box = b; }
+  }
+  taken.push(box);
+  return best;
+}
+NFLU.clearSpot = clearSpot;
 // Pure: where each team's label goes so that labels do not sit on each other or on a neighbor's dot (the Northeast is
 // crowded). pts: [x, y] per team; r: dot radius; names: label text per team; skip(i): teams with no label; pad: room
 // kept around every dot for its count badges, which sit in a ring just outside it.
@@ -3380,8 +3417,7 @@ function placeLabels(pts, r, names, skip, pad) {
 NFLU.placeLabels = placeLabels;
 var LABEL_PAD = 10;   // the badge ring: 5 out from the dot plus a badge radius
 function renderTeams(c, g) {
-  var showLabs = (c.mode !== "geo" || c.detail) && c.mode !== "div";
-  var labs = showLabs ? placeLabels(c.pos, c.r, TEAMS.map(function (t) { return t.a; }), null, LABEL_PAD) : [];
+  var labs = c.labs || [];
   TEAMS.forEach(function (t, i) {
     var p = c.pos[i], pw = teamPower(i), fill = c.mode === "intel" ? momentumColor(momentumOf(i)) : powerColor(pw);
     var po = c.po ? fmtPct(c.po[i]) : "simulating";
@@ -3413,8 +3449,8 @@ function renderInjuries(c, g) {
   var inj = c.M ? c.M.injuries : {};
   for (var k in inj) {
     var t = inj[k], i = +k; if (!t || typeof t.burden !== "number" || t.burden <= 0) continue;
-    var rad = Math.min(9, 3 + Math.sqrt(t.burden) * 2.6);
-    badgeAt(c, g, i, "ne", "u-b-inj", c.detail || c.mode !== "geo" ? String(t.out + (t.ir || 0)) : null, TEAMS[i].name + ": injury burden " + t.burden.toFixed(2) + " (" + (t.out || 0) + " out, " + (t.doubtful || 0) + " doubtful, " + (t.questionable || 0) + " questionable, " + (t.ir || 0) + " IR). Descriptive index, not part of the forecast.", rad);
+    var rad = Math.min(9, 2.5 + t.burden * 1.1);   // about 1 to 6 with reserve lists counted
+    badgeAt(c, g, i, "ne", "u-b-inj", c.detail || c.mode !== "geo" ? String((t.out || 0) + onReserve(t)) : null, TEAMS[i].name + ": injury burden " + t.burden.toFixed(2) + " (" + (t.out || 0) + " out, " + (t.doubtful || 0) + " doubtful, " + (t.questionable || 0) + " questionable, " + onReserve(t) + " on reserve lists). Descriptive index, not part of the forecast.", rad);
   }
 }
 function renderCounts(c, g, types, cls, slot) {
@@ -3438,7 +3474,7 @@ Object.assign(NFLU, { LAYERS: LAYERS, LAYER_IDS: LAYER_IDS, DEFAULT_LAYERS: DEFA
 // ---- src/universe/08-map.js
 // The map: three modes on one SVG (geographic, divisions, intelligence scatter), zoom and pan in geographic mode, and
 // the layers from 07-layers.js drawn in registry order. Positions are in the 960x600 map box.
-var MAP_W = 960, MAP_H = 600, DETAIL_K = 1.6;
+var MAP_W = 960, MAP_H = 600, DETAIL_K = 1.6, LABEL_PX = 0.7;
 
 // ---- game helpers shared with the panels ----
 var MODE_NAMES = ["Sportsbooks", "Results", "Blend"];
@@ -3648,6 +3684,8 @@ function buildMap(host) {
   svg.appendChild(map.land); svg.appendChild(map.base);
   LAYERS.forEach(function (l) { var g = svgEl("g", { class: "u-layer u-layer-" + l.id }); map.layerG[l.id] = g; svg.appendChild(g); });
   map.svg = svg;
+  // team names depend on the drawn size, so a resize that crosses the limit redraws
+  if (ROOT.ResizeObserver) new ROOT.ResizeObserver(function () { var m = svg.getScreenCTM && svg.getScreenCTM(), big = !!m && m.a >= LABEL_PX; if (m && m.a > 0 && map.big !== big) { map.big = big; drawMapSoon(); } }).observe(svg);
   var ctl = el("div", { class: "u-mapctl", role: "group", "aria-label": "Zoom" }, [
     el("button", { type: "button", "aria-label": "Zoom in", text: "+", onclick: function () { zoomAt(MAP_W / 2, MAP_H / 2, 1.5); } }),
     el("button", { type: "button", "aria-label": "Zoom out", text: "−", onclick: function () { zoomAt(MAP_W / 2, MAP_H / 2, 1 / 1.5); } }),
@@ -3798,6 +3836,8 @@ function drawMap() {
     events: focusEvents(searchEvents(filterByTime(feedSource(st), st.timeRange, feedNow(st)), q), fset), phrase: rangePhrase(st), query: q, sel: { team: selTeam, game: st.game },
     dim: function (i) { return (!!match && !match[i]) || (!!fset && !fset[i]); }
   };
+  // team abbreviations: always when zoomed in or off the map, and on the whole map when it is drawn large enough to read
+  ctx.labs = mode !== "div" && (ctx.detail || ctx.px >= LABEL_PX) ? placeLabels(ctx.pos, ctx.r, TEAMS.map(function (t) { return t.a; }), null, LABEL_PAD) : [];
   drawBase(mode, po);
   LAYERS.forEach(function (l) {
     var g = map.layerG[l.id]; clearNode(g);
@@ -3808,9 +3848,9 @@ function drawMap() {
   });
   map.msg.textContent = mode === "intel" && !po ? "Simulating seasons for the playoff chances…" : mode === "geo" && !HAS_GEO ? "Map outlines unavailable" : "";
   map.msg.hidden = !map.msg.textContent;
-  drawLegend(mode, st);
+  drawLegend(mode, st, ctx.labs.length > 0);
 }
-function drawLegend(mode, st) {
+function drawLegend(mode, st, labelled) {
   var L = map.legend.querySelector(".u-lgbody"); clearNode(L);
   // open by default only on wide screens in geographic mode (where the corner is empty); a choice the viewer made sticks
   var pref = lsGet().legend, wide = !!(ROOT.matchMedia && ROOT.matchMedia("(min-width: 1100px)").matches), want = pref === 1 || pref === 0 ? pref === 1 : wide && mode === "geo";
@@ -3821,7 +3861,7 @@ function drawLegend(mode, st) {
   var grad = function (a, b, c) { return el("span", { class: "u-lgrad", style: { background: "linear-gradient(90deg," + a + "," + b + "," + c + ")" } }); };
   if (on("teams")) L.appendChild(mode === "intel" ? row(grad("#d93f3f", "#8b95a7", "#1fa463"), "Node color: playoff chance last week, down to up (momentum)") : row(grad("#e2711d", "#8b95a7", "#2f7fe8"), "Node color: power, weaker to stronger"));
   if (on("playoff")) L.appendChild(row(el("span", { class: "u-lsw u-lsw-ring" }), "Ring: playoff chance"));
-  if (on("helmets")) L.appendChild(row(helmetIcon(), todaysGames(st.model ? st.model.games : [], refNow()).length
+  if (on("helmets")) L.appendChild(row(legendHelmet(), todaysGames(st.model ? st.model.games : [], refNow()).length
     ? "Helmets: teams playing today, at the stadium; a pulse means live. Our own drawing in team colours, not the clubs' logos."
     : "Helmets: no games today, so every team is at home."));
   if (on("live") || on("upcoming") || on("final")) L.appendChild(row(el("span", { class: "u-lsw u-lsw-link" }), "Line: away to home this week; red is live"));
@@ -3830,7 +3870,7 @@ function drawLegend(mode, st) {
     var wx0 = (st.model && st.model.games.map(function (x) { return x.weather; }).filter(Boolean)[0]) || { source: "open-meteo" };
     L.appendChild(el("div", { class: "u-lgrow" }, [el("span", { class: "u-lsw u-lsw-wx" }), weatherCredit(wx0.source, wx0.savedAt)]));
   }
-  if (mode === "geo") L.appendChild(el("div", { class: "u-lgrow u-lgnote", text: view.k >= DETAIL_K ? "Zoomed in: team labels and counts" : "Zoom in for team labels and counts" }));
+  if (mode === "geo") L.appendChild(el("div", { class: "u-lgrow u-lgnote", text: view.k >= DETAIL_K ? "Zoomed in: counts on the badges" : labelled ? "Zoom in for counts on the badges" : "Zoom in for team names and counts" }));
 }
 function searchTeams(q) {
   var m = {}, any = false;
@@ -3883,15 +3923,14 @@ function teamReports(events, i, now, days) {
     .sort(function (a, b) { return b.ts - a.ts; }).slice(0, 6);
 }
 NFLU.reportLabel = reportLabel; NFLU.teamReports = teamReports;
-// Pure: the feed's filter. chips: selected chip ids ([] = all types); "breaking" narrows to importance >= BREAKING_MIN.
+// Pure: the feed's filter. chips: selected chip ids ([] = everything). Each chip adds its items, so choosing a second one
+// never hides what the first showed: "breaking" is importance >= BREAKING_MIN of any type, "report" a named reporter's item.
 function filterFeed(events, chips, range, now, query) {
   var types = [], breaking = chips.indexOf("breaking") >= 0, reports = chips.indexOf("report") >= 0;
   FEED_CHIPS.forEach(function (c) { if (c[2] && chips.indexOf(c[0]) >= 0) types = types.concat(c[2]); });
   var out = filterByTime(events, range, now).filter(function (e) {
-    if (types.length && types.indexOf(e.type) < 0) return false;
-    if (breaking && !(e.importance != null && e.importance >= BREAKING_MIN)) return false;
-    if (reports && !reportLabel(e)) return false;
-    return true;
+    if (!types.length && !breaking && !reports) return true;
+    return types.indexOf(e.type) >= 0 || (breaking && e.importance != null && e.importance >= BREAKING_MIN) || (reports && !!reportLabel(e));
   });
   return query ? searchEvents(out, query) : out;
 }
@@ -4008,10 +4047,10 @@ function eventRows(list, now) {
   list.forEach(function (e) { try { rows.push(eventRow(e, now)); } catch (err) { skipped++; uReport("event " + (e && e.id), err); } });
   return { rows: rows, skipped: skipped };
 }
-// Pure: which events the ticker shows (the highest importance in range). Items with an unknown time are left out.
+// Pure: which events the ticker shows (the highest importance in range, older items losing weight by the day). Items with an unknown time are left out.
 function tickerEvents(events, range, now) {
   return filterByTime(events || [], range, now).filter(function (e) { return e.importance != null && e.before == null; })
-    .sort(function (a, b) { return b.importance - a.importance || b.ts - a.ts; }).slice(0, 12);
+    .sort(function (a, b) { return currentWeight(b, now) - currentWeight(a, now) || b.ts - a.ts; }).slice(0, 12);
 }
 var tickerKey = null;
 function renderTicker(host) {
@@ -4364,7 +4403,7 @@ function renderTeamCenter(i, body) {
     conflictsFor(function (c) { return (c.kind === "injury" || c.kind === "news") && c.title.indexOf("(" + TEAMS[i].a + ")") > 0; }).forEach(function (c) {
       injKids.push(conflictNode(c, function (v) { if (v.src !== "fantasypros") return null; var t = D.fpStatus && D.fpStatus.teams, l = (t && (t[TEAMS[i].a] || (TEAMS[i].a === "LAR" && t.LA))) || [], q = l.filter(function (p) { return p.name && c.title.indexOf(p.name.replace(/ (Jr|Sr|II|III|IV)\.?$/, "")) === 0; })[0]; return q ? q.status : null; }));
     });
-    injKids.push(el("p", { class: "u-note", text: "Burden index " + inj.burden.toFixed(2) + ": " + (inj.out || 0) + " out, " + (inj.doubtful || 0) + " doubtful, " + (inj.questionable || 0) + " questionable, " + (inj.ir || 0) + " on injured reserve. Descriptive only, not part of the forecast." }));
+    injKids.push(el("p", { class: "u-note", text: "Burden index " + inj.burden.toFixed(2) + ": " + (inj.out || 0) + " out, " + (inj.doubtful || 0) + " doubtful, " + (inj.questionable || 0) + " questionable, " + onReserve(inj) + " on reserve lists. Descriptive only, not part of the forecast." }));
     injKids.push(el("ul", { class: "u-list" }, (inj.players || []).map(function (p) { return el("li", {}, [el("b", { text: p.name }), " " + (p.pos || "") + " · " + p.status + (p.type ? " (" + p.type + ")" : "") + starterNote(p) + (p.source ? " · " + sourceLabel(p.source) : ""),
       p.history ? el("div", { class: "u-avrow" }, [availabilityStrip(p.history), el("span", { class: "u-note", text: availabilitySummary(p.history) + (p.idMatch === "name on the team's roster" ? " Matched to the roster by name." : "") })]) : null]); })));
     if (inj.reserve && inj.reserve.length) injKids.push(el("details", { class: "u-reserve" }, [el("summary", { text: "On reserve lists: " + inj.reserve.length + (inj.rosterWeek ? " (roster week " + inj.rosterWeek + ")" : "") }),
@@ -4773,7 +4812,7 @@ function loadGameDetail(x, hosts) {
 function renderBrief(host) {
   var st = store.get(), now = refNow();
   var fi = focusInfo(st.focus), fset = focusSet(st.focus), scope = fi.level === "league" ? "" : fi.level === "team" ? "the " + TEAMS[fi.team].nick : "the " + fi.label;
-  var lines = buildBrief({ M: st.model, payload: st.payload, sim: st.sim && st.sim.r, focus: fset, scope: scope, events: focusEvents(filterByTime(st.model ? st.model.events : [], st.timeRange, now), fset) });
+  var lines = buildBrief({ now: now, M: st.model, payload: st.payload, sim: st.sim && st.sim.r, focus: fset, scope: scope, events: focusEvents(filterByTime(st.model ? st.model.events : [], st.timeRange, now), fset) });
   clearNode(host);
   host.appendChild(el("div", { class: "u-mhead" }, [
     el("h2", { id: "u-brief-title", text: fset ? "What is happening with " + scope + "?" : "What is happening in the NFL?" }),
@@ -5048,7 +5087,6 @@ function buildRail(host) {
   MAP_MODES.forEach(function (m) {
     modes.appendChild(el("button", { type: "button", "data-mode": m, text: MODE_LABELS[m], disabled: m === "geo" && !HAS_GEO, onclick: function () { store.set({ mode: m }); } }));
   });
-  [["Network", "Team network view: planned for a later phase"], ["Schedule", "Schedule view: planned for a later phase"]].forEach(function (x) { modes.appendChild(el("button", { type: "button", disabled: true, title: x[1], text: x[0] + " · soon" })); });
   var range = el("select", { id: "uRange", "aria-label": "Time range" });
   TIME_RANGES.forEach(function (r) { range.appendChild(el("option", { value: r, text: RANGE_LABEL[r] })); });
   range.addEventListener("change", function () { if (TIME_RANGES.indexOf(range.value) >= 0) store.set({ timeRange: range.value }); });
@@ -5952,7 +5990,7 @@ function gridRows(spans, cols) {
   spans.forEach(function (sp) { sp = Math.max(1, Math.min(cols, sp)); if (used + sp > cols) { rows++; used = 0; } used += sp; });
   return Math.max(1, rows);
 }
-// The panel column's width for a map share (null: the default 384 px). The clamp keeps both sides usable at any width.
+// The panel column's width for a map share (null: the default, 384 px, or 632 px on a wide screen). The clamp keeps both sides usable at any width.
 function panelWidthCss(split) {
   if (split == null || !isFinite(split)) return null;
   return "clamp(" + LIM.panMin + "px, calc((100% - " + LIM.fixedW + "px) * " + (1 - clampSplit(split)).toFixed(3) + "), calc(100% - " + (LIM.fixedW + LIM.mapMin) + "px))";
@@ -6071,6 +6109,8 @@ function fitZones() {
       vis.forEach(function (id, i) {
         var s = lay.slots[id], span = spanFor(LAYOUT, id, z, cols, vis.length, i), hd = lay.handles[id];
         s.style.gridColumn = wide && cols > 1 ? "span " + span : "";
+        // the news takes two rows when more panels are shown than fit in one (00-universe.css)
+        if (id === "feed") s.classList.toggle("is-tall", wide && z === "right" && cols > 1 && vis.length > cols);
         hd.w.hidden = !wide || cols < 2;
         hd.w.setAttribute("aria-valuemax", String(cols)); hd.w.setAttribute("aria-valuenow", String(span));
         hd.w.setAttribute("aria-valuetext", span + " of " + cols + " columns");
