@@ -71,7 +71,7 @@ function Panel(o) {
   p.setTitle = function (t) { h2.textContent = t; };
   p.refreshBadge = function (now) {
     var f = o.badge ? o.badge(now) : freshness(p.sources, { payload: store.get("payload"), origin: store.get("origin"), fetchedAt: store.get("fetchedAt"), fails: store.get("pollFails") }, now);
-    badge.textContent = f.label; badge.setAttribute("data-state", f.state); badge.title = f.title || "";
+    badge.textContent = f.short || f.label; badge.setAttribute("data-state", f.state); badge.title = f.title || "";
   };
   setState("loading");
   PANELS[o.id] = p;

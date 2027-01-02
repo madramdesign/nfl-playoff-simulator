@@ -1,5 +1,43 @@
 # Changelog
 
+## 2027-01-02 (NU-033 to NU-039)
+- Fixed: the browser's Back and Forward buttons go through the pages you visited.
+- New: "This week" in the simulator and on team pages: which results clinch or eliminate a team, each one proved.
+- New: choose any finished game on a team's schedule for its scoring, team statistics and box score.
+- New: a daily digest: results, whose chances moved and why, and what was settled.
+- New: each team's schedule for your calendar, and a news feed for each team and the league.
+- New: save your picks and bracket as a picture.
+- New: claims, signings, trades and releases by day, in the feed and on the Free agents page.
+
+## 2027-01-02 (NU-032)
+- New: a page for every team (Teams, or "Full team page" in the team panel), with the schedule, division, statistics and the season's roster moves by date.
+- New: "Share my picks" in the simulator makes a link that opens with the same picks. Opening one leaves your own picks alone.
+- New: a season report card: the chances we gave each team beside what happened.
+- Changed: playoff games are forecast and scored like the rest, in a row of their own.
+
+## 2027-01-01 (clinching and the in-game chance, DEC-069)
+- Fixed: the standings and team panels now show who has clinched or is out through tiebreakers, worked out by nflseedR.
+- Fixed: a page built on a computer in the evening is no longer dated a day before one built by GitHub.
+- Fixed: the page's own in-game win chance is no longer far too sure late in close games, and counts who has the ball.
+
+## 2027-01-01 (headline ranking)
+- Fixed: headlines such as "Garrett To Miss Week 17" now rank as a player being out, like "will miss" and "expected to miss". Missed practices and teams missing the playoffs do not.
+
+## 2027-01-01 (FOX Sports headlines, DEC-067)
+- New: FOX Sports NFL headlines in the feed, the ticker and the summary, each linking to FOX.
+
+## 2027-01-01 (dashboard fixes, DEC-066)
+- Fixed: players on reserve lists are counted in the injury summary, the team panel and the map. The summary used to say 0 for every team.
+- Fixed: the news panel has room for several headlines; choosing "Breaking" beside "News" no longer hides the news; stories several days old no longer lead the ticker.
+- Changed: the summary says so when no playoff chance or betting line has really moved. Badges say "Checked 4m ago" instead of "LIVE · 4m"; in a panel's header with a source in trouble, "4m · 1 degraded", so the panel's name fits.
+- Changed: the map names every team without zooming on larger screens. Two map buttons that did nothing are gone.
+
+## 2027-01-01 (season statistics, NU-031)
+- New: a Statistics page with team and player numbers from 1999 on, and a page that shows where each comes from and what is missing (DEC-065).
+- Statistics page: total and average rows at the bottom of the team table, and a total when one team is chosen in a player table.
+## 2027-01-01 (Yahoo headlines)
+- Headlines saying a player is out, will miss a game or was claimed off waivers now rank with other injury and roster news (DEC-064). Yahoo's feed is read at its current address.
+
 ## 2026-12-31 (outside check on the scheduled jobs)
 - The scheduled GitHub jobs now report to Healthchecks.io, which emails the owner when one fails or stops running (DEC-047). No code changed.
 

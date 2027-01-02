@@ -122,7 +122,7 @@ ok(f2.attrs.href === "https://example.com/a" && f2.attrs["aria-label"] === "x" &
 
 // ---- freshness and the status pill ----
 const meta = (o) => Object.assign({ payload: live, origin: "live", fetchedAt: now, fails: 0 }, o);
-ok(U.freshness(["open-meteo"], meta(), now).label === "LIVE · 25m", "a healthy live source reads LIVE with its age");
+ok(U.freshness(["open-meteo"], meta(), now).label === "Checked 25m ago", "a healthy live source says when it was last checked");
 eq(U.freshness(["rss-espn"], meta(), now).state, "stale", "a stale source reads STALE");
 eq(U.freshness(["espn-transactions"], meta(), now).label, "UNAVAILABLE", "a down source reads UNAVAILABLE");
 eq(U.freshness(["open-meteo"], meta({ fails: 2 }), now).state, "stale", "after a failed poll, live data is marked stale");
@@ -130,20 +130,21 @@ eq(U.freshness(["open-meteo"], meta({ fails: 2 }), now).state, "stale", "after a
   const withOff = JSON.parse(JSON.stringify(live));
   withOff.sources["odds-api"] = Object.assign({}, withOff.sources["open-meteo"], { id: "odds-api", label: "The Odds API", status: "disabled", lastOk: null, ageSec: null, note: "Off: set ODDS_API_KEY on the server to switch it on" });
   const off = U.freshness(["open-meteo", "odds-api"], meta({ payload: withOff }), now);
-  ok(off.label === "LIVE · 25m" && !off.degraded, "a source switched off on purpose is not counted as degraded");
+  ok(off.label === "Checked 25m ago" && !off.degraded, "a source switched off on purpose is not counted as degraded");
   const st = U.freshness(["open-meteo", "rss-espn", "odds-api"], meta({ payload: withOff }), now);
-  ok(st.label === "LIVE · 25m · 1 degraded" && st.degraded === 1, "a stale source still is, beside one switched off");
+  ok(st.short === "25m · 1 degraded" && off.short === null, "a panel's badge is shortened only to make room for a fault");
+  ok(st.label === "Checked 25m ago · 1 degraded" && st.degraded === 1, "a stale source still is, beside one switched off");
   withOff.sources["odds-api"].status = "pending";
   const ld = U.freshness(["open-meteo", "rss-espn", "odds-api"], meta({ payload: withOff }), now);
-  ok(ld.label === "LIVE · 25m · 1 degraded · 1 loading" && ld.degraded === 1 && ld.loading === 1, "a source still loading after a start is counted as loading, not degraded");
+  ok(ld.label === "Checked 25m ago · 1 degraded · 1 loading" && ld.degraded === 1 && ld.loading === 1, "a source still loading after a start is counted as loading, not degraded");
 }
 eq(U.freshness(["open-meteo"], meta({ payload: pubLive, origin: "snapshot" }), now + 9 * H).label, "SNAPSHOT · 9h old", "a snapshot shows its age");
 eq(U.freshness(["open-meteo"], { payload: null, origin: "none" }, now).label, "UNAVAILABLE", "no payload at all reads UNAVAILABLE");
 eq(U.freshness([], meta(), now).state, "model", "model-only panels say so");
 eq(U.freshness(["espn-scoreboard"], meta({ payload: pubLive, origin: "snapshot" }), now).label, "UNAVAILABLE", "local sources are absent from a public snapshot");
 const pill = (o) => U.pillState(meta(o), now);
-eq(pill().state, "live", "pill: healthy live payload reads LIVE");
-ok(pill().label === "LIVE · 15s · 2 degraded", "pill: age of the freshest source and the count of unhealthy ones");
+eq(pill().state, "live", "pill: a healthy live payload is the live state");
+ok(pill().label === "Checked 15s ago · 2 degraded", "pill: age of the freshest source and the count of unhealthy ones");
 const allStale = JSON.parse(JSON.stringify(live));
 Object.values(allStale.sources).forEach((s) => { s.status = "stale"; s.ageSec = 3 * 3600; });
 Object.assign(allStale.sources["espn-scoreboard"], { status: "down", breaker: "open" });
@@ -340,6 +341,29 @@ const injList = U.filterFeed(M.events, ["injury"], "season", now, "");
 ok(expInj >= 2 && injList.length === expInj && injList.every((e) => e.type === "injury"), "type chips filter to exactly the matching events");
 const expBreak = sample.events.filter((e) => e.importance >= U.BREAKING_MIN).length;
 ok(expBreak > 0 && U.filterFeed(M.events, ["breaking"], "season", now, "").length === expBreak, "breaking narrows to the high-importance events");
+{ // DEC-066: a second chip adds to the first, it never takes away
+  const ids = (chips) => U.filterFeed(M.events, chips, "season", now, "").map((e) => e.id), both = ids(["news", "breaking"]), one = new Set(ids(["news"]).concat(ids(["breaking"])));
+  ok(both.length === one.size && both.every((id) => one.has(id)) && one.size > ids(["breaking"]).length && one.size > ids(["news"]).length, "News and Breaking together show all the news and everything breaking");
+}
+{ // DEC-066: older stories give way in the ticker and the brief's first line; the score itself stays
+  const day = 86400e3, old = { id: "old", type: "qb_change", importance: 85, ts: now - 4 * day, teams: [0], title: "Old", publisher: "P" }, fresh = { id: "fresh", type: "news", importance: 69, ts: now - 2 * H, teams: [1], title: "Fresh", publisher: "P" };
+  ok(U.topEvent([old, fresh], now).id === "fresh" && U.tickerEvents([old, fresh], "7d", now)[0].id === "fresh", "a four-day-old 85 ranks below today's 69");
+  ok(U.topEvent([Object.assign({}, old, { ts: now - 20 * H }), fresh], now).id === "old" && old.importance === 85, "within a day the score alone decides");
+  // the brief says so when nothing moved, and counts players on reserve lists
+  const rec = { burden: 3, out: 1, doubtful: 0, questionable: 0, ir: 1, players: [{ name: "A", status: "Out" }], reserve: [{ name: "B" }, { name: "C" }] };
+  const line = (id, D2) => { const keep = E.D.prev, sim = { n: 100, po: new Array(32).fill(50), wSB: new Array(32).fill(3), watch: {} }; E.D.prev = D2; try { return U.buildBrief({ now, M: { injuries: { 0: rec }, games: [], sources: {} }, payload: null, sim, events: [] }).find((l) => l.id === id).text; } finally { E.D.prev = keep; } };
+  const prev = (v) => ({ date: "2027-01-01", playoffs: new Array(32).fill(0.5).map((x, i) => (i === 3 ? v : x)), lines: {} });
+  ok(/^No team's playoff chance has moved by 3 points/.test(line("playoff", prev(0.49))) && /Jan 1\.$/.test(line("playoff", prev(0.49))), "a move inside the noise is not presented as the biggest move");
+  const fsim = { n: 100, po: new Array(32).fill(50), wSB: new Array(32).fill(3), watch: {} }, keep = E.D.prev; E.D.prev = prev(0.2);
+  const foc = {}; foc[7] = 1; const ft = U.buildBrief({ now, M: { injuries: { 7: rec }, games: [], sources: {} }, payload: null, sim: fsim, events: [], focus: foc, scope: "the Xs" }); E.D.prev = keep;
+  ok(/^For the Xs, no playoff chance has moved/.test(ft.find((l) => l.id === "playoff").text) && !/Only \d/.test(ft.find((l) => l.id === "injury").text), "with a focus the brief speaks for the focus, not the league");
+  ok(/from 40% .* \(\+10 points\)/.test(line("playoff", prev(0.4))), "a real move is, with points that match the percentages");
+  ok(/1 out, 3 on reserve lists/.test(line("injury", null)), "reserve lists are counted in the brief");
+}
+{ // DEC-066: a division name keeps off the dots and labels it is given
+  const taken = [[90, 90, 110, 110]], at = U.clearSpot(100, 104, 40, taken), b = taken[1];
+  ok(taken.length === 2 && (b[3] <= 90 || b[1] >= 110 || b[2] <= 90 || b[0] >= 110) && Math.hypot(at[0] - 100, at[1] - 104) < 60, "a name moves to the nearest free spot");
+}
 ok(U.filterFeed(M.events, ["news"], "season", now, "").some((e) => e.type === "qb_change"), "the News chip includes quarterback changes");
 const exp1h = sample.events.filter((e) => inRange(e, H)).length;
 ok(exp1h > 0 && U.filterFeed(M.events, [], "1h", now, "").length === exp1h, "the time range filters the feed");
@@ -417,7 +441,7 @@ const NM = U.buildModel(noMedia).media;
 ok(NM.present === false && NM.channels.length === 0 && NM.videos.length === 0 && NM.podcasts.length === 0 && U.buildModel(null).media.present === false, "a payload without media gives an empty, marked media block");
 eq(U.filterVideos(NM.videos, "all", true, "season", now, ""), [], "and no videos");
 eq(U.freshness(["youtube-official", "podcasts-nfl"], meta({ payload: noMedia }), now).label, "UNAVAILABLE", "the Media badge reads UNAVAILABLE without its sources");
-ok(U.freshness(["youtube-official", "podcasts-nfl"], meta(), now).label.startsWith("LIVE · 15m"), "and reflects them when present");
+ok(U.freshness(["youtube-official", "podcasts-nfl"], meta(), now).label.startsWith("Checked 15m ago"), "and reflects them when present");
 
 // ---- items already there when the server started watching (data.beforeWatch): time unknown, so listed last and
 // left out of the ticker and the brief, however important ----

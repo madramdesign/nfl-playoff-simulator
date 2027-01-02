@@ -101,7 +101,18 @@ Shared files (`99-boot.js`, `15-shell.js`, `00-universe.css`, `test/universe.tes
 ## Dec. 31, 2026 (F62): TV screen and casting (branch `claude/optimistic-sagan-k4k0c9`)
 One session, no parallel editing.
 
-## Jan. 1, 2027 (NU-030): roster moves from nflverse transactions (branch `nflverse-transactions`)
+## Jan. 2, 2027 (NU-034 to NU-039): scenarios, Back, finished games, digest, feeds, picture (branch `claude/modest-ritchie-h5y8hw`)
+One session built them and took in `nflverse-transactions` (NU-033); a separate agent reviewed the whole branch (read only).
+
+## Jan. 2, 2027 (NU-032): scoring, sharing, team pages, moves, type checks (branch `claude/modest-ritchie-h5y8hw`)
+One session built it; a separate agent reviewed it (read only). Overlaps with the unmerged branch `nflverse-transactions`: see DEC-072.
+
+## Jan. 1, 2027 (NU-031): season statistics (branch `data-coverage`, worktree `.claude/worktrees/data-coverage`)
+- One session, no other agents. Owns `scripts/stats.py`, `scripts/stats_doc.py`, `data/stats/`, `lib/stats.js`, `shared/stat_defs.json`, `src/universe/25-stats.js`. Another session works on transactions in `.claude/worktrees/nflverse-transactions`; both touch the page's view list, `shared/sources.json` and `package.json`, so the second to merge has small conflicts to settle and the decision numbers to check.
+## Jan. 1, 2027 (NU-030): playoff bracket (branch `claude/modest-ritchie-h5y8hw`)
+One session built it; a separate agent reviewed it (read only).
+
+## Jan. 1, 2027 (NU-033): roster moves from nflverse transactions (branch `nflverse-transactions`)
 One session built it; a separate agent reviewed it (read only).
 
 ## Jan. 1, 2027 (NU-029): practice report through the week (branch `claude/modest-ritchie-h5y8hw`)

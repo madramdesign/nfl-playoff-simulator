@@ -1,4 +1,4 @@
-// nflverse's transaction list (lib/fabric/transactions.js, NU-030, DEC-063): reading it, its words, and which roster move
+// nflverse's transaction list (lib/fabric/transactions.js, NU-033, DEC-074): reading it, its words, and which roster move
 // each one explains. No network. Run: node test/transactions.test.js
 "use strict";
 const assert = require("assert"), path = require("path"), root = path.join(__dirname, "..");

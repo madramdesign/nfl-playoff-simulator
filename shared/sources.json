@@ -110,7 +110,8 @@
    "then": [
     "curated-news",
     "rss-yahoo",
-    "rss-espn"
+    "rss-espn",
+    "rss-fox"
    ],
    "flag": "a claim against the official report",
    "show": "both, labelled claim and report"
@@ -214,7 +215,7 @@
     "read": "2027-01-01"
    },
    "keep": "yes",
-   "keepNote": "Player, teams, kind and day.",
+   "keepNote": "Date, kind of move, name and teams, credited 'NFL via nflverse'. The source leaves out activations from reserve, practice-squad releases, reserve/future deals and the non-football lists. Also read at each page build for the team page's roster moves.",
    "credit": "Data: nflverse (CC BY 4.0)",
    "limits": {
     "everyH": 6,
@@ -322,6 +323,108 @@
    "keepNote": null,
    "credit": "Data: nflverse (CC BY 4.0)",
    "limits": null
+  },
+  {
+   "id": "nflverse-pbp",
+   "name": "Play-by-play",
+   "provider": "nflverse",
+   "origin": "NFL game feed; EPA, win chance and expected completion are nflverse's models",
+   "used": "build",
+   "scope": "public",
+   "addresses": [
+    "https://github.com/nflverse/nflverse-data/releases/download/pbp/"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://github.com/nflverse/nflverse-data/blob/HEAD/LICENSE.md",
+    "read": "2027-01-01"
+   },
+   "keep": "derived",
+   "keepNote": "Season averages and counts by team and player in data/stats, and each finished game's score, drives, box score and scoring plays (in our own words) in data/games; never the play list or the league's play descriptions.",
+   "credit": "Data: nflverse (CC BY 4.0)",
+   "limits": {
+    "everyH": 3,
+    "checkedH": 72,
+    "factsH": null,
+    "note": "Checked at every rebuild, read again only when the file is newer (DEC-065)."
+   }
+  },
+  {
+   "id": "nflverse-snaps",
+   "name": "Snap counts",
+   "provider": "nflverse",
+   "origin": "NFL game books (the snap_counts_new files, from 2012)",
+   "used": "build",
+   "scope": "public",
+   "addresses": [
+    "https://github.com/nflverse/nflverse-data/releases/download/snap_counts/"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://github.com/nflverse/nflverse-data/blob/HEAD/LICENSE.md",
+    "read": "2027-01-01"
+   },
+   "keep": "derived",
+   "keepNote": "Season totals, and weekly shares in the season being played. Not the older snap_counts files, which come from Pro Football Reference.",
+   "credit": "Data: nflverse (CC BY 4.0)",
+   "limits": {
+    "everyH": 3,
+    "checkedH": 72,
+    "factsH": null,
+    "note": "Checked at every rebuild, read again only when the file is newer (DEC-065)."
+   }
+  },
+  {
+   "id": "nflverse-ftn",
+   "name": "FTN charting",
+   "provider": "FTN Data via nflverse",
+   "origin": "FTN Data's charters, from 2022",
+   "used": "build",
+   "scope": "public",
+   "addresses": [
+    "https://github.com/nflverse/nflverse-data/releases/download/ftn_charting/"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://github.com/nflverse/nflverse-data/blob/HEAD/LICENSE.md",
+    "read": "2027-01-01",
+    "note": "CC BY-SA 4.0: credit FTN Data, and share what is made from it under the same licence."
+   },
+   "keep": "derived",
+   "keepNote": "Season averages, in their own share-alike files (data/stats/charting).",
+   "credit": "FTN Data via nflverse",
+   "limits": {
+    "everyH": 3,
+    "checkedH": 72,
+    "factsH": null,
+    "note": "Checked at every rebuild, read again only when the file is newer (DEC-065)."
+   }
+  },
+  {
+   "id": "nflverse-participation",
+   "name": "FTN participation",
+   "provider": "FTN Data via nflverse",
+   "origin": "FTN Data, from 2023; each season's file comes after it ends",
+   "used": "build",
+   "scope": "public",
+   "addresses": [
+    "https://github.com/nflverse/nflverse-data/releases/download/pbp_participation/"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://github.com/nflverse/nflverse-data/blob/HEAD/LICENSE.md",
+    "read": "2027-01-01",
+    "note": "CC BY-SA 4.0 from 2023. The 2016 to 2022 files come from NFL Next Gen Stats and are not used."
+   },
+   "keep": "derived",
+   "keepNote": "Season averages from 2023 on, in their own share-alike files (data/stats/charting).",
+   "credit": "FTN Data via nflverse",
+   "limits": {
+    "everyH": 3,
+    "checkedH": 72,
+    "factsH": null,
+    "note": "Checked at every rebuild, read again only when the file is newer (DEC-065)."
+   }
   },
   {
    "id": "nfelo-qb",
@@ -520,7 +623,7 @@
    "used": "fabric",
    "scope": "public",
    "addresses": [
-    "https://sports.yahoo.com/nfl/rss.xml"
+    "https://sports.yahoo.com/nfl/rss/"
    ],
    "label": "claim",
    "terms": {
@@ -554,6 +657,30 @@
    "keep": "headline",
    "keepNote": "Title, link and time only.",
    "credit": "ESPN",
+   "limits": {
+    "everyH": 0.2,
+    "checkedH": 12,
+    "factsH": null
+   }
+  },
+  {
+   "id": "rss-fox",
+   "name": "NFL headlines",
+   "provider": "FOX Sports",
+   "origin": "FOX Sports",
+   "used": "fabric",
+   "scope": "public",
+   "addresses": [
+    "https://api.foxsports.com/v2/content/optimized-rss"
+   ],
+   "label": "claim",
+   "terms": {
+    "url": "https://www.foxsports.com/rss-feeds",
+    "read": "2027-01-01"
+   },
+   "keep": "headline",
+   "keepNote": "Title, link and time only; the article text in the feed is not read. Not given to AI tools (DEC-067).",
+   "credit": "FOX Sports",
    "limits": {
     "everyH": 0.2,
     "checkedH": 12,
@@ -903,6 +1030,18 @@
   {
    "address": "https://www.naturalearthdata.com/",
    "why": "Link"
+  },
+  {
+   "address": "https://creativecommons.org/licenses/",
+   "why": "Link"
+  },
+  {
+   "address": "https://nflseedr.com",
+   "why": "credit link for nflseedR (MIT), which works out who has clinched from the results above"
+  },
+  {
+   "address": "https://packagemanager.posit.co/cran/__linux__/noble/",
+   "why": "R packages for that job, as they stood on one date"
   }
  ],
  "authorityMeans": "the leader speaks for whoever decides the fact, so its value can be labelled Verified; elsewhere a leader is only the one shown first"

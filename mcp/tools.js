@@ -26,6 +26,7 @@ const margin95 = (n) => r3(1.96 * 0.5 / Math.sqrt(n));   // worst case, at a 50%
 const GAME_SOURCES = ["nflverse-games", "espn-scoreboard", "open-meteo", "nws"];
 const LIVE_SOURCES = ["espn-scoreboard", "odds-scores", "nflverse-games"];
 const INJURY_SOURCES = ["nflverse-injuries", "espn-injuries"];
+const RESERVE_SOURCES = ["nflverse-rosters"];   // reserve lists, counted in the burden (DEC-066)
 const NEWS_SOURCES = ["rss-yahoo", "rss-espn", "espn-news", "curated-news"];
 const ODDS_SOURCES = ["nflverse-games", "espn-scoreboard"];
 const WEATHER_SOURCES = ["open-meteo", "nws", "nflverse-games", "espn-scoreboard"];
@@ -136,6 +137,7 @@ function eventView(e, u) {
     title: e.title, url: e.url || null, publisher: e.publisher || null, source: e.source, sourceScope: scopeOf(u, e.source), importance: e.importance,
     label: lb.text, confidence: lb.confidence, confidenceWhy: lb.why, sourceCount: e.sourceCount, sources: e.sources || [], gameId: e.gameId || null, data: e.data || {} };
 }
+/** @param {any} u @param {{types?: string[]|null, team?: string, hours?: number, minImportance?: number, limit?: number}} f */
 function filterEvents(u, { types, team, hours, minImportance, limit = 20 }) {
   const ref = Date.parse(u.generatedAt);
   let list = u.events.slice().sort((x, y) => Date.parse(y.ts) - Date.parse(x.ts));
@@ -147,7 +149,7 @@ function filterEvents(u, { types, team, hours, minImportance, limit = 20 }) {
     window: hours ? { field: "ts", from: new Date(ref - hours * 3600000).toISOString(), to: u.generatedAt } : null };
 }
 function injuryView(t, u) {
-  return { burden: t.burden, out: t.out, doubtful: t.doubtful, questionable: t.questionable, injuredReserve: t.ir, startingQbOut: t.qbOut,
+  return { burden: t.burden, out: t.out, doubtful: t.doubtful, questionable: t.questionable, injuredReserve: t.ir, onReserveLists: (t.ir || 0) + (t.reserve || []).length, startingQbOut: t.qbOut,
     players: t.players.map((p) => ({ name: p.name, pos: p.pos || null, status: p.status, injury: p.type || null, returnDate: p.returnDate || null, reportedAt: p.date || null,
       starter: p.starter == null ? null : p.starter, source: p.source || null, label: LB.labelFact("injury-status", p.source, u.sources, { more: ageOf(u), week: p.source === "nflverse-injuries" ? t.reportWeek : null, now: u.week, conflict: !!p.disagree || (u.conflicts || []).some((c) => c.kind === "injury" && p.gsisId && c.entity === "player:" + p.gsisId) }).text, otherReport: p.also || null, sourcesDisagree: !!p.disagree })) };
 }
@@ -251,21 +253,22 @@ const TOOLS = [
     openWorld: true,
     async run(a, ctx) {
       const u = await ctx.universe();
-      const srcs = pick(u, INJURY_SOURCES);
-      const notes = ["burden is a descriptive index (status weight times position weight, summed); it is not a model input (DEC-007)."];
+      const srcs = pick(u, INJURY_SOURCES), rosters = pick(u, RESERVE_SOURCES), all = srcs.concat(rosters);
+      const notes = ["burden is a descriptive index (status weight times position weight, summed, players on reserve lists included); it is not a model input (DEC-007)."];
       const partial = srcs.some((s) => s.status !== "ok");
       if (!srcs.length) notes.push("No injury source is in scope.");
+      if (!okCount(rosters)) notes.push("The roster source is unavailable or not in scope, so reserve lists may be missing or old and the burden too low.");
       if (a.team) {
         const t = u.injuries[a.team] || null;
         if (!t) notes.push(!okCount(srcs) ? "No injury source answered; the absence of entries says nothing about this team." :
           "No injury listed for " + a.team + " by the in-scope injury sources" + (partial ? ", but some injury sources are unavailable, so this is not a full all-clear." : "."));
         else if (partial) notes.push("Some injury sources are unavailable; the list may be incomplete.");
-        return ctx.answer(srcs, { team: a.team, injuries: t ? injuryView(t, u) : null, notes });
+        return ctx.answer(all, { team: a.team, injuries: t ? injuryView(t, u) : null, notes });
       }
       const teams = {};
       for (const [k, t] of Object.entries(u.injuries)) teams[k] = injuryView(t, u);
       if (partial) notes.push("Some injury sources are unavailable; teams missing from this list are not confirmed healthy.");
-      return ctx.answer(srcs, { teamCount: Object.keys(teams).length, teams, notes });
+      return ctx.answer(all, { teamCount: Object.keys(teams).length, teams, notes });
     },
   },
   {
@@ -494,6 +497,7 @@ const TOOLS = [
       });
       movers.sort((x, y) => Math.abs(y.change) - Math.abs(x.change));
       // F04: the split, when the saved forecast carries the per-game figures (version 2) and the engine can compute it
+      /** @type {any} */
       let explanation = { available: false, reason: "The saved forecast predates the per-game figures needed to split the change (saved from Nov. 24, 2026 on)." };
       if (snap.v >= 2 && E.changeWatch && E.explainChange) {
         const w = E.changeWatch(snap), ex = w ? E.explainChange(snap, E.simulate(E.GAMES.map(() => 0), 0, sims, null, false, w)) : null;
@@ -628,6 +632,7 @@ function normalize(schema, raw) {
   }));
 }
 
+/** @param {{env?: any, log?: (m: string) => void, fetchImpl?: typeof fetch}} [o] */
 function createTools({ env = process.env, log = () => {}, fetchImpl } = {}) {
   const provider = createProvider({ env, log, fetchImpl });
   const byName = new Map(TOOLS.map((t) => [t.name, t]));

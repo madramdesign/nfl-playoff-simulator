@@ -18,10 +18,13 @@ function cycleTheme() {
 // ---- view switch ----
 var simStarted = false;
 function applyView() {
-  var v = store.get("view"), sim = v === "sim", pool = v === "pool", tv = v === "tv", home = !sim && !pool && !tv;
+  var v = store.get("view"), sim = v === "sim", pool = v === "pool", tv = v === "tv", stats = v === "stats", tpage = v === "team", dig = v === "digest", home = !sim && !pool && !tv && !stats && !tpage && !dig;
   document.documentElement.classList.toggle("u-view-sim", sim);
   document.documentElement.classList.toggle("u-view-universe", home);
   document.documentElement.classList.toggle("u-view-pool", pool);
+  document.documentElement.classList.toggle("u-view-stats", stats);
+  document.documentElement.classList.toggle("u-view-team", tpage);
+  document.documentElement.classList.toggle("u-view-digest", dig);
   document.documentElement.classList.toggle("u-view-tv", tv);
   byId("uBody").hidden = !home;
   var fb = byId("uFocus"); if (fb) fb.hidden = !home;
@@ -29,16 +32,22 @@ function applyView() {
   if (home) fitZones();   // panel sizes depend on the command center's own page layout, which starts here
   var sv = byId("simView"); if (sv) sv.hidden = !sim;
   var pv = byId("poolView"); if (pv) pv.hidden = !pool;
+  var xv = byId("statsView"); if (xv) xv.hidden = !stats;
+  var yv = byId("teamView"); if (yv) yv.hidden = !tpage;
+  var dv = byId("digestView"); if (dv) dv.hidden = !dig;
   byId("tvView").hidden = !tv;
   Array.prototype.forEach.call(document.querySelectorAll("[data-view]"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-view") === v ? "true" : "false"); });
   if (sim) { closePlayer(); closeDrawer(true); if (typeof ROOT.nflSimStart === "function") { ROOT.nflSimStart(); simStarted = true; } }
   else if (pool) { closePlayer(); closeDrawer(true); renderPool(); }
+  else if (stats) { closePlayer(); closeDrawer(true); renderStats(); }
+  else if (dig) { closePlayer(); closeDrawer(true); renderDigest(); }
   else if (tv) { closePlayer(); closeDrawer(true); }
+  else if (tpage) { closePlayer(); if (store.get("game")) setQuietly(store, { game: null }); renderTeamPage(); }
   else if (simStarted) {
     // the simulator may have changed the win-chance mode: rerun if it did (the key includes MODE) and redraw what shows it
     requestBaseSim(); renderRail(); renderGames(); renderTeamsPanel(); drawMapSoon();
   }
-  document.title = sim ? "NFL Playoff Simulator · NFL Universe" : pool ? "Free agents · NFL Universe" : tv ? "TV screen · NFL Universe" : "NFL Universe";
+  document.title = sim ? "NFL Playoff Simulator · NFL Universe" : pool ? "Free agents · NFL Universe" : stats ? "Statistics · NFL Universe" : dig ? "Daily digest · NFL Universe" : tpage ? (TIDX[store.get("team")] != null ? TEAMS[TIDX[store.get("team")]].name : "Teams") + " · NFL Universe" : tv ? "TV screen · NFL Universe" : "NFL Universe";
   applyTheme();
   castView(tv);   // 23-cast.js
 }
@@ -58,11 +67,11 @@ function openGame(key) { if (!key) return; store.set({ game: String(key), team: 
 function closeDrawer(silent) { if (store.get("team") || store.get("game")) store.set({ team: null, game: null }); if (!silent && drawerFocus && drawerFocus.focus) drawerFocus.focus(); }
 function renderDrawer() {
   var st = store.get(), d = byId("uDrawer"), body = d.querySelector(".u-dbody"), key = st.team ? "t:" + st.team : st.game ? "g:" + st.game : "";
-  if (!key || st.view !== "universe") { if (!d.hidden) { d.hidden = true; document.documentElement.classList.remove("u-drawer-open"); } drawerKey = ""; return; }
+  if (!key || st.view !== "universe") { if (!d.hidden) { d.hidden = true; clearNode(body); document.documentElement.classList.remove("u-drawer-open"); } drawerKey = ""; return; }
   if (st.game && !findGame(st.game)) {
     // a game id from the URL may belong to the live feed: wait for the first answer before dropping it
     if (canPoll() && !poll.everOk && poll.fails === 0) return;
-    store.set({ game: null }); return;
+    setQuietly(store, { game: null }); return;
   }
   var fresh = key !== drawerKey, top = fresh ? 0 : body.scrollTop;
   if (fresh && d.hidden) drawerFocus = document.activeElement;
@@ -113,7 +122,6 @@ function buildRail(host) {
   MAP_MODES.forEach(function (m) {
     modes.appendChild(el("button", { type: "button", "data-mode": m, text: MODE_LABELS[m], disabled: m === "geo" && !HAS_GEO, onclick: function () { store.set({ mode: m }); } }));
   });
-  [["Network", "Team network view: planned for a later phase"], ["Schedule", "Schedule view: planned for a later phase"]].forEach(function (x) { modes.appendChild(el("button", { type: "button", disabled: true, title: x[1], text: x[0] + " · soon" })); });
   var range = el("select", { id: "uRange", "aria-label": "Time range" });
   TIME_RANGES.forEach(function (r) { range.appendChild(el("option", { value: r, text: RANGE_LABEL[r] })); });
   range.addEventListener("change", function () { if (TIME_RANGES.indexOf(range.value) >= 0) store.set({ timeRange: range.value }); });
@@ -220,6 +228,6 @@ function renderTabs() {
 function renderFooter(host) {
   clearNode(host);
   host.appendChild(el("p", {}, ["Schedule, results and betting lines: nflverse. ", D.qbCredit ? "Quarterback values: nfelo (nfeloapp.com). " : "", "Weather: ",
-    el("a", { href: "https://open-meteo.com/", target: "_blank", rel: "noopener", text: "Open-Meteo" }), ", or the ", el("a", { href: "https://www.weather.gov/", target: "_blank", rel: "noopener", text: "National Weather Service" }), " when it has no forecast. Headlines link to their publishers and are shown as published. ",
+    el("a", { href: "https://open-meteo.com/", target: "_blank", rel: "noopener", text: "Open-Meteo" }), ", or the ", el("a", { href: "https://www.weather.gov/", target: "_blank", rel: "noopener", text: "National Weather Service" }), " when it has no forecast. Headlines link to their publishers and are shown as published. FOX Sports headlines: Copyright " + new Date().getUTCFullYear() + " FOX Sports. ",
     D.fpStatus ? "Quarterback status and chance of playing are based on data obtained from FantasyPros. " : "", "Injury burden, weather flags and news importance are descriptions, not part of the forecast. An independent fan project, not affiliated with the NFL, any team or any publisher."]));
 }

@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "allowJs": true, "checkJs": true, "noEmit": true, "skipLibCheck": true,
+    "target": "es2023", "module": "commonjs", "moduleResolution": "node", "resolveJsonModule": true,
+    "types": ["node"]
+  },
+  "files": ["server.js", "types/page.d.ts"],
+  "include": ["lib/**/*.js", "mcp/**/*.js"]
+}

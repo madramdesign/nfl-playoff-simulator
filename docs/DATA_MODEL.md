@@ -40,7 +40,7 @@ Team index `i` in `shared/teams.json` equals the team's index in `D.teams`, so t
   games:   [Game],                  this week's games from the scoreboard
   events:  [Event],                 the unified intelligence feed, newest first
   injuries: { <team>: TeamInjuries },
-  transactions: [ {date, team, text, kind, source} ]   // ESPN on the local server; else nflverse's by day (DEC-063), which adds {id, dateOnly, from, list, name, pos, gsisId, waivedOn?, cleared?, latest?}
+  transactions: [ {date, team, text, kind, source} ]   // ESPN on the local server; else nflverse's by day (DEC-074), which adds {id, dateOnly, from, list, name, pos, gsisId, waivedOn?, cleared?, latest?}
 }
 ```
 
@@ -62,7 +62,7 @@ Team index `i` in `shared/teams.json` equals the team's index in `D.teams`, so t
 
 **Conflict** (`conflicts[]`, DEC-055): `{id, kind line|schedule|score|injury|roster|news|weather, entity, field, title, week?, rule, shown, values[2]{src, value, at, url?}, timing?}`. `conflictsOver` (data fetch only): the record's open conflicts that were compared again and agreed. `shown` is a source id or `both`; `timing: true` means one was read well before the other (over three hours for lines), so it is not called a conflict. FantasyPros's value is always null (its own word stays in its one file); the page fills it in from `D.fpStatus`.
 
-**TeamInjuries**: `{burden, out, doubtful, questionable, ir, qbOut, reportWeek, depthAsOf, players[{name, pos, status, type, returnDate, date, espnId, gsisId, idMatch, starter, starterSource, depthRank, history}], reserve[{name, pos, status, since, gsisId, source, history}], rosterWeek}`. `burden` is a descriptive index (status weight times position weight times a starter factor, summed). It is not a model input: no injury factor has passed a backtest here yet.
+**TeamInjuries**: `{burden, out, doubtful, questionable, ir, qbOut, reportWeek, depthAsOf, players[{name, pos, status, type, returnDate, date, espnId, gsisId, idMatch, starter, starterSource, depthRank, history}], reserve[{name, pos, status, since, gsisId, source, history}], rosterWeek}`. `burden` is a descriptive index (status weight times position weight times a starter factor, summed over `players` and, since DEC-066, `reserve`, whose entries weigh like injured reserve and carry `starter` when it is known). `ir` counts only players the injury source itself lists on injured reserve; for everyone out through a reserve list add `reserve.length`. It is not a model input: no injury factor has passed a backtest here yet.
 - `history` (F56, DEC-026, optional): official designations only, built by `lib/fabric/availability.js` from nflverse's weekly injury report and weekly rosters and joined by nflverse id: `{weeks, missed, teamGames, throughWeek, lastReport{week, practice, bodyPart}}`.
   - `weeks` has one letter per week, week 1 first:
     - `O` out, `D` doubtful, `Q` questionable;
@@ -120,7 +120,7 @@ Fixtures: `node test/fixtures/make-fixtures.js` writes `universe.sample.json` (a
 pool: { source, rostersAt, txDay? /* newest day of the transaction list compared with these rosters; absent when not compared */, rosterWeek, positions: ["QB"], seasonsBack, unsignedKnown, statsKnown, retired: [name],
         moves: [{ id, name, pos, kind: joined|promoted|to squad|released|unlisted|retired, week, team, to, from, fromPlace,
                   seen /* when a published snapshot first had it, or null */,
-                  tx? { kind, date, from?, waivedOn? } /* the matching line of the transaction list (DEC-063); absent when none matches */ }] | null /* not known */,
+                  tx? { kind, date, from?, waivedOn? } /* the matching line of the transaction list (DEC-074); absent when none matches */ }] | null /* not known */,
   headlines: [{ id, title, url, publisher, ts, teams }] /* published snapshots only: the past week's news naming a listed player, from the event archive */,
   players: [{ gsisId, name, pos, group: practice|free|unsigned, team, born, exp, college,
     squad: standard|injured|international|exception|veteran|other (practice only),
@@ -142,6 +142,9 @@ DEC-043 adds: `events[].data.workouts` and `pool.headlines[].workouts: [{id, nam
 | `/api/health` | `{generatedAt, attention[], sources}`; attention `{level 1 fault or 2 look, kind, text, why}`, worst first (DEC-057) |
 | `/api/game/<espnId>` | The game detail above |
 | `/api/team/<abbr>` | Team slice: events, injuries, transactions and the current depth chart |
+| `/api/past/<season_week_away_home>` | One finished game in the same shape, from `data/games/` (DEC-077), or 404 |
+| `/api/digest/<day>` or `/latest` | One day's digest (DEC-078), or 404 |
+| `/calendar/<TEAM>.ics`, `/feed/<TEAM>.xml`, `/feed/all.xml` | Calendar and Atom feeds (DEC-079) |
 | `/api/live` | The original trimmed scoreboard, kept for the simulator view |
 
 ## Files written
@@ -151,3 +154,16 @@ DEC-043 adds: `events[].data.workouts` and `pool.headlines[].workouts: [{id, nam
 | `data/fabric/latest.json` | `scripts/fabric-snapshot.js` | yes (daily), permitted sources only (DEC-006) |
 | `data/fabric/events/YYYY-MM-DD.json` | `scripts/fabric-snapshot.js`, events first seen that day | yes: the point-in-time record, permitted sources only |
 | `.cache/fabric/*.json` | the server's last good answer per source | no |
+
+## Season statistics (`data/stats/`, version 1; DEC-065)
+
+- `<season>.json`: `{season, version, type, through, games, made, credit, players: {id: [name, position, team]}, tables: {name: {cols, rows}}, sources, checks, notes}`. The first column is the player's GSIS id or nflverse's team code (`LA` for the Rams; `nv` in `shared/teams.json`). `null` means unknown.
+- `charting/<season>.json`: tables `teamChart`, `passChart`, `recChart` with `licence` and `credit`.
+- `coverage.json`: what each season holds. `sync.json`: last check and last error of each source. `corrections.ndjson`: one changed past number a line.
+- `shared/stat_defs.json` defines the columns. `GET /api/stats?season=<year>` returns both files of a season, or 404. The page carries the current season as `D.stats` (at most 260,000 bytes) and asks the server for older ones; the static copy shows the current season only.
+
+## Finished games, scenarios and digests
+
+- `data/games/<season>/<id>.json` (DEC-077): the game detail above with `source: "nflverse-pbp"`; `plays` and `injuries` are always empty. `index.json`: `{games, left: {id: reason}, sources}`. Written by `scripts/games.py` only.
+- `data/scenarios.json` (DEC-075): `{source, season, week, upTo, games: [id], results: {id: home margin}, rows: [{team, goal, how, sets: [[[game, bits]]]}]}`. Bits: 1 home win, 2 visitors' win, 4 tie. Each set is enough by itself. In the page: `D.scen`.
+- `data/digest/<day>.json` (DEC-078): `{v: 1, day, since, made, results, settled, movers, news, teams: {abbr: {was, now, why}}, flags, state: {probs, lines}}`. In the page `D.sched` holds the season for the calendars: `[id, UTC kickoff or only the date, neutral, stadium]`.

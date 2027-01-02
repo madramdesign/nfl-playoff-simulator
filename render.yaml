@@ -7,7 +7,7 @@ services:
     plan: free
     branch: main
     autoDeploy: true            # the daily refresh commit to main redeploys the page
-    # The server reads none of these at run time (only data/news.json and public/): the data fetch, FantasyPros and
+    # The server reads none of these at run time (what it does read must never be listed here): the data fetch, FantasyPros and
     # fetch-request commits, several a day, no longer restart it, so visitors meet a cold start less often (DEC-025).
     buildFilter:
       ignoredPaths:

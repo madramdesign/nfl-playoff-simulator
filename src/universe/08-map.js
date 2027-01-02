@@ -1,6 +1,6 @@
 // The map: three modes on one SVG (geographic, divisions, intelligence scatter), zoom and pan in geographic mode, and
 // the layers from 07-layers.js drawn in registry order. Positions are in the 960x600 map box.
-var MAP_W = 960, MAP_H = 600, DETAIL_K = 1.6;
+var MAP_W = 960, MAP_H = 600, DETAIL_K = 1.6, LABEL_PX = 0.7;
 
 // ---- game helpers shared with the panels ----
 var MODE_NAMES = ["Sportsbooks", "Results", "Blend"];
@@ -210,6 +210,8 @@ function buildMap(host) {
   svg.appendChild(map.land); svg.appendChild(map.base);
   LAYERS.forEach(function (l) { var g = svgEl("g", { class: "u-layer u-layer-" + l.id }); map.layerG[l.id] = g; svg.appendChild(g); });
   map.svg = svg;
+  // team names depend on the drawn size, so a resize that crosses the limit redraws
+  if (ROOT.ResizeObserver) new ROOT.ResizeObserver(function () { var m = svg.getScreenCTM && svg.getScreenCTM(), big = !!m && m.a >= LABEL_PX; if (m && m.a > 0 && map.big !== big) { map.big = big; drawMapSoon(); } }).observe(svg);
   var ctl = el("div", { class: "u-mapctl", role: "group", "aria-label": "Zoom" }, [
     el("button", { type: "button", "aria-label": "Zoom in", text: "+", onclick: function () { zoomAt(MAP_W / 2, MAP_H / 2, 1.5); } }),
     el("button", { type: "button", "aria-label": "Zoom out", text: "−", onclick: function () { zoomAt(MAP_W / 2, MAP_H / 2, 1 / 1.5); } }),
@@ -360,6 +362,8 @@ function drawMap() {
     events: focusEvents(searchEvents(filterByTime(feedSource(st), st.timeRange, feedNow(st)), q), fset), phrase: rangePhrase(st), query: q, sel: { team: selTeam, game: st.game },
     dim: function (i) { return (!!match && !match[i]) || (!!fset && !fset[i]); }
   };
+  // team abbreviations: always when zoomed in or off the map, and on the whole map when it is drawn large enough to read
+  ctx.labs = mode !== "div" && (ctx.detail || ctx.px >= LABEL_PX) ? placeLabels(ctx.pos, ctx.r, TEAMS.map(function (t) { return t.a; }), null, LABEL_PAD) : [];
   drawBase(mode, po);
   LAYERS.forEach(function (l) {
     var g = map.layerG[l.id]; clearNode(g);
@@ -370,9 +374,9 @@ function drawMap() {
   });
   map.msg.textContent = mode === "intel" && !po ? "Simulating seasons for the playoff chances…" : mode === "geo" && !HAS_GEO ? "Map outlines unavailable" : "";
   map.msg.hidden = !map.msg.textContent;
-  drawLegend(mode, st);
+  drawLegend(mode, st, ctx.labs.length > 0);
 }
-function drawLegend(mode, st) {
+function drawLegend(mode, st, labelled) {
   var L = map.legend.querySelector(".u-lgbody"); clearNode(L);
   // open by default only on wide screens in geographic mode (where the corner is empty); a choice the viewer made sticks
   var pref = lsGet().legend, wide = !!(ROOT.matchMedia && ROOT.matchMedia("(min-width: 1100px)").matches), want = pref === 1 || pref === 0 ? pref === 1 : wide && mode === "geo";
@@ -383,7 +387,7 @@ function drawLegend(mode, st) {
   var grad = function (a, b, c) { return el("span", { class: "u-lgrad", style: { background: "linear-gradient(90deg," + a + "," + b + "," + c + ")" } }); };
   if (on("teams")) L.appendChild(mode === "intel" ? row(grad("#d93f3f", "#8b95a7", "#1fa463"), "Node color: playoff chance last week, down to up (momentum)") : row(grad("#e2711d", "#8b95a7", "#2f7fe8"), "Node color: power, weaker to stronger"));
   if (on("playoff")) L.appendChild(row(el("span", { class: "u-lsw u-lsw-ring" }), "Ring: playoff chance"));
-  if (on("helmets")) L.appendChild(row(helmetIcon(), todaysGames(st.model ? st.model.games : [], refNow()).length
+  if (on("helmets")) L.appendChild(row(legendHelmet(), todaysGames(st.model ? st.model.games : [], refNow()).length
     ? "Helmets: teams playing today, at the stadium; a pulse means live. Our own drawing in team colours, not the clubs' logos."
     : "Helmets: no games today, so every team is at home."));
   if (on("live") || on("upcoming") || on("final")) L.appendChild(row(el("span", { class: "u-lsw u-lsw-link" }), "Line: away to home this week; red is live"));
@@ -392,7 +396,7 @@ function drawLegend(mode, st) {
     var wx0 = (st.model && st.model.games.map(function (x) { return x.weather; }).filter(Boolean)[0]) || { source: "open-meteo" };
     L.appendChild(el("div", { class: "u-lgrow" }, [el("span", { class: "u-lsw u-lsw-wx" }), weatherCredit(wx0.source, wx0.savedAt)]));
   }
-  if (mode === "geo") L.appendChild(el("div", { class: "u-lgrow u-lgnote", text: view.k >= DETAIL_K ? "Zoomed in: team labels and counts" : "Zoom in for team labels and counts" }));
+  if (mode === "geo") L.appendChild(el("div", { class: "u-lgrow u-lgnote", text: view.k >= DETAIL_K ? "Zoomed in: counts on the badges" : labelled ? "Zoom in for counts on the badges" : "Zoom in for team names and counts" }));
 }
 function searchTeams(q) {
   var m = {}, any = false;

@@ -178,6 +178,22 @@ test("RSS keeps unmodified headlines with https links only", () => {
   assert.throws(() => pub.normalizeRss("<html>not a feed</html>", "rss-yahoo", "Y"), /not an RSS/);
 });
 
+test("FOX's feed: headline, link and time only, its article text and byline never read (DEC-067)", () => {
+  const xml = '<rss version="2.0"><channel><item><title>\n  <![CDATA[Steelers work out a passer]]>\n </title><link>https://www.foxsports.com/stories/nfl/a</link><pubDate>Fri, 01 Jan 2027 19:12:22 -0500</pubDate><dc:creator>Adam Schefter</dc:creator><content:encoded><![CDATA[<p>The Steelers worked out Al Arm.</p>]]></content:encoded></item></channel></rss>';
+  const [fox] = pub.normalizeRss(xml, "rss-fox", "FOX Sports"), [other] = pub.normalizeRss(xml, "rss-yahoo", "Y");
+  assert.deepStrictEqual([fox.title, fox.url, fox.ts, fox.publisher, fox.author, fox.workouts.length], ["Steelers work out a passer", "https://www.foxsports.com/stories/nfl/a", "2027-01-02T00:12:22.000Z", "FOX Sports", null, 0]);
+  assert.ok(other.workouts.some((w) => w.name === "Al Arm") && other.author === "Adam Schefter" && !JSON.stringify(fox).includes("Al Arm"), "the same text is read where the feed allows it");
+});
+
+test("FOX's headlines are on the site and never handed to the AI tools (DEC-067)", async () => {
+  const calls = [], base = fakeFetch(), fox = '<rss><channel><item><title>Broncos name a captain</title><link>https://www.foxsports.com/stories/nfl/b</link><pubDate>Sat, 21 Nov 2026 12:00:00 GMT</pubDate></item></channel></rss>';
+  const fetchImpl = async (url, o) => { calls.push(String(url)); return String(url).includes("api.foxsports.com") ? { ok: true, status: 200, text: async () => fox } : base(url, o); };
+  const site = await createFabric({ scopes: ["public"], cacheDir: null, season: 2026, now: NOW, fetchImpl }).universe(), e = site.events.find((x) => x.source === "rss-fox");
+  assert.ok(e && e.publisher === "FOX Sports" && e.title === "Broncos name a captain" && e.url === "https://www.foxsports.com/stories/nfl/b" && e.teams[0] === "DEN", "shown with its publisher and link");
+  calls.length = 0; const ai = await require(path.join(root, "mcp/universe.js")).createProvider({ env: { NFLU_SCOPES: "public" }, fetchImpl }).universe();
+  assert.ok(ai.sources["rss-fox"].status === "disabled" && /AI tools/.test(ai.sources["rss-fox"].note) && !calls.some((u) => u.includes("foxsports")) && !JSON.stringify(ai.events).includes("foxsports"), "off for the AI tools, and not asked");
+});
+
 // ---------- public adapters ----------
 test("nflverse games: current week, kickoff in UTC, home-side spread, no-vig chance", () => {
   const g = pub.normalizeGames(GAMES_CSV, 2026, Date.parse("2026-11-21T16:00:00Z"));
@@ -353,8 +369,28 @@ test("noise headlines rank low; quarterback injuries rank high", () => {
   const real = score.newsImportance({ title: "Giants place Jaxson Dart on injured reserve", tier: 2, ts, teams: ["NYG"], now });
   for (const t of ["Eagles fired up for Cowboys rematch", "Jersey retirement ceremony set for Eagles legend"])
     assert.ok(score.newsImportance({ title: t, tier: 2, ts, teams: ["PHI"], now }) < real, t + " must rank below a real roster move");
+  // the other ways outlets say a player is out (real Yahoo and ESPN headlines, Jan. 1, 2027) weigh the same as "ruled out"
+  for (const t of ["Cowboys injuries: CeeDee Lamb not expected to play Sunday", "Eagles rule out Jordan Mailata, DeVonta Smith, Quinyon Mitchell",
+    "Seahawks rule out 2 key defensive starters for Panthers game", "Carnell Tate will not be available to play in Week 17", "Giants add Carson Wentz off waivers",
+    "Rams defensive star Garrett (knee) will not play Sunday vs. Bucs", "Cowboys WR Lamb not expected to clear protocol before Giants game", "Jahmyr Gibbs won’t play Sunday", "Star safety expected to miss Week 18",
+    "Playoff-Hopeful Rams Announce DE Myles Garrett To Miss Week 17 Against Buccaneers", "Caleb Lomu to miss time with knee injury, per report", "Carnell Tate to miss another game for Titans", "Cole Van Lanen to miss multiple games", "Marcus Epps to miss rest of season", "Dolphins cornerback JuJu Brents to miss Sunday’s game against New York Jets"])
+    assert.ok(score.headlineSeverity(t) >= 75, t);
+  for (const t of ["Andy Reid doesn't rule out Travis Kelce playing another year", "Coach won’t rule out a change", "Team refuses to rule out a move", "Veteran rules out retirement",
+    "Cowboys expected to miss the playoffs", "Five games not to miss Sunday", "Refs appear to miss game-changing call on Lions", "Kelce doesn’t want to miss time", "Packers to miss the 2027 playoffs", "Plays you have to miss Week 17 to skip", "Owner won't play games with the fans", "Chicago Bears–Detroit Lions: Keys for a Chicago victory"])
+    assert.strictEqual(score.headlineSeverity(t), 20, t);
+  assert.strictEqual(score.headlineSeverity("Gibbs to miss Thursday’s practice"), 45, "a missed practice is not a missed game");
+  assert.strictEqual(score.headlineSeverity("Buccaneers dealing with more OL injuries ahead of meeting with Rams"), 45);
   const later = score.newsImportance({ title: "Eagles practice notes", tier: 2, ts: "2026-11-24T15:00:00Z", teams: ["PHI"], now });
   assert.ok(later <= score.newsImportance({ title: "Eagles practice notes", tier: 2, ts: "2026-11-21T16:00:00Z", teams: ["PHI"], now }), "a future date is never extra-recent");
+});
+test("a team's burden counts its reserve lists once (DEC-066)", () => {
+  const out = { status: "Out", pos: "CB", starter: true }, res = { status: "RES", pos: "T" };
+  assert.strictEqual(score.teamBurden([out], []), 0.4);
+  assert.strictEqual(score.teamBurden([out], [res]), Math.round((0.4 + score.injuryWeight("Injured Reserve", "T", null)) * 100) / 100);
+  assert.ok(score.teamBurden([], [{ pos: "QB", starter: false }]) < score.teamBurden([], [{ pos: "QB" }]), "a backup quarterback on reserve weighs less than one whose role is not known");
+  assert.strictEqual(score.teamBurden(undefined, undefined), 0);
+  assert.ok(score.starterQbOut([], [{ pos: "QB", starter: true }]) && !score.starterQbOut([], [{ pos: "QB" }, { pos: "QB", starter: false }, { pos: "T", starter: true }]), "a starting quarterback on a reserve list is out; an unknown or backup one is not counted");
+  assert.ok(!score.starterQbOut([{ pos: "QB", starter: true, status: "Questionable" }], []));
 });
 test("the same story from two publishers becomes one corroborated item", () => {
   const items = [
@@ -417,6 +453,7 @@ function fakeFetch(broken = new Set()) {
     if (host.startsWith("api.weather.gov/points/")) return host.includes("51.") ? { ok: false, status: 404, json: async () => ({}), text: async () => "" } : body(NWS_POINT);
     if (host.startsWith("api.weather.gov/gridpoints/")) return body(nwsHourly("2026-11-22T18:00:00Z", { windSpeed: "22 mph", shortForecast: "Windy" }));
     if (host.includes("yahoo") || host.includes("espn.com/espn/rss")) return body(null, RSS);
+    if (host.includes("api.foxsports.com")) return body(null, "<rss><channel></channel></rss>");
     if (host.endsWith("/scoreboard")) return body(SB);
     if (host.endsWith("/news")) return body(NEWS);
     if (host.endsWith("/injuries")) return body(ESPN_INJ);
@@ -2249,7 +2286,7 @@ test("the forecast rebuild publishes only a tested page, only from main, and nev
   assert.ok(/group: data-refresh/.test(wf), "shares the data jobs' queue, so two never push at once");
   const steps = wf.slice(wf.indexOf("steps:"));
   assert.ok(steps.indexOf("python3 scripts/build.py") < steps.indexOf("npm test") && steps.indexOf("npm test") < steps.indexOf("git add public/index.html"), "builds, then tests, then commits");
-  assert.ok(/git add public\/index\.html\n/.test(wf) && !/git add (data|-A|\.)/.test(wf), "commits the page and nothing else");
+  assert.ok(/git add public\/index\.html data\/clinch\.json data\/scenarios\.json data\/digest\n/.test(wf) && (wf.match(/git add/g) || []).length === 1, "commits the page, the two clinching files and the digest, nothing else");
   assert.ok(!/snapshot\.js|fabric-snapshot|npm run refresh|ODDS_API_KEY|FANTASYPROS_API_KEY/.test(steps), "saves no dated forecast, fetches no data snapshot and uses no key");
   assert.ok(/git rebase --abort/.test(wf) && !/push[^\n]*--force/.test(wf), "a page rebuilt by someone else meanwhile stands; nothing is forced");
 });

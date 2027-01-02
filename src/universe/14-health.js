@@ -20,7 +20,7 @@ NFLU.statusSentence = statusSentence;
 // ---- the blocks fed by the saved report; each says "unknown" when the page carries none ----
 function healthAttention(st, now) {
   var P = st.payload, base = !P ? 0 : st.origin === "live" && st.fetchedAt ? Math.max(0, (now - st.fetchedAt) / 1000) : Math.max(0, (now - Date.parse(P.generatedAt)) / 1000);
-  return attention({ sources: P && P.sources, base: base, conflicts: openConflicts(P, D.fabric, now), report: D.health || null, now: now, loaded: H_LOADED,
+  return attention({ sources: P && P.sources, base: base, conflicts: openConflicts(P, D.fabric, now), report: D.health || null, now: now, loaded: H_LOADED, stats: D.stats ? D.stats.sync : null,
     server: poll.everOk && st.fetchedAt ? { fails: st.pollFails || 0, sec: Math.max(0, (now - st.fetchedAt) / 1000) } : null });
 }
 function hTime(iso) { var t = Date.parse(iso); return isFinite(t) ? fmtLocal(t) : "unknown"; }
@@ -111,6 +111,7 @@ function renderHealth() {
       var cf = openConflicts(P, D.fabric, now);
       body.appendChild(el("p", { class: "u-note", text: cf.length ? "Sources differ on: " + cf.map(function (c) { return c.title + (c.timing ? " (one is hours older)" : ""); }).join("; ") + "." : "No two sources disagree on anything compared." }));
     } else body.appendChild(el("p", { class: "u-note", text: "No source list: nothing from the data fabric is loaded." }));
+    body.appendChild(statsHealth(D.stats || null, now));   // 25-stats.js
     savedBlocks(D.health || null, now).forEach(function (x) { body.appendChild(x); });
     var s = st.sim;
     body.appendChild(el("p", { class: "u-note", text: "Model data built " + (D.built || "?") + " (nflverse schedule, results and lines). " + (s ? "Simulation: " + s.n.toLocaleString() + " seasons (" + MODE_NAMES[s.mode] + "), " + (s.where === "worker" ? "in a background worker" : "on the main thread (workers unavailable)") + ", " + (s.ms / 1000).toFixed(1) + " s." : st.simBusy ? "Simulation running…" : st.simError ? "Simulation failed: " + st.simError : "") }));

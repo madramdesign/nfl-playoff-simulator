@@ -31,7 +31,7 @@ Two clocks: when we last got a full answer, and how old the facts are. Either ca
 | Schedule and results | 3 h | 26 h | 36 h after a game day; off-season 7 days | 26 h |
 | Injury report | 3 h | 26 h | 30 h, Wednesday to game day | 30 h |
 | Rosters | 12 h | 30 h | 7 days; off-season 14 | 48 h |
-| Transactions (added by NU-030, not yet approved as a rule) | 6 h | 30 h | 5 days; off-season 21 | 30 h |
+| Transactions (added by NU-033, not yet approved as a rule) | 6 h | 30 h | 5 days; off-season 21 | 30 h |
 | Depth charts | 12 h | 30 h | 3 days; off-season 14 | 48 h |
 | Consensus line | 11 h | 26 h | 26 h, while games are open | 26 h |
 | Weather | 30 min | 12 h | 12 h, outdoor games within 7 days | 3 h Open-Meteo, 6 h NWS |
@@ -72,7 +72,7 @@ The repository is public, so keeping something there publishes it.
 | The Odds API | Consensus yes; each bookmaker's price stays on the owner's computer (DEC-019) | Its terms allow storing for good, but not offering the data as files or a feed |
 | FantasyPros | The two small files already kept, nothing more | Personal, non-commercial key |
 | Open-Meteo, National Weather Service | Yes, with credit and issue time | Open data; Open-Meteo's is CC BY 4.0 |
-| Yahoo and ESPN news feeds | Title, link and time only | Feed rules |
+| Yahoo, ESPN and FOX Sports news feeds | Title, link and time only. FOX: not given to AI tools either | Feed rules |
 | Curated news, coaching staff | Yes | Written here, with links |
 | Sleeper trending | No: shown on the live site only | Owner's decision. Terms changed Dec. 22 and have not been read |
 | YouTube, podcasts | Not in the permanent record | Links only |
@@ -114,3 +114,10 @@ The final score's "seen" is the latest snapshot, not the first that had it. In t
 ```
 
 It holds public football facts. It holds no keys, no account details and nothing about the owner. The last row shows why labels matter: the chart still lists McCarthy first, though news on Dec. 29 said he broke his thumb and Jameis Winston would start.
+
+## 8. Season statistics (DEC-065)
+
+- `data/stats/<season>.json`: derived from nflverse files, CC BY 4.0, credit nflverse. May be kept and published.
+- `data/stats/charting/<season>.json`: derived from FTN's charting, CC BY-SA 4.0, credit "FTN Data via nflverse". May be kept and published under the same licence. Never mix its columns into the files above.
+- Never read nflverse's `nextgen_stats`, `pfr_advstats`, `contracts`, the old `snap_counts` or participation before 2023 into a published file.
+- A past number that changes goes to `data/stats/corrections.ndjson` with both values. Do not edit any of these files by hand.

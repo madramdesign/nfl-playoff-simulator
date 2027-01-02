@@ -114,7 +114,7 @@ function claimsSigning(title, name) {
   return /^,?\s+(?:(?:is|has|will|be|officially|reportedly|set|expected|to)\s+)*(?:joins?|joined|joining)\b/i.test(after) && (/practice squad|active roster|53-man/i.test(after) || TEAMS.some(function (t) { return after.indexOf(t.nick) >= 0; }));
 }
 // A signing, claim or trade of this player on nflverse's transaction list that the weekly rosters do not show yet
-// (DEC-063): matched by his id, never his name. Only his newest transaction counts, and not one a roster move already has.
+// (DEC-074): matched by his id, never his name. Only his newest transaction counts, and not one a roster move already has.
 var TX_SOURCE = "nflverse-transactions";
 function filedSigning(p, pool, events, now) {
   if (!pool || !pool.txDay) return null;   // the list and the rosters could not be compared

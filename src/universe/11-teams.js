@@ -132,6 +132,20 @@ function whySection(i, why) {
   return section("Why it moved", [el("p", { text: w.head }), el("table", { class: "u-table u-why" }, [el("thead", {}, el("tr", {}, [el("th", { text: "Part" }), el("th", { class: "u-num", text: "Points" })])), tb]),
     el("p", { class: "u-note", text: "A model estimate, to first order: each result's surprise (the result minus the chance it had then) and each change in a game's chance, weighted by what that game is worth to this team in the simulation. The last row is what that leaves: effects between games and the simulations' own noise. Blend, from this page's data with no picks or live games; injuries and weather count only through the lines they move." })]);
 }
+// What can be settled this week for one team (F03, DEC-075). Results come from the live model, so a line that can no longer
+// happen goes as soon as the score is known. M: the live model. Null when there is nothing to say.
+function resultBits(M) { var by = {}; ((M && M.games) || []).forEach(function (g) { if (g.gi >= 0 && g.state === "post" && num(g.awayScore) != null && num(g.homeScore) != null) by[g.gi] = g.homeScore > g.awayScore ? 1 : g.homeScore < g.awayScore ? 2 : 4; }); return function (gi) { return by[gi] || 0; }; }
+function scenSection(i, M) {
+  var S = weekScenarios(resultBits(M)), rows = S ? S.rows.filter(function (r) { return r.team === i; }).sort(function (a, b) { return b.how - a.how || b.goal - a.goal; }) : []; if (!rows.length) return null;
+  var kids = [];
+  rows.forEach(function (r) {
+    kids.push(el("p", {}, el("b", { text: scenHead(r) + ":" })));
+    kids.push(el("ul", { class: "u-list u-scen" }, r.sets.slice(0, 6).map(function (s) { return el("li", { text: s.map(function (c) { return c.text + (c.done ? " (done)" : ""); }).join(" + ") }); }).concat(r.sets.length > 6 ? [el("li", { class: "u-note", text: "and " + (r.sets.length - 6) + " more ways" })] : [])));
+  });
+  kids.push(el("p", { class: "u-note", text: "Each line is enough on its own, whatever happens elsewhere. Proven by nflseedR, not simulated. Longer combinations may exist and are not listed." }));
+  return section("What week " + S.week + " can settle", kids, "u-scensec");
+}
+NFLU.scenSection = scenSection; NFLU.resultBits = resultBits;
 // What the team needs (F02). Words and figures come from the engine's needView; the last answer stays up while a newer one runs.
 function needSection(i, need) {
   var T = TEAMS[i], title = "What do the " + T.nick + " need?";
@@ -147,26 +161,59 @@ function needSection(i, need) {
   kids.push(el("p", { class: "u-note", text: v.n.toLocaleString() + " simulated seasons. “Certain” and “Out” are simple arithmetic on wins; check the league for official clinching. The simulator shows the other goals and lets you pick results." + (need.ties ? " A game that just ended in a tie is still treated as open here until the next update." : "") }));
   return section(title, kids, "u-need");
 }
-function renderTeamCenter(i, body) {
+// After the regular season (DEC-063): how far the team has come and can still get, from the engine's bracket.
+function runSection(i, r) {
+  var c = TEAMS[i].conf === "NFC" ? 1 : 0, s = FIELD.seeds[c].indexOf(i), title = "Playoff run";
+  if (FIELD.clash) return section(title, el("p", { class: "u-note", text: "The league's playoff schedule does not fit the seeds worked out here, so no bracket is shown." }), "u-run");
+  if (s < 0) return section(title, el("p", { text: "The " + TEAMS[i].nick + " missed the playoffs." }), "u-run");
+  var mine = bracketOf(FIELD.seeds, FIELD.official ? postWinner : function () { return null; }).filter(function (g) { return g.hi === i || g.lo === i; }), last = mine[mine.length - 1], out = last.w != null && last.w !== i, champ = last.r === 4 && last.w === i, kids = [];
+  mine.forEach(function (g) {
+    if (g.hi == null || g.lo == null) return;
+    var o = g.hi === i ? g.lo : g.hi, k = FIELD.official ? POST[pairKey(i, o)] : null, done = g.w != null, p = matchProb(g.hi, g.lo, g.r === 4);
+    kids.push(el("p", {}, [el("b", { text: ROUNDS[g.r] + ": " }), done ? (g.w === i ? "beat the " : "lost to the ") + TEAMS[o].nick + (k.as == null ? "; the score is not in the data yet" : ", " + (k.h === g.w ? k.hs + "–" + k.as : k.as + "–" + k.hs))
+      : (g.r === 4 ? "against the " : g.hi === i ? "host the " : "at the ") + TEAMS[o].nick + (k && k.d ? ", " + k.d : "") + ". " + shareText(g.hi === i ? p : 1 - p) + " to win" + (k && k.p != null && MODE !== 1 ? " (betting line)" : "")]));
+  });
+  if (champ) kids.push(el("p", { text: "Super Bowl champions." }));
+  else if (!out) kids.push(estimateLabel("From this page's simulation of the rest of the bracket."), el("table", { class: "u-table" }, el("tbody", {}, [["Divisional round", r.rDiv, 2], ["Conference title game", r.rConf, 3], ["Super Bowl", r.rSB, 4], ["Win the Super Bowl", r.wSB, 5]].filter(function (x) { return x[2] > last.r; }).map(function (x) {
+    return el("tr", {}, [el("td", { text: x[2] < 5 ? "Reach: " + x[0] : x[0] }), el("td", { class: "u-num", text: shareText(x[1][i] / r.n) })]); }))));
+  kids.unshift(el("p", { class: "u-note", text: "No. " + (s + 1) + " seed" + (s ? "" : ", with a bye in the wild-card round") + (FIELD.official ? "." : ", worked out here from the final standings; the league's schedule is not in the data yet.") }));
+  kids.push(el("p", { class: "u-note", text: "The full bracket, with picks, is in the simulator. Results come with the page's own update, not live." }));
+  return section(title, kids, "u-run");
+}
+// A team's chance as the page may say it: "In", "Won" or "Out" only when results settle it (certain(), the real bracket);
+// otherwise the simulated share, which is never 0% or 100%. what: po, dv or sb.
+function chanceText(i, what, share) {
+  var f = certain(GAMES.map(function () { return 0; }))[i], B = what === "sb" && FIELD && FIELD.official ? bracketOf(FIELD.seeds, postWinner) : null;
+  if (f === "e") return "Out";
+  if (what === "po" && f) return "In";
+  if (what === "dv" && (f === "z" || (FIELD && FIELD.official))) return f === "z" ? "Won" : "Out";
+  if (what === "dv" && proven(i, 1) < 0) return "Out";   // through tiebreakers (DEC-069)
+  if (B && B[12].w === i) return "Won";
+  if (B && B.some(function (g) { return g.w != null && g.w !== i && (g.hi === i || g.lo === i); })) return "Out";
+  return share == null ? "\u2026" : shareText(share);
+}
+function renderTeamCenter(i, body, page) {   // page: drawn on the full team page (26-team.js), which adds its own moves
   var st = store.get(), T = TEAMS[i], r = st.sim && st.sim.r, M = st.model, rec = recordOf(i, M), seed = seedToday(i), late = feedFinalsCount(M);
   body.appendChild(el("div", { class: "u-dhead" }, [
     el("span", { class: "u-swatch", style: T.color ? { background: T.color } : null }),
-    el("div", {}, [el("h2", { id: "u-drawer-title", text: T.name }), el("p", { class: "u-sub", text: T.conf + " · " + T.div + " · " + recStr(rec) + (rec.feed ? " (incl. " + rec.feed + " from the feed)" : "") + " · " + (seed ? "Seed " + seed + " if the season ended today" : "Outside the field if the season ended today") + (late ? ", counting games through the build only (this week's " + late + " feed final" + (late > 1 ? "s" : "") + " not included)" : "") })])]));
+    el("div", {}, [el("h2", { id: "u-drawer-title", text: T.name }), el("p", { class: "u-sub", text: T.conf + " · " + T.div + " · " + recStr(rec) + (rec.feed ? " (incl. " + rec.feed + " from the feed)" : "") + " · " + (FIELD ? (seed ? "No. " + seed + " seed" : "Missed the playoffs") : seed ? "Seed " + seed + " if the season ended today" : "Outside the field if the season ended today") + (late ? ", counting games through the build only (this week's " + late + " feed final" + (late > 1 ? "s" : "") + " not included)" : "") })])]));
   body.appendChild(el("div", { class: "u-actions" }, [
-    el("button", { type: "button", class: "u-btn u-primary", "data-fk": "open-sim", text: "Open in simulator", onclick: function () { openSimulator(i); } }),
+    page ? null : el("button", { type: "button", class: "u-btn u-primary", "data-fk": "team-page", text: "Full team page", onclick: function () { openTeamPage(i); } }),
+    el("button", { type: "button", class: page ? "u-btn u-primary" : "u-btn", "data-fk": "open-sim", text: "Open in simulator", onclick: function () { openSimulator(i); } }),
     el("button", { type: "button", class: "u-btn", "data-fk": "focus-team", "aria-pressed": st.focus === T.a ? "true" : "false", text: st.focus === T.a ? "Focused on this team" : "Focus on this team", title: "Narrow the map, feed, games and media to the " + T.nick, onclick: function () { store.set({ focus: st.focus === T.a ? null : T.a }); } }),
     watchButton(i),   // S-D: watchlist (17-watch.js)
     el("button", { type: "button", class: "u-btn", "data-fk": "prove", text: "Prove this wrong", onclick: function () { var s = byId("u-prove"); if (s) { s.scrollIntoView({ behavior: prefersReduced() ? "auto" : "smooth", block: "start" }); s.classList.add("is-flash"); var f = s.querySelector("li"); if (f) f.classList.add("is-strong"); setTimeout(function () { s.classList.remove("is-flash"); }, 1600); } } })]));
   if (r) {
     var w = r.sw[i] / r.n - 0.5 * BT[i];
-    body.appendChild(el("div", { class: "u-tiles" }, [["Playoffs", fmtPct(r.po[i] / r.n)], ["Division", fmtPct(r.dv[i] / r.n)], ["Win Super Bowl", fmtPct(r.wSB[i] / r.n)], ["Projected record", w.toFixed(1) + "-" + (17 - BT[i] - w).toFixed(1) + (BT[i] ? "-" + BT[i] : "")]].map(function (x) {
+    body.appendChild(el("div", { class: "u-tiles" }, [["Playoffs", chanceText(i, "po", r.po[i] / r.n)], ["Division", chanceText(i, "dv", r.dv[i] / r.n)], ["Win Super Bowl", chanceText(i, "sb", r.wSB[i] / r.n)], ["Projected record", w.toFixed(1) + "-" + (17 - BT[i] - w).toFixed(1) + (BT[i] ? "-" + BT[i] : "")]].map(function (x) {
       return el("div", { class: "u-tile" }, [el("b", { text: x[1] }), el("span", { text: x[0] })]);
     })));
-    var rows = []; for (var s = 0; s < 7; s++) rows.push(["No. " + (s + 1), r.seedC[i][s] / r.n]); rows.push(["Miss", 1 - r.po[i] / r.n, "is-miss"]);
-    body.appendChild(section("Seed distribution", [estimateLabel("From this page's simulation, like the chances above it."), bars(rows), el("p", { class: "u-note", text: r.n.toLocaleString() + " simulated seasons" + (st.sim.deep ? " (deep run)" : "") + ", " + MODE_NAMES[st.sim.mode] + " win chances." })]));
+    if (!FIELD) { var rows = []; for (var s = 0; s < 7; s++) rows.push(["No. " + (s + 1), r.seedC[i][s] / r.n]); rows.push(["Miss", 1 - r.po[i] / r.n, "is-miss"]);
+    body.appendChild(section("Seed distribution", [estimateLabel("From this page's simulation, like the chances above it."), bars(rows), el("p", { class: "u-note", text: r.n.toLocaleString() + " simulated seasons" + (st.sim.deep ? " (deep run)" : "") + ", " + MODE_NAMES[st.sim.mode] + " win chances." })])); }
   } else body.appendChild(el("p", { class: "u-state u-loading", text: "Simulating the season…" }));
-  if (r) { requestNeed(i); body.appendChild(needSection(i, st.need)); }
-  if (D.prev) { requestWhySim(); body.appendChild(whySection(i, st.why)); }
+  if (r && FIELD) body.appendChild(runSection(i, r));
+  else { var sc = scenSection(i, M); if (sc) body.appendChild(sc); if (r) { requestNeed(i); body.appendChild(needSection(i, st.need)); } }
+  if (D.prev && !FIELD) { requestWhySim(); body.appendChild(whySection(i, st.why)); }
   var rt = el("tbody");
   [["Spread-based", RATE], ["Results", RATE2], ["Elo", RATEL], ["Efficiency (EPA)", RATEE]].forEach(function (x) {
     if (!x[1]) return; rt.appendChild(el("tr", {}, [el("td", { text: x[0] }), el("td", { class: "u-num", text: fmtSigned(x[1][i] / 25) }), el("td", { class: "u-num", text: "#" + ratingRank(x[1], i) })]));
@@ -206,7 +253,7 @@ function renderTeamCenter(i, body) {
     conflictsFor(function (c) { return (c.kind === "injury" || c.kind === "news") && c.title.indexOf("(" + TEAMS[i].a + ")") > 0; }).forEach(function (c) {
       injKids.push(conflictNode(c, function (v) { if (v.src !== "fantasypros") return null; var t = D.fpStatus && D.fpStatus.teams, l = (t && (t[TEAMS[i].a] || (TEAMS[i].a === "LAR" && t.LA))) || [], q = l.filter(function (p) { return p.name && c.title.indexOf(p.name.replace(/ (Jr|Sr|II|III|IV)\.?$/, "")) === 0; })[0]; return q ? q.status : null; }));
     });
-    injKids.push(el("p", { class: "u-note", text: "Burden index " + inj.burden.toFixed(2) + ": " + (inj.out || 0) + " out, " + (inj.doubtful || 0) + " doubtful, " + (inj.questionable || 0) + " questionable, " + (inj.ir || 0) + " on injured reserve. Descriptive only, not part of the forecast." }));
+    injKids.push(el("p", { class: "u-note", text: "Burden index " + inj.burden.toFixed(2) + ": " + (inj.out || 0) + " out, " + (inj.doubtful || 0) + " doubtful, " + (inj.questionable || 0) + " questionable, " + onReserve(inj) + " on reserve lists. Descriptive only, not part of the forecast." }));
     injKids.push(el("ul", { class: "u-list" }, (inj.players || []).map(function (p) { return el("li", {}, [el("b", { text: p.name }), " " + (p.pos || "") + " · " + p.status + (p.type ? " (" + p.type + ")" : "") + starterNote(p) + (p.source ? " · " + sourceLabel(p.source) : ""),
       p.history ? el("div", { class: "u-avrow" }, [availabilityStrip(p.history), el("span", { class: "u-note", text: availabilitySummary(p.history) + (p.idMatch === "name on the team's roster" ? " Matched to the roster by name." : "") })]) : null]); })));
     if (inj.reserve && inj.reserve.length) injKids.push(el("details", { class: "u-reserve" }, [el("summary", { text: "On reserve lists: " + inj.reserve.length + (inj.rosterWeek ? " (roster week " + inj.rosterWeek + ")" : "") }),
@@ -240,8 +287,10 @@ function renderTeamCenter(i, body) {
   }
   var evs = (M ? M.events : []).filter(function (e) { return e.origin !== "model" && e.teams.indexOf(i) >= 0; }), now = refNow();
   // transactions have a day and no time, so the day's headlines would push them out of the ten shown: the rest of them follow
-  var deals = evs.slice(10).filter(function (e) { return e.type === "transaction"; }).slice(0, 8); evs = evs.slice(0, 10);
+  // (only without the dated moves below, which reach further back: DEC-072)
+  var deals = (D.moves ? [] : evs.slice(10)).filter(function (e) { return e.type === "transaction"; }).slice(0, 8); evs = evs.slice(0, 10);
   body.appendChild(section("News and transactions", evs.length ? [el("ul", { class: "u-evlist" }, eventRows(evs, now).rows), deals.length ? el("p", { class: "u-note", text: "Earlier transactions:" }) : null, deals.length ? el("ul", { class: "u-evlist" }, eventRows(deals, now).rows) : null].filter(Boolean) : el("p", { class: "u-note", text: "No events for this team in the current data." })));
+  if (!page) body.appendChild(movesSection(i, false));
   body.appendChild(teamMediaSection(i));
   var ng = nextGameOf(i, M);
   if (ng >= 0) {

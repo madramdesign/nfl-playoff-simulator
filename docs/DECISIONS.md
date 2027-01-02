@@ -508,11 +508,132 @@ Record significant decisions with date, status, context, options, decision, rati
 - **Checked** against FantasyPros's own daily lines for quarterbacks on Jan. 1: on Sunday teams all eight with both days match on both, and one more (New Orleans) on the only day FantasyPros had. Saturday teams' days are numbered from Tuesday there, so they were not counted.
 - Descriptive only: not in the forecast, the burden index or the starter estimate. Practice trends for the starter estimate need a season of days first.
 
-### DEC-063 — Roster moves from nflverse's transaction list (NU-030)
-- Date: 2027-01-01. Status: Built on the branch `nflverse-transactions` (owner: "Build nflverse"), not merged.
+### DEC-063 — The playoff bracket
+- Date: 2027-01-01. Status: Accepted and merged into `main` (owner: "Start playoff bracket", "Merge it to main").
+- **Found first** (rehearsal on a scratch copy with made-up results for weeks 17 and 18 and a wild-card round): the page kept building and the tests passed, but there was nothing left to pick, and playoff results were never read: every simulated season replayed the whole postseason, so a team already knocked out kept a chance to win the Super Bowl. With no game open the simulator also ran only 200 seasons; it now always runs 8,000.
+- **Data**: `playoff_games` in `scripts/build.py` puts the schedule file's playoff games in `D.post`. No new source.
+- **Seeds**: our tiebreakers, which give every wild-card matchup of 2020 to 2025 exactly (`test/bracket.test.js`, `test/fixtures/playoffs.json`). Once the league's own matchups are in the file they decide who plays whom, and ours only order the hosts. A score that comes late is no clash: an order stands if the listed later games fit any way the open games can end, and a team listed in the next round counts as having won. Six listed wild-card games mean the regular season is over, even if one of its games never got a score. A schedule that fits no order of seeds (`clash`) is not used and no bracket is shown.
+- **Forecast**: `simulate` keeps results fixed, uses a posted line as it stands (as in the regular season) and plays the rest. So knocked-out teams are at zero everywhere the forecast is used. Before the regular season is over nothing changes.
+- **Page**: a bracket with picks and each team's chance to reach each round (`simBracket`). Until the regular season is over it is a preview from today's standings and changes no other number; after that it leads the simulator, cards about games still to play are hidden, and team panels show "Playoff run".
+- **Limits**: results come with a page rebuild (about three hours), not live. Playoff forecasts are not scored in the accuracy card, and ratings take no account of players returning or resting. A visitor's bracket picks stay in the browser and do not reach the command center.
+
+### DEC-064 — Headlines: more ways of saying a player is out
+- Date: 2027-01-01. Status: Accepted; merged into `main` on the owner's word ("Put it live").
+- Context: the owner asked for Yahoo's NFL feed (`https://sports.yahoo.com/nfl/rss/`) and for the site to analyze it. The feed was already on (`rss-yahoo`, DEC-012), at an address that redirects to that one. On the day's 50 headlines, "CeeDee Lamb not expected to play" and "Eagles rule out ..." scored the same as filler.
+- Decision: read the feed at its current address. In `lib/fabric/score.js`, "rule(s) out", "not expected to play", "will not play", "expected to miss", "sits out" and waiver claims weigh the same as "ruled out" (75); "cleared to play", "good to go" and "injuries" the same as "injury" (45). Talk of not ruling something out, of ruling out a trade or retirement, and of a team missing the playoffs does not count.
+- Unchanged: only the title, link and time are used (the feed's article text is left alone); two headlines from one outlet stay separate; a headline is a claim, sorts the feed only, and is not a forecast input.
+- Known gap: a headline that names a player but no team gets no team and stays capped at 40.
+
+### DEC-065 — Season statistics from nflverse's files (NU-031)
+- Date: 2027-01-01. Status: Accepted; merged into `main` on the owner's word ("Commit and merge").
+- **What**: `scripts/stats.py` reads nflverse's play-by-play, team, player, weekly, snap, FTN charting and participation files, and saves one small file a season in `data/stats/` (1999 on). The Statistics page shows them, with the source and formula of each number.
+- **Why not an API**: no free NFL API found gives both the depth and the right to publish. nflverse's files do, cost nothing and need no key.
+- **Three kinds** are marked everywhere: raw, calculated, estimated. A statistic the source did not record in a season is empty, never zero.
+- **Left out on purpose**: nflverse also carries Next Gen Stats, Pro Football Reference, contract and pre-2023 participation data. The upstream sites' terms do not allow republishing them.
+- **FTN's charting is share-alike** (CC BY-SA 4.0), so what is derived from it sits in its own files (`data/stats/charting/`) with that licence.
+- **Two sources that disagree** are both kept and the difference is shown. Team sacks are counted from the plays, because the team file leaves out sacks credited to no player (nine in 2026); the plays match ESPN for the six teams compared.
+- **A changed past number** is logged with both values. A file with fewer games, a missing team or a repeated player is refused and the last good one stays.
+- **Refresh**: a step in the data fetch, every three hours, that downloads only files with a newer date. It may fail without costing the data fetch anything.
+- **Reviewed** by a separate agent: 13 findings, all fixed with tests, not reviewed again. The worst: penalty plays left out of 1999 and 2000, refused files reported as working, a late team file logged as corrections, and a cut-short charting file replacing a good one.
+- **Not in the forecast.** The engine and the model scripts do not read it, and a test checks that. Using any of it needs a backtest first.
+- Undo: remove the step, the button and `data/stats/`. Nothing else depends on it.
+
+### DEC-066 — Dashboard fixes from a look at the live site
+- Date: 2027-01-01. Status: Accepted by the owner ("Fix all seven"); merged into `main` on the owner's word ("Put it live").
+- **Reserve lists count as injuries.** The brief said "0 on injured reserve" for every team, because the public injury report lists nobody there; the roster file does. The brief, the team panel, the map and the MCP answers now count both, each player once. The burden index weighs a reserve player like injured reserve, so its values are higher than before and the order of teams changes. Still descriptive, not a forecast input.
+- **Room for the news.** From 1660 px wide the right side has two columns, with the news as tall as NFL TV and the panel under it. Narrower, the news is at least 320 px high and the column scrolls. A saved layout, size or divider still wins.
+- **Feed buttons add up.** "News" with "Breaking" shows both. Before, the second choice hid most of the first.
+- **Old stories give way.** In the ticker and the brief's first line an item loses 8 points of importance for each day after the first. The saved score, the alerts and the feed do not change.
+- **Nothing moved is said as such.** Under 3 points of playoff chance (the simulation's noise) or 2 points of win chance from the lines, the brief says no team or line moved that much.
+- **Map.** Team abbreviations show without zooming when the map is drawn large enough to read them; division names keep off dots and labels. The two "soon" buttons, which did nothing, are gone. The helmet in the legend was blank because two files defined `helmetIcon`; every file in `src/universe` shares one scope, so the later one won.
+- **"Checked 4m ago" instead of "LIVE · 4m"** on healthy badges: the time is when the source was last checked, which is neither a live score nor proof of something new. Red LIVE marks on games in progress are unchanged.
+- **Reviewed** by a separate agent: 9 findings. Fixed: league-wide wording under a focus, two columns beside a visible scrollbar, map names after a resize, a starting quarterback on a reserve list not reported as out, the roster source missing from MCP answers, and three wordings. Left: data saved before this change keeps its old burden until the next data fetch. The fixes were not reviewed again.
+- The 8 points a day and the 2-point line threshold are judgment, not measured.
+
+### DEC-067 — FOX Sports headlines
+- Date: 2027-01-01. Status: Accepted; merged into `main` on the owner's word ("Add FOX Sports").
+- Context: the owner asked whether we read the feeds on rssfinder.app. Of its seven, only ESPN's was in use. FOX's RSS page says its feeds are free for non-commercial use with attribution.
+- Decision: read FOX's NFL feed (`rss-fox`) like Yahoo's and ESPN's: a headline is a claim, scored and grouped by the same fixed rules. Only the title, link and time are used. The feed also carries the article text and byline; neither is read, so FOX stories add no workout names, and a reporter is recognized only when the headline names him.
+- FOX's general terms bar using its content to train AI, so the MCP server, which hands data to AI tools, does not read this feed.
+- Left out: CBS and ProFootballTalk (general terms restrict reuse; the owner chose not to), The Guardian and Yardbarker (terms not read), The Athletic's Cowboys feed (gone).
+- Undo: remove the address from `URLS.rss` in `lib/fabric/adapters/public.js` and the entry in `shared/sources.json`.
+
+### DEC-068 — Season statistics stay out of the forecast
+- Date: 2027-01-01. Status: Accepted (owner asked for the test). No change to the model.
+- None of 14 statistics lowered the error on 14 unseen seasons (`docs/BACKTESTING.md`, last section). The likely reason: point spreads and scoring margin already carry what they say.
+- Look again when: FTN charting has about eight seasons, or a forecast is wanted that does not use betting lines.
+
+### DEC-069 — Clinching with tiebreakers, and a corrected in-game chance
+- Date: 2027-01-01. Status: shown to the owner, then published ("Publish both").
+- **Clinching:** nflseedR 2.1.0 (MIT) runs unchanged in its own job in `rebuild.yml`. It can only read, and its packages are locked to one date. `scripts/clinch.R` writes `data/clinch.json`; the build embeds it as `D.clinch` only if every result it used is unchanged. An older file is still right, only incomplete.
+- Checked against the NFL's own flags for 2016 to 2025, weeks 9 to 18 (3,040 team-weeks): nothing missed. Two flags came a week early, both in week 15 of 2022, before the Buffalo and Cincinnati game that was later cancelled and is not in the file.
+- `certain()` uses it beside the page's own arithmetic. Visitors' picks only add results, so they cannot undo a clinch. What a pick would settle is still simple arithmetic.
+- R is installed only after a new result (`scripts/clinch_due.py`); other runs take seconds. One trial install hung, so each try is stopped after three minutes and made twice.
+- A failed clinching job does not stop the rebuild; it has an alert of its own. A season with a cancelled game stops the script (it expects 272 games) and needs a look.
+- **In-game chance:** see `BACKTESTING.md`, last section.
+- Undo: delete `data/clinch.json` and the `clinch` job; the page goes back to its own arithmetic.
+
+### DEC-070 — Playoff games in the saved forecasts, and picks in a link (NU-032)
+- Date: 2027-01-02. Status: Accepted; merged into `main` (owner: "build all of these", "Merge it to main").
+- **Playoff games** are added to each day's saved forecast once the league's own matchups are in the schedule file, never from our preview. They are scored apart from the regular season: 13 games a year would only blur its figures. The leakage rule is unchanged (only a file dated before the game's day counts).
+- **Picks in a link**: `?view=sim&picks=1*NYG*2*17-NYG-KC*p-DEN.NE`. Version, team, win-chance mode, winners by week, then the bracket (`r` the real field, `p` a preview). Everything is in the address: no account, nothing stored on a server. The reader trusts nothing in it.
+- Opening a link never touches the visitor's own picks: they are replaced only on "Keep as my picks". Picks for games already played are left out and counted on the page. A preview bracket is not laid over the real one.
+
+### DEC-071 — Season report card (NU-032)
+- Date: 2027-01-02. Status: Accepted; merged into `main`.
+- For all 32 teams, the playoff, division and Super Bowl chances saved through the season beside what happened. `odds_card` in `scripts/calibration.py` picks the files (the first saved, then the last before each later week's first game); `reportCard` in the engine works out the outcomes from results. Neither is stored or typed.
+- No score is shown until every team's fate is known (after Jan. 10). Before that only certain fates are marked.
+- Stated on the page: nothing was saved before Nov. 20, 2026, and one season of 32 linked outcomes proves little. It does not change the model.
+
+### DEC-072 — Full team page and dated roster moves (NU-032)
+- Date: 2027-01-02. Status: Accepted; merged into `main`.
+- **Team page** (`?view=team&team=NYG`, `src/universe/26-team.js`): the team panel's sections laid out as a page, plus the division, the whole schedule, statistics, draft position and roster moves. It reuses the panel's code, so the two cannot disagree.
+- **Roster moves**: nflverse's `transactions` file, read at build into `D.moves`. Days only. The source leaves out activations from a reserve list, practice-squad releases and the non-football lists, and the page says so; it is never used to say who is on a team today. A code we do not know, or whose meaning is not certain (FS01, SU04, EX05), keeps the file's own words. Rows are joined by player id only.
+- **Overlap with the live transactions source**: settled in DEC-074.
+
+### DEC-073 — A type check for the server's code (NU-032)
+- Date: 2027-01-02. Status: Accepted; merged into `main`.
+- TypeScript reads the plain JavaScript in `server.js`, `lib/` and `mcp/` (`npm run typecheck`, `tsconfig.json`) and reports misspelled fields, missing arguments and wrong kinds of value. It runs on every push. The files stay JavaScript and nothing is added to what ships: npm fetches the two packages, at fixed versions, for the check alone.
+- The first run gave about 30 complaints, none a real fault; they were settled with comments and a few small edits. Strict mode is off: it would give thousands of complaints for little gain. The page's own modules are not checked: they are joined into one script, which the tool cannot follow.
+
+### DEC-074 — Roster moves from nflverse's transaction list (NU-033)
+- Date: 2027-01-01. Status: Accepted (owner: "Build nflverse"). Merged into `main` Jan. 2, 2027.
 - **What it adds**: the public site can say a player was claimed, signed, traded, waived or released, and on which day. The source is nflverse's `transactions` release (new Dec. 25, 2026), which takes it from the NFL. Before this, moves came only from weekly rosters, which cannot say "claimed" (DEC-038).
 - **The rosters still lead** for which team a player is on. The list adds words and a day to a roster move when player id, team and week agree. A move only on the list is shown apart, as having no matching change in the rosters. Players are matched by id, never by name. When the two could not be compared (no schedule, or rosters newer than the list), nothing is called missing (`pool.txDay` is absent).
 - **ESPN stays local** (DEC-006). The local server keeps showing ESPN's transactions; nflverse's are used where ESPN's are absent, never both.
 - **Label**: "Reported by NFL transactions via nflverse". It is not named as a leading source; that order is the owner's (DEC-053).
 - **Limits**: a new file twice a day (about 07:00 and 17:00 UTC), days without times. nflverse says practice-squad releases, returns from reserve and reserve/future deals are missing. In March last season's file is used until the new one has rows.
 - Descriptive only: not in the forecast.
+- **Beside the team page's roster moves** (DEC-072): those are made at each page build from the same file and go back to the start of the season; this source keeps the last seven days current between builds, for the feed, alerts and Free agents page. The team panel lists older transactions from here only when the page has no dated moves of its own.
+
+### DEC-075 — What can be settled this week (F03, NU-034)
+- Date: 2027-01-02. Status: Accepted (owner: "Build all seven"). Merged into `main` Jan. 2, 2027.
+- **Every line is proved, none is simulated.** `scripts/scenarios.R` puts combinations of the week's open results into the season and asks nflseedR (MIT) whether the team has clinched or is out whatever happens elsewhere. Up to three results with ties, four without; later sizes only when they fit the time allowed (`upTo` says how far it went). Longer combinations are not looked for, and the page says so.
+- **Checked on past seasons**: weeks 16 to 18 of 2021 to 2025, 15 weeks. All 233 lines that came due were true. They foresaw 232 of the 237 things that were settled; the other 5 needed a longer combination.
+- Runs in the `clinch` job after `clinch.json` is uploaded, so a failure or time-out cannot cost the clinched flags or the page. The build uses `data/scenarios.json` only when every result it was made from is unchanged and every game it names is still open.
+
+### DEC-076 — The Back button (NU-035)
+- Date: 2027-01-02. Status: Accepted. Merged into `main` Jan. 2, 2027.
+- A page the visitor opens is a step in the browser's history; a change the page makes by itself replaces the address. A game's panel is its own step. Back never changes saved picks.
+
+### DEC-077 — A page for each finished game (F58 part 2, NU-036)
+- Date: 2027-01-02. Status: Accepted. Merged into `main` Jan. 2, 2027.
+- **Source**: nflverse's play-by-play and weekly files (CC BY 4.0), by `scripts/games.py` in the data fetch. One file a game in `data/games/<season>/`, served at `/api/past/<id>`; the static copy has no server and says so.
+- **Kept**: score by quarter, drives, team statistics, box score, and scoring plays in our own words. Not kept: the play list and the league's descriptions. Where nflverse's own team file has a figure, it is used over ours.
+- **A game whose plays do not add up to its final score is left out and named**, not shown. All 241 games of 2026 so far add up.
+- No forecast is shown for a finished game here; the accuracy card does that.
+
+### DEC-078 — The daily digest (F40, NU-037)
+- Date: 2027-01-02. Status: Accepted. Merged into `main` Jan. 2, 2027.
+- Fixed rules, no AI and no cost (`src/universe/27-digest.js`, used by the page and by node). It compares today's forecast with the last one of an earlier day: results, upsets, what was settled, whose chances moved by enough to matter and the main cause, and our own news items with their links.
+- `data/digest/<day>.json` may change during its own day (UTC) and never after it.
+- Each digest keeps where it left off (`state`), and the next starts there, so nothing is told on two days. In the playoffs it gives results and who is out; chances to make the playoffs are over by then.
+
+### DEC-079 — Team calendars and feeds (F09, NU-038)
+- Date: 2027-01-02. Status: Accepted. Merged into `main` Jan. 2, 2027.
+- `/calendar/<TEAM>.ics`, `/feed/<TEAM>.xml` and `/feed/all.xml`. A week listed at one and the same time has no times yet and is shown as all-day.
+- Publishers' headlines are left out of the feeds: their terms allow showing, not passing on. Only our own summaries with a link to the source, results, chances and roster moves.
+
+### DEC-080 — A picture of the picks (F06, NU-039)
+- Date: 2027-01-02. Status: Accepted. Merged into `main` Jan. 2, 2027.
+- Drawn in the visitor's browser; nothing is uploaded. It carries the date and says the chances are estimates. No team logos or photographs.

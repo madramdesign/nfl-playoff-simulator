@@ -2,8 +2,58 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
-## Jan. 1, 2027 (branch `nflverse-transactions`): roster moves from nflverse's transaction list (NU-030)
-- Added: source `nflverse-transactions` (`lib/fabric/transactions.js`, DEC-063), shown on the Free agents page, in the feed and in the team panel. New suite `test/transactions.test.js`.
+## Jan. 2, 2027 (branch `claude/modest-ritchie-h5y8hw`): the seven (NU-033 to NU-039)
+- Added (owner: "Build all seven"): the finished `nflverse-transactions` branch (DEC-074), what can be settled this week (DEC-075), Back and Forward (DEC-076), a page for each finished game (DEC-077), a daily digest (DEC-078), team calendars and feeds (DEC-079), a picture of the picks (DEC-080).
+- Checked: 23 suites on today's page and on rehearsed January pages (season over, wild card round played), 46 browser checks, the type check. The scenarios were checked on 15 past weeks (DEC-075). A separate review found the two test files then out of date (already fixed) and eight faults: playoff results missing from the digest, no chances on the season's last day, results told on two days, a digest page that could stick, older digests out of reach, a knocked-out team given a Super Bowl chance in the picture, neutral sites not named, and two scoring lines that hid a two-point return. All fixed with tests, not reviewed again.
+- After a merge the features appear with the next forecast rebuild, as always; the page in the branch is main's.
+- Not checked: the scenarios step, the finished-games step and the digest step on GitHub (they run there first after a merge); a calendar subscription in a real calendar app; the picture's share sheet on a real phone; nflverse's transaction list after the season.
+- Merged into `main` Jan. 2, 2027 (owner: "Merge it to main").
+
+## Jan. 2, 2027 (branch `claude/modest-ritchie-h5y8hw`): scoring, sharing, team pages, moves, type checks (NU-032)
+- Added (owner: "build all of these"): playoff games in the saved forecasts and their own row in the accuracy card, picks in a link (DEC-070), the season report card (DEC-071), a full team page and dated roster moves (DEC-072), a type check (DEC-073). A game-day check of the live site is scheduled for Jan. 2, 5:20 PM ET.
+- Checked: 20 suites and 38 browser checks on today's page and on rehearsed January pages, and the type check. A separate review found one blocking fault (simulated chances printed as 0% and 100% in the division table, and already in the team panel) and eight smaller ones. Eight are fixed with tests where a test can hold them, not reviewed again; the one left is that the browser's Back button leaves the site, as it always has.
+- Not checked: a real playoff game in a saved forecast (the first is about Jan. 15); the report card's final figures (after Jan. 10).
+- To settle: overlap with the unmerged branch `nflverse-transactions` (DEC-072).
+- Merged into `main` on Jan. 2, 2027 (owner: "Merge it to main").
+
+## Jan. 1, 2027 (branch `data-coverage`): clinching with tiebreakers, and the in-game chance (DEC-069)
+- Owner: "Both fixes", to be shown before publishing. Merged into `main` on Jan. 1, 2027 (owner: "Publish both").
+- Added: a `clinch` job in `rebuild.yml` (nflseedR), `data/clinch.json`, `D.clinch`, `scripts/clinch.R`, `scripts/clinch_due.py`, `test/clinch.test.js`. Changed: `liveProbFor`, and the live feed passes on who has the ball. Backtest: `scripts/backtest_live.py`.
+- Checked: 21 suites and 27 browser checks here; the whole job twice on GitHub without publishing, with a new result (46 s for clinching) and without one (2 s). An earlier trial hung while installing R; the rebuild carried on, and time limits and a second try were added.
+- After publishing: GitHub's tests and two rebuilds passed on `main`, and the live site shows all six new flags. The publish guard opened issue 25: the page built on this Mac was dated Jan. 1 (local time), the published one Jan. 2 (GitHub's clock, UTC). The next rebuild, minutes later, replaced it. Pages are now dated by UTC wherever they are built (`built_label` in `scripts/build.py`; owner: "Fix the date").
+- Not checked: the in-game chance during a real game; the clinching job with a new result on `main`; the second try at installing R. Not separately reviewed.
+
+## Jan. 1, 2027 (branch `dashboard-fixes`): FOX Sports headlines (DEC-067)
+- Follow-up: "to miss" followed by a week, game or stretch of time now ranks as a player being out (`OUT` in `lib/fabric/score.js`; owner: "Fix the ranking").
+- A third headline feed, title, link and time only; kept away from the MCP server. Not separately reviewed.
+- Merged into `main` on Jan. 1, 2027 (owner: "Add FOX Sports"). Not yet known: whether FOX answers GitHub's servers, which save the headlines for the static page.
+
+## Jan. 1, 2027 (branch `dashboard-fixes`): seven dashboard fixes (DEC-066)
+- Owner asked for a look at the live site in Chrome, then "Fix all seven": reserve lists counted as injuries, room for the news, feed buttons that add up, older stories giving way, "nothing moved" said as such, team names on the map, "Checked 4m ago" in place of "LIVE".
+- Checked: every suite, the browser checks (two new, on the panels' places), and by eye at desktop, laptop and phone width. Reviewed by a separate agent: 9 findings, one left (next line); the fixes were not reviewed again.
+- Until the first data fetch with the new code, the saved snapshot keeps the old burden index beside the new reserve counts. The hosted server works it out afresh.
+- Merged into `main` on Jan. 1, 2027 (owner: "Put it live").
+
+## Jan. 1, 2027 (branch `data-coverage`): season statistics (NU-031)
+- Added (DEC-065): `scripts/stats.py`, `data/stats/` (1999 to 2026), the Statistics page with its sources and coverage, `/api/stats`, a refresh step in the data fetch. Status of every part: `docs/IMPLEMENTATION_STATUS.md`.
+- Checked: every suite and the browser checks, on this branch and on a trial merge with `main` at `cf75cae`; six teams against ESPN's totals; desktop, phone and light theme.
+- Reviewed by a separate agent: 13 findings, all fixed with tests; the fixes were not reviewed again.
+- Not checked: the refresh step on GitHub; a real correction by nflverse.
+- Merged into `main` on Jan. 1, 2027 (owner: "Commit and merge").
+
+## Jan. 1, 2027 (branch `yahoo-feed-analysis`): Yahoo headlines scored better (DEC-064)
+- Owner asked to add Yahoo's NFL feed and have the site analyze it. It was already on (50 headlines on the hosted site that day); now read at its current address, and player-out and waiver headlines are no longer ranked as filler.
+- Merged into `main` on Jan. 1, 2027 (owner: "Put it live"). Not separately reviewed.
+- Gap: headlines naming only a player get no team.
+
+## Jan. 1, 2027 (branch `claude/modest-ritchie-h5y8hw`): the playoff bracket (NU-030)
+- Added: a playoff bracket with picks and odds in the simulator, playoff results in the forecast, "Playoff run" in team panels (DEC-063). A preview until the regular season ends Jan. 10.
+- Checked: 17 suites, 20 browser checks and 5 MCP tests, on today's page and on rehearsed January pages. A separate review found two blocking faults (a late wild-card score hid the bracket and brought beaten teams back; a playoff game without a date stopped the build) and two smaller ones; all four fixed and tested, not reviewed again.
+- Not checked: the real 2026 schedule rows (they do not exist yet); look at the page on Jan. 11 and after the first playoff game.
+- Merged into `main` on Jan. 1, 2027 (owner: "Merge it to main").
+
+## Jan. 1, 2027 (branch `nflverse-transactions`): roster moves from nflverse's transaction list (NU-033)
+- Added: source `nflverse-transactions` (`lib/fabric/transactions.js`, DEC-074), shown on the Free agents page, in the feed and in the team panel. New suite `test/transactions.test.js`.
 - Checked: 17 suites and 19 browser checks pass; a live run of the public sources passes the contract; looked at on desktop and phone before the review fixes. A separate review found four blocking faults (wording around matches) and four smaller ones; all fixed with tests, each shown to fail when its fix is undone, not reviewed again. Last January's file has no codes this does not know.
 - Checked Jan. 2, 2027: the real file made at 07:01 UTC has the Giants' claim of Carson Wentz (Jan. 1), and the branch states it correctly. It also showed two faults, both fixed with tests: his row still said he may be on waivers, and "Already theirs" in the team view sat past the end of the cut-off list (now in the team's own facts, `fitTheirs`).
 - To know: about 20 more events a day go into the event archive, which was already at its size limit, so replay reaches back slightly less far; in final-cuts week (late August) it may drop several days. That week the feed shows 200 moves, claims, trades and signings first.

@@ -70,7 +70,7 @@ function buildGames(payload) {
   for (var w in weeks) if (weeks[w] > best) { best = weeks[w]; week = +w; }
   if (week == null) {
     var minW = Infinity; GAMES.forEach(function (g) { if (g[1] < minW) minW = g[1]; });
-    week = payload && typeof payload.week === "number" && GAMES.some(function (g) { return g[1] === payload.week; }) ? payload.week : isFinite(minW) ? minW : null;
+    week = payload && typeof payload.week === "number" && (!GAMES.length || GAMES.some(function (g) { return g[1] === payload.week; })) ? payload.week : isFinite(minW) ? minW : null;
   }
   GAMES.forEach(function (g, gi) { if (g[1] === week && !used[gi]) out.push(mergeGame(gi, null)); });
   out.sort(function (x, y) {
@@ -373,7 +373,10 @@ function freshness(ids, meta, now) {
   if (meta.origin === "snapshot") return { state: "snapshot", label: "SNAPSHOT · " + (youngest == null ? "age unknown" : fmtAge(youngest) + " old"), title: "Saved snapshot, not live. " + tip };
   var allStale = !ss.some(cur);
   if (meta.fails > 0 || allStale) return { state: "stale", label: "STALE · " + (youngest == null ? "age unknown" : fmtAge(youngest)), title: (meta.fails > 0 ? "The feed stopped answering; showing the last data received. " : "Every source here is stale. ") + tip };
-  return { state: "live", label: "LIVE · " + fmtAge(youngest) + (bad ? " · " + bad + " degraded" : "") + (loading ? " · " + loading + " loading" : ""), title: tip, degraded: bad, loading: loading };
+  // says when, not "live": a fresh answer is not a live score
+  // short: for a panel's header, where "Checked" gives way so that the trouble and the panel's name both fit
+  var ago = youngest == null ? null : fmtAge(youngest) + " ago", more = (bad ? " · " + bad + " degraded" : "") + (loading ? " · " + loading + " loading" : "");
+  return { state: "live", label: (ago ? "Checked " + ago : "Check time unknown") + more, short: more ? (youngest == null ? "Age unknown" : fmtAge(youngest)) + more : null, title: tip, degraded: bad, loading: loading };
 }
 
 // The top bar's status: every source in the payload, read the same way as a panel badge.

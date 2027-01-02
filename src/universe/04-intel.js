@@ -62,8 +62,9 @@ function qbStatusOf(i, M) {
   if (qs && qs.shift == null) out.push({ level: 3, kind: "change", text: qs.qb + " replaces " + qs.was + " at quarterback; no rating for him this season, so the results rating still reflects " + qs.was + "." });
   (D.news || []).forEach(function (n) { if (n.team === i && n.kind === "qb_change" && !(qs && qs.shift == null)) out.push({ level: 3, kind: "change", text: (n.to || "A new quarterback") + " replaces " + (n.from || "the starter") + " (" + (n.source || "news") + ", " + n.date + ")." }); });
   if (inj && inj.qbOut) {
-    var who = (inj.players || []).filter(function (p) { return p.pos === "QB" && (p.status === "Out" || p.status === "Injured Reserve"); }).map(function (p) { return p.name + " (" + p.status + ")"; });
-    out.push({ level: 3, kind: "out", text: "Quarterback listed out on the injury report" + (who.length ? ": " + who.join(", ") : "") + "." });
+    var who = (inj.players || []).filter(function (p) { return p.pos === "QB" && (p.status === "Out" || p.status === "Injured Reserve"); }).map(function (p) { return p.name + " (" + p.status + ")"; }), held = (inj.reserve || []).filter(function (p) { return p.pos === "QB" && p.starter === true; }).map(function (p) { return p.name + " (reserve list)"; });
+    who = who.concat(held);
+    out.push({ level: 3, kind: "out", text: "Quarterback listed out" + (held.length ? "" : " on the injury report") + (who.length ? ": " + who.join(", ") : "") + "." });
   }
   if (q && D.qbWeek != null) out.push({ level: 2, kind: "report", text: q.name + " is on the week " + D.qbWeek + " injury report (" + (q.status || q.practice) + ")." });
   if (qs && qs.shift != null && Math.abs(qs.shift) >= 1) out.push({ level: 1, kind: "adjusted", text: "Results rating moved " + fmtSigned(qs.shift) + " points for " + qs.qb + " (" + qs.starts + " of " + qs.games + " starts)." });
@@ -155,20 +156,30 @@ function proveWrong(i, M) {
 // ---- the brief's ranking functions (pure: inputs in, one ranked answer out) ----
 // set: optional lookup of team indexes in focus (focusSet); without it every team counts. A game counts when either side does.
 function inFocus(set, i) { return !set || !!set[i]; }
-function topEvent(events) {
-  var best = null;
-  (events || []).forEach(function (e) { if (e.importance == null || e.before != null || e.origin === "model") return; if (!best || e.importance > best.importance || (e.importance === best.importance && e.ts > best.ts)) best = e; });
+// What an event is worth today: its importance, less 8 points for every day after the first. Ranking only (the brief's top
+// line, the ticker); the feed keeps the score it came with. Without this a fixed score from last week leads for days.
+function currentWeight(e, now) { var d = now == null || !isFinite(e.ts) ? 0 : (now - e.ts) / 86400e3 - 1; return e.importance - 8 * Math.max(0, d); }
+// Everyone out through a reserve list: those the injury source lists itself, and those only the roster shows.
+function onReserve(t) { return ((t && t.ir) || 0) + ((t && Array.isArray(t.reserve) && t.reserve.length) || 0); }
+// Moves smaller than this are not called a movement: 3 points is the simulation's noise, 2 a half-point line change.
+var MIN_PO_MOVE = 0.03, MIN_LINE_MOVE = 0.02;
+function pointsBetween(a, b) { return Math.round(b * 100) - Math.round(a * 100); }   // agrees with the two percentages shown
+function savedOn(d) { var t = Date.parse(d); return isFinite(t) ? fmtDateUTC(t) : String(d); }
+function topEvent(events, now) {
+  var best = null, w = function (e) { return currentWeight(e, now); };
+  (events || []).forEach(function (e) { if (e.importance == null || e.before != null || e.origin === "model") return; if (!best || w(e) > w(best) || (w(e) === w(best) && e.ts > best.ts)) best = e; });
   return best;
 }
 function biggestInjury(injuries, set) {
-  var best = null, qbOut = [];
+  var best = null, qbOut = [], teams = 0, listed = 0;
   for (var k in (injuries || {})) {
     var t = injuries[k], i = +k;
     if (!t || typeof t.burden !== "number" || !inFocus(set, i)) continue;
+    teams++; if ((t.players || []).length) listed++;
     if (t.qbOut) qbOut.push(i);
     if (!best || t.burden > best.burden) best = { team: i, burden: t.burden, rec: t };
   }
-  if (best) best.qbOut = qbOut;
+  if (best) { best.qbOut = qbOut; best.teams = teams; best.listed = listed; }
   return best;
 }
 function biggestHistoryMove(H, set) {
@@ -245,26 +256,28 @@ function intelligenceGaps(payload) {
 function buildBrief(ctx) {
   var M = ctx.M, r = ctx.sim, lines = [], po = r ? Array.prototype.map.call(r.po, function (v) { return v / r.n; }) : null;
   var add = function (id, label, x) { lines.push(Object.assign({ id: id, label: label }, x)); };
-  var set = ctx.focus || null;
-  var te = topEvent(ctx.events);
+  var set = ctx.focus || null, none = set ? "For " + (ctx.scope || "the teams in focus") + ", no" : "No";   // never a league-wide claim about a focus
+  var te = topEvent(ctx.events, ctx.now);
   if (te) add("development", "Biggest development", { text: te.title + " (" + te.publisher + ", importance " + Math.round(te.importance) + " of 100)", team: te.teams[0], url: te.url, eventId: te.id });
   else {
     var qbn = (ctx.events || []).filter(function (e) { return e.type === "qb_change"; })[0];
     add("development", "Biggest development", qbn ? { text: qbn.title + " (" + qbn.publisher + ", " + fmtDateUTC(qbn.ts) + "; no importance score)", team: qbn.teams[0], url: qbn.url } : { text: "No scored events in this time range." });
   }
   var bi = biggestInjury(M && M.injuries, set);
-  if (bi) add("injury", "Biggest injury burden", { text: "The " + TEAMS[bi.team].nick + " carry the heaviest injury burden (index " + bi.burden.toFixed(2) + ": " + (bi.rec.out || 0) + " out, " + (bi.rec.ir || 0) + " on injured reserve)" + (bi.qbOut.length ? ". Quarterback listed out: " + bi.qbOut.map(function (t) { return TEAMS[t].nick; }).join(", ") : "") + ". Descriptive, not part of the forecast.", team: bi.team });
+  if (bi) add("injury", "Biggest injury burden", { text: "The " + TEAMS[bi.team].nick + " carry the heaviest injury burden (index " + bi.burden.toFixed(2) + ": " + (bi.rec.out || 0) + " out, " + onReserve(bi.rec) + " on reserve lists)" + (bi.qbOut.length ? ". Quarterback listed out: " + bi.qbOut.map(function (t) { return TEAMS[t].nick; }).join(", ") : "") + (bi.teams > 1 && bi.listed * 2 < bi.teams ? ". Only " + bi.listed + " of " + bi.teams + " teams have game statuses in the current data" : "") + ". Descriptive, not part of the forecast.", team: bi.team });
   else add("injury", "Biggest injury burden", { text: "No injury report in the current data, which does not mean there are no injuries." });
   var hm = biggestHistoryMove(D.history, set);
-  if (hm) add("team", "Biggest team movement", { text: "The " + TEAMS[hm.team].nick + " moved " + fmtSigned(hm.delta * 100, 0) + " points in playoff chance in week " + hm.week + " (" + fmtPct(hm.from) + " to " + fmtPct(hm.to) + ").", team: hm.team });
+  if (hm) add("team", "Biggest team movement", { text: "The " + TEAMS[hm.team].nick + " moved " + fmtSigned(pointsBetween(hm.from, hm.to), 0) + " points in playoff chance in week " + hm.week + " (" + fmtPct(hm.from) + " to " + fmtPct(hm.to) + ").", team: hm.team });
   var pm = biggestPrevMove(D.prev, po, set);
-  if (pm) add("playoff", "Biggest playoff movement", { text: "The " + TEAMS[pm.team].nick + " are " + fmtPct(pm.to) + " to make the playoffs, from " + fmtPct(pm.from) + " in the forecast saved " + pm.date + " (" + fmtSigned(pm.delta * 100, 0) + " points)." + (Math.abs(pm.delta) < 0.03 ? " That is within simulation noise." : ""), team: pm.team });
+  if (pm && Math.abs(pm.delta) < MIN_PO_MOVE) add("playoff", "Biggest playoff movement", { text: (set ? none : "No team's") + " playoff chance has moved by " + MIN_PO_MOVE * 100 + " points or more since the forecast saved " + savedOn(pm.date) + "." });
+  else if (pm) add("playoff", "Biggest playoff movement", { text: "The " + TEAMS[pm.team].nick + " are " + fmtPct(pm.to) + " to make the playoffs, from " + fmtPct(pm.from) + " in the forecast saved " + savedOn(pm.date) + " (" + fmtSigned(pointsBetween(pm.from, pm.to), 0) + " points).", team: pm.team });
   else if (!r) add("playoff", "Biggest playoff movement", { text: "Waiting for the simulation." });
   var mm = biggestMarketMove(M && M.games, D.prev, set);
-  if (mm && mm.game) {
+  if (mm && Math.abs(mm.size) < MIN_LINE_MOVE - 1e-9) add("market", "Biggest market movement", { text: none + " betting line has moved a team's win chance by " + MIN_LINE_MOVE * 100 + " points or more" + (mm.game ? " since it opened." : " since the forecast saved " + savedOn(mm.date) + ".") });
+  else if (mm && mm.game) {
     var g = mm.game, src = M.sources[mm.src];
     add("market", "Biggest market movement", { text: teamAbbr(g.away) + " at " + teamAbbr(g.home) + ": " + (mm.kind === "prob" ? "home win chance " + fmtPct(mm.from) + " to " + fmtPct(mm.to) : "home spread " + fmtSigned(mm.from) + " to " + fmtSigned(mm.to)) + " (" + (mm.provider || "") + (src ? ", " + src.label : "") + ", open to current).", gameKey: g.key });
-  } else if (mm) add("market", "Biggest market movement", { text: TEAMS[GAMES[mm.gi][2]].a + " at " + TEAMS[GAMES[mm.gi][3]].a + ": home win chance " + fmtPct(mm.from) + " in the forecast saved " + mm.date + ", " + fmtPct(mm.to) + " at the build (nflverse line, " + (D.built || "") + ").", gi: mm.gi });
+  } else if (mm) add("market", "Biggest market movement", { text: TEAMS[GAMES[mm.gi][2]].a + " at " + TEAMS[GAMES[mm.gi][3]].a + ": home win chance " + fmtPct(mm.from) + " in the forecast saved " + savedOn(mm.date) + ", " + fmtPct(mm.to) + " at the build (nflverse line, " + (D.built || "") + ").", gi: mm.gi });
   else add("market", "Biggest market movement", { text: "No line movement in the current data (nflverse gives one current line and no opening line)." });
   var dg = disagreementGames().filter(function (x) { return inFocus(set, GAMES[x.gi][2]) || inFocus(set, GAMES[x.gi][3]); })[0];
   if (dg) { var G = GAMES[dg.gi]; add("disagree", "Biggest model disagreement", { text: TEAMS[G[2]].a + " at " + TEAMS[G[3]].a + " (week " + G[1] + "): ratings give the home team " + fmtPct(dg.ratings) + ", the market " + fmtPct(dg.market) + ".", gi: dg.gi }); }
@@ -285,6 +298,6 @@ function buildBrief(ctx) {
 }
 
 Object.assign(NFLU, { modeProb: modeProb, ratingsBlendProb: ratingsBlendProb, teamPower: teamPower, disagreementGames: disagreementGames, qbStatusOf: qbStatusOf,
-  proveWrong: proveWrong, recordOf: recordOf, topEvent: topEvent, biggestInjury: biggestInjury, biggestHistoryMove: biggestHistoryMove, biggestPrevMove: biggestPrevMove,
+  proveWrong: proveWrong, recordOf: recordOf, topEvent: topEvent, currentWeight: currentWeight, onReserve: onReserve, biggestInjury: biggestInjury, biggestHistoryMove: biggestHistoryMove, biggestPrevMove: biggestPrevMove,
   biggestMarketMove: biggestMarketMove, mostImportantGame: mostImportantGame, biggestUncertainty: biggestUncertainty, overlookedFactor: overlookedFactor,
   intelligenceGaps: intelligenceGaps, buildBrief: buildBrief, momentumOf: momentumOf, DISAGREE_MIN: DISAGREE_MIN });

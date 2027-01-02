@@ -1,13 +1,13 @@
 {
- "at": "2027-01-01T18:19:15.994Z",
+ "at": "2027-01-02T13:38:46.119Z",
  "jobs": [
   {
    "key": "data-fetch",
    "name": "Daily data fetch",
    "limitH": 30,
-   "good": "2027-01-01T17:31:26Z",
+   "good": "2027-01-02T06:35:34Z",
    "last": {
-    "at": "2027-01-01T17:31:26Z",
+    "at": "2027-01-02T06:35:34Z",
     "result": "success"
    }
   },
@@ -15,9 +15,9 @@
    "key": "rebuild",
    "name": "Forecast rebuild",
    "limitH": 30,
-   "good": "2027-01-01T17:46:08Z",
+   "good": "2027-01-02T07:14:07Z",
    "last": {
-    "at": "2027-01-01T17:46:08Z",
+    "at": "2027-01-02T07:14:07Z",
     "result": "success"
    }
   },
@@ -25,9 +25,9 @@
    "key": "refresh-backup",
    "name": "Backup data refresh",
    "limitH": 50,
-   "good": "2026-12-31T23:45:05Z",
+   "good": "2027-01-01T23:52:54Z",
    "last": {
-    "at": "2026-12-31T23:45:05Z",
+    "at": "2027-01-01T23:52:54Z",
     "result": "success"
    }
   },
@@ -45,9 +45,9 @@
    "key": "source-check",
    "name": "Source check",
    "limitH": 40,
-   "good": "2026-12-31T18:58:19Z",
+   "good": "2027-01-02T04:43:56Z",
    "last": {
-    "at": "2026-12-31T18:58:19Z",
+    "at": "2027-01-02T04:43:56Z",
     "result": "success"
    }
   },

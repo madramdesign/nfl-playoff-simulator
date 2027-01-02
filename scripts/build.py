@@ -9,7 +9,7 @@ Three ratings come out of this, all in the same units:
   rate2  results rating: opponent-adjusted scoring margin (80%) and opponent-adjusted EPA margin (20%)
 The weights, the ridge strengths and SHRINK come from scripts/backtest.py on the 2021-2025 seasons.
 """
-import argparse, csv, datetime, hashlib, io, json, math, os, subprocess, tempfile, urllib.request, sys
+import argparse, csv, datetime, hashlib, io, json, math, os, subprocess, tempfile, urllib.request, sys, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"
@@ -154,6 +154,25 @@ def fantasypros_status(path=None, today=None, week=None):
     print(f"FantasyPros quarterback status: {sum(len(v) for v in out.values())} quarterbacks on {len(out)} teams, week {wk}")
     return {"fetched": raw["fetched"], "week": wk, "credit": "Based on data obtained from FantasyPros", "teams": out}
 
+def clinch_status(text, season, path=None):
+    """Who has clinched or is out, from data/clinch.json (scripts/clinch.R: nflseedR, tiebreakers included). Used only when every
+    result it was worked out from is still the same here: later results can never undo a clinch, a changed one can."""
+    path = path or os.path.join(ROOT, "data", "clinch.json")
+    if not os.path.exists(path): return None
+    try:
+        raw = json.load(open(path)); teams, results = raw["teams"], raw["results"]
+        if raw["season"] != season: print(f"clinching file is for {raw['season']}, not {season}; skipped"); return None
+        now = {r["game_id"]: int(r["home_score"]) - int(r["away_score"]) for r in csv.DictReader(io.StringIO(text)) if r["season"] == str(season) and r["game_type"] == "REG" and r["home_score"] not in ("", "NA")}
+        wrong = [k for k, v in results.items() if now.get(k) != v]
+        if wrong or not results: print(f"clinching file does not match the results now ({', '.join(wrong[:3]) or 'none in it'}); skipped"); return None
+        num = {"clinched": 1, "eliminated": -1, "alive": 0, "undecided": 0}; order = ["LA" if t == "LAR" else t for ts in DIV.values() for t in ts]
+        rows = [[num[teams[t][k]] for k in ("playoffs", "division", "top")] for t in order]
+    except Exception as err:
+        print("clinching file could not be used:", repr(err)); return None
+    if len(rows) != 32 or any((d > 0 or s > 0) and p <= 0 or s > 0 >= d for p, d, s in rows) or sum(r[0] > 0 for r in rows) > 14: print("clinching file contradicts itself; skipped"); return None
+    print(f"clinching: {sum(r[0] > 0 for r in rows)} in, {sum(r[0] < 0 for r in rows)} out, from {len(results)} results")
+    return {"source": str(raw.get("source", ""))[:40], "games": len(results), "teams": rows}
+
 def qb_start(text, season, inj_text, today=None):
     """Who is likely to start each team's next game (scripts/qb_starter.py: rates from past seasons' official injury
     reports and actual starters, in data/qb_starter_model.json). An estimate shown on the page; it is not used in the
@@ -245,6 +264,10 @@ def previous_snapshot():
     except Exception: return None
     return {k: s.get(k) for k in ("v", "date", "built", "teams", "playoffs", "division", "superBowl", "lines", "played", "probs", "gaps", "games") if k in s}
 
+def built_label(now=None):
+    """The page's date, by UTC: GitHub's clock. A page built here in the evening must not look older than one GitHub built (alert 25)."""
+    d = now or datetime.datetime.now(datetime.timezone.utc); return d.strftime("%b. ") + str(d.day) + d.strftime(", %Y")
+
 def build(text, season, stats_text=None, asof=None):
     """asof=W rebuilds the picture as it stood after week W: later results are hidden and only lines through week W+1 are used."""
     teams, idx = [], {}
@@ -271,7 +294,7 @@ def build(text, season, stats_text=None, asof=None):
         if sp is not None and known:
             market.add(h, a, sp, neutral, DECAY ** (maxw - wk))
         if num(r["away_score"]) is not None and num(r["home_score"]) is not None and (asof is None or wk <= asof):
-            played.append([a, h, int(float(r["away_score"])), int(float(r["home_score"]))])
+            played.append([a, h, int(float(r["away_score"])), int(float(r["home_score"])), int(r["week"])])
             eh, ea = epa.get((r["game_id"], r["home_team"])), epa.get((r["game_id"], r["away_team"]))
             # take out the points that came from fumble bounces going one way: they do not predict later games
             bounce = FUMBLE_POINTS * (fum.get((r["game_id"], r["away_team"]), 0) - fum.get((r["game_id"], r["home_team"]), 0))
@@ -298,12 +321,27 @@ def build(text, season, stats_text=None, asof=None):
         if num(r["home_score"]) is None or (asof is not None and wk > asof): continue
         d = FUMBLE_POINTS * (fum.get((r["game_id"], r["away_team"]), 0) - fum.get((r["game_id"], r["home_team"]), 0))
         luck[idx[r["home_team"]]] += d; luck[idx[r["away_team"]]] -= d
-    today = datetime.date.today()
-    return {"teams": teams, "played": played, "games": games, "built": today.strftime("%b. ") + str(today.day) + today.strftime(", %Y"),
+    return {"teams": teams, "played": played, "games": games, "built": built_label(),
             "rate": [round(v * ELO_PER_POINT, 1) for v in mk], "rate2": [round(v * ELO_PER_POINT, 1) for v in results],
             "rateP": [round(v * ELO_PER_POINT, 1) for v in pt], "rateE": [round(v * EPA_SCALE * ELO_PER_POINT, 1) for v in ep] if ep else None,
             "rateL": elo_ratings(text, season, asof), "luck": [round(v, 1) for v in luck],
             "hfa": round(hfa * ELO_PER_POINT, 1), "shrink": SHRINK, "epaGames": epa_fit.n}
+
+PLAYOFF_ROUND = {"WC": 1, "DIV": 2, "CON": 3, "SB": 4}
+def playoff_games(text, season):
+    """The season's playoff games as the schedule file lists them (DEC-063): [id, round 1-4, away, home, neutral, date label,
+    away score, home score, home chance from the posted moneyline]; null where not known. Empty until the field is set."""
+    idx = {t: i for i, t in enumerate(t for ts in DIV.values() for t in ts)}; out = []
+    for r in csv.DictReader(io.StringIO(text)):
+        rd = PLAYOFF_ROUND.get(r["game_type"])
+        if r["season"] != str(season) or not rd or r["away_team"] not in idx or r["home_team"] not in idx: continue
+        try: d = datetime.date.fromisoformat(r["gameday"]); day = d.strftime("%a %b ") + str(d.day)
+        except ValueError: day = None   # a matchup can be listed before its date
+        s = [num(r["away_score"]), num(r["home_score"])]; am, hm = num(r["away_moneyline"]), num(r["home_moneyline"])
+        done = None not in s
+        p = round(implied(hm) / (implied(am) + implied(hm)), 4) if am is not None and hm is not None else None
+        out.append([r["game_id"], rd, idx[r["away_team"]], idx[r["home_team"]], 1 if rd == 4 or r["location"] == "Neutral" else 0, day, int(s[0]) if done else None, int(s[1]) if done else None, p])
+    return sorted(out, key=lambda g: (g[1], g[0]))
 
 def history(text, season, stats, page):
     """Playoff and division odds for every team after each completed week, by rerunning the page's own engine in Node."""
@@ -385,6 +423,116 @@ def practice_report():
     except Exception as err:
         print("practice report skipped (needs Node):", err); return None
 
+def stats_block(season=None):
+    """This season's statistics and how complete they are (scripts/stats.py, DEC-065), from data/stats. None when there are
+    none; the page then says so. Shown only: nothing here reaches the model."""
+    try:
+        import stats as S
+        rep = S.page_block(season=season)
+        if not rep: print("statistics: none saved"); return None
+        size = len(json.dumps(rep, separators=(",", ":")).encode())
+        if size > S.PAGE_MAX_BYTES: print(f"statistics failed the build check ({size} bytes), not embedded"); return None
+        print(f"statistics embedded: {rep['season']} through week {rep['through']}, {len(rep['seasons'])} seasons known, {size} bytes"); return rep
+    except Exception as err:
+        print("statistics skipped:", err); return None
+
+def scenarios(text, season, path=None):
+    """What settles it this week, from data/scenarios.json (scripts/scenarios.R, DEC-075): results of the week's open games that
+    make a team clinch or put it out. Used only when every result it was worked out from is the same here and every game
+    it names is still to be played. {week, games: [game id], rows: [[team index, goal 0-2, 1 clinch or -1 out, [[[game, result bits]]]]]}"""
+    path = path or os.path.join(ROOT, "data", "scenarios.json")
+    if not os.path.exists(path): return None
+    try:
+        raw = json.load(open(path)); games = raw["games"]
+        if raw["season"] != season or not raw["rows"]: print("this week's scenarios: none for this season"); return None
+        reg = {r["game_id"]: r for r in csv.DictReader(io.StringIO(text)) if r["season"] == str(season) and r["game_type"] == "REG"}
+        now = {k: int(r["home_score"]) - int(r["away_score"]) for k, r in reg.items() if r["home_score"] not in ("", "NA")}
+        if raw["results"] != now or any(g not in reg or g in now for g in games): print("this week's scenarios are from before the newest result; skipped"); return None
+        order = ["LA" if t == "LAR" else t for ts in DIV.values() for t in ts]; goal = {"playoffs": 0, "division": 1, "top": 2}; how = {"clinched": 1, "eliminated": -1}
+        rows = [[order.index(r["team"]), goal[r["goal"]], how[r["how"]], sorted(r["sets"], key=len)] for r in raw["rows"]]
+        if any(not s or any(not (0 <= g < len(games)) or b not in (1, 2, 3, 4, 5, 6) for g, b in s) for r in rows for s in r[3]): raise ValueError("a line with no result or an unknown game")
+    except Exception as err:
+        print("this week's scenarios could not be used:", repr(err)); return None
+    print(f"this week's scenarios: week {raw['week']}, {len(rows)} lines"); return {"source": str(raw.get("source", ""))[:40], "week": raw["week"], "upTo": raw["upTo"], "games": games, "rows": rows}
+
+def report_card(text, season, folder=None):
+    """What our saved forecasts said about every team's playoff, division and Super Bowl chances through the season
+    (scripts/calibration.py, DEC-071), for the page to set beside how it ended. None when there is nothing saved."""
+    try:
+        import calibration as C
+        card = C.odds_card(folder or os.path.join(ROOT, "data", "snapshots"), C.load_games(text, weeks=True), season)
+        print("season report card: " + (f"{len(card['saved'])} saved forecasts" if card else "nothing saved yet")); return card
+    except Exception as err:
+        print("season report card skipped:", err); return None
+
+TRANSACTIONS = "https://github.com/nflverse/nflverse-data/releases/download/transactions/transactions_{season}.csv"
+def calendar_rows(text, season):
+    """Every game of the season for the team calendars (DEC-079): [game id, kickoff in UTC or only the date, neutral, stadium].
+    Only the date when no time is given, or when a whole week is listed at one and the same time: the league has not set it yet."""
+    rows = [r for r in csv.DictReader(io.StringIO(text)) if r["season"] == str(season) and r.get("gameday")]; slots = {}
+    for r in rows: slots.setdefault(r["week"], []).append((r["gameday"], r["gametime"]))
+    def when(r):
+        same = slots[r["week"]]
+        if not re.fullmatch(r"\d{1,2}:\d\d", r["gametime"] or "") or (len(same) > 8 and len(set(same)) == 1): return r["gameday"]
+        from zoneinfo import ZoneInfo
+        try: t = datetime.datetime.fromisoformat(f"{r['gameday']}T{r['gametime'].zfill(5)}").replace(tzinfo=ZoneInfo("America/New_York"))
+        except (ValueError, LookupError): return r["gameday"]      # an odd time, or a machine with no time zone list
+        return t.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+    return [[r["game_id"], when(r), 1 if r["location"] == "Neutral" else 0, (r.get("stadium") or "")[:60]] for r in rows] or None
+
+# The league's transaction codes as shown on the page: [group, words]. A code not listed here keeps the file's own words.
+# Checked against the 2026 file on Jan. 1, 2027. FS01, SU04 and EX05 are left out on purpose: what they mean is not certain.
+MOVES = {"FA01": ["add", "Signed to the roster"], "FA02": ["add", "Signed as an unrestricted free agent"], "FA03": ["add", "Signed, exclusive rights"],
+         "PS01": ["add", "Signed to the practice squad"], "PS07": ["add", "Signed to the practice squad"], "AW01": ["add", "Claimed off waivers"], "TR01": ["trade", "Traded"],
+         "WA02": ["cut", "Waived"], "WA42": ["cut", "Waived, injured"], "WA46": ["cut", "Waived with an injury settlement"], "RL01": ["cut", "Released after waivers"], "RL09": ["cut", "Released"], "RL15": ["cut", "Released"],
+         "RE01": ["reserve", "Placed on injured reserve"], "RE20": ["reserve", "Placed on injured reserve after clearing waivers"], "RE04": ["reserve", "Placed on the PUP list"],
+         "RE40": ["reserve", "Suspended by the league"], "RE02": ["other", "Placed on the reserve/retired list"]}
+MOVE_COLUMNS = ("date", "transaction_code", "description", "full_name", "gsis_id", "from_team", "to_team")
+def moves_block(text, season, opening=None):
+    """Dated roster moves by team (DEC-072), from nflverse's transactions file: everything since a week before the season's first game;
+    before that only trades, unrestricted free agents who changed teams and retirements, since spring and camp bring
+    thousands of short-lived moves. Shown only. rows: [date, team index, other team index or null, code index, name]."""
+    order = {t: i for i, t in enumerate(t for ts in DIV.values() for t in ts)}
+    rd = csv.DictReader(io.StringIO(text)); miss = [c for c in MOVE_COLUMNS if c not in (rd.fieldnames or [])]
+    if miss: raise ValueError("transactions file without " + ", ".join(miss))
+    codes, rows, seen, skipped = [], [], set(), 0
+    since = (datetime.date.fromisoformat(opening) - datetime.timedelta(days=7)).isoformat() if opening else f"{season}-09-03"
+    lo, hi = f"{season}-03-01", f"{season + 1}-03-31"
+    everything = list(rd)
+    waived = {}
+    for r in everything:
+        if r["gsis_id"] and r["transaction_code"] in ("WA02", "WA42", "WA46"): waived.setdefault((r["gsis_id"], r["from_team"]), []).append(r["date"])
+    for r in everything:
+        d, code, name = r["date"], r["transaction_code"], (r["full_name"] or "").strip()
+        try: datetime.date.fromisoformat(d)
+        except ValueError: skipped += 1; continue
+        a, b = order.get(r["from_team"]), order.get(r["to_team"])
+        if not name or not (lo <= d <= hi) or (a is None and b is None) or any(t and t not in order for t in (r["from_team"], r["to_team"])): skipped += 1; continue
+        if d < since and not (code in ("TR01", "RE02") or (code == "FA02" and a != b)): continue
+        # the same cut is listed twice, once when waived and again when waivers end a day or so later: keep the first. Joined
+        # by player id only: two players can share a name
+        if code == "RL01" and any(0 <= (datetime.date.fromisoformat(d) - datetime.date.fromisoformat(w)).days <= 5 for w in waived.get((r["gsis_id"], r["from_team"]), []) if w[:4].isdigit()): continue
+        group, words = MOVES.get(code, ["other", (r["description"] or "Move of a kind not explained by the source").strip()[:80]])
+        team, other = (b if b is not None else a), (a if b is not None and a != b else None)
+        k = [group, words]
+        if k not in codes: codes.append(k)
+        row = (d, team, other, codes.index(k), name)
+        if row in seen: continue
+        seen.add(row); rows.append(row)
+    if not rows: return None
+    rows.sort(key=lambda r: (r[0], r[4]), reverse=True)
+    return {"v": 1, "season": season, "since": since, "through": max(r["date"] for r in everything if lo <= r["date"] <= hi), "codes": codes, "rows": [list(r) for r in rows], "skipped": skipped}
+
+def moves(text, season, file=None):
+    """None, and the page says so, when the file cannot be had or read. Never stops a build."""
+    try:
+        first = min((r["gameday"] for r in csv.DictReader(io.StringIO(text)) if r["season"] == str(season) and r["gameday"]), default=None)
+        raw = open(file, encoding="utf-8").read() if file else read_capped(urllib.request.urlopen(TRANSACTIONS.format(season=season), timeout=60)).decode()
+        m = moves_block(raw, season, first)
+        print("roster moves: " + (f"{len(m['rows'])} through {m['through']}, {m['skipped']} rows not used" if m else "none")); return m
+    except Exception as err:
+        print("roster moves skipped:", err); return None
+
 def accuracy(text, season, folder=None):
     """How this season's saved forecasts have done (scripts/calibration.py, DEC-060). None when nothing can be scored yet or
     the files cannot be read; the page then leaves the section out. Shown only: nothing here reaches the model."""
@@ -439,7 +587,7 @@ def reuse(out=None):
     built = open(os.path.join(ROOT, "public", "index.html")).read()
     m = re.search(r"^var D=(\{.*\});$", built, re.M)
     if not m: raise SystemExit("public/index.html has no data line to reuse; run a full build")
-    data = json.loads(m.group(1)); data["lineTrail"] = line_trail(data); data["fabric"] = fabric_bootstrap(); data["eventArchive"] = event_archive(); data["health"] = health_report(); data["practice"] = practice_report()   # [S-C time machine]
+    data = json.loads(m.group(1)); data["lineTrail"] = line_trail(data); data["fabric"] = fabric_bootstrap(); data["eventArchive"] = event_archive(); data["health"] = health_report(); data["practice"] = practice_report(); data["stats"] = stats_block()   # [S-C time machine]
     page = open(os.path.join(ROOT, "src", "template.html")).read()
     write_whole(out or os.path.join(ROOT, "public", "index.html"), assemble(page, data))
     print("rebuilt public/index.html from the template, keeping data built", data.get("built"))
@@ -463,7 +611,7 @@ def fetch_input(inputs, name, url, timeout=120, path=None, max_age_min=60, folde
     return raw.decode()
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--csv"); ap.add_argument("--team-stats"); ap.add_argument("--injuries"); ap.add_argument("--qb"); ap.add_argument("--season", type=int, default=2026)
+    ap = argparse.ArgumentParser(); ap.add_argument("--csv"); ap.add_argument("--team-stats"); ap.add_argument("--injuries"); ap.add_argument("--qb"); ap.add_argument("--transactions"); ap.add_argument("--season", type=int, default=2026)
     ap.add_argument("--reuse", action="store_true", help="re-render the page with the data already in public/index.html"); ap.add_argument("--out", help="with --reuse: write the page here instead (the browser test)"); a = ap.parse_args()
     if a.reuse: return reuse(a.out)
     inputs = []
@@ -473,6 +621,7 @@ def main():
         try: stats = fetch_input(inputs, "nflverse-team-stats", TEAM_STATS.format(season=a.season))
         except Exception as err: print("team stats unavailable, results rating will use scoring margin only:", err); stats = None
     data = build(text, a.season, stats)
+    data["post"] = playoff_games(text, a.season)   # DEC-063
     news_path = os.path.join(ROOT, "data", "news.json"); news = []
     if os.path.exists(news_path):
         cutoff = (datetime.date.today() - datetime.timedelta(days=10)).isoformat()
@@ -494,6 +643,10 @@ def main():
         except Exception as err: print("injury report unavailable, quarterback flags skipped:", err); inj = None
     data["qb"], data["qbWeek"] = qb_flags(text, a.season, inj)
     data["qbStart"] = qb_start(text, a.season, inj)
+    data["season"] = a.season
+    data["sched"] = calendar_rows(text, a.season)
+    data["clinch"] = clinch_status(text, a.season)
+    data["scen"] = scenarios(text, a.season)
     data["fpStatus"] = fantasypros_status(week=min((g[1] for g in data["games"]), default=None))
     data["fp"] = fantasypros_qb(text, a.season)
     report_path = os.path.join(ROOT, "data", "model_report.json")
@@ -507,13 +660,16 @@ def main():
         data["owners"] = [order.index(raw[t]) if t in raw else None for t in order]
         data["ownersAsOf"] = datetime.date.fromtimestamp(os.path.getmtime(owners_path)).strftime("%b. ") + str(datetime.date.fromtimestamp(os.path.getmtime(owners_path)).day)
     data["accuracy"] = accuracy(text, a.season)   # DEC-060
+    data["card"] = report_card(text, a.season)   # DEC-071
+    data["moves"] = moves(text, a.season, a.transactions)   # DEC-072
     data["inputs"] = inputs   # which files this forecast was made from (DEC-054)
     data["fabric"] = fabric_bootstrap()
     data["eventArchive"] = event_archive()   # [S-C time machine]
     data["health"] = health_report()   # DEC-057
     data["practice"] = practice_report()   # DEC-062
+    data["stats"] = stats_block(a.season)   # DEC-065
     os.makedirs(os.path.join(ROOT, "public"), exist_ok=True)
     write_whole(os.path.join(ROOT, "public", "index.html"), assemble(page, data))
-    print(f"built public/index.html: {len(data['played'])} games played, {len(data['games'])} remaining, {sum(1 for g in data['games'] if g[6] is not None)} with sportsbook lines, EPA from {data['epaGames']} games")
+    print(f"built public/index.html: {len(data['played'])} games played, {len(data['games'])} remaining, {len(data['post'])} playoff games, {sum(1 for g in data['games'] if g[6] is not None)} with sportsbook lines, EPA from {data['epaGames']} games")
 
 if __name__ == "__main__": main()

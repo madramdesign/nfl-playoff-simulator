@@ -29,7 +29,7 @@ EPS = 1e-6               # probabilities are clamped to [EPS, 1-EPS] for log los
 BUCKETS = 10             # reliability table: ten equal buckets of home-win probability, [lo, hi), the last one includes 1
 MIN_GAMES = 100          # fewer distinct games than this: the output says it is too few to conclude anything
 NAME = re.compile(r"^(\d{4}-\d{2}-\d{2})\.json$")
-REASONS = ("notAfterSnapshot", "pending", "tie", "unknownGame", "ambiguousGame", "noGameDate", "badProbability")
+REASONS = ("notAfterSnapshot", "pending", "tie", "unknownGame", "ambiguousGame", "noGameDate", "badProbability", "playoffGame")
 
 def num(x):
     try:
@@ -41,7 +41,7 @@ def day(s):
     try: return datetime.date.fromisoformat((s or "").strip())
     except ValueError: return None
 
-def load_games(text):
+def load_games(text, weeks=False):
     """game id -> {day, result, season}; result is 1 home win, 0 away win, 'tie', or None while unplayed.
     An id that appears on more than one row is ambiguous and is never scored."""
     games, seen = {}, set()
@@ -53,6 +53,7 @@ def load_games(text):
         hs, as_ = num(r.get("home_score")), num(r.get("away_score"))
         res = None if hs is None or as_ is None else ("tie" if hs == as_ else (1 if hs > as_ else 0))
         games[gid] = {"day": day(r.get("gameday")), "result": res, "season": (r.get("season") or "").strip(), "reg": r.get("game_type") == "REG"}
+        if weeks: games[gid]["week"] = int(num(r.get("week")) or 0)
     return games
 
 def probs_of(raw):
@@ -135,6 +136,7 @@ def evaluate(snaps, games):
             g = games.get(gid); p = None if isinstance(raw, bool) else num(raw)
             if g is None: excluded["unknownGame"] += 1
             elif g.get("ambiguous"): excluded["ambiguousGame"] += 1
+            elif not g["reg"]: excluded["playoffGame"] += 1                  # scored apart, on the page's card (DEC-070)
             elif p is None or not 0 <= p <= 1: excluded["badProbability"] += 1
             elif g["day"] is None: excluded["noGameDate"] += 1
             elif g["day"] <= s["day"]: excluded["notAfterSnapshot"] += 1       # the leakage rule
@@ -198,12 +200,48 @@ def season_card(snaps, games, season):
             b = [(max(r["p"], 1 - r["p"]), (r["p"] >= 0.5) == (r["y"] == 1)) for r in rows if lo <= round(max(r["p"], 1 - r["p"]), 6) < hi and r["p"] != 0.5]
             if b: out.append({"lo": lo, "hi": min(hi, 1), "n": len(b), "said": round(mean([x[0] for x in b]), 3), "won": sum(x[1] for x in b)})
         return out
+    # playoff games are scored apart (DEC-070): at most 13 a year, so they would only blur the regular season's figures
+    late = {k: v for k, v in last.items() if not games[k]["reg"]}; late_own = [own[k] for k in late if k in own]; everything = last
+    own = {k: v for k, v in own.items() if games[k]["reg"]}; last = {k: v for k, v in last.items() if games[k]["reg"]}
     o = [own[k] for k in own]; both = [k for k in own if k in line]
     days = [s["day"] for s in snaps if s["probs"].get("blend")]
-    return {"v": 1, "since": min(days).isoformat(), "through": max(x["day"] for x in last.values()).isoformat(), "files": len(days), "few": MIN_GAMES, "own": card(o), "last": card(list(last.values())),
-            "same": {"own": card([own[k] for k in both]), "books": card([line[k] for k in both])} if both else None, "favorites": favorites(o),
+    return {"v": 1, "since": min(days).isoformat(), "through": max(x["day"] for x in everything.values()).isoformat(), "files": len(days), "few": MIN_GAMES, "own": card(o), "last": card(list(last.values())),
+            "same": {"own": card([own[k] for k in both]), "books": card([line[k] for k in both])} if both else None, "favorites": favorites(o), "post": {"last": card(list(late.values())), "own": card(late_own)} if late else None,
             "left": {"ties": len(left["ties"]), "waiting": len(left["waiting"]), "other": len(left["other"])},
             "games": [[x["id"], x["day"].isoformat(), x["y"], round(own[k]["p"], 3) if k in own else None, own[k]["saved"].isoformat() if k in own else None, round(x["p"], 3)] for k, x in sorted(last.items(), key=lambda kv: (kv[1]["day"], kv[0]), reverse=True)]}
+
+def odds_card(directory, games, season):
+    """Every team's saved chances through the season (DEC-071): the first saved forecast, then the last one saved before
+    each later week's first game. Read from the files as they are; what happened is added by the page, from the engine.
+    Returns {v, teams, saved: [{date, week, po, dv, sb}]}, or None."""
+    first = {}
+    for g in games.values():
+        if g.get("ambiguous") or not g["reg"] or g["season"] != str(season) or g["day"] is None: continue
+        first[g["week"]] = min(first.get(g["week"], g["day"]), g["day"])
+    files = []
+    for n in sorted(x for x in os.listdir(directory) if NAME.match(x)) if os.path.isdir(directory) else []:
+        try:
+            with open(os.path.join(directory, n)) as fh: s = json.load(fh)
+            d, t = max(filter(None, (day(n[:10]), day(str(s.get("date", "")))))), s["teams"]
+            if len(t) != 32 or len(set(t)) != 32 or any(len(s[k]) != 32 or any(isinstance(v, bool) or num(v) is None or not 0 <= v <= 1 for v in s[k]) for k in ("playoffs", "division", "superBowl")): continue
+            files.append((d, s))
+        except (OSError, ValueError, KeyError, TypeError): continue
+    if not first: return None
+    files = [x for x in files if min(first.values()) <= x[0] <= max(first.values()) + datetime.timedelta(days=7)]   # this season only
+    if not files: return None
+    pick = {}
+    for w in sorted(first):
+        before = [x for x in files if x[0] < first[w]]
+        if before and not any(x is before[-1] for x in pick.values()): pick[w] = before[-1]
+    start = files[0]; ahead = [w for w in sorted(first) if first[w] > start[0]]
+    if start not in pick.values() and ahead: pick[ahead[0] - 0.5] = start
+    teams = start[1]["teams"]; out = []
+    for w in sorted(pick):
+        d, s = pick[w]; at = {t: i for i, t in enumerate(s["teams"])}
+        if set(at) != set(teams): continue
+        row = lambda k: [round(float(s[k][at[t]]), 3) for t in teams]
+        out.append({"date": d.isoformat(), "week": math.ceil(w), "po": row("playoffs"), "dv": row("division"), "sb": row("superBowl")})
+    return {"v": 1, "teams": teams, "saved": out} if out else None
 
 def f(v, d=4): return "   n/a" if v is None else f"{v:.{d}f}"
 

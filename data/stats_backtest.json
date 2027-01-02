@@ -1,0 +1,588 @@
+{
+ "seasons": [
+  2012,
+  2025
+ ],
+ "forecasts": 15068,
+ "results": {
+  "The page's own constants": {
+   "logloss": 0.6336
+  },
+  "Model in use, weights refitted": {
+   "logloss": 0.6345,
+   "gain": -0.00085,
+   "low": -0.00382,
+   "high": 0.00197,
+   "better": 6,
+   "of": 14,
+   "passes": false
+  },
+  "  the same without its EPA part": {
+   "logloss": 0.634,
+   "gain": 0.00044,
+   "low": -0.00093,
+   "high": 0.00183,
+   "better": 8,
+   "of": 14,
+   "passes": false
+  },
+  "+ EPA per play": {
+   "logloss": 0.635,
+   "gain": -0.00049,
+   "low": -0.00166,
+   "high": 0.00084,
+   "better": 6,
+   "of": 14,
+   "passes": false
+  },
+  "+ Success rate": {
+   "logloss": 0.635,
+   "gain": -0.00053,
+   "low": -0.00135,
+   "high": 9e-05,
+   "better": 6,
+   "of": 14,
+   "passes": false
+  },
+  "+ EPA per dropback": {
+   "logloss": 0.6349,
+   "gain": -0.0004,
+   "low": -0.00077,
+   "high": -0.00014,
+   "better": 3,
+   "of": 14,
+   "passes": false
+  },
+  "+ EPA per designed run": {
+   "logloss": 0.6348,
+   "gain": -0.00031,
+   "low": -0.00107,
+   "high": 0.00043,
+   "better": 6,
+   "of": 14,
+   "passes": false
+  },
+  "+ Passing success rate": {
+   "logloss": 0.6346,
+   "gain": -0.00014,
+   "low": -0.00074,
+   "high": 0.00039,
+   "better": 7,
+   "of": 14,
+   "passes": false
+  },
+  "+ EPA per play, first and second down": {
+   "logloss": 0.6354,
+   "gain": -0.00089,
+   "low": -0.00256,
+   "high": 0.00076,
+   "better": 5,
+   "of": 14,
+   "passes": false
+  },
+  "+ EPA per play without turnovers": {
+   "logloss": 0.6353,
+   "gain": -0.00079,
+   "low": -0.0021,
+   "high": 0.00056,
+   "better": 5,
+   "of": 14,
+   "passes": false
+  },
+  "+ EPA per play while the game is close": {
+   "logloss": 0.6349,
+   "gain": -0.00046,
+   "low": -0.00102,
+   "high": 5e-05,
+   "better": 4,
+   "of": 14,
+   "passes": false
+  },
+  "+ Explosive play rate": {
+   "logloss": 0.635,
+   "gain": -0.00046,
+   "low": -0.00128,
+   "high": 0.0001,
+   "better": 6,
+   "of": 14,
+   "passes": false
+  },
+  "+ Third-down rate": {
+   "logloss": 0.6352,
+   "gain": -0.00067,
+   "low": -0.00264,
+   "high": 0.00139,
+   "better": 7,
+   "of": 14,
+   "passes": false
+  },
+  "+ Red-zone touchdown rate": {
+   "logloss": 0.6349,
+   "gain": -0.00037,
+   "low": -0.0012,
+   "high": 0.00037,
+   "better": 6,
+   "of": 14,
+   "passes": false
+  },
+  "+ Sack rate": {
+   "logloss": 0.6352,
+   "gain": -0.00068,
+   "low": -0.00182,
+   "high": 0.00049,
+   "better": 7,
+   "of": 14,
+   "passes": false
+  },
+  "+ Special-teams EPA": {
+   "logloss": 0.6348,
+   "gain": -0.00031,
+   "low": -0.0013,
+   "high": 0.00062,
+   "better": 8,
+   "of": 14,
+   "passes": false
+  },
+  "+ Completion rate over expected": {
+   "logloss": 0.6346,
+   "gain": -0.00015,
+   "low": -0.00043,
+   "high": 0.00012,
+   "better": 6,
+   "of": 14,
+   "passes": false
+  },
+  "= EPA per play": {
+   "logloss": 0.6345,
+   "gain": 0.0,
+   "low": -0.00135,
+   "high": 0.00133,
+   "better": 8,
+   "of": 14,
+   "passes": false
+  },
+  "= Success rate": {
+   "logloss": 0.6346,
+   "gain": -0.00015,
+   "low": -0.00191,
+   "high": 0.00156,
+   "better": 8,
+   "of": 14,
+   "passes": false
+  },
+  "= EPA per dropback": {
+   "logloss": 0.6342,
+   "gain": 0.00029,
+   "low": -0.00109,
+   "high": 0.00175,
+   "better": 6,
+   "of": 14,
+   "passes": false
+  },
+  "= EPA per designed run": {
+   "logloss": 0.6345,
+   "gain": -5e-05,
+   "low": -0.00185,
+   "high": 0.00171,
+   "better": 7,
+   "of": 14,
+   "passes": false
+  },
+  "= Passing success rate": {
+   "logloss": 0.6341,
+   "gain": 0.0004,
+   "low": -0.00111,
+   "high": 0.00198,
+   "better": 6,
+   "of": 14,
+   "passes": false
+  },
+  "= EPA per play, first and second down": {
+   "logloss": 0.6351,
+   "gain": -0.0006,
+   "low": -0.00318,
+   "high": 0.00173,
+   "better": 8,
+   "of": 14,
+   "passes": false
+  },
+  "= EPA per play without turnovers": {
+   "logloss": 0.6345,
+   "gain": 3e-05,
+   "low": -0.00187,
+   "high": 0.00177,
+   "better": 9,
+   "of": 14,
+   "passes": false
+  },
+  "= EPA per play while the game is close": {
+   "logloss": 0.6344,
+   "gain": 9e-05,
+   "low": -0.00132,
+   "high": 0.00148,
+   "better": 7,
+   "of": 14,
+   "passes": false
+  },
+  "= Explosive play rate": {
+   "logloss": 0.6345,
+   "gain": -2e-05,
+   "low": -0.00156,
+   "high": 0.00151,
+   "better": 7,
+   "of": 14,
+   "passes": false
+  },
+  "= Third-down rate": {
+   "logloss": 0.6346,
+   "gain": -0.00016,
+   "low": -0.0026,
+   "high": 0.00222,
+   "better": 7,
+   "of": 14,
+   "passes": false
+  },
+  "= Red-zone touchdown rate": {
+   "logloss": 0.6344,
+   "gain": 0.00011,
+   "low": -0.00138,
+   "high": 0.00146,
+   "better": 9,
+   "of": 14,
+   "passes": false
+  },
+  "= Sack rate": {
+   "logloss": 0.6347,
+   "gain": -0.00021,
+   "low": -0.0024,
+   "high": 0.00213,
+   "better": 7,
+   "of": 14,
+   "passes": false
+  },
+  "= Special-teams EPA": {
+   "logloss": 0.6345,
+   "gain": -2e-05,
+   "low": -0.00132,
+   "high": 0.00133,
+   "better": 7,
+   "of": 14,
+   "passes": false
+  },
+  "= Completion rate over expected": {
+   "logloss": 0.6342,
+   "gain": 0.00029,
+   "low": -0.00099,
+   "high": 0.00158,
+   "better": 9,
+   "of": 14,
+   "passes": false
+  },
+  "+ success rate, EPA per play": {
+   "logloss": 0.6355,
+   "gain": -0.001,
+   "low": -0.00235,
+   "high": 0.00026,
+   "better": 5,
+   "of": 14,
+   "passes": false
+  },
+  "+ all 14": {
+   "logloss": 0.6415,
+   "gain": -0.007,
+   "low": -0.01198,
+   "high": -0.00293,
+   "better": 3,
+   "of": 14,
+   "passes": false
+  },
+  "The page's formula without its EPA part": {
+   "logloss": 0.6335,
+   "gain": 0.00018,
+   "low": -0.00057,
+   "high": 0.00103,
+   "better": 6,
+   "of": 14,
+   "passes": false
+  },
+  "page + EPA per play": {
+   "logloss": 0.6335,
+   "gain": 0.00017,
+   "low": -0.00118,
+   "high": 0.00146,
+   "better": 7,
+   "of": 14,
+   "passes": false
+  },
+  "page + Success rate": {
+   "logloss": 0.6337,
+   "gain": -7e-05,
+   "low": -0.00156,
+   "high": 0.00139,
+   "better": 6,
+   "of": 14,
+   "passes": false
+  },
+  "page + EPA per dropback": {
+   "logloss": 0.6335,
+   "gain": 0.00017,
+   "low": -0.00093,
+   "high": 0.00114,
+   "better": 9,
+   "of": 14,
+   "passes": false
+  },
+  "page + EPA per designed run": {
+   "logloss": 0.6339,
+   "gain": -0.00025,
+   "low": -0.00148,
+   "high": 0.00094,
+   "better": 7,
+   "of": 14,
+   "passes": false
+  },
+  "page + Passing success rate": {
+   "logloss": 0.634,
+   "gain": -0.00037,
+   "low": -0.00137,
+   "high": 0.00059,
+   "better": 6,
+   "of": 14,
+   "passes": false
+  },
+  "page + EPA per play, first and second down": {
+   "logloss": 0.6336,
+   "gain": 6e-05,
+   "low": -0.0017,
+   "high": 0.00187,
+   "better": 6,
+   "of": 14,
+   "passes": false
+  },
+  "page + EPA per play without turnovers": {
+   "logloss": 0.6339,
+   "gain": -0.00025,
+   "low": -0.00174,
+   "high": 0.0012,
+   "better": 8,
+   "of": 14,
+   "passes": false
+  },
+  "page + EPA per play while the game is close": {
+   "logloss": 0.6337,
+   "gain": -3e-05,
+   "low": -0.00135,
+   "high": 0.00129,
+   "better": 7,
+   "of": 14,
+   "passes": false
+  },
+  "page + Explosive play rate": {
+   "logloss": 0.6334,
+   "gain": 0.0002,
+   "low": -0.0006,
+   "high": 0.00098,
+   "better": 8,
+   "of": 14,
+   "passes": false
+  },
+  "page + Third-down rate": {
+   "logloss": 0.6339,
+   "gain": -0.0003,
+   "low": -0.00078,
+   "high": 8e-05,
+   "better": 6,
+   "of": 14,
+   "passes": false
+  },
+  "page + Red-zone touchdown rate": {
+   "logloss": 0.6339,
+   "gain": -0.00022,
+   "low": -0.00061,
+   "high": 0.00011,
+   "better": 6,
+   "of": 14,
+   "passes": false
+  },
+  "page + Sack rate": {
+   "logloss": 0.6343,
+   "gain": -0.00065,
+   "low": -0.00152,
+   "high": -1e-05,
+   "better": 2,
+   "of": 14,
+   "passes": false
+  },
+  "page + Special-teams EPA": {
+   "logloss": 0.6339,
+   "gain": -0.00029,
+   "low": -0.00121,
+   "high": 0.00058,
+   "better": 5,
+   "of": 14,
+   "passes": false
+  },
+  "page + Completion rate over expected": {
+   "logloss": 0.6336,
+   "gain": 8e-05,
+   "low": -0.00056,
+   "high": 0.00059,
+   "better": 9,
+   "of": 14,
+   "passes": false
+  },
+  "page, EPA part replaced by EPA per play": {
+   "logloss": 0.6331,
+   "gain": 0.00054,
+   "low": -0.00098,
+   "high": 0.00202,
+   "better": 9,
+   "of": 14,
+   "passes": false
+  },
+  "page, EPA part replaced by Success rate": {
+   "logloss": 0.6334,
+   "gain": 0.00021,
+   "low": -0.00115,
+   "high": 0.00161,
+   "better": 7,
+   "of": 14,
+   "passes": false
+  },
+  "page, EPA part replaced by EPA per dropback": {
+   "logloss": 0.6331,
+   "gain": 0.00052,
+   "low": -0.0011,
+   "high": 0.00195,
+   "better": 10,
+   "of": 14,
+   "passes": false
+  },
+  "page, EPA part replaced by EPA per designed run": {
+   "logloss": 0.6337,
+   "gain": -1e-05,
+   "low": -0.001,
+   "high": 0.00096,
+   "better": 9,
+   "of": 14,
+   "passes": false
+  },
+  "page, EPA part replaced by Passing success rate": {
+   "logloss": 0.6338,
+   "gain": -0.00016,
+   "low": -0.00163,
+   "high": 0.00115,
+   "better": 10,
+   "of": 14,
+   "passes": false
+  },
+  "page, EPA part replaced by EPA per play, first and second down": {
+   "logloss": 0.6332,
+   "gain": 0.0004,
+   "low": -0.00146,
+   "high": 0.00225,
+   "better": 8,
+   "of": 14,
+   "passes": false
+  },
+  "page, EPA part replaced by EPA per play without turnovers": {
+   "logloss": 0.6336,
+   "gain": 1e-05,
+   "low": -0.00186,
+   "high": 0.00196,
+   "better": 8,
+   "of": 14,
+   "passes": false
+  },
+  "page, EPA part replaced by EPA per play while the game is close": {
+   "logloss": 0.6334,
+   "gain": 0.00027,
+   "low": -0.0015,
+   "high": 0.00184,
+   "better": 10,
+   "of": 14,
+   "passes": false
+  },
+  "page, EPA part replaced by Explosive play rate": {
+   "logloss": 0.6331,
+   "gain": 0.00055,
+   "low": -0.00089,
+   "high": 0.00199,
+   "better": 9,
+   "of": 14,
+   "passes": false
+  },
+  "page, EPA part replaced by Third-down rate": {
+   "logloss": 0.6337,
+   "gain": -7e-05,
+   "low": -0.00096,
+   "high": 0.00095,
+   "better": 5,
+   "of": 14,
+   "passes": false
+  },
+  "page, EPA part replaced by Red-zone touchdown rate": {
+   "logloss": 0.6336,
+   "gain": -0.0,
+   "low": -0.0007,
+   "high": 0.00072,
+   "better": 6,
+   "of": 14,
+   "passes": false
+  },
+  "page, EPA part replaced by Sack rate": {
+   "logloss": 0.6341,
+   "gain": -0.00048,
+   "low": -0.00137,
+   "high": 0.00043,
+   "better": 5,
+   "of": 14,
+   "passes": false
+  },
+  "page, EPA part replaced by Special-teams EPA": {
+   "logloss": 0.6339,
+   "gain": -0.00026,
+   "low": -0.00131,
+   "high": 0.00081,
+   "better": 6,
+   "of": 14,
+   "passes": false
+  },
+  "page, EPA part replaced by Completion rate over expected": {
+   "logloss": 0.6333,
+   "gain": 0.00035,
+   "low": -0.00064,
+   "high": 0.00137,
+   "better": 8,
+   "of": 14,
+   "passes": false
+  },
+  "control: knows a little of the result": {
+   "logloss": 0.6316,
+   "gain": 0.002,
+   "low": 0.00098,
+   "high": 0.00313,
+   "better": 11,
+   "of": 14,
+   "passes": true
+  },
+  "control: noise": {
+   "logloss": 0.6339,
+   "gain": -0.00022,
+   "low": -0.00045,
+   "high": -5e-05,
+   "better": 4,
+   "of": 14,
+   "passes": false
+  },
+  "control: the quarterback adjustment, put back": {
+   "logloss": 0.634,
+   "gain": 0.00038,
+   "low": -9e-05,
+   "high": 0.00079,
+   "better": 11,
+   "of": 14,
+   "passes": false
+  }
+ }
+}

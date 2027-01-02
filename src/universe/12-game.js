@@ -9,7 +9,20 @@ function findGame(key) {
   var M = store.get("model");
   if (M && M.gameByKey[key]) return M.gameByKey[key];
   for (var gi = 0; gi < GAMES.length; gi++) if (GAMES[gi][0] === key) return mergeGame(gi, null);
-  return null;
+  return pastGame(key);
+}
+// A finished game of this season the page's own results hold (DEC-077): D.played, and the playoff games in D.post. Its id
+// is nflverse's, "2026_07_NYG_PHI". Its plays and box score come from /api/past/<id>.
+var NVID = TEAMS.map(function (t) { var u = ((typeof UT !== "undefined" && UT && UT.teams) || []).filter(function (x) { return x.a === t.a; })[0]; return (u && u.nv) || t.a; });
+function seasonOf() { return D.season || +(String((GAMES[0] || [])[0]).match(/^\d{4}/) || [0])[0] || (D.stats && D.stats.season) || null; }
+function pastId(week, a, h) { var y = seasonOf(); return y && week ? y + "_" + (week < 10 ? "0" : "") + week + "_" + NVID[a] + "_" + NVID[h] : null; }
+// Was this game at a neutral site? By the schedule (D.sched); the results themselves do not say.
+function neutralGame(id) { return !!id && (D.sched || []).some(function (r) { return r[0] === id && !!r[2]; }); }
+function pastGame(key) {
+  var hit = null, make = function (week, a, h, as, hs, neutral, date) { var id = pastId(week, a, h); if (id && id === key) hit = Object.assign(mergeGame(-1, { id: id, week: week, away: TEAMS[a].a, home: TEAMS[h].a, state: "post", awayScore: as, homeScore: hs, period: 4 }), { past: true, gid: id, neutral: !!neutral, dateLabel: date || null }); };
+  (D.played || []).forEach(function (g) { make(g[4], g[0], g[1], g[2], g[3], neutralGame(key)); });
+  (D.post || []).forEach(function (g) { if (g[6] != null) make(18 + g[1], g[2], g[3], g[6], g[7], g[4] || g[1] === 4, g[5]); });
+  return hit;
 }
 
 // ---- pure parts ----
@@ -117,7 +130,7 @@ function sideAbbr(x, s) { return teamAbbr(s === "home" ? x.home : x.away); }
 function summaryPane(host, x, d) {
   var homeA = teamAbbr(x.home);
   if (Array.isArray(d.winProb) && d.winProb.length > 1 && d.winProb.every(function (p) { return typeof p.home === "number" && p.home >= 0 && p.home <= 1; }))
-    host.appendChild(section("Win probability", [wpChart(d.winProb, homeA), el("p", { class: "u-note", text: "The " + TEAMS[x.home].nick + "' chance after each play, from ESPN's game feed." })]));
+    host.appendChild(section("Win probability", [wpChart(d.winProb, homeA), el("p", { class: "u-note", text: "The " + TEAMS[x.home].nick + "' chance after each play, " + (d.source === "nflverse-pbp" ? "from nflverse's model, which starts from the betting line: an estimate." : "from ESPN's game feed.") })]));
   if (Array.isArray(d.scoring) && d.scoring.length) host.appendChild(section("Scoring plays", el("ol", { class: "u-plays" }, d.scoring.map(function (s) {
     return el("li", {}, [el("span", { class: "u-pwhen", text: "Q" + s.period + (s.clock ? " " + s.clock : "") }),
       el("span", { class: "u-pscore", text: s.awayScore != null ? s.awayScore + "–" + s.homeScore : "" }),
@@ -196,8 +209,8 @@ function renderGameDetail(key, body) {
   var M = store.get("model"), A = TEAMS[x.away], Hh = TEAMS[x.home], hp = gameHomeProb(x);
   body.appendChild(el("div", { class: "u-dhead" }, [el("div", {}, [
     el("h2", { id: "u-drawer-title", text: A.name + " at " + Hh.name }),
-    el("p", { class: "u-sub", text: [x.week != null ? "Week " + x.week : null, x.kickoff ? fmtKick(x.kickoff) : x.dateLabel, x.venue && x.venue.name ? x.venue.name + (x.venue.city ? ", " + x.venue.city : "") : null, x.neutral ? "neutral site" : null, x.broadcast].filter(Boolean).join(" · ") })])]));
-  var live = x.state === "in" && isLiveGame(x), rec = function (t) { return el("small", { class: "u-rec", text: recStr(recordOf(t, M)) }); };
+    el("p", { class: "u-sub", text: [x.week != null ? weekName(x.week) : null, x.kickoff ? fmtKick(x.kickoff) : x.dateLabel, x.venue && x.venue.name ? x.venue.name + (x.venue.city ? ", " + x.venue.city : "") : null, x.neutral ? "neutral site" : null, x.broadcast].filter(Boolean).join(" · ") })])]));
+  var live = x.state === "in" && isLiveGame(x), rec = function (t) { return x.past ? null : el("small", { class: "u-rec", text: recStr(recordOf(t, M)) }); };
   body.appendChild(el("div", { class: "u-score is-" + (x.state === "in" && !live ? "stalein" : x.state) }, [
     el("div", {}, [el("b", { text: A.a }), rec(x.away), x.state !== "pre" && x.awayScore != null ? el("span", { text: String(x.awayScore) }) : null]),
     el("div", { class: "u-scorestate" }, [live ? el("span", { class: "u-livedot", "aria-hidden": "true" }) : null, gameStateLabel(x)]),
@@ -224,7 +237,7 @@ function renderGameDetail(key, body) {
   GAME_TABS.forEach(function (t) {
     buttons[t[0]] = el("button", { type: "button", role: "tab", class: "u-gtab", id: "u-gtab-" + t[0], "aria-controls": "u-gpane-" + t[0], text: t[1], onclick: function () { pick(t[0], true); },
       onkeydown: function (e) {
-        var k = GAME_TABS.map(function (u) { return u[0]; }), at = k.indexOf(t[0]), to = e.key === "ArrowRight" ? k[(at + 1) % k.length] : e.key === "ArrowLeft" ? k[(at + k.length - 1) % k.length] : null;
+        var k = GAME_TABS.map(function (u) { return u[0]; }).filter(function (u) { return !buttons[u].hidden; }), at = k.indexOf(t[0]), to = e.key === "ArrowRight" ? k[(at + 1) % k.length] : e.key === "ArrowLeft" ? k[(at + k.length - 1) % k.length] : null;
         if (to) { e.preventDefault(); pick(to, true); buttons[to].focus(); }
       } });
     bar.appendChild(buttons[t[0]]);
@@ -232,8 +245,8 @@ function renderGameDetail(key, body) {
   });
   body.appendChild(bar);
   GAME_TABS.forEach(function (t) { body.appendChild(panes[t[0]]); });
-  forecastPane(panes.forecast, x, live);
-  pick(tab);
+  if (x.past) buttons.forecast.hidden = true; else forecastPane(panes.forecast, x, live);
+  pick(x.past && tab === "forecast" ? "summary" : tab);
   loadGameDetail(x, { linescore: lsHost, summary: panes.summary, box: panes.box });
 }
 
@@ -326,6 +339,9 @@ function loadGameDetail(x, hosts) {
   };
   // only before kickoff: once it has passed, a game still listed as not started may well be under way (kickoffPassed)
   var notYet = x.state === "pre" && !kickoffPassed(x) ? "The game has not started. Scoring plays, drives and the box score appear here once it does." : null;
+  // a finished game: nflverse's record of it (DEC-077), when ESPN's summary is not read here
+  var past = x.state === "post" && x.gid && /^\d{4}_/.test(x.gid) ? x.gid : null;
+  if (past && !canPoll()) { noDetail("The plays and box scores of finished games come from the website's server, so this copy of the page does not have them. They are at nfl-universe.onrender.com."); return; }
   if (!x.id || !canPoll() || !GAME_ID_RE.test(x.id)) { noDetail(notYet || gameNoDetailWhy()); return; }
   var cached = gameDetailCache[x.id];
   var draw = function (d) {
@@ -338,13 +354,17 @@ function loadGameDetail(x, hosts) {
     summaryPane(hosts.summary, x, d);
     if (d.box && (d.box.away.length || d.box.home.length)) boxPane(hosts.box, x, d);
     else hosts.box.appendChild(el("p", { class: "u-note", text: notYet || "No box score in the feed for this game." }));
+    if (d.source === "nflverse-pbp") [hosts.summary, hosts.box].forEach(function (h) { h.appendChild(el("p", { class: "u-note u-gsrc", text: "Worked out from nflverse's play-by-play and player files as of " + fmtDateUTC(Date.parse(d.generatedAt)) + ". Later corrections by the league come with the next file. Data: nflverse (CC BY 4.0)." })); });
+    if (d.source === "nflverse-pbp") return;
     var lab = d.source === "espn-summary" ? "ESPN's game summary" : sourceLabel(d.source), note = "From " + lab + (d.scope === "local" && !/local/i.test(lab) ? " (this computer only)" : "") + ", " + fmtAge(Math.max(0, (Date.now() - Date.parse(d.generatedAt)) / 1000)) + " old.";
     hosts.summary.appendChild(el("p", { class: "u-note u-gsrc", text: note }));
     hosts.box.appendChild(el("p", { class: "u-note u-gsrc", text: note }));
   };
   if (cached && Date.now() - cached.at < 20e3) { draw(cached.d); return; }
   hosts.summary.appendChild(el("p", { class: "u-note", text: "Loading the game summary…" }));
-  fetch("api/game/" + encodeURIComponent(x.id), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+  var get = function (url) { return fetch(url, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
+  var old = function () { return get("api/past/" + encodeURIComponent(past)); };
+  (x.past ? old() : get("api/game/" + encodeURIComponent(x.id)).catch(function (e) { if (past) return old(); throw e; }))
     .then(function (d) { gameDetailCache[x.id] = { at: Date.now(), d: d }; if (hosts.summary.isConnected) draw(d); })
-    .catch(function () { if (hosts.summary.isConnected) noDetail(notYet || gameNoDetailWhy()); });
+    .catch(function () { if (hosts.summary.isConnected) noDetail(notYet || (past ? "The plays and box score of a finished game appear here once nflverse has published them, usually by the next morning." : gameNoDetailWhy())); });
 }

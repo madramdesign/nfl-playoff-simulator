@@ -1,0 +1,41 @@
+{
+ "sources": {
+  "nflverse-pbp": {
+   "lastOk": "2027-01-02T13:38:39Z",
+   "error": null,
+   "missing": false
+  },
+  "nflverse-team-stats": {
+   "lastOk": "2027-01-02T13:38:39Z",
+   "error": null,
+   "missing": false
+  },
+  "nflverse-player-stats": {
+   "lastOk": "2027-01-02T13:38:39Z",
+   "error": null,
+   "missing": false
+  },
+  "nflverse-player-weeks": {
+   "lastOk": "2027-01-02T13:38:39Z",
+   "error": null,
+   "missing": false
+  },
+  "nflverse-snaps": {
+   "lastOk": "2027-01-02T13:38:39Z",
+   "error": null,
+   "missing": false
+  },
+  "nflverse-ftn": {
+   "lastOk": "2027-01-02T13:38:39Z",
+   "error": null,
+   "missing": false
+  },
+  "nflverse-participation": {
+   "lastOk": null,
+   "error": "not published for 2026",
+   "missing": true
+  }
+ },
+ "season": 2026,
+ "checked": "2027-01-02T13:38:39Z"
+}

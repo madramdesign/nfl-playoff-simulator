@@ -72,3 +72,33 @@ Shifting the results rating by the current starter's nfelo value against the sea
 5. **No hindsight quarterback data is used**, which avoids the most common leak in public NFL backtests.
 
 Benchmarks from outside: published models land at 64-68% of winners and Brier scores of 0.21-0.23; none reliably beats the closing line. Our numbers sit in that range, which is what an honest backtest should show.
+
+## Season statistics (Jan. 1, 2027; DEC-068)
+
+Run: `python3 scripts/backtest_stats.py <games.csv> <folder with team_week> <folder with play_by_play> <qb_elos.csv>` (13 seconds). All results: `data/stats_backtest.json`.
+
+- **Question:** do the new statistics improve forecasts of games two or more weeks ahead? Fourteen were tried, each opponent-adjusted and rebuilt after every week from plays up to that week.
+- **Method:** seasons 2012 to 2025 (15,068 forecasts), each scored with weights fitted on earlier seasons only. Rule, set before the first run: 0.001 lower log loss, better in two thirds of the seasons, and a 95% range without zero.
+- **Result: none passes**, whether added to the model (best 0.0002) or put in place of its EPA part (best 0.0005, explosive plays and EPA per play, ranges from about -0.001 to +0.002). All 14 together made it worse by 0.007.
+- **The EPA part now in the model** adds nothing measurable either (0.6335 without it, 0.6336 with it). It does no harm and was left. This also means nflverse's new EPA version cannot matter much; the 2021 to 2025 score on its rebuilt files is 0.6384, against 0.6383 before.
+- **Can this test see a gain?** A made-up statistic that knows a little of the result passes (0.0020); noise does not. A gain under about 0.001 would be missed: the quarterback adjustment shows 0.0004 here and would not pass either.
+- **Limits:** the page's constants were tuned on 2021 to 2025. The one-weight version of the test was added after the first run showed nothing. nflverse's EPA model is trained on all seasons, which could only flatter EPA. FTN's charting was not tried: four full seasons are too few.
+
+## In-game win chance (Jan. 1, 2027; DEC-069)
+
+Run: `python3 scripts/backtest_live.py <folder with play_by_play>`. Log loss, seasons 2019 to 2026, each scored with constants chosen on earlier seasons only.
+
+| Time left | Games | Old formula | Corrected, ball unknown | Corrected | nflverse's model |
+|---|---|---|---|---|---|
+| Halftime | 2,104 | 0.479 | 0.474 | 0.470 | 0.462 |
+| 15:00 | 2,104 | 0.403 | 0.387 | 0.386 | 0.369 |
+| 5:00 | 2,104 | 0.345 | 0.299 | 0.288 | 0.280 |
+| 2:00 | 2,104 | 0.358 | 0.265 | 0.239 | 0.221 |
+| 1:00 | 1,844 | 0.374 | 0.238 | 0.201 | 0.170 |
+| All ten moments | 18,101 | 0.450 | 0.394 | 0.380 | 0.362 |
+
+- **The fault:** late in close games the old formula was far too sure. Two minutes left and a 3-point lead: it said 91%, leaders won 72% (284 games since 2016). It now says 70%. A 7-point lead: 99.6%, then 90%; leaders won 86%.
+- **The cause:** the scoring still to come shrank to almost nothing, but a team down one score can still get the ball and score.
+- **The change:** room for one more score late in the game, closing in the last seconds, and 2 points for the team with the ball. Better in all eight seasons. At kickoff it is still the pregame chance.
+- **Overtime** was not used to choose the constants: 0.665 against 0.697 over 416 drive starts (ties counted as half).
+- **Limits:** down, distance, field position and timeouts are not used, so nflverse's model stays better. In the last 10 seconds (416 games) it is clearly better. The public site has no game clock and shows no in-game chance, so this reaches only a copy with ESPN's feed.

@@ -1,6 +1,6 @@
 # Plan: roster moves on the public site (the Carson Wentz case)
 
-Status: **Option 1 is built on the branch `nflverse-transactions` (NU-030, DEC-063), not merged.** Options 2 and 3 are not built or approved. Jan. 1, 2027. Written against `origin/main` at `cb932be`.
+Status: **Option 1 is built on the branch `nflverse-transactions` (NU-033, DEC-074) and merged into `main` on Jan. 2, 2027.** Options 2 and 3 are not built or approved. Jan. 1, 2027. Written against `origin/main` at `cb932be`.
 
 ## The problem
 

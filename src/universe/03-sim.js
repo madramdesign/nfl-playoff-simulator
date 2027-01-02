@@ -88,8 +88,8 @@ function withoutTweak(fn) {
 }
 // This page's in-game chance for a live game (engine model, no what-if).
 function pageLiveProb(g) {
-  var m = parseClock(g.clock), q = Math.min(5, Math.max(1, g.period || 1));
-  return withoutTweak(function () { return liveProbFor(g.gi, { a: g.awayScore, h: g.homeScore, q: q, m: m == null ? 15 : m }); });
+  var m = parseClock(g.clock), q = Math.min(5, Math.max(1, g.period || 1)), who = g.situation && g.situation.possession, ball = who == null ? 0 : who === TEAMS[g.home].abbr ? 1 : who === TEAMS[g.away].abbr ? -1 : 0;
+  return withoutTweak(function () { return liveProbFor(g.gi, { a: g.awayScore, h: g.homeScore, q: q, m: m == null ? 15 : m, b: ball }); });
 }
 // What the feed says has already happened. A decisive final becomes a pick for the winner; a tied final is left to the
 // simulation (the engine cannot pick ties). A game counts as live only by gameIsLive (live data, source ok and recent):

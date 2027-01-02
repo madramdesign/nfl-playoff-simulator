@@ -14,9 +14,11 @@ const ABBR = { WSH: "WAS", LA: "LAR", JAC: "JAX" }; // feed abbreviation -> the 
 const liveTimeoutMs = () => Number(process.env.LIVE_TIMEOUT_MS || 8000);
 const liveRetryMs = () => Number(process.env.LIVE_RETRY_MS || 30000);
 const { readText } = require("./lib/fabric/source"), { retryAfterMs } = require("./lib/fabric/polite");   // size limit, and waiting as long as asked (DEC-058)
-let liveFetch = (...a) => fetch(...a);
+/** @type {typeof fetch} */
+let liveFetch = (url, init) => fetch(url, init);
 let cache = { at: 0, games: [], failedAt: 0, inflight: null };
 
+const possessor = (s, home, away, ab) => { const id = s && s.possession != null ? String(s.possession) : ""; const t = id && [home, away].find((x) => String(x.team.id) === id); return t ? { possession: ab(t) } : {}; };
 function normalize(board) {
   return (board.events || []).map((ev) => {
     const comp = (ev.competitions || [])[0] || {};
@@ -33,6 +35,7 @@ function normalize(board) {
       period: Number(st.period) || 0,
       clock: st.displayClock || "0:00",
       minutes: (Number(st.clock) || 0) / 60,            // minutes left in the period
+      ...possessor(comp.situation, home, away, ab),     // {possession: team} when the feed says who has the ball
     };
   }).filter(Boolean);
 }
@@ -109,6 +112,17 @@ async function fabricRoute(url, res) {
       for (const id of Object.keys(u.sources)) if (/^nflverse-(rosters|players|player-stats|depth|games)$/.test(id)) src[id] = u.sources[id];
       return sendJson(res, 200, { v: 1, generatedAt: u.generatedAt, season: u.season, sources: src, pool: u.pool || null });
     }
+    if (p === "/api/stats") {   // one season, as it is on disk (DEC-065)
+      const s = await require("./lib/stats.js").season(url.searchParams.get("season"));
+      if (!s) return sendJson(res, 404, { error: "no statistics for this season" });
+      res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache", "x-content-type-options": "nosniff" }); return res.end(s);
+    }
+    if (p.startsWith("/api/digest/")) { const d = await require("./lib/follow.js").digest(p.slice(12)); return d ? sendJson(res, 200, d) : sendJson(res, 404, { error: "no digest for this day" }); }
+    if (p.startsWith("/api/past/")) {   // one finished game, as it is on disk (DEC-077)
+      const g = await require("./lib/past-games.js").pastGame(p.slice(10));
+      if (!g) return sendJson(res, 404, { error: "no finished game with this id" });
+      res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache", "x-content-type-options": "nosniff" }); return res.end(g);
+    }
     if (p === "/api/health") return sendJson(res, 200, f.health());
     let m = p.match(/^\/api\/game\/(\d{6,12})$/);
     if (m) { const g = await f.game(m[1]); return g ? sendJson(res, 200, g) : sendJson(res, 404, { error: "no detail for this game" }); }
@@ -119,6 +133,16 @@ async function fabricRoute(url, res) {
     console.error("fabric:", err && err.message);
     return sendJson(res, 503, { error: "data fabric unavailable" });
   }
+}
+
+// A team's calendar (/calendar/NYG.ics) and news feeds (/feed/NYG.xml, /feed/all.xml): DEC-079. Links in them point back to
+// this server by the name it was asked under, which hostAllowed has checked.
+const FOLLOW = /^\/(calendar\/([A-Za-z]{2,3})\.ics|feed\/([A-Za-z]{2,3})\.xml)$/;
+async function followRoute(m, req, res) {
+  const F = require("./lib/follow.js"), cal = !!m[2], who = String(m[2] || m[3]).toUpperCase(), name = process.env.RENDER_EXTERNAL_HOSTNAME, origin = name ? "https://" + name + "/" : "http://" + req.headers.host + "/";
+  const text = cal ? await F.calendar(who, origin) : await F.feed(who === "ALL" ? null : who, origin);
+  if (!text) { res.writeHead(404, { "content-type": "text/plain; charset=utf-8" }); return res.end("Not found"); }
+  res.writeHead(200, { "content-type": cal ? "text/calendar; charset=utf-8" : "application/atom+xml; charset=utf-8", "cache-control": "public, max-age=900", "x-content-type-options": "nosniff" }); return res.end(text);
 }
 
 // API answers only requests addressed to this machine by name, so a web page cannot reach local-only data through the
@@ -151,6 +175,10 @@ const server = http.createServer(async (req, res) => {
   try {
     let url;
     try { url = new URL(req.url, "http://localhost"); } catch (_) { res.writeHead(400); return res.end("Bad request"); }
+    const fol = FOLLOW.exec(url.pathname);
+    if (fol && !hostAllowed(req)) { res.writeHead(403); return res.end("host not allowed"); }
+    if (fol && rateLimited(req)) { res.writeHead(429, { "retry-after": "60" }); return res.end("too many requests"); }
+    if (fol) return await followRoute(fol, req, res);
     if (url.pathname.startsWith("/api/") && !hostAllowed(req)) return sendJson(res, 403, { error: "host not allowed" });
     if (url.pathname.startsWith("/api/") && rateLimited(req)) { res.writeHead(429, { "content-type": "application/json; charset=utf-8", "retry-after": "60" }); return res.end('{"error":"too many requests"}'); }
     // /api/live reads ESPN's scoreboard, which is for local use only (DEC-006). Without the local scope it answers only
@@ -208,7 +236,7 @@ function serveStatic(url, res) {
 
 // Listens on this machine only by default: ESPN data is for the owner's local use (DEC-006). HOST=0.0.0.0 opens it to the network.
 const HOST = process.env.HOST || "127.0.0.1";
-if (require.main === module) server.listen(PORT, HOST, () => {
+if (require.main === module) server.listen(/** @type {any} */ (PORT), HOST, () => {
   console.log("NFL Universe running at http://" + (HOST === "127.0.0.1" ? "localhost" : HOST) + ":" + PORT);
   // Keep live scores and game events current with no page open: only where the live scoreboard is read (local
   // scope); FABRIC_WATCH=0 turns it off. Hosted public servers have no live scoreboard, so they don't poll.

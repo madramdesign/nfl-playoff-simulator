@@ -146,6 +146,11 @@ test("the time machine's archive is measured alike in both languages, at the lim
     assert.strictEqual(r.stdout.trim(), "200000 200000", r.stderr);
   } finally { fs.unlinkSync(f); }
 });
+test("a page is dated by UTC wherever it is built, so an evening build here is not older than GitHub's", () => {
+  const code = "import sys,time,datetime;sys.path.insert(0,sys.argv[1]);import build;a=time.gmtime();r=build.built_label();b=time.gmtime();f=lambda t:time.strftime('%b. ',t)+str(t.tm_mday)+time.strftime(', %Y',t);print(r in (f(a),f(b)), build.built_label(datetime.datetime(2027,1,2,3,7,tzinfo=datetime.timezone.utc)))";
+  for (const TZ of ["Pacific/Kiritimati", "America/New_York", "Pacific/Pago_Pago"]) { const r = spawnSync("python3", ["-c", code, path.join(root, "scripts")], { encoding: "utf8", env: Object.assign({}, process.env, { TZ, PYTHONDONTWRITEBYTECODE: "1" }) }); assert.strictEqual(r.stdout.trim(), "True Jan. 2, 2027", TZ + " " + r.stderr); }   // the first and last are 25 hours apart: one of them is always on another day
+  assert.match(fs.readFileSync(path.join(root, "scripts/build.py"), "utf8"), /"built": built_label\(\)/);
+});
 test("the workflows: every job that writes can report a failure, tests run on each change without rights, copies are never removed", () => {
   const wf = (n) => fs.readFileSync(path.join(root, ".github/workflows/" + n + ".yml"), "utf8");
   for (const n of fs.readdirSync(path.join(root, ".github/workflows")).map((f) => f.replace(".yml", "")).filter((n) => /^  schedule:/m.test(wf(n)))) {

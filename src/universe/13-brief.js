@@ -2,7 +2,7 @@
 function renderBrief(host) {
   var st = store.get(), now = refNow();
   var fi = focusInfo(st.focus), fset = focusSet(st.focus), scope = fi.level === "league" ? "" : fi.level === "team" ? "the " + TEAMS[fi.team].nick : "the " + fi.label;
-  var lines = buildBrief({ M: st.model, payload: st.payload, sim: st.sim && st.sim.r, focus: fset, scope: scope, events: focusEvents(filterByTime(st.model ? st.model.events : [], st.timeRange, now), fset) });
+  var lines = buildBrief({ now: now, M: st.model, payload: st.payload, sim: st.sim && st.sim.r, focus: fset, scope: scope, events: focusEvents(filterByTime(st.model ? st.model.events : [], st.timeRange, now), fset) });
   clearNode(host);
   host.appendChild(el("div", { class: "u-mhead" }, [
     el("h2", { id: "u-brief-title", text: fset ? "What is happening with " + scope + "?" : "What is happening in the NFL?" }),
