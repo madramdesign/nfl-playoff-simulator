@@ -26,8 +26,8 @@
   },
   "nflverse-officials": {
    "url": "https://github.com/nflverse/nflverse-data/releases/download/officials/officials.csv.gz",
-   "modified": "2027-01-02T07:01:31Z",
-   "at": "2027-01-02T15:58:05Z",
+   "modified": "2027-01-02T17:01:27Z",
+   "at": "2027-01-02T17:27:46Z",
    "bytes": 283620,
    "sha256": "789f6860d6bbb0c10f407c384fb21949cb72b89d9592accd9f1f3abab993e6f0"
   }
