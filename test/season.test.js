@@ -68,6 +68,41 @@ test("every saved game passes the page's check and its parts add up", () => {
   for (const y of fs.readdirSync(dir)) for (const f of fs.readdirSync(path.join(dir, y))) { const d = JSON.parse(fs.readFileSync(path.join(dir, y, f), "utf8")); if (f === "index.json") { assert.ok(d.games.length && Object.values(d.sources).every((s) => /^https:/.test(s.url) && s.sha256)); continue; }
     assert.deepStrictEqual(validateGameDetail(d, ABBR), [], f); const sum = (a) => a.reduce((x, n) => x + n, 0); assert.deepStrictEqual([sum(d.linescore.away), sum(d.linescore.home)], [d.header.awayScore, d.header.homeScore], f); }
 });
+// the officials (DEC-081): a whole run against a pretend web, so what a failure costs is tested too
+const OFF = (rows) => "game_id,official_name,position,jersey_number\n" + rows.map((r) => r.join(",")).join("\n"), ONE = "2026_01_LA_SEA";
+const CREW = [[ONE, "Una Ump", "Umpire", 2], [ONE, "Rae  Ref", "Referee", 1], [ONE, "Rae Ref", "Referee", 1], ["2026_01_NE_NYJ", "Other Game", "Referee", 3]];
+const runs = (steps) => { const d = tmp("games-"); fs.writeFileSync(d + "/p.csv", [HEAD.join(",")].concat(PLAYS.map(play)).join("\n")); fs.writeFileSync(d + "/w.csv", [PH, "00-0000001,Al Runner," + ONE + ",LA,0,0,0,0,0,5,31,1,0,0,0,0"].join("\n"));
+  fs.writeFileSync(d + "/t.csv", "game_id,team,passing_yards,sack_yards_lost,rushing_yards,penalties,penalty_yards,fumbles_lost_total,passing_interceptions\n"); fs.writeFileSync(d + "/steps.json", JSON.stringify(steps));
+  return py(`import os, games as g
+d = sys.argv[2]; out = []
+class W:
+    def file(s, u): return "o" if "/officials/" in u else "p" if "/pbp/" in u else "t" if "stats_team" in u else "w"
+    def head(s, u):
+        k = s.file(u)
+        if k == "o" and s.o.get("gone") == 1: raise OSError("HTTP 404")
+        return {"modified": s.o["day"] if k == "o" else s.o.get("plays", "1")}
+    def get(s, u):
+        k = s.file(u); s.got.append(k)
+        if k == "o":
+            if s.o.get("gone"): raise OSError("HTTP 404")
+            s.saved = os.path.exists(d + "/out/2026/${ONE}.json"); open(d + "/o.csv", "w").write(s.o["text"])
+        return d + "/" + k + ".csv", {"url": u, "modified": s.head(u)["modified"], "at": "x", "bytes": 1, "sha256": "x"}
+for st in json.load(open(d + "/steps.json")):
+    w = W(); w.o = st; w.got = []; said = []; g.run(2026, d + "/out", w, log=said.append)
+    out.append({"got": "".join(w.got), "said": " ".join(said), "saved": getattr(w, "saved", None), "officials": json.load(open(d + "/out/2026/${ONE}.json"))["info"]["officials"], "files": sorted(json.load(open(d + "/out/2026/index.json"))["sources"])})
+print("\\n" + json.dumps(out))`, d); };
+const REF = [{ name: "Rae Ref", position: "Referee" }, { name: "Una Ump", position: "Umpire" }];
+test("officials: the referee first, each once, only their own game's; a crew that comes later is added without reading the plays again", () => {
+  const r = runs([{ day: "1", text: OFF([CREW[3]]) }, { day: "2", text: OFF(CREW) }, { day: "2", text: OFF([]) }, { day: "2", plays: "2", text: OFF(CREW) }]);
+  assert.deepStrictEqual(r.map((x) => x.officials), [[], REF, REF, REF]); assert.deepStrictEqual(r.map((x) => x.got.replace(/[pwt]+/, "plays ")), ["plays o", "o", "", "plays o"]);
+  assert.ok(r[0].saved, "the games are saved before the officials are asked for"); assert.strictEqual(r[2].said, "games: nothing new"); assert.ok(r.every((x) => x.files.length === 4));
+});
+test("officials: a missing, broken, short or odd file never costs the games or a crew already saved", () => {
+  const two = OFF(CREW.concat([[ONE, "Sam Second", "Referee", 9]])), many = OFF(CREW.concat(Array.from({ length: 10 }, (_, i) => [ONE, "Extra " + i, "Judge " + i, i]))), short = OFF(CREW.slice(1));
+  const r = runs([{ gone: 1 }, { day: "1", text: OFF(CREW) }, { gone: 1 }, { gone: 1, plays: "2" }, { day: "3", gone: 2, plays: "2" }, { day: "3", plays: "2", text: "a,b\n1,2" }, { day: "4", plays: "2", text: two }, { day: "5", plays: "2", text: many }, { day: "6", plays: "2", text: short }]);
+  assert.deepStrictEqual(r.map((x) => x.officials), [[]].concat(Array(8).fill(REF))); assert.deepStrictEqual(r.map((x) => /p/.test(x.got)), [true, false, false, true, false, false, false, false, false], "only new plays are a reason to read the plays");
+  assert.match(r[3].said, /1 finished.*officials: none this time/); assert.deepStrictEqual(runs([{ day: "1", text: two }])[0].officials, [], "two referees: no crew is shown");
+});
 test("only a game id can name a file", async () => { for (const id of ["../../package", "2026_01_LA_SEA/../index", "index", "", "2026_01_la_sea"]) assert.strictEqual(await pastGame(id), null); });
 test("the data fetch makes them, cannot fail because of it, and commits them", () => { const w = read(".github/workflows/data-fetch.yml"), i = w.indexOf("Refresh the finished games"); assert.ok(i > w.indexOf("scripts/stats.py") && /continue-on-error: true/.test(w.slice(i, i + 250)) && /git add data\/fabric data\/stats data\/games/.test(w)); });
 

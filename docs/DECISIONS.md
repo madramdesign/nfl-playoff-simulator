@@ -639,3 +639,11 @@ Record significant decisions with date, status, context, options, decision, rati
 ### DEC-080 — A picture of the picks (F06, NU-039)
 - Date: 2027-01-02. Status: Accepted. Merged into `main` Jan. 2, 2027.
 - Drawn in the visitor's browser; nothing is uploaded. It carries the date and says the chances are estimates. No team logos or photographs.
+
+### DEC-081 — The referee and crew of each finished game (NU-040)
+- Date: 2027-01-02. Status: Accepted (owner: "Add each game's referee and crew; nothing else, and no forecast change"). Merged into `main` on Jan. 2, 2027 (owner: "Publish it").
+- **Source**: nflverse's `officials` file (CC BY 4.0), rebuilt in December 2026 from the NFL's game reports. Read by `scripts/games.py` and kept in each finished game's own file (`info.officials`), which the page already showed for ESPN's games.
+- **Finished games only.** The file names a crew after the game, about a day behind; no free source we may use names it before. Nothing is said of a game that has no crew yet.
+- **A wrong crew is worse than none**: a game with no referee, two referees or more than ten people gets none. Officials are read after the games are saved, as a small download of their own, so a missing or broken file never costs the games. A crew already saved stays unless the new one is at least as long.
+- Kept: name and position. Not kept: jersey number and nflverse's id, which stands for a spelling, not a checked person.
+- Descriptive only: no totals by referee, and not in the forecast.

@@ -4824,6 +4824,8 @@ function infoSection(host, x, info) {
     ["Attendance", i.attendance != null ? Number(i.attendance).toLocaleString() : null],
     ["Weather", i.weather && (i.weather.tempF != null || i.weather.text) ? [i.weather.tempF != null ? i.weather.tempF + "°F" : null, i.weather.text].filter(Boolean).join(", ") : null]];
   var off = (i.officials || []).slice().sort(function (a, b) { return (a.position === "Referee" ? 0 : 1) - (b.position === "Referee" ? 0 : 1); });
+  // the referee by name, then the rest of the crew (DEC-081)
+  if (off.length && off[0].position === "Referee") rows.push(["Referee", off.shift().name]);
   if (off.length) rows.push(["Officials", off.map(function (o) { return o.name + (o.position ? " (" + o.position + ")" : ""); }).join(", ")]);
   rows = rows.filter(function (r) { return r[1]; });
   if (rows.length) host.appendChild(section("Game info", el("dl", { class: "u-ginfo" }, rows.map(function (r) { return [el("dt", { text: r[0] }), el("dd", { text: r[1] })]; }))));
@@ -4994,7 +4996,7 @@ function loadGameDetail(x, hosts) {
     summaryPane(hosts.summary, x, d);
     if (d.box && (d.box.away.length || d.box.home.length)) boxPane(hosts.box, x, d);
     else hosts.box.appendChild(el("p", { class: "u-note", text: notYet || "No box score in the feed for this game." }));
-    if (d.source === "nflverse-pbp") [hosts.summary, hosts.box].forEach(function (h) { h.appendChild(el("p", { class: "u-note u-gsrc", text: "Worked out from nflverse's play-by-play and player files as of " + fmtDateUTC(Date.parse(d.generatedAt)) + ". Later corrections by the league come with the next file. Data: nflverse (CC BY 4.0)." })); });
+    if (d.source === "nflverse-pbp") [hosts.summary, hosts.box].forEach(function (h) { h.appendChild(el("p", { class: "u-note u-gsrc", text: "Worked out from nflverse's play-by-play, player and officials files as of " + fmtDateUTC(Date.parse(d.generatedAt)) + ". Later corrections by the league come with the next file. Data: nflverse (CC BY 4.0)." })); });
     if (d.source === "nflverse-pbp") return;
     var lab = d.source === "espn-summary" ? "ESPN's game summary" : sourceLabel(d.source), note = "From " + lab + (d.scope === "local" && !/local/i.test(lab) ? " (this computer only)" : "") + ", " + fmtAge(Math.max(0, (Date.now() - Date.parse(d.generatedAt)) / 1000)) + " old.";
     hosts.summary.appendChild(el("p", { class: "u-note u-gsrc", text: note }));

@@ -350,6 +350,31 @@
    }
   },
   {
+   "id": "nflverse-officials",
+   "name": "Officials",
+   "provider": "nflverse",
+   "origin": "The NFL's game reports",
+   "used": "build",
+   "scope": "public",
+   "addresses": [
+    "https://github.com/nflverse/nflverse-data/releases/download/officials/"
+   ],
+   "label": "reported",
+   "terms": {
+    "url": "https://github.com/nflverse/nflverse-data/blob/HEAD/LICENSE.md",
+    "read": "2027-01-01"
+   },
+   "keep": "part",
+   "keepNote": "Each official's name and position, in the finished game's file in data/games; not the jersey number or nflverse's own id.",
+   "credit": "Data: nflverse (CC BY 4.0)",
+   "limits": {
+    "everyH": 3,
+    "checkedH": 72,
+    "factsH": null,
+    "note": "Read again only when the file is newer (DEC-081)."
+   }
+  },
+  {
    "id": "nflverse-snaps",
    "name": "Snap counts",
    "provider": "nflverse",

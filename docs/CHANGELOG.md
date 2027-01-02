@@ -1,5 +1,8 @@
 # Changelog
 
+## 2027-01-02 (officials, DEC-081)
+- New: each finished game names its referee and the rest of the crew, under "Game info".
+
 ## 2027-01-02 (NU-033 to NU-039)
 - Fixed: the browser's Back and Forward buttons go through the pages you visited.
 - New: "This week" in the simulator and on team pages: which results clinch or eliminate a team, each one proved.

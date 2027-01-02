@@ -2,6 +2,13 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Jan. 2, 2027 (branch `data-coverage`): the referee and crew of each finished game (NU-040)
+- Added (owner: "Officials"): each finished game names its referee and crew under "Game info" (DEC-081), from nflverse's officials file, by `scripts/games.py` in the data fetch. Nothing else, and not in the forecast.
+- Checked: all 241 games have a crew of eight, and nothing else in their files changed; one game (Ravens at Bengals) matches ESPN's list; every suite, the browser checks and the type check; desktop and phone. A separate review found no blocking fault and three small ones (repeated downloads, a file cut short, a slow answer); all three fixed with tests, not reviewed again.
+- Not checked: the step on GitHub, which runs there first after a merge.
+- The first statistics refresh on GitHub, left open on Jan. 1, has run: nothing new at 04:58 UTC on Jan. 2, and newer files read, saved and published at 13:38.
+- Merged into `main` on Jan. 2, 2027 (owner: "Publish it").
+
 ## Jan. 2, 2027 (branch `claude/modest-ritchie-h5y8hw`): the seven (NU-033 to NU-039)
 - Added (owner: "Build all seven"): the finished `nflverse-transactions` branch (DEC-074), what can be settled this week (DEC-075), Back and Forward (DEC-076), a page for each finished game (DEC-077), a daily digest (DEC-078), team calendars and feeds (DEC-079), a picture of the picks (DEC-080).
 - Checked: 23 suites on today's page and on rehearsed January pages (season over, wild card round played), 46 browser checks, the type check. The scenarios were checked on 15 past weeks (DEC-075). A separate review found the two test files then out of date (already fixed) and eight faults: playoff results missing from the digest, no chances on the season's last day, results told on two days, a digest page that could stick, older digests out of reach, a knocked-out team given a Super Bowl chance in the picture, neutral sites not named, and two scoring lines that hid a two-point return. All fixed with tests, not reviewed again.

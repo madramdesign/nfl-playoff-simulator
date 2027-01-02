@@ -83,6 +83,7 @@ All at `github.com/nflverse/nflverse-data/releases/download/`, no key, no stated
 | `nflverse-player-stats` | `stats_player/stats_player_reg_<season>.csv`, `stats_player_week_<season>.csv` | 1999 on | Nightly | CC BY 4.0 |
 | `nflverse-snaps` | `snap_counts/snap_counts_new_<season>.csv` (from game books) | 2012 on | Nightly | CC BY 4.0. The older file without `new` comes from Pro Football Reference and is not used |
 | `nflverse-ftn` | `ftn_charting/ftn_charting_<season>.csv` | 2022 on | 2 to 3 days after the games | CC BY-SA 4.0, "FTN Data via nflverse" |
+| `nflverse-officials` | `officials/officials.csv.gz` (one file, used by `scripts/games.py`) | The current one | Daily, after the games | CC BY 4.0 |
 | `nflverse-participation` | `pbp_participation/pbp_participation_<season>.csv` | 2023 on | Once, after the season | As FTN. 2016 to 2022 come from Next Gen Stats and are not used |
 
 ## nflverse datasets by upstream (NU-018, verified Nov. 25, 2026)
@@ -104,7 +105,7 @@ nflverse's CC-BY-4.0 label licenses its own work, not its sources' rights. Check
 | `snap_counts`, `pfr_advstats`, `draft_picks`, `combine` | Pro Football Reference | scraper through a proxy service | **No** for publishing (Sports Reference data-use terms, including AI use) | Snap counts effectively from 2013 (2012 file empty) |
 | `trades` | Credited to PFR; compiled in nfldata | not public | **No** | Last trade 2026-04-17 |
 | `contracts` | OverTheCap pages | HTML scraper | **No** for publishing; local only with the owner's acceptance | OverTheCap terms bar compiling databases; the CSV asset is stale since 2022-05-29 (use parquet or rds) |
-| `officials` | Next Gen Stats | non-public `ngsscrapR` | **No** for 2026 | 2026 has week 1 only; the job got HTTP 403 from 2026-09-03 and was switched off on 2026-09-15 |
+| `officials` (rebuilt Dec. 2026) | The NFL's game reports (before: Next Gen Stats) | nflverse-rosters | **Conditions**: name and position with "nflverse" credit | In use since Jan. 2, 2027 (DEC-081). 2001 on; all 241 games of 2026 so far, 8 people each. Crews appear after a game, never before. Names are as in the source and not checked |
 
 Related, outside nflverse: DynastyProcess `db_playerids` (GPL-3.0; owner decision), `nfeloqb/qb_elos.csv` (no licence; owner decision), nfelo `output_data/` (licence allows republishing with credit), Neil Paine's NFL Elo (MIT, 1920–2024: usable), FiveThirtyEight's `nfl_elo` (CC-BY-4.0, archived copy only; the old page now redirects to ABC News).
 

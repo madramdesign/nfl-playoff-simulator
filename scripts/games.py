@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """One small file for every finished game of the season (F58 part two, DEC-077): score by quarter, scoring plays, drives, team
 statistics, every player's box score and the win chance play by play, worked out from nflverse's play-by-play and weekly
-player files. The server gives them at /api/past/<game id>, in the shape of a game detail (lib/contract.js, validateGameDetail).
+player files, and the officials who worked it, from nflverse's officials file (DEC-081). The server gives them at
+/api/past/<game id>, in the shape of a game detail (lib/contract.js, validateGameDetail).
 
 Usage: python3 scripts/games.py [--season N] [--force] [--cache DIR]     after scripts/stats.py in the data fetch
 Writes data/games/<season>/<game id>.json and index.json. A game whose parts do not add up to its final score is left out and
@@ -15,6 +16,7 @@ FOLDER = os.path.join(ROOT, "data", "games")
 VERSION = 2              # raise it when the sums or words change: every game is then written again
 NEED = ("game_id", "play_id", "posteam", "defteam", "qtr", "time", "play_type", "yards_gained", "sp", "home_team", "away_team", "home_score", "away_score", "total_home_score", "total_away_score", "fixed_drive", "fixed_drive_result", "vegas_home_wp", "td_team", "td_player_id")
 TEAM_WEEKS = "https://github.com/nflverse/nflverse-data/releases/download/stats_team/stats_team_week_{s}.csv"
+OFFICIALS = "https://github.com/nflverse/nflverse-data/releases/download/officials/officials.csv.gz"      # every season in one small file, a day or so behind the games
 MOVED = {"OAK": "LV", "SD": "LAC", "STL": "LAR", "LA": "LAR"}
 ab = lambda t: MOVED.get(t, t)
 whole = lambda v: int(round(num(v) or 0))
@@ -98,6 +100,17 @@ def team_rows(path):
     return {(r("game_id"), r("team")): {"pyd": whole(r("passing_yards")) - abs(whole(r("sack_yards_lost"))), "ryd": whole(r("rushing_yards")), "pen": whole(r("penalties")), "penyd": whole(r("penalty_yards")), "fl": whole(r("fumbles_lost_total")), "ints": whole(r("passing_interceptions"))} for r in Table(path, ("game_id", "team", "passing_yards", "sack_yards_lost", "rushing_yards", "penalties", "penalty_yards", "fumbles_lost_total", "passing_interceptions"))}
 
 
+def crews(path):
+    """{game id: [{name, position}]}, the referee first, as the NFL's game reports name them. A game without exactly one referee,
+    or with more people than a crew has, is left out: a wrong crew is worse than none."""
+    out = {}
+    for r in Table(path, ("game_id", "official_name", "position")):
+        o = {"name": " ".join(r("official_name").split()), "position": " ".join(r("position").split())}
+        if o["name"] and o["position"] and len(o["name"]) <= 60 and len(o["position"]) <= 30 and o not in out.setdefault(r("game_id"), []): out[r("game_id")].append(o)
+    first = lambda o: o["position"] != "Referee"
+    return {g: sorted(c, key=first) for g, c in out.items() if sum(not first(o) for o in c) == 1 and len(c) <= 10}
+
+
 def games(path, name, box, made, better_rows=None):
     """Every finished game in the play-by-play. better_rows: team_rows' answer, or None. Returns {id: detail} and {id: why it was left out}."""
     acc, seen = {}, set()
@@ -107,7 +120,7 @@ def games(path, name, box, made, better_rows=None):
         seen.add(key)
         a = acc.get(gid)
         if a is None: a = acc[gid] = {"home": g("home_team"), "away": g("away_team"), "hs": whole(g("home_score")), "as": whole(g("away_score")), "wp": [], "score": [], "q": {}, "drives": {}, "side": {g("home_team"): Side(), g("away_team"): Side()}, "last": 0, "at": (0, 0), "ended": False,
-                                      "info": {"venue": g("stadium")[:80] or None, "city": None, "broadcast": None, "attendance": None, "weather": {"tempF": num(g("temp")), "text": ("Indoors" if g("roof") in ("dome", "closed") and g("location") != "Neutral" else "")} , "officials": []}}
+                                      "info": {"venue": g("stadium")[:80] or None, "city": None, "broadcast": None, "attendance": None, "weather": {"tempF": num(g("temp")), "text": ("Indoors" if g("roof") in ("dome", "closed") and g("location") != "Neutral" else "")}, "officials": []}}
         q = whole(g("qtr")); a["last"] = max(a["last"], q); a["ended"] = a["ended"] or "END GAME" in g("desc").upper()
         h, w = num(g("total_home_score")), num(g("total_away_score"))
         if h is not None and w is not None and h >= a["at"][1] and w >= a["at"][0]: a["at"] = (w, h); a["q"][q] = (w, h)
@@ -181,20 +194,41 @@ def load(p):
     except (OSError, ValueError): return None
 
 
-def run(season, folder=FOLDER, web=None, force=False, log=print):
+def run_games(season, folder=FOLDER, web=None, force=False, log=print):
+    """Returns whether the plays were read again."""
     web = web or Web(); here = os.path.join(folder, str(season)); index = load(os.path.join(here, "index.json")) or {}; urls = {i: SOURCES[i][0].format(s=season) for i in ("nflverse-pbp", "nflverse-player-weeks")}; urls["nflverse-team-weeks"] = TEAM_WEEKS.format(s=season)
-    if not force and index.get("version") == VERSION and all((index["sources"].get(i) or {}).get("modified") == web.head(u)["modified"] for i, u in urls.items()): log("games: nothing new"); return 0
+    if not force and index.get("version") == VERSION and all((index["sources"].get(i) or {}).get("modified") == web.head(u)["modified"] for i, u in urls.items()): log("games: nothing new"); return False
     got = {i: web.get(u) for i, u in urls.items()}; made = got["nflverse-pbp"][1]["modified"] or got["nflverse-pbp"][1]["at"]      # the file's own time, so an unchanged game stays the same file
     box, name = boxes(got["nflverse-player-weeks"][0]); new, left = games(got["nflverse-pbp"][0], name, box, made, team_rows(got["nflverse-team-weeks"][0]))
     if len(new) < .95 * len(index.get("games") or []): raise ValueError("%d games, was %d; nothing replaced" % (len(new), len(index["games"])))
     os.makedirs(here, exist_ok=True); wrote = 0
     for gid, d in new.items():
-        p = os.path.join(here, gid + ".json"); old = load(p); same = lambda x: {k: v for k, v in x.items() if k != "generatedAt"}
+        p = os.path.join(here, gid + ".json"); old = load(p); d["info"]["officials"] = ((old or {}).get("info") or {}).get("officials") or []; same = lambda x: {k: v for k, v in x.items() if k != "generatedAt"}
         if old and same(old) == same(d): continue
         write_whole(p, json.dumps(d, ensure_ascii=False, separators=(",", ":")) + "\n"); wrote += 1
-    write_whole(os.path.join(here, "index.json"), json.dumps({"season": season, "version": VERSION, "made": iso(now_utc()), "sources": {i: {k: f.get(k) for k in ("url", "modified", "at", "bytes", "sha256")} for i, (_, f) in got.items()}, "games": sorted(set(new) | {g for g in index.get("games") or [] if os.path.exists(os.path.join(here, g + ".json"))}), "left": left}, indent=1) + "\n")
-    log("games: %d finished, %d written, %d left out%s" % (len(new), wrote, len(left), ": " + "; ".join("%s (%s)" % x for x in sorted(left.items())[:5]) if left else "")); return wrote
+    write_whole(os.path.join(here, "index.json"), json.dumps({"season": season, "version": VERSION, "made": iso(now_utc()), "sources": {i: {k: f.get(k) for k in ("url", "modified", "at", "bytes", "sha256")} for i, (_, f) in got.items()} | {i: f for i, f in (index.get("sources") or {}).items() if i == "nflverse-officials"}, "games": sorted(set(new) | {g for g in index.get("games") or [] if os.path.exists(os.path.join(here, g + ".json"))}), "left": left}, indent=1) + "\n")
+    log("games: %d finished, %d written, %d left out%s" % (len(new), wrote, len(left), ": " + "; ".join("%s (%s)" % x for x in sorted(left.items())[:5]) if left else "")); return True
 
+
+def run_officials(season, folder, web, reread, log):
+    """Puts each game's crew in its saved file. A small download of its own, so a new officials file never means reading the plays again."""
+    here = os.path.join(folder, str(season)); at = os.path.join(here, "index.json"); index = load(at)
+    if not index or not reread and (index["sources"].get("nflverse-officials") or {}).get("modified") == web.head(OFFICIALS)["modified"]: return
+    path, f = web.get(OFFICIALS); crew = crews(path); wrote = have = 0
+    for gid in index["games"]:
+        p = os.path.join(here, gid + ".json"); d = load(p); c = crew.get(gid) or []
+        if not d: continue
+        was = d["info"]["officials"]; have += bool(was or c)
+        if c == was or len(c) < len(was): continue      # a shorter crew is a file cut short, not news
+        d["info"]["officials"] = c; write_whole(p, json.dumps(d, ensure_ascii=False, separators=(",", ":")) + "\n"); wrote += 1
+    index["sources"]["nflverse-officials"] = {k: f.get(k) for k in ("url", "modified", "at", "bytes", "sha256")}; write_whole(at, json.dumps(index, indent=1) + "\n")
+    log("officials: %d of %d games, %d changed" % (have, len(index["games"]), wrote))
+
+
+def run(season, folder=FOLDER, web=None, force=False, log=print):
+    web = web or Web(); reread = run_games(season, folder, web, force, log)
+    try: run_officials(season, folder, web, reread, log)      # last, when the games are saved: whatever goes wrong here costs them nothing
+    except Exception as e: log("officials: none this time, those already saved stay (%s)" % e)
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(); p.add_argument("--season", type=int); p.add_argument("--force", action="store_true"); p.add_argument("--cache"); a = p.parse_args(); web = Web(a.cache)

@@ -23,6 +23,13 @@
    "at": "2027-01-02T13:38:44Z",
    "bytes": 195115,
    "sha256": "25295250e8428cf1ccbed5123f15b7d68354ec656cab0bc8a376cf438f2c0bb6"
+  },
+  "nflverse-officials": {
+   "url": "https://github.com/nflverse/nflverse-data/releases/download/officials/officials.csv.gz",
+   "modified": "2027-01-02T07:01:31Z",
+   "at": "2027-01-02T15:58:05Z",
+   "bytes": 283620,
+   "sha256": "789f6860d6bbb0c10f407c384fb21949cb72b89d9592accd9f1f3abab993e6f0"
   }
  },
  "games": [

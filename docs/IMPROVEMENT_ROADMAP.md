@@ -91,7 +91,7 @@ Starts when phase 3 has run cleanly for two weeks, because these numbers rest on
 |---|---|---|
 | Consistency check of the ratings on one version of the EPA figures. Do this first | nflverse | S to M, $0 |
 | Forecast accuracy on the page, for our own forecasts, with game counts (F05) | Saved forecasts | M, $0 |
-| Transactions and officials | New nflverse files | S each, $0 |
+| Transactions and officials (both done: DEC-074, DEC-081) | New nflverse files | S each, $0 |
 | Team page: opponent-adjusted efficiency, success rate, red zone, third down | Play-by-play | M, $0 |
 | Closing-line value and market comparison, kept in the betting section | Own line history | M, $0; more with the $30 plan |
 | Player usage: snaps, target share, air yards | Player statistics | M, $0 |
