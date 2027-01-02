@@ -85,6 +85,8 @@ html.u-view-sim .u-ask,html.u-view-sim .u-search,html.u-view-sim .u-pill,html.u-
   html.u-view-universe .u-app{display:flex;flex-direction:column;height:100vh}
   .u-body{flex:1 1 auto;min-height:0;display:grid;gap:8px;padding:8px;grid-template-columns:252px minmax(0,1fr) 0 var(--u-panw,var(--u-panw0,384px));
     grid-template-rows:minmax(0,1fr) auto auto auto;grid-template-areas:"left map split right" "dock dock dock dock" "ticker ticker ticker ticker" "foot foot foot foot"}
+  /* a laptop-size window: the panel column runs down beside the bottom row, or NFL TV fills it and the news has no room */
+  @media (max-height:1100px){.u-body{grid-template-areas:"left map split right" "dock dock split right" "ticker ticker ticker ticker" "foot foot foot foot"}}
   /* no shown panel in the panel column: the map takes its place (while a panel is dragged the column returns as a drop target) */
   html:not(.u-dragging) .u-body.u-noright{grid-template-columns:252px minmax(0,1fr);grid-template-areas:"left map" "dock dock" "ticker ticker" "foot foot"}
   html:not(.u-dragging) .u-body.u-noright>.u-split,html:not(.u-dragging) .u-body.u-noright>#uZoneRight,html:not(.u-dragging) .u-dock.is-empty{display:none}

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NFL Universe</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23fff'/%3E%3Cpath d='M6 6h20v10H6z' fill='%231b46c8'/%3E%3Cpath d='M6 16h20v10H6z' fill='%23c8102e'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -970,7 +971,8 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
       else if(qs&&Math.abs(qs.shift)>=1)ul.appendChild(el("li","","Quarterback adjustment: the "+TM[t].n+"' results rating is moved "+(qs.shift>0?"up":"down")+" "+Math.abs(qs.shift).toFixed(1)+" points because "+qs.qb+" ("+qs.starts+" of "+qs.games+" starts) rates "+(qs.shift>0?"better":"worse")+" than the average behind their results. If someone else starts, this is wrong."));
       (D.news||[]).forEach(function(n){if(n.team===t&&n.kind!=="qb_change")ul.appendChild(el("li","","News, "+n.date+": "+n.summary+" ("+n.source+")"))});
       var qsr=D.qbStart&&D.qbStart.teams&&D.qbStart.teams[t];
-      if(qsr&&qsr.gameId===g[0]&&qsr.last&&(qsr.primary||qsr.last.p<.85))ul.appendChild(el("li","","Likely "+TM[t].n+" starter (estimate from "+qsr.n+" similar past team games, "+(qsr.phase==="final"?"using this week's injury report":"before this week's injury report is final")+"): "+qsr.last.name+" "+p100(qsr.last.p)+(qsr.primary?", "+qsr.primary.name+" "+p100(qsr.primary.p):"")+", someone else "+p100(qsr.other)+". Not used in the win chance."));
+      if(qsr&&qsr.gameId===g[0]&&qsr.last&&(qsr.primary||qsr.last.p<.85||qsr.reported)){var qc=[qsr.last,qsr.primary].filter(Boolean),qo=qc.filter(function(c){return c.ruledOut}).map(function(c){return c.name+" is "+c.ruledOut}).join("; ");qc=qc.filter(function(c){return!c.ruledOut});
+        ul.appendChild(el("li","","Likely "+TM[t].n+" starter (estimate"+(qc.length?" from "+qsr.n+" similar past team games, "+(qsr.phase==="final"?"using this week's injury report":"before this week's injury report is final"):"")+"): "+(qc.length?qc.map(function(c){return c.name+" "+p100(c.p)}).join(", ")+", someone else "+p100(qsr.other):"someone else")+"."+(qo?" "+qo+".":"")+(qsr.reported?" Reported starter: "+qsr.reported.name+" ("+qsr.reported.source+", "+qsr.reported.date+").":"")+" Not used in the win chance."))}
       var fq=D.fp&&D.fp.week===g[1]&&D.fp.teams[t];
       if(fq)ul.appendChild(el("li","","Possible quarterback change: FantasyPros projects "+fq.proj+" as the "+TM[t].n+"' top quarterback this week, and "+fq.last+" started their last game. Results so far may not describe this lineup."+(g[6]!=null?" The line should already reflect it.":"")));
       var q=D.qb&&D.qb[t];if(q&&g[1]===D.qbWeek)ul.appendChild(el("li","",q.name+", the "+TM[t].n+" quarterback, is on this week's injury report ("+(q.status||q.practice)+")."+(g[6]!=null?" The line should already reflect it.":"")));

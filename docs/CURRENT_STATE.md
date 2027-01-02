@@ -7,6 +7,12 @@
 - **Open, for the owner:** the Rams and Raiders get no quarterback adjustment (DEC-091); scores during playoff games from The Odds API's free plan (`PLAN_LIVE_SCORES_PUBLIC.md`, section 2).
 - Checked: see `docs/INTEGRATION_QUEUE.md`. Not checked: installing on a real phone.
 
+## Jan. 2, 2027 (branch `dashboard-fixes`): starter estimate and four dashboard fixes (NU-045)
+- Changed (owner: "Fix all five"): DEC-086. Found in a review of the live site in Chrome.
+- Checked: every suite, the browser checks, and the pages in a browser at 1342x955, 1120x720 and 1900x1200. A separate read-only review found two faults to fix (a false sentence when nobody was left, and the cap undone by the next step) and smaller edge cases; fixed with tests, not reviewed again, except one below.
+- Limits: a quarterback on a reserve list who is also on the injury report is caught only by a recent move; the estimate is as fresh as the last rebuild (every three hours); on a window about 720 px tall the feed still needs a scroll.
+- Merged into `main` on Jan. 2, 2027 (owner: "Put it live").
+
 ## Jan. 2, 2027 (branch `data-coverage`): the referee and crew of each finished game (NU-044)
 - Added (owner: "Officials"): each finished game names its referee and crew under "Game info" (DEC-085), from nflverse's officials file, by `scripts/games.py` in the data fetch. Nothing else, and not in the forecast.
 - Checked: all 241 games have a crew of eight, and nothing else in their files changed; one game (Ravens at Bengals) matches ESPN's list; every suite, the browser checks and the type check; desktop and phone. A separate review found no blocking fault and three small ones (repeated downloads, a file cut short, a slow answer); all three fixed with tests, not reviewed again.

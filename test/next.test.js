@@ -10,6 +10,12 @@ const files = fs.readdirSync(path.join(root, "src/universe")).filter((f) => f.en
 const UT = read("shared/teams.json");
 function load(D, more = "") { delete globalThis.NFLU; return new Function("__D", engineSrc.replace("var D=/*DATA*/;", "var D=__D;") + "\nvar UT=" + UT + ";\n" + universe + "\n;return {GAMES,TM,TEAMS,D,FIELD,simulate,certain,store,NFLU:globalThis.NFLU" + more + "}")(D); }
 
+// ---- the simulator's line about live scores ----
+test("the simulator says live scores are on only when a live-score source is", () => {
+  const U = load(fixture(), ",startStore:(s)=>{store=createStore(s)}"), said = (status) => { U.startStore({ origin: "live", fetchedAt: NOW, payload: { sources: { "odds-scores": { id: "odds-scores", status } } } }); return U.NFLU.simShared.said(); };
+  assert.match(said("disabled"), /^No live scores on this site/); assert.match(said("ok"), /^Live scores on\b/); assert.match(said("down"), /^Live scores on\b/, "switched on but failing is not off");
+});
+
 // ---- who is next ----
 const HEAD = "dt,team,player_name,espn_id,gsis_id,pos_grp_id,pos_grp,pos_id,pos_name,pos_abb,pos_slot,pos_rank", NOW = Date.parse("2026-11-22T12:00:00Z");
 const row = (name, id, slot, place, rank, grp = "3WR 1TE") => `2026-11-22T10:00:00Z,NYG,${name},,00-${id},2,${grp},1,n,${slot},${place},${rank}`;

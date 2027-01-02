@@ -218,7 +218,8 @@ function buildMap(host) {
     el("button", { type: "button", "aria-label": "Reset zoom", text: "↺", onclick: function () { view.k = 1; view.tx = 0; view.ty = 0; drawMapSoon(); } })]);
   map.msg = el("div", { class: "u-mapmsg", role: "status" });
   map.legend = el("details", { class: "u-legend" }, [el("summary", { text: "Legend" }), el("div", { class: "u-lgbody" })]);
-  map.legend.addEventListener("toggle", function () { if (!map.legendSync) lsSet({ legend: map.legend.open ? 1 : 0 }); });
+  // only a click (or its key press) is a choice; "toggle" also fires when the page itself opens or closes it
+  map.legend.firstChild.addEventListener("click", function () { lsSet({ legendOpen: map.legend.open ? 0 : 1 }); });
   map.tip = el("div", { class: "u-tip", role: "tooltip", hidden: true });
   clearNode(host);
   host.appendChild(el("div", { class: "u-mapwrap" }, [svg, ctl, map.msg, map.legend, map.tip]));
@@ -378,9 +379,8 @@ function drawMap() {
 }
 function drawLegend(mode, st, labelled) {
   var L = map.legend.querySelector(".u-lgbody"); clearNode(L);
-  // open by default only on wide screens in geographic mode (where the corner is empty); a choice the viewer made sticks
-  var pref = lsGet().legend, wide = !!(ROOT.matchMedia && ROOT.matchMedia("(min-width: 1100px)").matches), want = pref === 1 || pref === 0 ? pref === 1 : wide && mode === "geo";
-  if (map.legend.open !== want && map.legendMode !== mode) { map.legendSync = true; map.legend.open = want; setTimeout(function () { map.legendSync = false; }, 0); }
+  // closed until the viewer opens it: open, it covers the teams in Arizona and Texas. Their choice sticks.
+  if (map.legendMode !== mode) map.legend.open = lsGet().legendOpen === 1;
   map.legendMode = mode;
   var on = function (id) { return st.layers.indexOf(id) >= 0 && layerById(id).modes.indexOf(mode) >= 0; };
   var row = function (sw, text) { return el("div", { class: "u-lgrow" }, [sw, el("span", { text: text })]); };

@@ -232,9 +232,10 @@ NFLU.simShared = {
   same: sameCounts,
   feed: function () { return simFeedOf(store.get("model"), simInputs()); },
   base: function () { var s = store.get("sim"); return s && s.key === simInputs().key ? s.r : null; },
-  // the line under the heading: only when a server is sending scores
+  // the line under the heading: only when a server is answering, and "on" only when it has a live-score source (as the Games panel says)
   said: function () {
     if (store.get("origin") !== "live") return "";
+    if (liveScoresOff({ payload: store.get("payload"), origin: "live" })) return "No live scores on this site: a game in play counts once the schedule data lists its final.";
     var inp = simInputs(), n = inp.lives, at = store.get("fetchedAt");
     return "Live scores on" + (inp.noClock ? " (a source without a game clock: those games keep their pregame chances until final)" : "") + ". " + (n ? n + " game" + (n > 1 ? "s" : "") + " in progress. " : "No games in progress. ") +
       (at ? "Checked " + new Date(at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "." : "") + (store.get("pollFails") || inp.staleLive ? " The score feed did not answer; showing the last scores received." : "");

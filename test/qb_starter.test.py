@@ -51,4 +51,30 @@ posted = q.current(model, season_games, cur_inj + inj(2026, "AAA", 4, "Some Guar
 ok(posted["phase"] == "final", "a game status posted for anyone on the team means the report is in")
 ok("ZZZ" in q.current(model, season_games, cur_inj, 2026, datetime.date(2026, 9, 30)) and q.current(model, GH, cur_inj, 2026, datetime.date(2026, 9, 30)) == {}, "every team with a next game and a past start gets a row; no games gives nothing")
 ok("regular starter was out or doubtful last week" in early["situation"] and "this week" in late["situation"], "the situation is put in words")
+# who cannot start: reserve lists, moves; reports stay beside the estimate
+day = datetime.date(2026, 10, 3); cur = lambda **k: q.current(model, season_games, cur_inj, 2026, day, **k)["AAA"]
+r = cur(reserve={"AAA": {"week": 4, "names": ["A One Jr."]}})
+ok(r["primary"]["p"] == 0 and r["primary"]["ruledOut"] == "on a reserve list" and r["cell"].startswith("out|") and abs(r["last"]["p"] + r["other"] - 1) < 0.002, "a regular starter on this week's reserve list has no chance, and the rest still sums to one")
+ok("ruledOut" not in cur(reserve={"AAA": {"week": 3, "names": ["A One"]}})["primary"] and "ruledOut" not in cur(reserve={"ZZZ": {"week": 4, "names": ["A One"]}})["primary"], "last week's reserve list, or another team's, rules nobody out")
+IR, CUT, ADD = (lambda d: (d, "AAA", None, "reserve", "A One")), (lambda d: (d, "AAA", None, "cut", "A One")), (lambda d: (d, "AAA", None, "add", "A One"))
+gone = lambda *m: cur(moves=list(m))["primary"].get("ruledOut")
+ok(gone(IR("2026-09-28")) == "on a reserve list" and gone(IR("2026-09-10")) is None, "a reserve-list move counts from the last game on: an older one may be over")
+ok(gone(CUT("2026-09-10")) == "no longer on the team" and gone(CUT("2026-09-10"), ADD("2026-09-12")) is None and gone(CUT("2026-09-12"), ADD("2026-09-12")) is None, "cut and not signed back is gone; signed back, even the same day, is not")
+ok(gone(("2026-09-20", "ZZZ", "AAA", "trade", "A One")) == "no longer on the team" and gone(("2026-09-20", "AAA", "ZZZ", "trade", "A One")) is None, "traded away is gone; traded in is not")
+both = cur(moves=[CUT("2026-09-29"), ("2026-09-29", "AAA", None, "reserve", "B One")])
+ok(both["last"]["p"] == 0 and both["primary"]["p"] == 0 and both["other"] == 1, "nobody left: someone else")
+mid = q.current(model, season_games, cur_inj, 2026, datetime.date(2026, 9, 30), moves=[CUT("2026-09-29")])["AAA"]
+ok("scenarios" not in mid, "no what-ifs about a player who cannot start")
+n = lambda d, to="C One": {"team": "AAA", "date": d, "to": to, "source": "ESPN"}
+ok(cur(news=[n("2026-09-28"), n("2026-09-29", "D One")])["reported"] == {"name": "D One", "source": "ESPN", "date": "2026-09-29"} and "reported" not in cur(news=[n("2026-09-20")]), "the latest report since the last game is passed along; an older one is not")
+ok(cur(news=[n("2026-09-28")])["last"]["p"] == late["last"]["p"] and "reported" not in cur(news=[n("2026-09-28", "A One")], moves=[CUT("2026-09-29")]), "a report changes no chance, and one naming a player who cannot start is dropped")
+tb = {"A": {"out": {"p": {"last": .08}}}}; c = q.cap_last({"last": .8, "primary": .1, "other": .1}, {"same": False, "lastNow": "out"}, tb)
+ok(abs(c["last"] - .08) < 1e-9 and abs(c["primary"] - .46) < 1e-9 and abs(sum(c.values()) - 1) < 1e-9 and q.cap_last({"last": .8, "primary": .1, "other": .1}, {"same": False, "lastNow": "none"}, tb)["last"] == .8, "a fill-in who is himself listed out is held to the rate for a starter listed out")
+ok(gone(("2026-09-15", "AAA", None, "ir", "A One")) == "on a reserve list" and gone(("2026-09-10", "AAA", None, "ir", "A One")) is None, "injured reserve costs four games: it still holds 19 days later, and is not assumed after 21")
+ok(gone(("2026-09-20", "AAA", None, "retired", "A One")) == "no longer on the team", "a retired quarterback is gone")
+ok("ruledOut" not in cur(reserve={"AAA": {"week": 4, "names": ["A One"]}}, moves=[ADD("2026-09-29")])["primary"], "signed back since the last game beats a roster that still lists him on reserve")
+ok("reported" not in cur(news=[n("2026-09-27", "B One")]) and cur(news=[n("2026-09-27")])["reported"]["name"] == "C One", "a game-day report about the man who then started that game says nothing about the next one")
+m2 = {"tables": {"final": dict(model["tables"]["final"], A=dict(model["tables"]["final"]["A"], out={"n": 75, "p": {"last": .08, "primary": 0, "other": .92}}))}}
+s2 = q.current(m2, season_games, cur_inj + inj(2026, "AAA", 4, "B One", "Out"), 2026, day, moves=[CUT("2026-09-29")])["AAA"]
+ok(s2["last"]["p"] == .08 and s2["other"] == .92 and "himself is listed out" in s2["situation"], "the cap holds after a ruled-out regular starter is taken away")
 print(f"ok: quarterback starter estimate passes ({checks} checks)")

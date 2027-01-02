@@ -173,16 +173,23 @@ def clinch_status(text, season, path=None):
     print(f"clinching: {sum(r[0] > 0 for r in rows)} in, {sum(r[0] < 0 for r in rows)} out, from {len(results)} results")
     return {"source": str(raw.get("source", ""))[:40], "games": len(results), "teams": rows}
 
-def qb_start(text, season, inj_text, today=None):
+def qb_start(text, season, inj_text, today=None, fabric=None, mv=None, news=None):
     """Who is likely to start each team's next game (scripts/qb_starter.py: rates from past seasons' official injury
     reports and actual starters, in data/qb_starter_model.json). An estimate shown on the page; it is not used in the
-    ratings or the win chances. None when the tables or this season's injury report are missing."""
+    ratings or the win chances. None when the tables or this season's injury report are missing. fabric (the saved snapshot's
+    reserve lists) and mv (moves_block) take away quarterbacks who cannot start; news carries reported changes alongside."""
     path = os.path.join(ROOT, "data", "qb_starter_model.json")
     if not os.path.exists(path) or not inj_text: return None
     try:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import qb_starter
-        model = json.load(open(path)); cur = qb_starter.current(model, text, inj_text, season, today or datetime.date.today())
+        names = ["LA" if t == "LAR" else t for ts in DIV.values() for t in ts]; held = {}
+        for t, v in ((fabric or {}).get("injuries") or {}).items() if (fabric or {}).get("season") == season else []:
+            held["LA" if t == "LAR" else t] = {"week": v.get("rosterWeek"), "names": [p["name"] for p in v.get("reserve") or [] if p.get("pos") == "QB" and p.get("name")]}
+        kind = lambda g, w: "ir" if g == "reserve" and "injured reserve" in w else "retired" if "retired" in w else g
+        dated = [(d, names[a], None if b is None else names[b], kind(*mv["codes"][c]), n) for d, a, b, c, n in mv["rows"]] if mv else []
+        said = [dict(n, team="LA" if n.get("team") == "LAR" else n.get("team")) for n in news or [] if n.get("kind") == "qb_change"]
+        model = json.load(open(path)); cur = qb_starter.current(model, text, inj_text, season, today or datetime.date.today(), held, dated, said)
     except Exception as err:
         print("quarterback starter estimate skipped:", err); return None
     order = [t for ts in DIV.values() for t in ts]; ev = model.get("evaluation", {})
@@ -653,7 +660,9 @@ def main():
         try: inj = fetch_input(inputs, "nflverse-injuries", INJURIES.format(season=a.season))
         except Exception as err: print("injury report unavailable, quarterback flags skipped:", err); inj = None
     data["qb"], data["qbWeek"] = qb_flags(text, a.season, inj)
-    data["qbStart"] = qb_start(text, a.season, inj)
+    data["moves"] = moves(text, a.season, a.transactions)   # DEC-072
+    data["fabric"] = fabric_bootstrap()
+    data["qbStart"] = qb_start(text, a.season, inj, fabric=data["fabric"], mv=data["moves"], news=news)
     data["season"] = a.season
     data["sched"] = calendar_rows(text, a.season)
     data["meet"] = meetings(text, a.season)
@@ -673,9 +682,7 @@ def main():
         data["ownersAsOf"] = datetime.date.fromtimestamp(os.path.getmtime(owners_path)).strftime("%b. ") + str(datetime.date.fromtimestamp(os.path.getmtime(owners_path)).day)
     data["accuracy"] = accuracy(text, a.season)   # DEC-060
     data["card"] = report_card(text, a.season)   # DEC-071
-    data["moves"] = moves(text, a.season, a.transactions)   # DEC-072
     data["inputs"] = inputs   # which files this forecast was made from (DEC-054)
-    data["fabric"] = fabric_bootstrap()
     data["eventArchive"] = event_archive()   # [S-C time machine]
     data["health"] = health_report()   # DEC-057
     data["practice"] = practice_report()   # DEC-062

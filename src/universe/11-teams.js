@@ -245,6 +245,7 @@ function renderTeamCenter(i, body, page) {   // page: drawn on the full team pag
   var q = qbStatusOf(i, M);
   var qsv = qbStartView(D.qbStart, i), qKids = [];
   if (qsv) {
+    if (qsv.reported) qKids.push(el("p", {}, [el("b", { text: qsv.reported })]), labelNode({ kind: "reported", text: "Reported, not confirmed", why: "A news report from after the team's last game. The estimate below does not use it." }));
     qKids.push(estimateLabel("From how often each thing happened before."));
     qKids.push(el("p", {}, [el("b", { text: qsv.headline })]));
     qKids.push(el("p", { class: "u-note", text: qsv.basis + " An estimate from how often each thing happened before, not a report, and not part of the forecast." }));
@@ -259,7 +260,7 @@ function renderTeamCenter(i, body, page) {   // page: drawn on the full team pag
     qKids.push(el("p", { class: "u-note", text: "Their chance that he plays at all, which is not the same as starting. A second opinion from another source, not part of this page's estimate or forecast." + (isFinite(fpt) ? " As of " + new Date(fpt).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + "." : "") }));
     qKids.push(el("p", { class: "u-credit", text: "Quarterback status and chance of playing are based on data obtained from FantasyPros." }));
   }
-  if (q) qKids.push(el("ul", { class: "u-list" }, q.reasons.map(function (x) { return el("li", { text: x.text }); })));
+  if (q) qKids.push(el("ul", { class: "u-list" }, q.reasons.filter(function (x) { return !(qsv && qsv.reported && x.kind === "change" && / replaces .*\(/.test(x.text)); }).map(function (x) { return el("li", { text: x.text }); })));
   if (qKids.length) body.appendChild(section("Quarterback", qKids));
   var inj = M && M.injuries[i];
   var injKids = [];

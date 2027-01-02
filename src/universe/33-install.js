@@ -18,7 +18,7 @@ function savedAnswered() { var s = document.querySelector(".u-saved span"), b = 
 function offerInstall() {
   if (HAS_DOM) savedAnswered();
   if (offerInstall.done || !HAS_DOM || !("serviceWorker" in navigator) || !ROOT.isSecureContext) return; offerInstall.done = true;
-  [["manifest", "app.webmanifest"], ["apple-touch-icon", "icons/180.png"], ["icon", "icons/192.png"]].forEach(function (x) { var l = document.createElement("link"); l.rel = x[0]; l.href = x[1]; document.head.appendChild(l); });
+  [["manifest", "app.webmanifest"], ["apple-touch-icon", "icons/180.png"]].forEach(function (x) { var l = document.createElement("link"); l.rel = x[0]; l.href = x[1]; document.head.appendChild(l); });
   navigator.serviceWorker.register("sw.js").then(function () { return navigator.serviceWorker.ready; }).then(function (r) { r.active.postMessage("save"); }).catch(function () { /* the site works the same without it */ });
 }
 if (HAS_DOM && ROOT.addEventListener) {
