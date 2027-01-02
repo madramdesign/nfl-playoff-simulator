@@ -64,7 +64,9 @@ function poolStatus(p, pool, games, now, events) {
   } else if (p.group === "free") {
     status = (POOL_LAST_TEXT[p.last] || POOL_LAST_TEXT.other) + " " + tm + ", week " + p.lastWeek;
     status = status.charAt(0).toUpperCase() + status.slice(1);
-    if (p.newest && !filedSigning(p, pool, events, now)) notes.push({ warn: true, text: "Moved in the newest roster week: he may still be on waivers" });
+    var clear = p.newest ? clearedOn(p, pool, events) : null;
+    if (clear) notes.push({ text: "Cleared waivers by " + fmtDateUTC(Date.parse(clear + "T12:00:00Z")) + ", by the transaction list" });
+    else if (p.newest && !filedSigning(p, pool, events, now)) notes.push({ warn: true, text: "Moved in the newest roster week: he may still be on waivers" });
     if (p.last !== "cut" && p.last !== "left practice squad") notes.push({ warn: true, text: "No release is on file; he just stops being listed" });
   } else {
     status = "Last on a roster in " + p.lastSeason + " (" + tm + ")";
@@ -125,6 +127,13 @@ function filedSigning(p, pool, events, now) {
   })[0];
   return hit ? { event: hit, late: false, filed: true, squad: (hit.data || {}).list === "squad" ? (TEAMS[(hit.teams || [])[0]] || {}).a || null : null } : null;
 }
+// The day the list ends his contract after the waiver his newest roster change is about: no team claimed him. Null when
+// it does not say so.
+function clearedOn(p, pool, events) {
+  if (!pool || !pool.txDay || !p.gsisId) return null;
+  var hit = (events || []).filter(function (e) { var d = e.data || {}; return e.source === TX_SOURCE && d.gsisId === p.gsisId && d.kind === "waived" && d.latest && d.move && d.cleared && (e.teams || [])[0] === TIDX[p.team]; })[0];
+  return hit ? hit.data.cleared : null;
+}
 var REPORT_DAYS = 7, REPORT_LAG_MS = 2 * 86400000;
 // The newest such headline about a listed player that his listing does not already show, or null.
 // late: two days or more have passed and the roster file, read since, still does not show it.
@@ -156,7 +165,7 @@ function txText(x, team, to, fromPlace) {
   var nick = function (a) { return TIDX[a] != null ? "the " + TEAMS[TIDX[a]].nick : a; }, day = function (d) { return fmtDateUTC(Date.parse(d + "T12:00:00Z")); };
   if (x.kind === "claimed") return "Claimed off waivers by " + nick(team) + (x.from ? " from " + nick(x.from) : "") + (x.waivedOn ? ", who waived him on " + day(x.waivedOn) : "");
   if (x.kind === "traded") return "Traded to " + nick(team) + (x.from ? " by " + nick(x.from) : "");
-  if (x.kind === "signed") return to === "squad" ? "Signed to " + nick(team) + "\u2019 practice squad" : "Signed by " + nick(team) + (fromPlace === "squad" && !x.from ? " from the practice squad" : "") + (x.from ? ", last with " + nick(x.from) : "");
+  if (x.kind === "signed") return to === "squad" ? (x.same ? "Re-signed to " : "Signed to ") + nick(team) + "\u2019 practice squad" : (x.same ? "Re-signed by " : "Signed by ") + nick(team) + (fromPlace === "squad" && !x.from ? " from the practice squad" : "") + (x.from ? ", last with " + nick(x.from) : "");
   if (x.kind === "waived" || x.kind === "released") return (x.kind === "waived" ? "Waived by " : "Released by ") + nick(team);
   return null;
 }
@@ -305,7 +314,7 @@ function drawMoves(box, pool, inPos, evs, pos, now) {
   if (filed.length) {
     box.appendChild(el("p", { class: "u-note", text: "On the transaction list, with no matching change in the weekly rosters:" }));
     box.appendChild(el("ul", { class: "u-list u-filed" }, filed.slice(0, poolF.allMoves ? filed.length : MOVE_ROWS).map(function (e) {
-      return el("li", {}, [el("b", { text: e.players[0].name }), " " + lowerFirst(txText({ kind: e.data.kind, from: e.teams[1] != null ? TEAMS[e.teams[1]].a : null, waivedOn: e.data.waivedOn }, TEAMS[e.teams[0]].a, e.data.list)), el("span", { class: "u-note", text: " \u00b7 " + fmtDateUTC(e.ts) })]);
+      return el("li", {}, [el("b", { text: e.players[0].name }), " " + lowerFirst(txText({ kind: e.data.kind, from: e.teams[1] != null ? TEAMS[e.teams[1]].a : null, waivedOn: e.data.waivedOn, same: e.data.same }, TEAMS[e.teams[0]].a, e.data.list)), el("span", { class: "u-note", text: " \u00b7 " + fmtDateUTC(e.ts) })]);
     })));
     if (moves.length) box.appendChild(el("p", { class: "u-note", text: "In the weekly rosters:" }));
   }

@@ -85,8 +85,8 @@ test("a waiver the roster change already tells belongs to it; one after it does 
 // ---------- through the whole fabric, public sources only ----------
 const GAMES = ["game_id,season,game_type,week,gameday,gametime,away_team,away_score,home_team,home_score,location,espn,spread_line,total_line,roof,stadium", "2026_16_DAL_MIN,2026,REG,16,2026-12-27,13:00,DAL,20,MIN,24,Home,1,,,outdoors,X", "2026_17_DAL_NYG,2026,REG,17,2027-01-03,13:00,DAL,,NYG,,Home,2,,,outdoors,X"].join("\n");
 const ROST = ["season,week,team,position,status,full_name,gsis_id", "2026,16,MIN,QB,ACT,Carson Wentz," + WENTZ, "2026,16,NYG,QB,ACT,Other Arm,00-0000002", "2026,17,MIN,QB,ACT,Third Arm,00-0000003", "2026,17,NYG,QB,ACT,Other Arm,00-0000002"];
-const fab = (txt, { roster = ROST, games = GAMES, scopes = ["public"], now = NOW, seen = [] } = {}) => createFabric({ scopes, cacheDir: null, season: 2026, now: () => now, oddsApiKey: "", fetchImpl: async (u) => {
-  seen.push(u); const t = /nfldata/.test(u) ? games : /roster_weekly/.test(u) ? roster && roster.join("\n") : /transactions_/.test(u) ? (typeof txt === "function" ? txt(u) : txt) : scopes.includes("local") && /\/transactions/.test(u) ? JSON.stringify({ transactions: [{ date: "2027-01-01T20:00Z", team: { id: "19" }, description: "Claimed QB Carson Wentz off waivers." }] }) : null;
+const fab = (txt, { roster = ROST, games = GAMES, scopes = ["public"], now = NOW, seen = [], players = null } = {}) => createFabric({ scopes, cacheDir: null, season: 2026, now: () => now, oddsApiKey: "", fetchImpl: async (u) => {
+  seen.push(u); const t = /nfldata/.test(u) ? games : /roster_weekly/.test(u) ? roster && roster.join("\n") : players && /\/players\.csv/.test(u) ? players : /transactions_/.test(u) ? (typeof txt === "function" ? txt(u) : txt) : scopes.includes("local") && /\/transactions/.test(u) ? JSON.stringify({ transactions: [{ date: "2027-01-01T20:00Z", team: { id: "19" }, description: "Claimed QB Carson Wentz off waivers." }] }) : null;
   return t == null ? { ok: false, status: 404, json: async () => ({}), text: async () => "" } : { ok: true, status: 200, json: async () => JSON.parse(t), text: async () => t }; } });
 const FILE = [HEAD, waived, claimed].join("\n");
 test("the public snapshot says the Giants claimed Carson Wentz from the Vikings, with the day and the source", async () => {
@@ -139,6 +139,26 @@ test("a list that stopped well before the rosters is not compared with them", as
   eq([(await ran(day("2027-01-04"))).pool.txDay, (await ran(day("2027-01-05"))).pool.txDay], ["2027-01-01", undefined], "three days without a row is usual, four is not");
   eq(await seenBy([row("2026-12-26", "AW01", WENTZ, "Carson Wentz", "MIN", "NYG")], gone("MIN")), NOT, "an old claim is not said to be today's");
   const at = (ms) => X.nameMoves([mv({})], read([claimed]), start, ms).compared; eq([at(day("2027-01-02")), at(day("2027-01-09")), at(undefined)], [true, false, true], "by the roster file's day when it has one");
+});
+test("a player on no roster this season gets his position from the player list", async () => {
+  const PL = ["gsis_id,display_name,position,last_season,latest_team,ngs_status,status,birth_date,years_of_experience,college_name", "00-0000077,Old Arm,QB,2025,DAL,,,1990-01-01,12,X", "00-0000002,Other Arm,WR,2026,NYG,,,1990-01-01,12,X"].join("\n"), txt = [HEAD, row("2026-12-31", "FA01", "00-0000077", "Old Arm", "", "NYG"), row("2026-12-31", "RE01", "00-0000002", "Other Arm", "NYG", "NYG")].join("\n");
+  const u = await fab(txt, { players: PL }).universe(), by = (n) => u.events.find((e) => e.source === "nflverse-transactions" && e.players[0].name === n); eq([by("Old Arm").title, by("Old Arm").players[0].pos, by("Old Arm").importance], ["Giants signed QB Old Arm", "QB", 24]);
+  eq(U.filedMoves(U.normPool(u), u.events.map(U.normEvent), "QB", NOW).map((e) => e.title), ["Giants signed QB Old Arm"]); eq(by("Other Arm").players[0].pos, "QB", "the rosters' position goes first"); eq(C.validatePublicSnapshot(u, ABBRS), []);
+  eq((await fab(txt).universe()).events.find((e) => e.players && e.players[0] && e.players[0].name === "Old Arm").players[0].pos, null, "no player list: not known");
+});
+test("a step with the same team on the way belongs to the roster change; a stop with another team does not", () => {
+  const cov = (m, rows) => { const d = read(rows), r = X.nameMoves([mv(m)], d, start); return [d.list.filter((y) => r.used[y.id]).map((y) => y.team + " " + (y.list || y.kind)), r.moves[0].tx && r.moves[0].tx.date]; }, ps = row("2026-12-31", "PS01", WENTZ, "X", "", "NYG"), fa = row("2027-01-01", "FA01", WENTZ, "X", "", "NYG");
+  eq(cov({ from: null }, [ps, fa]), [["NYG active", "NYG squad"], "2027-01-01"]); eq(cov({ from: null }, [row("2026-12-31", "PS01", WENTZ, "X", "", "DAL"), fa]), [["NYG active"], "2027-01-01"]);
+  eq(cov({ from: null }, [fa, row("2027-01-02", "PS01", WENTZ, "X", "", "NYG")]), [["NYG active"], "2027-01-01"], "a later one is news"); eq(cov({ from: null, to: "active" }, [ps]), [[], undefined], "no transaction for the change: nothing is explained");
+});
+test("re-signed is said on the page as in the feed", async () => {
+  const own = (code) => row("2026-12-31", code, "00-0000002", "Other Arm", "NYG", "NYG"), same = async (r) => { const u = await fab([HEAD, r].join("\n")).universe(); return u.events.find((e) => e.source === "nflverse-transactions").data.same; }; eq([await same(own("FA02")), await same(own("RE01")), await same(claimed)], [true, undefined, undefined]);
+  const t = X.nameMoves([mv({ from: null })], read([row("2027-01-01", "FA02", WENTZ, "X", "NYG", "NYG")]), start).moves[0]; eq(U.moveText(t), "Re-signed by the Giants"); eq(U.moveText(Object.assign({}, t, { to: "squad" })), "Re-signed to the Giants\u2019 practice squad"); eq(U.moveText(Object.assign({}, t, { tx: { kind: "signed", date: "2027-01-01" } })), "Signed by the Giants");
+});
+test("once the list shows he cleared waivers, the page says so and not that he may be on them", async () => {
+  const end = row("2027-01-01", "RL01", WENTZ, "Carson Wentz", "MIN", ""), see = async (rows, roster, change) => { const u = await fab([HEAD].concat(rows).join("\n"), { roster: ROST.concat(roster) }).universe(), pool = U.normPool(u); if (change) change(pool); return U.poolStatus(pool.players.find((p) => p.gsisId === WENTZ), pool, [], NOW, u.events.map(U.normEvent)).notes.map((n) => [n.text, !!n.warn]); }, may = [["Moved in the newest roster week: he may still be on waivers", true]];
+  eq(await see([waived, end], gone("MIN")), [["Cleared waivers by Jan 1, by the transaction list", false]]); eq(await see([waived], gone("MIN")), may); eq(await see([waived, end], gone("DAL")), may, "another team's waiver says nothing of this one");
+  eq(await see([waived, end], gone("MIN"), (p) => { delete p.txDay; }), may, "not compared with the rosters"); eq(await see([waived, end, row("2027-01-02", "PS01", WENTZ, "Carson Wentz", "", "NYG"), row("2027-01-02", "WA02", WENTZ, "Carson Wentz", "NYG", "NYG")], gone("MIN")), may, "waived again since");
 });
 test("the archive keeps what a transaction was, not its changing marks", () => {
   const A = require("../scripts/event-archive.js"), e = { id: "tx-1", type: "transaction", ts: "2026-12-31T12:00:00.000Z", seenAt: "2026-12-31T18:00:00.000Z", title: "t", source: "nflverse-transactions", teams: ["NYG"], data: { kind: "claimed", dateOnly: true, latest: true, gsisId: WENTZ, waivedOn: "2026-12-30" } }, now = Object.assign({}, e, { data: Object.assign({}, e.data, { latest: false, move: "mv-1" }) });
