@@ -6,7 +6,8 @@
 - Owner: "Both fixes", to be shown before publishing. Merged into `main` on Jan. 1, 2027 (owner: "Publish both").
 - Added: a `clinch` job in `rebuild.yml` (nflseedR), `data/clinch.json`, `D.clinch`, `scripts/clinch.R`, `scripts/clinch_due.py`, `test/clinch.test.js`. Changed: `liveProbFor`, and the live feed passes on who has the ball. Backtest: `scripts/backtest_live.py`.
 - Checked: 21 suites and 27 browser checks here; the whole job twice on GitHub without publishing, with a new result (46 s for clinching) and without one (2 s). An earlier trial hung while installing R; the rebuild carried on, and time limits and a second try were added.
-- Not checked: the in-game chance during a real game; the alert and the commit step on `main`; the second try at installing R. Not separately reviewed.
+- After publishing: GitHub's tests and two rebuilds passed on `main`, and the live site shows all six new flags. The publish guard opened issue 25: the page built on this Mac was dated Jan. 1 (local time), the published one Jan. 2 (GitHub's clock, UTC). The next rebuild, minutes later, replaced it.
+- Not checked: the in-game chance during a real game; the clinching job with a new result on `main`; the second try at installing R. Not separately reviewed.
 
 ## Jan. 1, 2027 (branch `dashboard-fixes`): FOX Sports headlines (DEC-067)
 - Follow-up: "to miss" followed by a week, game or stretch of time now ranks as a player being out (`OUT` in `lib/fabric/score.js`; owner: "Fix the ranking").
