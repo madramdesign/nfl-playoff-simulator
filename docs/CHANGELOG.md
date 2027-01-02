@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-01 (clinching and the in-game chance, DEC-069)
+- Fixed: the standings and team panels now show who has clinched or is out through tiebreakers, worked out by nflseedR.
+- Fixed: the page's own in-game win chance is no longer far too sure late in close games, and counts who has the ball.
+
 ## 2027-01-01 (headline ranking)
 - Fixed: headlines such as "Garrett To Miss Week 17" now rank as a player being out, like "will miss" and "expected to miss". Missed practices and teams missing the playoffs do not.
 
