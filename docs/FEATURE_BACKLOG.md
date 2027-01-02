@@ -238,7 +238,7 @@ Implementation Plan:
 
 ## FEATURE-F07 — One simulation state across both views
 
-Status: Research
+Status: Done (Jan. 2, 2027, DEC-081)
 Priority: P1 · Score 63.0 · Size M
 Category: UX / Tech debt
 Tag: EXISTING—IMPROVE
@@ -332,7 +332,7 @@ Implementation Plan: writers with tests → server routes → snapshot step → 
 
 ## FEATURE-F10 — Opt-in push alerts (ntfy, later Web Push)
 
-Status: Research
+Status: Research (owner, Jan. 2, 2027: "Skip alerts for now")
 Priority: P1 · Score 74.5 · Size M
 Category: Notifications
 Tag: NEW
@@ -495,7 +495,7 @@ Implementation Plan: table → resolver with tests → use in injuries.
 
 ## FEATURE-F16 — Depth-chart-aware injury impact
 
-Status: Research
+Status: In part (Jan. 2, 2027, DEC-082): starters at every position and who is next; no effect on the forecast
 Priority: P1 · Score 67.5 · Size M
 Category: Intelligence
 Tag: EXISTING—IMPROVE (starter flag for QBs only; burden index)
@@ -793,7 +793,7 @@ Risk: copyright, accuracy, cost. Legal review of feed terms first.
 
 ## FEATURE-F38 — Search upgrade and command palette
 
-Status: Research
+Status: Done (Jan. 2, 2027, DEC-084): quick jump
 Priority: P2 · Score 62.8 · Size S
 Category: UX
 Tag: EXISTING—IMPROVE
@@ -960,3 +960,6 @@ Next: phase 2 with nflverse play-by-play (check the season file's size and the r
 
 ## FEATURE-F63 — Main video on the TV screen
 - Status: built Dec. 31, 2026 (DEC-052). Remaining: a try with YouTube's real player on a real TV.
+
+## FEATURE-F64 — A season that is over
+- Status: built Jan. 2, 2027 (DEC-083). Remaining: what changes after the season (coaches, free agents by contract) needs a source; none is read today.

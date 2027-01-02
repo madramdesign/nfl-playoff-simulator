@@ -1,7 +1,15 @@
 # Changelog
 
-## 2027-01-02 (officials, DEC-081)
+## 2027-01-02 (officials, DEC-085)
 - New: each finished game names its referee and the rest of the crew, under "Game info".
+
+## 2027-01-02 (NU-040 to NU-043)
+- New: a team that is out of it shows a season review and its next draft pick in place of playoff odds.
+- New: each injured starter shows who is next on the depth chart.
+- New: press / (or Go to) and type a team, player, game or page.
+- Fixed: the simulator and the front page show the same chances; the front page's in-game chance counts who has the ball.
+- Fixed: the second and third receivers are called starters.
+- Fixed: the digest left out new roster moves on busy days, named the wrong starting day, could miss a late playoff score, and took a server error for a day without a digest.
 
 ## 2027-01-02 (NU-033 to NU-039)
 - Fixed: the browser's Back and Forward buttons go through the pages you visited.

@@ -68,7 +68,7 @@ test("every saved game passes the page's check and its parts add up", () => {
   for (const y of fs.readdirSync(dir)) for (const f of fs.readdirSync(path.join(dir, y))) { const d = JSON.parse(fs.readFileSync(path.join(dir, y, f), "utf8")); if (f === "index.json") { assert.ok(d.games.length && Object.values(d.sources).every((s) => /^https:/.test(s.url) && s.sha256)); continue; }
     assert.deepStrictEqual(validateGameDetail(d, ABBR), [], f); const sum = (a) => a.reduce((x, n) => x + n, 0); assert.deepStrictEqual([sum(d.linescore.away), sum(d.linescore.home)], [d.header.awayScore, d.header.homeScore], f); }
 });
-// the officials (DEC-081): a whole run against a pretend web, so what a failure costs is tested too
+// the officials (DEC-085): a whole run against a pretend web, so what a failure costs is tested too
 const OFF = (rows) => "game_id,official_name,position,jersey_number\n" + rows.map((r) => r.join(",")).join("\n"), ONE = "2026_01_LA_SEA";
 const CREW = [[ONE, "Una Ump", "Umpire", 2], [ONE, "Rae  Ref", "Referee", 1], [ONE, "Rae Ref", "Referee", 1], ["2026_01_NE_NYJ", "Other Game", "Referee", 3]];
 const runs = (steps) => { const d = tmp("games-"); fs.writeFileSync(d + "/p.csv", [HEAD.join(",")].concat(PLAYS.map(play)).join("\n")); fs.writeFileSync(d + "/w.csv", [PH, "00-0000001,Al Runner," + ONE + ",LA,0,0,0,0,0,5,31,1,0,0,0,0"].join("\n"));

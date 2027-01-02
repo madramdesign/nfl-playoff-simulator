@@ -1,9 +1,10 @@
 // Simulations for the command center. They run in a Web Worker built from the engine script's own text, so the page never
 // blocks; if workers or blob URLs are refused (some browsers on file: pages), a smaller run happens on the main thread.
 // The worker gets a fresh copy of the engine (no what-if setting); the main-thread fallback saves, clears and restores it.
-var SIM_BASE_N = 20000, SIM_FALLBACK_N = 4000, SIM_DEEP_BATCH = 10000, SIM_DEEP_BATCHES = 10;
+// SIM_N is the engine's: every page runs the same number of seasons from the same seed (DEC-081). Without a worker, 8,000 on both.
+var SIM_BASE_N = SIM_N, SIM_FALLBACK_N = 8000, SIM_DEEP_BATCH = 10000, SIM_DEEP_BATCHES = 10;
 var sim = { worker: null, ok: null, seq: 0, pending: {}, queue: [] };
-var WORKER_TAIL = "\n;self.onmessage=function(e){var m=e.data;try{if(m.mode!=null&&m.mode!==MODE)setMode(m.mode);" +
+var WORKER_TAIL = "\n;self.onmessage=function(e){var m=e.data;try{if(m.mode!=null&&m.mode!==MODE)setMode(m.mode);setTweak(m.tweak||[]);" +
   "var r=simulate(m.picks,m.focus||0,m.n,m.liveP||null,false,m.watch||null,m.seed==null?undefined:m.seed);" +
   "self.postMessage({id:m.id,ok:true,r:r})}catch(err){self.postMessage({id:m.id,ok:false,error:String(err&&err.message||err)})}};";
 
@@ -27,7 +28,7 @@ function getWorker() {
       sim.ok = true;
       if (!p) return;
       delete sim.pending[m.id]; clearTimeout(p.watchdog);
-      if (m.ok) p.cb(null, leagueOnly(m.r, p.job.focus), "worker"); else p.cb(new Error(m.error), null, "worker");
+      if (m.ok) p.cb(null, p.job.full ? m.r : leagueOnly(m.r, p.job.focus), "worker"); else p.cb(new Error(m.error), null, "worker");
     };
     w.onerror = function (e) { if (e && e.preventDefault) e.preventDefault(); workerFailed(); };
     sim.worker = w;
@@ -39,13 +40,13 @@ function runOnMain(job, cb) {
     var keepMode = MODE, r, err = null;
     try {
       if (job.mode != null && job.mode !== MODE) setMode(job.mode);
-      r = withoutTweak(function () { return simulate(job.picks, job.focus || 0, Math.min(job.n, job.mainN || SIM_FALLBACK_N), job.liveP || null, false, job.watch || null, job.seed == null ? undefined : job.seed); });
+      r = withoutTweak(function () { if (job.tweak) setTweak(job.tweak); try { return simulate(job.picks, job.focus || 0, Math.min(job.n, job.mainN || SIM_FALLBACK_N), job.liveP || null, false, job.watch || null, job.seed == null ? undefined : job.seed); } finally { if (job.tweak) setTweak([]); } });
     } catch (e) { err = e; }
     if (MODE !== keepMode) setMode(keepMode);
-    cb(err, r ? leagueOnly(r, job.focus) : r, "main");
+    cb(err, r && !job.full ? leagueOnly(r, job.focus) : r, "main");
   }, 30);
 }
-// job: {picks, liveP, watch, n, seed, mode}; cb(err, result, where)
+// job: {picks, liveP, watch, n, seed, mode, focus, tweak (points by team, the simulator's what-if), full (keep the focus team's own counts)}; cb(err, result, where)
 function runSim(job, cb) {
   var w = getWorker();
   if (!w) { runOnMain(job, cb); return; }
@@ -53,7 +54,7 @@ function runSim(job, cb) {
   // If the first answer never comes (a worker that silently fails to start), fall back after 25 s.
   var watchdog = sim.ok ? 0 : setTimeout(function () { if (sim.pending[id] && sim.ok !== true) workerFailed(); }, 25000);
   sim.pending[id] = { job: job, cb: cb, watchdog: watchdog };
-  try { w.postMessage({ id: id, picks: job.picks, liveP: job.liveP || null, watch: job.watch || null, n: job.n, seed: job.seed, mode: job.mode, focus: job.focus || 0 }); }
+  try { w.postMessage({ id: id, picks: job.picks, liveP: job.liveP || null, watch: job.watch || null, n: job.n, seed: job.seed, mode: job.mode, focus: job.focus || 0, tweak: job.tweak || null }); }
   catch (e) { delete sim.pending[id]; workerFailed(); runOnMain(job, cb); }
 }
 
@@ -88,7 +89,7 @@ function withoutTweak(fn) {
 }
 // This page's in-game chance for a live game (engine model, no what-if).
 function pageLiveProb(g) {
-  var m = parseClock(g.clock), q = Math.min(5, Math.max(1, g.period || 1)), who = g.situation && g.situation.possession, ball = who == null ? 0 : who === TEAMS[g.home].abbr ? 1 : who === TEAMS[g.away].abbr ? -1 : 0;
+  var m = parseClock(g.clock), q = Math.min(5, Math.max(1, g.period || 1)), who = g.situation && g.situation.possession, ball = who == null ? 0 : who === TEAMS[g.home].a ? 1 : who === TEAMS[g.away].a ? -1 : 0;
   return withoutTweak(function () { return liveProbFor(g.gi, { a: g.awayScore, h: g.homeScore, q: q, m: m == null ? 15 : m, b: ball }); });
 }
 // What the feed says has already happened. A decisive final becomes a pick for the winner; a tied final is left to the
@@ -204,6 +205,50 @@ function runDeep() {
     });
   })();
 }
+// What the simulator page (the "sim" view, in the template) shares with the rest (DEC-081): the worker, the scores and the forecast.
+// feed(): by game index, what has happened: a finished game {a, h, f: 1}, or one in progress with the chance the forecast uses (p).
+function simFeedOf(M, inp) {
+  if (!M) return null;
+  var out = GAMES.map(function () { return null; });
+  resultGames(M).forEach(function (g) {
+    if (g.gi < 0 || num(g.awayScore) == null || num(g.homeScore) == null) return;
+    if (g.state === "post") { out[g.gi] = { a: g.awayScore, h: g.homeScore, q: 4, m: 0, f: 1, auto: 1 }; return; }
+    var p = g.state === "in" && inp.liveP ? inp.liveP[g.gi] : null; if (p == null) return;
+    var m = parseClock(g.clock), who = g.situation && g.situation.possession;
+    out[g.gi] = { a: g.awayScore, h: g.homeScore, q: Math.min(5, Math.max(1, g.period || 1)), m: m == null ? 15 : m, c: g.clock || "", b: who === TEAMS[g.home].a ? 1 : who === TEAMS[g.away].a ? -1 : 0, auto: 1, p: p };
+  });
+  return out;
+}
+// The simulator's result with the league-wide counts of another run of the same inputs (a deep run has more seasons).
+function sameCounts(mine, base) {
+  var o = Object.assign({}, mine, { n: base.n, hist: {} });
+  ["po", "dv", "sw", "seedC", "rDiv", "rConf", "rSB", "wSB", "draftSum", "draftN", "pick1", "top5"].forEach(function (k) { o[k] = base[k]; });
+  Object.keys(mine.hist || {}).forEach(function (k) { o.hist[k] = mine.hist[k] * base.n / mine.n; });
+  return o;
+}
+NFLU.simFeedOf = simFeedOf; NFLU.sameCounts = sameCounts;
+NFLU.simShared = {
+  run: function (job, cb) { runSim(Object.assign({ full: true }, job), cb); },
+  same: sameCounts,
+  feed: function () { return simFeedOf(store.get("model"), simInputs()); },
+  base: function () { var s = store.get("sim"); return s && s.key === simInputs().key ? s.r : null; },
+  // the line under the heading: only when a server is sending scores
+  said: function () {
+    if (store.get("origin") !== "live") return "";
+    var inp = simInputs(), n = inp.lives, at = store.get("fetchedAt");
+    return "Live scores on" + (inp.noClock ? " (a source without a game clock: those games keep their pregame chances until final)" : "") + ". " + (n ? n + " game" + (n > 1 ? "s" : "") + " in progress. " : "No games in progress. ") +
+      (at ? "Checked " + new Date(at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "." : "") + (store.get("pollFails") || inp.staleLive ? " The score feed did not answer; showing the last scores received." : "");
+  },
+  // cb(true): scores may have changed; cb(false): the front page has a new forecast. Kept for later while the page is not open.
+  watch: function (cb) {
+    var due = false;
+    store.subscribe(function (st, ch) {
+      var fed = ["model", "origin", "pollFails", "fetchedAt"].some(function (k) { return ch.indexOf(k) >= 0; });
+      if (st.view !== "sim") { due = due || fed; return; }
+      if (fed || (due && ch.indexOf("view") >= 0)) { due = false; cb(true); } else if (ch.indexOf("sim") >= 0 || ch.indexOf("view") >= 0) cb(false);
+    });
+  },
+};
 NFLU.addSimCounts = addSimCounts;
 NFLU.leagueOnly = leagueOnly;
 NFLU.feedInputs = feedInputs;

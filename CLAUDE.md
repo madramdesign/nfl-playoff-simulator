@@ -130,4 +130,7 @@ Milestone 1 (squash commit `8bd0cff`) and the M8 media center (`0523d28`) were m
 - Back button (DEC-076): change pages through the store (`store.set`), never by setting `location`; `placeOf` decides what counts as a step.
 - Finished games (DEC-077): `scripts/games.py`, `data/games/`, `/api/past/`. Never edit those files by hand, and never store the league's play descriptions.
 - Digest, calendars, feeds (DEC-078, DEC-079): `27-digest.js` is pure and also loaded by node; a day's file closes at the end of that UTC day. Publishers' headlines never go into a feed.
+- One forecast (DEC-081): the simulator (template) runs through `NFLU.simShared` and, with nothing picked, shows the front page's counts. Never give it its own seed, season count or live chances.
+- Who is next (DEC-082): `nextUp` and `slot` on injury rows, made in `lib/fabric/index.js`. Say what the chart lists, never who will play; not a model input. A receiver's place is `pos_slot`, not his number.
+- Season over (DEC-083) and quick jump (DEC-084): `29-offseason.js`, `30-jump.js`; each has a pure half tested in `test/next.test.js`. A new page needs a line in `JUMP_PAGES`.
 - `el()` drops any `href` that is not http(s), `#`, `?` or a path: set `blob:` and `webcal:` as a property.

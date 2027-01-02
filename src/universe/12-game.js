@@ -184,7 +184,7 @@ function infoSection(host, x, info) {
     ["Attendance", i.attendance != null ? Number(i.attendance).toLocaleString() : null],
     ["Weather", i.weather && (i.weather.tempF != null || i.weather.text) ? [i.weather.tempF != null ? i.weather.tempF + "°F" : null, i.weather.text].filter(Boolean).join(", ") : null]];
   var off = (i.officials || []).slice().sort(function (a, b) { return (a.position === "Referee" ? 0 : 1) - (b.position === "Referee" ? 0 : 1); });
-  // the referee by name, then the rest of the crew (DEC-081)
+  // the referee by name, then the rest of the crew (DEC-085)
   if (off.length && off[0].position === "Referee") rows.push(["Referee", off.shift().name]);
   if (off.length) rows.push(["Officials", off.map(function (o) { return o.name + (o.position ? " (" + o.position + ")" : ""); }).join(", ")]);
   rows = rows.filter(function (r) { return r[1]; });

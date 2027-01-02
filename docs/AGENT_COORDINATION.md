@@ -101,8 +101,11 @@ Shared files (`99-boot.js`, `15-shell.js`, `00-universe.css`, `test/universe.tes
 ## Dec. 31, 2026 (F62): TV screen and casting (branch `claude/optimistic-sagan-k4k0c9`)
 One session, no parallel editing.
 
-## Jan. 2, 2027 (NU-040): officials (branch `data-coverage`, worktree `.claude/worktrees/data-coverage`)
+## Jan. 2, 2027 (NU-044): officials (branch `data-coverage`, worktree `.claude/worktrees/data-coverage`)
 One session built it; a separate agent reviewed it (read only).
+
+## Jan. 2, 2027 (NU-040 to NU-043): one set of numbers, who is next, seasons over, quick jump (branch `claude/modest-ritchie-h5y8hw`)
+One session built them; separate agents reviewed the last round's fixes and this round (read only).
 
 ## Jan. 2, 2027 (NU-034 to NU-039): scenarios, Back, finished games, digest, feeds, picture (branch `claude/modest-ritchie-h5y8hw`)
 One session built them and took in `nflverse-transactions` (NU-033); a separate agent reviewed the whole branch (read only).

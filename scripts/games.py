@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One small file for every finished game of the season (F58 part two, DEC-077): score by quarter, scoring plays, drives, team
 statistics, every player's box score and the win chance play by play, worked out from nflverse's play-by-play and weekly
-player files, and the officials who worked it, from nflverse's officials file (DEC-081). The server gives them at
+player files, and the officials who worked it, from nflverse's officials file (DEC-085). The server gives them at
 /api/past/<game id>, in the shape of a game detail (lib/contract.js, validateGameDetail).
 
 Usage: python3 scripts/games.py [--season N] [--force] [--cache DIR]     after scripts/stats.py in the data fetch

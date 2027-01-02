@@ -2,12 +2,19 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
-## Jan. 2, 2027 (branch `data-coverage`): the referee and crew of each finished game (NU-040)
-- Added (owner: "Officials"): each finished game names its referee and crew under "Game info" (DEC-081), from nflverse's officials file, by `scripts/games.py` in the data fetch. Nothing else, and not in the forecast.
+## Jan. 2, 2027 (branch `data-coverage`): the referee and crew of each finished game (NU-044)
+- Added (owner: "Officials"): each finished game names its referee and crew under "Game info" (DEC-085), from nflverse's officials file, by `scripts/games.py` in the data fetch. Nothing else, and not in the forecast.
 - Checked: all 241 games have a crew of eight, and nothing else in their files changed; one game (Ravens at Bengals) matches ESPN's list; every suite, the browser checks and the type check; desktop and phone. A separate review found no blocking fault and three small ones (repeated downloads, a file cut short, a slow answer); all three fixed with tests, not reviewed again.
 - Not checked: the step on GitHub, which runs there first after a merge.
 - The first statistics refresh on GitHub, left open on Jan. 1, has run: nothing new at 04:58 UTC on Jan. 2, and newer files read, saved and published at 13:38.
 - Merged into `main` on Jan. 2, 2027 (owner: "Publish it").
+
+## Jan. 2, 2027 (branch `claude/modest-ritchie-h5y8hw`): one set of numbers, who is next, seasons over, quick jump (NU-040 to NU-043)
+- Added (owner: "Build all six"; phone alerts: "Skip alerts for now"): DEC-081 to DEC-084, and a second review of the last round's fixes: four faults in the digest, all fixed with tests (`test/next.test.js`).
+- After a merge: injuries show who is next once the server or the next data fetch runs the new code; the rest with the next forecast rebuild.
+- Checked: see `docs/INTEGRATION_QUEUE.md`. The finished-games and digest steps have run on GitHub; the scenarios step has been skipped so far (no new result since).
+- Not checked: the simulator beside the front page during a real game.
+- Merged into `main` Jan. 2, 2027 (owner: "Merge it to main").
 
 ## Jan. 2, 2027 (branch `claude/modest-ritchie-h5y8hw`): the seven (NU-033 to NU-039)
 - Added (owner: "Build all seven"): the finished `nflverse-transactions` branch (DEC-074), what can be settled this week (DEC-075), Back and Forward (DEC-076), a page for each finished game (DEC-077), a daily digest (DEC-078), team calendars and feeds (DEC-079), a picture of the picks (DEC-080).

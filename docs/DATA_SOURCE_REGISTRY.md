@@ -39,7 +39,7 @@ Measured or read on Dec. 31 (evidence: [C-providers.md](research/technical-audit
 
 | Row | Says | Now |
 |---|---|---|
-| nflverse `officials` | No for 2026 | Rebuilt: 2001 on, 2026 weeks 1 to 16 complete. In use since Jan. 2, 2027 (DEC-081), and the row is corrected |
+| nflverse `officials` | No for 2026 | Rebuilt: 2001 on, 2026 weeks 1 to 16 complete. In use since Jan. 2, 2027 (DEC-085), and the row is corrected |
 | Transactions | No free source | New nflverse `transactions` release, 1990 to Dec. 30, 2026 |
 | `contracts` | File stale since 2022 | Current again; the rights problem remains |
 | `snap_counts` | Pro Football Reference only | A second file built from NFL game books |

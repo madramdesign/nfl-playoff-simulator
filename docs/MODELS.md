@@ -29,7 +29,7 @@ Each team's results rating is moved by (current starter's pre-game adjustment in
 
 ## Simulation
 
-Each run draws a strength wobble for every team (standard deviation 1.4 points) so a team that is better than rated is better all season, then plays every unpicked game, breaks ties with the NFL procedure, plays the bracket and orders the draft. 8,000 seasons per interactive run; sampling error on a 50% figure is about 0.6 points.
+Each run draws a strength wobble for every team (standard deviation 1.4 points) so a team that is better than rated is better all season, then plays every unpicked game, breaks ties with the NFL procedure, plays the bracket and orders the draft. 20,000 seasons per run on every page, from one seed (DEC-081); sampling error on a 50% figure is about 0.35 points.
 
 ## Not modelled
 

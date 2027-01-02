@@ -634,6 +634,22 @@ a.u-tk:hover{text-decoration:underline}
 .u-mhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .u-mhead h2{font:700 24px var(--display);letter-spacing:.05em;text-transform:uppercase;margin:0}
 .u-label{font-size:11.5px;color:var(--u-warn);margin:4px 0 12px}
+/* quick jump (30-jump.js) */
+.u-jumpbtn kbd{font:600 11px var(--body);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:3px}
+.u-jump .u-mbox{display:flex;flex-direction:column;max-height:84vh}
+.u-jbar{display:flex;gap:8px;align-items:center}
+.u-jq{flex:1;min-width:0;font:16px var(--body);color:var(--ink);background:var(--u-panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+#uJumpList{overflow-y:auto;min-height:0;margin-top:8px}
+.u-jhead{font:600 12px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:10px 8px 2px}
+.u-jrow{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;padding:8px;border-radius:8px;cursor:pointer}
+.u-jrow[aria-selected="true"]{background:var(--u-panel2);box-shadow:inset 3px 0 0 var(--accent)}
+.u-jrow span{color:var(--muted);font-size:12px}
+.u-jtip{margin:8px 8px 0}
+@media (max-width:640px){.u-jumpbtn kbd{display:none}}
+.u-review th{text-align:left;font-weight:600;white-space:nowrap;padding-right:12px;vertical-align:top}
+.u-review td{text-align:left;white-space:normal}
+.u-tile-over b{font-size:19px;white-space:normal}
+.u-nextup{margin:2px 0 0}
 .u-brief{margin:0;padding-left:20px}
 .u-brief li{margin:0 0 12px}
 .u-brief b{font:600 12px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -1148,6 +1164,7 @@ html.u-view-tv #uTop,html.u-view-tv .u-toasts,html.u-view-tv #uFoot{display:none
     <div class="tile"><b id="tWc">–</b><span>Get in as a wild card</span></div>
     <div class="tile"><b id="tRec">–</b><span id="tRecLab">Projected record</span></div>
   </section>
+  <p class="hint" id="simSame" hidden></p>
 
   <section class="card" id="brCard">
     <h2 id="brTitle">Playoff bracket</h2>
@@ -1334,7 +1351,7 @@ html.u-view-tv #uTop,html.u-view-tv .u-toasts,html.u-view-tv #uFoot{display:none
   <footer>
     <p><strong>Where the percentages come from.</strong> Two views of team strength are combined. Sportsbooks: the posted moneyline with the bookmaker's margin removed, or, where no line is posted yet, ratings fitted to this season's point spreads. Results: each team's scoring margin and its efficiency per play (expected points added), both adjusted for the strength of the opponents faced. Blend uses the posted line where there is one and averages the two ratings for later games; in a test on the 2021 to 2025 seasons that mix predicted later games better than either view alone. The buttons under the team menu switch between them. Lines as of <span class="asof"></span>.</p>
     <p><strong>Live scores.</strong> When the live score feed is connected, a game in progress uses an in-game win chance built from the current margin, the time left and the pregame line, and a finished game counts in the standings.</p>
-    <p>Unpicked games are simulated 8,000 times using those percentages with some random variation in team strength. These are estimates, not betting advice.</p>
+    <p>Unpicked games are simulated 20,000 times using those percentages with some random variation in team strength. These are estimates, not betting advice.</p>
     <p>Ties in the standings follow the NFL's procedure: head-to-head, division record, common games, conference record, strength of victory and strength of schedule. If teams are still level, scores are simulated for the remaining games and the points steps are applied: combined ranking in points scored and allowed within the conference, then league-wide, then net points in common games (division ties) or conference games (wild-card ties), then net points in all games. One rarely reached step is skipped (net touchdowns, for which there is no data) before the final coin flip. Injuries and quarterback changes are not modeled beyond what the betting lines reflect, and picks cannot be ties.</p>
     <p id="fpCredit" hidden>Quarterback projections are based on data obtained from FantasyPros.</p>
     <p id="qbCredit" hidden>Quarterback values from nfelo (nfeloapp.com). A team whose current starter rates better or worse than the quarterbacks behind its results so far has its results rating moved by the difference.</p>
@@ -1430,9 +1447,11 @@ function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15
 // picks[i]: 0 simulate, 1 away wins, 2 home wins
 // seed: optional; leave it out for the page's usual fixed seed. Independent batches (for example 10 x 10,000 seasons)
 // pass different seeds so their draws do not repeat.
+// SIM_N: how many seasons every page simulates unless told otherwise, so two places showing one team's chance agree (DEC-081).
+var SIM_N=20000;
 function simulate(picks,focus,nOverride,liveP,now,watch,seed){
   var open=0,i;for(i=0;i<GAMES.length;i++)if(!picks[i])open++;
-  var N=now?1:nOverride||8000,rnd=rng(seed==null?20261116:seed);
+  var N=now?1:nOverride||SIM_N,rnd=rng(seed==null?20261116:seed);
   var po=new Float64Array(NT),dv=new Float64Array(NT),sw=new Float64Array(NT),seedC=[],hist={},lev=GAMES.map(function(){return[0,0,0,0]});
   for(i=0;i<NT;i++)seedC.push([0,0,0,0,0,0,0]);
   var first=[null,null],pts,res,cnt,adj=new Float32Array(NT),out=new Uint8Array(GAMES.length),inP=new Uint8Array(NT);
@@ -2491,9 +2510,10 @@ NFLU.nextPollDelay = nextPollDelay; NFLU.anyLoading = anyLoading;
 // Simulations for the command center. They run in a Web Worker built from the engine script's own text, so the page never
 // blocks; if workers or blob URLs are refused (some browsers on file: pages), a smaller run happens on the main thread.
 // The worker gets a fresh copy of the engine (no what-if setting); the main-thread fallback saves, clears and restores it.
-var SIM_BASE_N = 20000, SIM_FALLBACK_N = 4000, SIM_DEEP_BATCH = 10000, SIM_DEEP_BATCHES = 10;
+// SIM_N is the engine's: every page runs the same number of seasons from the same seed (DEC-081). Without a worker, 8,000 on both.
+var SIM_BASE_N = SIM_N, SIM_FALLBACK_N = 8000, SIM_DEEP_BATCH = 10000, SIM_DEEP_BATCHES = 10;
 var sim = { worker: null, ok: null, seq: 0, pending: {}, queue: [] };
-var WORKER_TAIL = "\n;self.onmessage=function(e){var m=e.data;try{if(m.mode!=null&&m.mode!==MODE)setMode(m.mode);" +
+var WORKER_TAIL = "\n;self.onmessage=function(e){var m=e.data;try{if(m.mode!=null&&m.mode!==MODE)setMode(m.mode);setTweak(m.tweak||[]);" +
   "var r=simulate(m.picks,m.focus||0,m.n,m.liveP||null,false,m.watch||null,m.seed==null?undefined:m.seed);" +
   "self.postMessage({id:m.id,ok:true,r:r})}catch(err){self.postMessage({id:m.id,ok:false,error:String(err&&err.message||err)})}};";
 
@@ -2517,7 +2537,7 @@ function getWorker() {
       sim.ok = true;
       if (!p) return;
       delete sim.pending[m.id]; clearTimeout(p.watchdog);
-      if (m.ok) p.cb(null, leagueOnly(m.r, p.job.focus), "worker"); else p.cb(new Error(m.error), null, "worker");
+      if (m.ok) p.cb(null, p.job.full ? m.r : leagueOnly(m.r, p.job.focus), "worker"); else p.cb(new Error(m.error), null, "worker");
     };
     w.onerror = function (e) { if (e && e.preventDefault) e.preventDefault(); workerFailed(); };
     sim.worker = w;
@@ -2529,13 +2549,13 @@ function runOnMain(job, cb) {
     var keepMode = MODE, r, err = null;
     try {
       if (job.mode != null && job.mode !== MODE) setMode(job.mode);
-      r = withoutTweak(function () { return simulate(job.picks, job.focus || 0, Math.min(job.n, job.mainN || SIM_FALLBACK_N), job.liveP || null, false, job.watch || null, job.seed == null ? undefined : job.seed); });
+      r = withoutTweak(function () { if (job.tweak) setTweak(job.tweak); try { return simulate(job.picks, job.focus || 0, Math.min(job.n, job.mainN || SIM_FALLBACK_N), job.liveP || null, false, job.watch || null, job.seed == null ? undefined : job.seed); } finally { if (job.tweak) setTweak([]); } });
     } catch (e) { err = e; }
     if (MODE !== keepMode) setMode(keepMode);
-    cb(err, r ? leagueOnly(r, job.focus) : r, "main");
+    cb(err, r && !job.full ? leagueOnly(r, job.focus) : r, "main");
   }, 30);
 }
-// job: {picks, liveP, watch, n, seed, mode}; cb(err, result, where)
+// job: {picks, liveP, watch, n, seed, mode, focus, tweak (points by team, the simulator's what-if), full (keep the focus team's own counts)}; cb(err, result, where)
 function runSim(job, cb) {
   var w = getWorker();
   if (!w) { runOnMain(job, cb); return; }
@@ -2543,7 +2563,7 @@ function runSim(job, cb) {
   // If the first answer never comes (a worker that silently fails to start), fall back after 25 s.
   var watchdog = sim.ok ? 0 : setTimeout(function () { if (sim.pending[id] && sim.ok !== true) workerFailed(); }, 25000);
   sim.pending[id] = { job: job, cb: cb, watchdog: watchdog };
-  try { w.postMessage({ id: id, picks: job.picks, liveP: job.liveP || null, watch: job.watch || null, n: job.n, seed: job.seed, mode: job.mode, focus: job.focus || 0 }); }
+  try { w.postMessage({ id: id, picks: job.picks, liveP: job.liveP || null, watch: job.watch || null, n: job.n, seed: job.seed, mode: job.mode, focus: job.focus || 0, tweak: job.tweak || null }); }
   catch (e) { delete sim.pending[id]; workerFailed(); runOnMain(job, cb); }
 }
 
@@ -2578,7 +2598,7 @@ function withoutTweak(fn) {
 }
 // This page's in-game chance for a live game (engine model, no what-if).
 function pageLiveProb(g) {
-  var m = parseClock(g.clock), q = Math.min(5, Math.max(1, g.period || 1)), who = g.situation && g.situation.possession, ball = who == null ? 0 : who === TEAMS[g.home].abbr ? 1 : who === TEAMS[g.away].abbr ? -1 : 0;
+  var m = parseClock(g.clock), q = Math.min(5, Math.max(1, g.period || 1)), who = g.situation && g.situation.possession, ball = who == null ? 0 : who === TEAMS[g.home].a ? 1 : who === TEAMS[g.away].a ? -1 : 0;
   return withoutTweak(function () { return liveProbFor(g.gi, { a: g.awayScore, h: g.homeScore, q: q, m: m == null ? 15 : m, b: ball }); });
 }
 // What the feed says has already happened. A decisive final becomes a pick for the winner; a tied final is left to the
@@ -2694,6 +2714,50 @@ function runDeep() {
     });
   })();
 }
+// What the simulator page (the "sim" view, in the template) shares with the rest (DEC-081): the worker, the scores and the forecast.
+// feed(): by game index, what has happened: a finished game {a, h, f: 1}, or one in progress with the chance the forecast uses (p).
+function simFeedOf(M, inp) {
+  if (!M) return null;
+  var out = GAMES.map(function () { return null; });
+  resultGames(M).forEach(function (g) {
+    if (g.gi < 0 || num(g.awayScore) == null || num(g.homeScore) == null) return;
+    if (g.state === "post") { out[g.gi] = { a: g.awayScore, h: g.homeScore, q: 4, m: 0, f: 1, auto: 1 }; return; }
+    var p = g.state === "in" && inp.liveP ? inp.liveP[g.gi] : null; if (p == null) return;
+    var m = parseClock(g.clock), who = g.situation && g.situation.possession;
+    out[g.gi] = { a: g.awayScore, h: g.homeScore, q: Math.min(5, Math.max(1, g.period || 1)), m: m == null ? 15 : m, c: g.clock || "", b: who === TEAMS[g.home].a ? 1 : who === TEAMS[g.away].a ? -1 : 0, auto: 1, p: p };
+  });
+  return out;
+}
+// The simulator's result with the league-wide counts of another run of the same inputs (a deep run has more seasons).
+function sameCounts(mine, base) {
+  var o = Object.assign({}, mine, { n: base.n, hist: {} });
+  ["po", "dv", "sw", "seedC", "rDiv", "rConf", "rSB", "wSB", "draftSum", "draftN", "pick1", "top5"].forEach(function (k) { o[k] = base[k]; });
+  Object.keys(mine.hist || {}).forEach(function (k) { o.hist[k] = mine.hist[k] * base.n / mine.n; });
+  return o;
+}
+NFLU.simFeedOf = simFeedOf; NFLU.sameCounts = sameCounts;
+NFLU.simShared = {
+  run: function (job, cb) { runSim(Object.assign({ full: true }, job), cb); },
+  same: sameCounts,
+  feed: function () { return simFeedOf(store.get("model"), simInputs()); },
+  base: function () { var s = store.get("sim"); return s && s.key === simInputs().key ? s.r : null; },
+  // the line under the heading: only when a server is sending scores
+  said: function () {
+    if (store.get("origin") !== "live") return "";
+    var inp = simInputs(), n = inp.lives, at = store.get("fetchedAt");
+    return "Live scores on" + (inp.noClock ? " (a source without a game clock: those games keep their pregame chances until final)" : "") + ". " + (n ? n + " game" + (n > 1 ? "s" : "") + " in progress. " : "No games in progress. ") +
+      (at ? "Checked " + new Date(at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "." : "") + (store.get("pollFails") || inp.staleLive ? " The score feed did not answer; showing the last scores received." : "");
+  },
+  // cb(true): scores may have changed; cb(false): the front page has a new forecast. Kept for later while the page is not open.
+  watch: function (cb) {
+    var due = false;
+    store.subscribe(function (st, ch) {
+      var fed = ["model", "origin", "pollFails", "fetchedAt"].some(function (k) { return ch.indexOf(k) >= 0; });
+      if (st.view !== "sim") { due = due || fed; return; }
+      if (fed || (due && ch.indexOf("view") >= 0)) { due = false; cb(true); } else if (ch.indexOf("sim") >= 0 || ch.indexOf("view") >= 0) cb(false);
+    });
+  },
+};
 NFLU.addSimCounts = addSimCounts;
 NFLU.leagueOnly = leagueOnly;
 NFLU.feedInputs = feedInputs;
@@ -4383,12 +4447,21 @@ function bars(rows) {
     return el("div", { class: "u-barrow" + (r[2] ? " " + r[2] : "") }, [el("span", { text: r[0] }), el("div", { class: "u-bar" }, [el("i", { style: { width: (mx ? r[1] / mx * 100 : 0).toFixed(1) + "%" } })]), el("span", { class: "u-num", text: fmtPct(r[1]) })]);
   }));
 }
+var SLOT_NAMES = { LT: "left tackle", LG: "left guard", C: "center", RG: "right guard", RT: "right tackle", QB: "quarterback", RB: "running back", FB: "fullback", WR: "receiver", TE: "tight end", LDE: "left end", RDE: "right end", LDT: "left tackle (defense)", RDT: "right tackle (defense)", NT: "nose tackle", DT: "defensive tackle", WLB: "weak-side linebacker", SLB: "strong-side linebacker", MLB: "middle linebacker", LILB: "left inside linebacker", RILB: "right inside linebacker", LCB: "left cornerback", RCB: "right cornerback", NB: "nickel back", SS: "strong safety", FS: "free safety", PK: "kicker", P: "punter", LS: "long snapper" };
 // Pure: " · starter" / " · backup" for an injured player, with where that comes from; "" when unknown.
 function starterNote(p) {
   if (!p || (p.starter !== true && p.starter !== false)) return "";
   var src = p.starterSource === "depth chart" ? "depth chart" : p.starterSource === "last start" ? "started last game" : p.starterSource === "ESPN" ? "ESPN" : null;
-  return " · " + (p.starter ? "starter" : "backup") + (src ? " (" + src + ")" : "");
+  return " · " + (p.starter ? "starter" : "backup") + (p.slot ? " at " + (SLOT_NAMES[p.slot] || p.slot) : "") + (src ? " (" + src + ")" : "");
 }
+// Pure: who the depth chart names next behind an injured starter (DEC-082), as a sentence; "" when there is nothing to say.
+function nextUpNote(p) {
+  var n = p && p.starter === true && p.nextUp; if (!n) return "";
+  var sk = (n.skipped || []).slice(), also = sk.length ? sk.length > 1 ? sk.slice(0, -1).join(", ") + " and " + sk[sk.length - 1] + " are" : sk[0] + " is" : "", maybe = /^(Questionable|Day-To-Day)$/.test(p.status || "");
+  if (!n.name) return sk.length ? "Nobody fit behind him on the depth chart: " + also + " also hurt or on a reserve list." : "Nobody is listed behind him on the depth chart.";
+  return (maybe ? "If he sits, next on the depth chart: " : "Next on the depth chart: ") + n.name + (n.status && n.status !== "Other" ? " (" + n.status.toLowerCase() + ")" : "") + (/\.$/.test(n.name) && !(n.status && n.status !== "Other") ? "" : ".") + (n.first ? " He is also first at " + (SLOT_NAMES[n.first] || n.first) + "." : "") + (also ? " " + also + " ahead of him but also hurt or on a reserve list." : "");
+}
+NFLU.nextUpNote = nextUpNote;
 NFLU.starterNote = starterNote;
 // Availability history (F56, DEC-026): official designations only. Pure: the summary sentence for one player's
 // history, or "" when there is none. Counts games, never judges the player.
@@ -4531,7 +4604,13 @@ function renderTeamCenter(i, body, page) {   // page: drawn on the full team pag
     el("button", { type: "button", class: "u-btn", "data-fk": "focus-team", "aria-pressed": st.focus === T.a ? "true" : "false", text: st.focus === T.a ? "Focused on this team" : "Focus on this team", title: "Narrow the map, feed, games and media to the " + T.nick, onclick: function () { store.set({ focus: st.focus === T.a ? null : T.a }); } }),
     watchButton(i),   // S-D: watchlist (17-watch.js)
     el("button", { type: "button", class: "u-btn", "data-fk": "prove", text: "Prove this wrong", onclick: function () { var s = byId("u-prove"); if (s) { s.scrollIntoView({ behavior: prefersReduced() ? "auto" : "smooth", block: "start" }); s.classList.add("is-flash"); var f = s.querySelector("li"); if (f) f.classList.add("is-strong"); setTimeout(function () { s.classList.remove("is-flash"); }, 1600); } } })]));
-  if (r) {
+  var over = seasonOver(i);   // nothing left to play for: a review and the draft in place of settled odds (29-offseason.js)
+  if (r && over) {
+    body.appendChild(overTiles(i, r, M));
+    if (FIELD && seed) body.appendChild(runSection(i, r));
+    var rv = reviewSection(i, M); if (rv) body.appendChild(rv);
+    body.appendChild(aheadSection(i, r));
+  } else if (r) {
     var w = r.sw[i] / r.n - 0.5 * BT[i];
     body.appendChild(el("div", { class: "u-tiles" }, [["Playoffs", chanceText(i, "po", r.po[i] / r.n)], ["Division", chanceText(i, "dv", r.dv[i] / r.n)], ["Win Super Bowl", chanceText(i, "sb", r.wSB[i] / r.n)], ["Projected record", w.toFixed(1) + "-" + (17 - BT[i] - w).toFixed(1) + (BT[i] ? "-" + BT[i] : "")]].map(function (x) {
       return el("div", { class: "u-tile" }, [el("b", { text: x[1] }), el("span", { text: x[0] })]);
@@ -4539,9 +4618,10 @@ function renderTeamCenter(i, body, page) {   // page: drawn on the full team pag
     if (!FIELD) { var rows = []; for (var s = 0; s < 7; s++) rows.push(["No. " + (s + 1), r.seedC[i][s] / r.n]); rows.push(["Miss", 1 - r.po[i] / r.n, "is-miss"]);
     body.appendChild(section("Seed distribution", [estimateLabel("From this page's simulation, like the chances above it."), bars(rows), el("p", { class: "u-note", text: r.n.toLocaleString() + " simulated seasons" + (st.sim.deep ? " (deep run)" : "") + ", " + MODE_NAMES[st.sim.mode] + " win chances." })])); }
   } else body.appendChild(el("p", { class: "u-state u-loading", text: "Simulating the season…" }));
-  if (r && FIELD) body.appendChild(runSection(i, r));
+  if (r && over) { /* drawn above */ }
+  else if (r && FIELD) body.appendChild(runSection(i, r));
   else { var sc = scenSection(i, M); if (sc) body.appendChild(sc); if (r) { requestNeed(i); body.appendChild(needSection(i, st.need)); } }
-  if (D.prev && !FIELD) { requestWhySim(); body.appendChild(whySection(i, st.why)); }
+  if (D.prev && !FIELD && !over) { requestWhySim(); body.appendChild(whySection(i, st.why)); }
   var rt = el("tbody");
   [["Spread-based", RATE], ["Results", RATE2], ["Elo", RATEL], ["Efficiency (EPA)", RATEE]].forEach(function (x) {
     if (!x[1]) return; rt.appendChild(el("tr", {}, [el("td", { text: x[0] }), el("td", { class: "u-num", text: fmtSigned(x[1][i] / 25) }), el("td", { class: "u-num", text: "#" + ratingRank(x[1], i) })]));
@@ -4552,8 +4632,8 @@ function renderTeamCenter(i, body, page) {   // page: drawn on the full team pag
     qs && D.qbCredit ? el("p", { class: "u-credit", text: "Quarterback values from nfelo (nfeloapp.com)." }) : null]));
   var H = D.history, pts = [];
   if (H) H.weeks.forEach(function (wk, k) { pts.push(["Wk " + wk, H.po[k][i]]); });
-  if (r) pts.push(["Now", r.po[i] / r.n]);
-  if (pts.length) body.appendChild(section("Playoff chance by week", [sparkline(pts, T.name + " playoff chance by week"), el("p", { class: "u-note", text: "After each completed week, rebuilt from what was known then (Blend). Now: this page's simulation." })]));
+  if (r && !over) pts.push(["Now", r.po[i] / r.n]);
+  if (pts.length) body.appendChild(section("Playoff chance by week", [sparkline(pts, T.name + " playoff chance by week"), el("p", { class: "u-note", text: "After each completed week, rebuilt from what was known then (Blend)." + (over ? "" : " Now: this page's simulation.") })]));
   var q = qbStatusOf(i, M);
   var qsv = qbStartView(D.qbStart, i), qKids = [];
   if (qsv) {
@@ -4583,12 +4663,14 @@ function renderTeamCenter(i, body, page) {   // page: drawn on the full team pag
     });
     injKids.push(el("p", { class: "u-note", text: "Burden index " + inj.burden.toFixed(2) + ": " + (inj.out || 0) + " out, " + (inj.doubtful || 0) + " doubtful, " + (inj.questionable || 0) + " questionable, " + onReserve(inj) + " on reserve lists. Descriptive only, not part of the forecast." }));
     injKids.push(el("ul", { class: "u-list" }, (inj.players || []).map(function (p) { return el("li", {}, [el("b", { text: p.name }), " " + (p.pos || "") + " · " + p.status + (p.type ? " (" + p.type + ")" : "") + starterNote(p) + (p.source ? " · " + sourceLabel(p.source) : ""),
+      nextUpNote(p) ? el("div", { class: "u-note u-nextup", text: nextUpNote(p) }) : null,
       p.history ? el("div", { class: "u-avrow" }, [availabilityStrip(p.history), el("span", { class: "u-note", text: availabilitySummary(p.history) + (p.idMatch === "name on the team's roster" ? " Matched to the roster by name." : "") })]) : null]); })));
     if (inj.reserve && inj.reserve.length) injKids.push(el("details", { class: "u-reserve" }, [el("summary", { text: "On reserve lists: " + inj.reserve.length + (inj.rosterWeek ? " (roster week " + inj.rosterWeek + ")" : "") }),
-      el("ul", { class: "u-list" }, inj.reserve.map(function (r) { return el("li", {}, [el("b", { text: r.name }), " " + (r.pos || "") + " · " + ({ RES: "reserve list", PUP: "PUP list", RSN: "non-football injury list" }[r.status] || r.status) + (r.since ? " since week " + r.since : ""),
+      el("ul", { class: "u-list" }, inj.reserve.map(function (r) { return el("li", {}, [el("b", { text: r.name }), " " + (r.pos || "") + " · " + ({ RES: "reserve list", PUP: "PUP list", RSN: "non-football injury list" }[r.status] || r.status) + (r.since ? " since week " + r.since : "") + (r.starter === true && r.slot ? " · still first on the depth chart at " + (SLOT_NAMES[r.slot] || r.slot) : ""),
+        nextUpNote(r) ? el("div", { class: "u-note u-nextup", text: nextUpNote(r) }) : null,
         r.history ? el("div", { class: "u-avrow" }, [availabilityStrip(r.history), el("span", { class: "u-note", text: availabilitySummary(r.history) })]) : null]); }))]));
     if ((inj.players || []).some(function (p) { return p.history; }) || (inj.reserve || []).length) injKids.push(el("p", { class: "u-note", text: "Week by week, from the league's official injury reports and roster lists (nflverse): O out, D doubtful, Q questionable, L practice report only, R reserve list, U PUP list, N non-football injury list, – bye, blank not listed. Official designations only: no diagnoses, and not part of the forecast." }));
-    if (inj.depthAsOf && isFinite(Date.parse(inj.depthAsOf))) injKids.push(el("p", { class: "u-note", text: "Starter or backup: reported by ESPN's depth chart (via nflverse), as of " + new Date(Date.parse(inj.depthAsOf)).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + "." }));
+    if (inj.depthAsOf && isFinite(Date.parse(inj.depthAsOf))) injKids.push(el("p", { class: "u-note", text: "Starter, backup and who is next: ESPN's depth chart (via nflverse), which is not the team's own word on who will play. Not part of the forecast. As of " + new Date(Date.parse(inj.depthAsOf)).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + "." }));
     // S-D: where two sources list a player differently, both reports side by side, no winner chosen (17-watch.js)
     var cmpS = st.payload && st.payload.sources;
     (inj.players || []).forEach(function (p) { var v = injuryReports(p, cmpS); if (v && !v.agree) injKids.push(el("div", { class: "u-ev-cmp" }, [el("b", { text: p.name + " " }), el("span", { class: "u-chip is-warn", text: "Sources disagree" }), reportsNode(v)])); });
@@ -4824,7 +4906,7 @@ function infoSection(host, x, info) {
     ["Attendance", i.attendance != null ? Number(i.attendance).toLocaleString() : null],
     ["Weather", i.weather && (i.weather.tempF != null || i.weather.text) ? [i.weather.tempF != null ? i.weather.tempF + "°F" : null, i.weather.text].filter(Boolean).join(", ") : null]];
   var off = (i.officials || []).slice().sort(function (a, b) { return (a.position === "Referee" ? 0 : 1) - (b.position === "Referee" ? 0 : 1); });
-  // the referee by name, then the rest of the crew (DEC-081)
+  // the referee by name, then the rest of the crew (DEC-085)
   if (off.length && off[0].position === "Referee") rows.push(["Referee", off.shift().name]);
   if (off.length) rows.push(["Officials", off.map(function (o) { return o.name + (o.position ? " (" + o.position + ")" : ""); }).join(", ")]);
   rows = rows.filter(function (r) { return r[1]; });
@@ -8947,7 +9029,7 @@ function teamStatsSection(i) {
     el("p", { class: "u-note", text: "Through week " + D.stats.through + ". Rank 1 is best of 32." }), el("button", { type: "button", class: "u-btn", "data-fk": "tp-stats", text: "All statistics", onclick: function () { store.set({ view: "stats", stat: "teams", team: null }); ROOT.scrollTo(0, 0); } })]);
 }
 function draftSection(i, r) {
-  var own = D.owners && D.owners[i], at = r.draftSum[i] / r.n, set = FIELD && at === Math.round(at) && (r.top5[i] === 0 || r.top5[i] === r.n);
+  var own = D.owners && D.owners[i], pl = draftPlace(i, r), at = pl.at, set = pl.set;   // 29-offseason.js
   // once every simulated season gives the same place, the results have settled it: no average, and no label of an estimate
   var kids = set ? [el("p", {}, ["Their own first-round pick is No. ", el("b", { text: String(at) }), ", by this page's working-out of the order."])] : [estimateLabel("From this page's simulation."), el("p", {}, ["Their own first-round pick lands at No. ", el("b", { text: (r.draftSum[i] / r.n).toFixed(1) }), " on average. No. 1: " + shareText(r.pick1[i] / r.n) + ". Top five: " + shareText(r.top5[i] / r.n) + "."])];
   if (own != null && own !== i && TEAMS[own]) kids.push(el("p", { text: "That pick now belongs to the " + TEAMS[own].nick + "." }));
@@ -8987,10 +9069,10 @@ function renderTeamPage() {
       var all = el("div"), head = el("div", { class: "u-tphead" }), cols = el("div", { class: "u-tpcols" }), secs = [];
       renderTeamCenter(i, all, true);
       Array.prototype.slice.call(all.childNodes).forEach(function (n) { if (n.tagName === "SECTION") secs.push(n); else if (!secs.length) head.appendChild(n); });
-      var first = secs.shift(); if (first) cols.appendChild(first);
+      for (var lead = r && seasonOver(i) ? secs.filter(function (s) { return /^u-(run|review|ahead)$/.test(s.id); }).length : 1; lead > 0; lead--) { var first = secs.shift(); if (first) cols.appendChild(first); }
       [divisionSection(i, r, M), scheduleSection(i, M), movesSection(i, true), teamStatsSection(i)].forEach(function (s) { cols.appendChild(s); });
       secs.forEach(function (s) { cols.appendChild(s); });
-      var dt = divisionTrend(i, r); if (dt) cols.appendChild(dt); if (r) cols.appendChild(draftSection(i, r));
+      var dt = divisionTrend(i, r); if (dt && !seasonOver(i)) cols.appendChild(dt); if (r && !seasonOver(i)) cols.appendChild(draftSection(i, r));
       var fo = followSection(i); if (fo) cols.appendChild(fo);
       host.appendChild(head); host.appendChild(cols);
     } catch (e) { uReport("team page", e); host.appendChild(el("p", { class: "u-state u-error", text: "This page could not be drawn (" + (e && e.message || e) + ")." })); }
@@ -9035,7 +9117,7 @@ function digestRace(P) { return !!P && Object.keys(P.probs || {}).some(function 
 function digestOf(E, why, flags, before) {
   var D = E.D, P = digestBase(D.prev, before), TM = E.TM, told = before && P !== D.prev ? before : null, day = dgDay(D.built), ix = {}; TM.forEach(function (t, i) { ix[t.a] = i; });
   if (!day || !P || !P.date) return null;
-  var out = { v: 1, day: day, since: P.date, built: D.built, results: [], movers: [], settled: [], lines: [], news: [], moves: [], teams: {}, flags: flags.slice() };
+  var out = { v: 1, day: day, since: P.date, sinceDigest: !!told, built: D.built, results: [], movers: [], settled: [], lines: [], news: [], moves: [], teams: {}, flags: flags.slice() };
   var left = {}; E.GAMES.forEach(function (g) { left[g[0]] = g; });
   Object.keys(P.probs || {}).forEach(function (id) {
     if (left[id]) return;
@@ -9070,9 +9152,9 @@ function digestOf(E, why, flags, before) {
   if (M && M.rows) {
     var rows = M.rows.filter(function (r) { return r[0] >= from && r[0] <= day; }), key = function (r) { return order[M.codes[r[3]][0]]; };
     out.movesAll = rows.length;
-    out.moves = rows.filter(function (r) { return key(r) < 2 || /waivers|active|roster$/i.test(M.codes[r[3]][1]) && key(r) === 2; }).sort(function (a, b) { return key(a) - key(b) || (a[0] < b[0] ? 1 : -1); }).slice(0, 12)
+    out.moves = rows.filter(function (r) { return key(r) < 2 || /waivers|active|roster$/i.test(M.codes[r[3]][1]) && key(r) === 2; }).sort(function (a, b) { return key(a) - key(b) || (a[0] < b[0] ? 1 : -1); })
       .map(function (r) { return { date: r[0], team: TM[r[1]].a, name: r[4], what: M.codes[r[3]][1], other: r[2] == null ? null : TM[r[2]].a }; })
-      .filter(function (m) { return !seen[m.date + m.team + m.name + m.what]; });
+      .filter(function (m) { return !seen[m.date + m.team + m.name + m.what]; }).slice(0, 12);   // told yesterday goes first: it must not use up places
   }
   return out;
 }
@@ -9150,10 +9232,11 @@ function todayDigest() {
 }
 // The saved digest is asked for first, so every reader sees the same one; without a server today's is worked out here.
 function requestDigest(day) {
-  if (digestBusy[day] || !canPoll()) return; digestBusy[day] = true;
-  var ask = function (d) { return fetch("api/digest/" + d, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (x) { if (!x || x.v !== 1 || !x.digest || !DAY_RE.test(x.digest.day)) throw new Error("shape"); digestDays = (x.days || []).filter(function (k) { return DAY_RE.test(k); }); digestShown[x.digest.day] = x.digest; return x.digest; }); };
+  if (digestBusy[day] || !canPoll()) return; digestBusy[day] = true; var missing = false;
+  var ask = function (d) { return fetch("api/digest/" + d, { cache: "no-store" }).then(function (r) { if (r.status === 404 && d === day) missing = true; if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (x) { if (!x || x.v !== 1 || !x.digest || !DAY_RE.test(x.digest.day)) throw new Error("shape"); digestDays = (x.days || []).filter(function (k) { return DAY_RE.test(k); }); digestShown[x.digest.day] = x.digest; return x.digest; }); };
   ask(day).then(function (d) { if (d.day !== day) throw new Error("shape"); })
-    .catch(function () { digestShown[day] = { day: day, none: true }; renderDigest(); return digestDays.length ? null : ask("latest").catch(function () {}); })   // no digest for this day: the newest one brings the list of days there are
+    .catch(function () { digestShown[day] = { day: day, none: true, failed: !missing }; digestBusy[day] = false;   // only "not found" means there is none
+      renderDigest(); return digestDays.length ? null : ask("latest").catch(function () {}); })   // no digest for this day: the newest one brings the list of days there are
     .then(renderDigest);
 }
 function teamBtn(a) { return TIDX[a] == null ? a : el("button", { type: "button", class: "u-linkb", "data-fk": "dg-" + a, text: digestNick(a), onclick: function () { store.set({ view: "team", team: a, game: null }); } }); }
@@ -9166,8 +9249,12 @@ function renderDigest() {
     clearNode(host); host.appendChild(el("h1", { text: "Daily digest: " + dgDate(day) }));
     var days = uniqList([today].concat(digestDays)).sort().reverse(), at = days.indexOf(day);
     if (days.length > 1) host.appendChild(el("label", { class: "u-dgday" }, ["Day ", el("select", { "data-fk": "dg-day", onchange: function () { store.set({ day: this.value === today ? null : this.value }); } }, (at < 0 ? [day] : []).concat(days).map(function (x) { var o = el("option", { value: x, text: dgDate(x) }); if (x === day) o.selected = true; return o; }))]));
+    if (d && d.failed) {
+      host.appendChild(el("p", { class: "u-state", role: "status", text: "The server did not answer, so this day's digest could not be loaded." }));
+      host.appendChild(el("button", { type: "button", class: "u-btn", "data-fk": "dg-again", text: "Try again", onclick: function () { delete digestShown[day]; renderDigest(); } })); return;
+    }
     if (!d || d.none) { host.appendChild(el("p", { class: "u-state", text: !d && canPoll() && day !== today ? "Loading the digest\u2026" : "There is no digest for this day." })); return; }
-    host.appendChild(el("p", { class: "u-note", text: "What changed since the forecast saved on " + dgDate(d.since) + ". Chances are this page's estimates; results and roster moves come from nflverse." }));
+    host.appendChild(el("p", { class: "u-note", text: (d.sinceDigest ? "What changed since the digest of " : "What changed since the forecast saved on ") + dgDate(d.since) + ". Chances are this page's estimates; results and roster moves come from nflverse." }));
     var add = function (title, kids) { if (kids && kids.length) host.appendChild(section(title, el("ul", { class: "u-list u-dg" }, kids))); }, li = function (k) { return el("li", {}, k); };
     add("Settled", d.settled.map(function (x) { return li([x.text]); }));
     var wait = !saved && !store.get("why") && digestRace(D.prev);
@@ -9197,6 +9284,251 @@ function followSection(i) {
   kids.push(el("p", { class: "u-note", text: "The first button keeps your calendar up to date when a game moves; the file is a copy of today's schedule. In Google Calendar, choose Other calendars, From URL, and paste:" }));
   kids.push(el("p", { class: "u-note u-addr", text: base + "calendar/" + a + ".ics" }));
   return section("Follow the " + TEAMS[i].nick, kids, "u-follow");
+}
+
+// ---- src/universe/29-offseason.js
+// A team whose season can no longer go further (F64, DEC-083): out of the playoff race, knocked out, or champion. Its panel
+// and page then open with a season review and the next draft in place of playoff odds that are settled. The first half is
+// pure (tested in test/next.test.js). Everything is counted from results already on the page; nothing here is a forecast
+// except the draft place, which says so.
+function seasonOver(i) {
+  var s = chanceText(i, "sb", null);
+  return s === "Out" || s === "Won" || !!(FIELD && FIELD.seeds[TEAMS[i].c].indexOf(i) < 0);
+}
+// Every finished regular-season game of a team, oldest first: the page's own results, then finals only the feed has.
+function finishedGames(i, M) {
+  var out = [], add = function (week, away, home, as, hs, neutral) {
+    var h = home === i; out.push({ week: week || null, opp: h ? away : home, home: h, neutral: !!neutral, me: h ? hs : as, them: h ? as : hs });
+  };
+  (D.played || []).forEach(function (g) { if (g[0] === i || g[1] === i) add(g[4], g[0], g[1], g[2], g[3], neutralGame(pastId(g[4], g[0], g[1]))); });
+  resultGames(M).forEach(function (g) { if (g.gi >= 0 && g.state === "post" && (g.away === i || g.home === i) && num(g.awayScore) != null && num(g.homeScore) != null) add(GAMES[g.gi][1], g.away, g.home, g.awayScore, g.homeScore, GAMES[g.gi][4]); });
+  return out.map(function (g, k) { return [g, k]; }).sort(function (a, b) { return (a[0].week || 0) - (b[0].week || 0) || a[1] - b[1]; }).map(function (x) { return x[0]; });
+}
+// The review's figures, or null before a game is played. Records are [won, lost, tied]. close: decided by 8 points or fewer.
+function seasonReview(i, M) {
+  var L = finishedGames(i, M); if (!L.length) return null;
+  var R = { n: L.length, all: [0, 0, 0], home: [0, 0, 0], away: [0, 0, 0], neutral: [0, 0, 0], division: [0, 0, 0], close: [0, 0, 0], pf: 0, pa: 0, best: null, worst: null };
+  L.forEach(function (g) {
+    var k = g.me > g.them ? 0 : g.me < g.them ? 1 : 2, d = g.me - g.them;
+    R.all[k]++; R[g.neutral ? "neutral" : g.home ? "home" : "away"][k]++; R.pf += g.me; R.pa += g.them;
+    if (TEAMS[g.opp].c === TEAMS[i].c && TEAMS[g.opp].d === TEAMS[i].d) R.division[k]++;
+    if (Math.abs(d) <= 8) R.close[k]++;
+    if (d > 0 && (!R.best || d > R.best.me - R.best.them)) R.best = g;
+    if (d < 0 && (!R.worst || d < R.worst.me - R.worst.them)) R.worst = g;
+  });
+  var H = D.history, peak = null;
+  if (H && H.po) H.weeks.forEach(function (w, k) { var p = H.po[k][i]; if (num(p) != null && (!peak || p > peak.p)) peak = { week: w, p: p }; });
+  R.peak = peak;
+  return R;
+}
+function recWords(a) { return a[0] + "–" + a[1] + (a[2] ? "–" + a[2] : ""); }
+// Place in the division by record alone: teams level on record share a place (the league's tiebreakers are not applied here).
+function divisionPlace(i, M) {
+  var pct = function (t) { var r = recordOf(t, M), n = r.w + r.l + r.t; return n ? (r.w + r.t / 2) / n : 0; }, mine = pct(i), up = 0, same = 0;
+  var f = certain(GAMES.map(function () { return 0; })); if (f[i] === "z") return { place: 1, tied: false };
+  TEAMS.forEach(function (x, t) { if (t === i || x.c !== TEAMS[i].c || x.d !== TEAMS[i].d) return; var p = pct(t); if (p > mine + 1e-9 || f[t] === "z") up++;   // the division is won: level on record with the winner is second
+    else if (Math.abs(p - mine) <= 1e-9) same++; });
+  return { place: up + 1, tied: same > 0 };
+}
+function ordinal(n) { return n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"); }
+// A team's first-round place from the simulation. set: every simulated season gives the same one, so results have settled it.
+function draftPlace(i, r) {
+  var at = r.draftSum[i] / r.n;
+  return { at: at, set: !!FIELD && at === Math.round(at) && (r.top5[i] === 0 || r.top5[i] === r.n), text: null };
+}
+// The season in sentences: [[what, words]].
+function reviewLines(i, M) {
+  var R = seasonReview(i, M); if (!R) return [];
+  var game = function (g) { return Math.max(g.me, g.them) + "–" + Math.min(g.me, g.them) + (g.home || g.neutral ? " against the " : " at the ") + TEAMS[g.opp].nick + (g.week ? ", week " + g.week : ""); }, out = [], played = function (a) { return a[0] + a[1] + a[2] > 0; };
+  out.push(["Home and away", recWords(R.home) + " at home, " + recWords(R.away) + " away" + (played(R.neutral) ? ", " + recWords(R.neutral) + " at neutral sites" : "")]);
+  out.push(["In the division", played(R.division) ? recWords(R.division) : "no games yet"]);
+  out.push(["Close games", played(R.close) ? recWords(R.close) + " in games decided by 8 points or fewer" : "none decided by 8 points or fewer"]);
+  out.push(["Points", R.pf + " scored, " + R.pa + " allowed (" + (R.pf === R.pa ? "level" : fmtSigned(R.pf - R.pa, 0)) + ")"]);
+  out.push(["Biggest win", R.best ? game(R.best) : "no wins"]);
+  out.push(["Heaviest loss", R.worst ? game(R.worst) : "no losses"]);
+  if (R.peak && !(FIELD && FIELD.seeds[TEAMS[i].c].indexOf(i) >= 0)) out.push(["Best playoff chance", shareText(R.peak.p) + ", after week " + R.peak.week]);
+  return out;
+}
+Object.assign(NFLU, { seasonOver: seasonOver, seasonReview: seasonReview, reviewLines: reviewLines, divisionPlace: divisionPlace, draftPlace: draftPlace, finishedGames: finishedGames, ordinal: ordinal });
+
+// ---- drawing ----
+function gamesLeftOf(i, M) { return GAMES.filter(function (g) { return g[2] === i || g[3] === i; }).length - (recordOf(i, M).feed || 0); }
+function overTiles(i, r, M) {
+  var rec = recordOf(i, M), P = divisionPlace(i, M), d = draftPlace(i, r), own = D.owners && D.owners[i], gone = own != null && own !== i && TEAMS[own], R = seasonReview(i, M), won = chanceText(i, "sb", null) === "Won", left = gamesLeftOf(i, M);
+  return el("div", { class: "u-tiles" }, [[won ? "Champions" : "Out", won ? "Won the Super Bowl" : FIELD && FIELD.seeds[TEAMS[i].c].indexOf(i) >= 0 ? "Lost in the playoffs" : left ? "No way into the playoffs" : "Missed the playoffs"], [recStr(rec), left ? "Record so far" : "Final record"],
+    [(P.tied ? "Tied " : "") + ordinal(P.place), "In the " + TEAMS[i].div], [d.set ? "No. " + d.at : "About No. " + Math.max(1, Math.round(d.at)), gone ? "First-round pick, owed to the " + gone.nick : "Next first-round pick"]].map(function (x, k) {
+    return el("div", { class: "u-tile" + (k ? "" : " u-tile-over") }, [el("b", { text: x[0] }), el("span", { text: x[1] })]); }));
+}
+function reviewSection(i, M) {
+  var L = reviewLines(i, M); if (!L.length) return null;
+  var left = gamesLeftOf(i, M);
+  return section("Season review", [el("table", { class: "u-table u-review" }, el("tbody", {}, L.map(function (x) { return el("tr", {}, [el("th", { scope: "row", text: x[0] }), el("td", { text: x[1] })]); }))),
+    el("p", { class: "u-note", text: (left > 0 ? left + (left === 1 ? " game is" : " games are") + " still to play; " + (left === 1 ? "it counts" : "they count") + " for the draft order. " : "") + "Counted from the final scores, regular season only." })], "u-review");
+}
+// What comes next: the draft, the season's moves in numbers, and who they might sign.
+function aheadSection(i, r) {
+  var s = draftSection(i, r), rows = teamMoves(D.moves, i, "all"), n = {};
+  rows.forEach(function (x) { n[x.group] = (n[x.group] || 0) + 1; });
+  var bits = [["add", "signed or claimed"], ["cut", "cut"], ["trade", "traded"]].filter(function (x) { return n[x[0]]; }).map(function (x) { return n[x[0]] + " " + x[1]; });
+  if (bits.length) s.appendChild(el("p", { text: "Moves on the league's list this season: " + bits.join(", ") + ". The dated list is " + (store.get("view") === "team" ? "on this page." : "on the full team page.") }));
+  s.appendChild(el("button", { type: "button", class: "u-btn", "data-fk": "over-fit", text: "Who might they sign?", onclick: function () { store.set({ view: "pool", fit: TEAMS[i].a, team: null, game: null }); ROOT.scrollTo(0, 0); } }));
+  s.id = "u-ahead"; return s;
+}
+
+// ---- src/universe/30-jump.js
+// Quick jump (F38, DEC-084): press / (or the Go to button) and type a team, player, game or page. The first half is pure
+// (tested in test/next.test.js): an index made from what is already on the page, and a search over it. Nothing is fetched or sent.
+var JUMP_PAGES = [
+  ["Command center", "home front page map news feed", { view: "universe" }], ["Teams", "team page", { view: "team" }], ["Free agents", "players available signings pool", { view: "pool" }],
+  ["Statistics", "stats season numbers", { view: "stats", stat: "teams" }], ["Passing statistics", "stats quarterbacks", { view: "stats", stat: "passing" }], ["Rushing statistics", "stats running backs", { view: "stats", stat: "rushing" }],
+  ["Receiving statistics", "stats receivers", { view: "stats", stat: "receiving" }], ["Defense statistics", "stats sacks interceptions", { view: "stats", stat: "defense" }], ["Simulator", "playoff picks bracket odds draft order", { view: "sim" }],
+  ["Daily digest", "what changed yesterday", { view: "digest" }], ["TV screen", "cast", { view: "tv" }], ["What is happening in the NFL?", "brief summary", "brief"], ["System health", "sources status", "health"]];
+var JUMP_MAX = { team: 4, player: 6, game: 4, page: 4 }, JUMP_HEADS = { team: "Teams", player: "Players", game: "Games", page: "Pages" };
+function jumpWords(s) {
+  s = String(s == null ? "" : s).toLowerCase(); if (s.normalize) s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return s.replace(/['’.]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
+}
+// The tab of the statistics page that has a player, his own position's first.
+function statTabOf(S, id, pos) {
+  var first = { QB: "passing", RB: "rushing", FB: "rushing", HB: "rushing", WR: "receiving", TE: "receiving", K: "kicking", P: "punting" }[pos] || "defense";
+  return [first, "defense", "passing", "rushing", "receiving", "kicking", "punting", "returns"].filter(function (t) { var T = S.tables[t]; return T && T.rows.some(function (r) { return r[T.cols.indexOf("id")] === id; }); })[0] || null;
+}
+// Everybody the page knows by name. One entry per name and team; where he leads: his statistics, else the Free agents
+// page, else his team. Two players with one name on different teams stay two entries.
+function jumpPlayers(S, fabric) {
+  var out = [], seen = dict(), add = function (name, pos, team, go, note) {
+    if (!name) return; var w = jumpWords(name), k = w.join(" ").replace(/ (jr|sr|ii|iii|iv|v)$/, "") + "|" + (team || ""); if (!w.length || seen[k]) return;
+    seen[k] = 1; out.push({ kind: "player", title: name, note: [pos, team, note].filter(Boolean).join(" · "), words: w, go: go });
+  };
+  if (S && S.players) Object.keys(S.players).forEach(function (id) { var p = S.players[id], t = statTabOf(S, id, p[1]), team = statTeam(p[2]); if (t) add(p[0], p[1], team, { player: p[0], stat: t }, "statistics"); });
+  var F = fabric || {}, pool = F.pool || {};
+  (pool.players || []).forEach(function (p) { add(p.name, p.pos, p.team, { player: p.name, pos: p.pos }, p.group === "practice" ? "practice squad" : "on no roster"); });
+  Object.keys(F.injuries || {}).forEach(function (a) { var t = F.injuries[a]; (t.players || []).concat(t.reserve || []).forEach(function (p) { add(p.name, p.pos, a, { team: a }, "on the injury list"); }); });
+  Object.keys(pool.charts || {}).forEach(function (a) { Object.keys(pool.charts[a]).forEach(function (pos) { var c = pool.charts[a][pos]; (c.first || []).concat(c.next || []).forEach(function (n) { add(n, pos, a, { team: a }, "on the depth chart"); }); }); });
+  return out;
+}
+// Every game of the season. when: -1 finished, 0 this week, 1 later; order: how near it is, for a search by one team.
+function jumpGames(M) {
+  var out = [], cur = dict(), nowWeek = GAMES.length ? GAMES[0][1] : 18, add = function (key, week, a, h, note, when) { if (key) out.push({ kind: "game", key: key, week: week, a: a, h: h, title: TEAMS[a].nick + " at " + TEAMS[h].nick, note: weekName(week) + (note ? " · " + note : ""), when: when }); };
+  ((M && M.games) || []).forEach(function (g) { if (g.gi >= 0) cur[g.gi] = g; });
+  GAMES.forEach(function (g, gi) { var c = cur[gi], sc = c && num(c.awayScore) != null && num(c.homeScore) != null && c.state !== "pre" ? c.awayScore + "–" + c.homeScore + (c.state === "post" ? " final" : ", in progress") : null; add(c ? c.key : g[0], g[1], g[2], g[3], sc || g[5], c && c.state === "post" ? -1 : g[1] === nowWeek ? 0 : 1); });
+  ((M && M.games) || []).forEach(function (g) { if (g.gi < 0 && g.week > 18 && g.state !== "post" && g.away != null && g.home != null) add(g.key, g.week, g.away, g.home, g.state === "in" ? "in progress" : "", 0); });
+  (D.played || []).forEach(function (g) { add(pastId(g[4], g[0], g[1]), g[4], g[0], g[1], g[2] + "–" + g[3] + " final", -1); });
+  (D.post || []).forEach(function (g) { var done = g[6] != null; if (done) add(pastId(18 + g[1], g[2], g[3]), 18 + g[1], g[2], g[3], g[6] + "–" + g[7] + " final", -1); });
+  return out;
+}
+function jumpIndex(M) {
+  return { teams: TEAMS.map(function (t, i) { return { kind: "team", i: i, title: t.name, note: t.div, words: jumpWords([t.a, t.name, t.nick, t.stadium ? t.stadium.city.split(",")[0] : ""].concat(t.aliases).join(" ")), names: [t.a, t.name, t.nick, t.name.slice(0, -t.nick.length)].concat(t.aliases).map(function (x) { return jumpWords(x).join(" "); }), go: { team: t.a } }; }),
+    players: jumpPlayers(D.stats, D.fabric), games: jumpGames(M), pages: JUMP_PAGES.map(function (p) { return { kind: "page", title: p[0], note: "", words: jumpWords(p[0]), also: jumpWords(p[1]), go: p[2] }; }) };
+}
+// How well the typed words fit an entry: every one must begin one of its words. 0 is no match; whole words and the order typed count more.
+function jumpFit(q, words) {
+  var s = 0, from = 0;
+  for (var k = 0; k < q.length; k++) {
+    var at = -1, whole = false;
+    for (var j = 0; j < words.length; j++) if (words[j].indexOf(q[k]) === 0) { var w = words[j] === q[k]; if (at < 0 || (w && !whole)) { at = j; whole = w; } }
+    if (at < 0) return 0;
+    s += (whole ? 3 : 1) + (at === 0 && k === 0 ? 1 : 0) + (at >= from ? 0.5 : 0); from = at + 1;
+  }
+  return s / q.length;
+}
+// The matches in groups, best group first: [{kind, items}]. An empty question lists the pages.
+function jumpFind(ix, text) {
+  var q = jumpWords(text).slice(0, 8), hits = { team: [], player: [], game: [], page: [] };
+  if (!q.length) return [{ kind: "page", items: ix.pages.filter(function (p) { return !/ statistics$/.test(p.title); }) }];
+  var put = function (x, s) { if (s > 0) hits[x.kind].push({ x: x, s: s }); };
+  // a team's own name, whole or from its start, comes before a game it plays in or a man of that name
+  var said = q.join(" ");
+  ix.teams.forEach(function (t) { var s = jumpFit(q, t.words); put(t, s && t.names.indexOf(said) >= 0 ? s + 10 : s && said.length > 2 && t.names.some(function (n) { return n.indexOf(said) === 0; }) ? s + 4 : s); });
+  ix.players.forEach(function (p) {     // somebody who plays before somebody who does not, and a last name before a first
+    var s = jumpFit(q, p.words); if (!s) return; var w = p.words, last = /^(jr|sr|ii|iii|iv|v)$/.test(w[w.length - 1]) ? w.length - 2 : w.length - 1;
+    put(p, s + (p.go.stat ? 0.6 : /on no roster|practice/.test(p.note) ? 0 : 0.3) + (q.length === 1 && w[last] === q[0] ? 1.5 : 0));
+  });
+  ix.pages.forEach(function (p) { put(p, Math.max(jumpFit(q, p.words), jumpFit(q, p.words.concat(p.also)) * 0.5)); });
+  // games: "bills jets", "buf at nyj", "week 5 bills"; words that are not a team must be about the week
+  var week = null, left = [];
+  q.forEach(function (w, k) { if (/^(at|vs|v|week|wk|game|the)$/.test(w)) return; if (/^\d{1,2}$/.test(w) && /^(week|wk)$/.test(q[k - 1] || "")) { week = Number(w); return; } var m = /^(?:wk|week|w)(\d{1,2})$/.exec(w); if (m) { week = Number(m[1]); return; } left.push(w); });
+  if (left.length) ix.games.forEach(function (g) {
+    if (week != null && g.week !== week) return;
+    var A = ix.teams[g.a].words, H = ix.teams[g.h].words, used = [0, 0], s = 0;
+    for (var k = 0; k < left.length; k++) { var a = jumpFit([left[k]], A), h = jumpFit([left[k]], H); if (!a && !h) return; if (a && !h) used[0] = 1; if (h && !a) used[1] = 1; s += Math.max(a, h); }
+    var both = used[0] && used[1];   // one word for each side, not one name that fits both
+    put(g, s / left.length * (both || week != null ? 1.2 : 0.6) - (g.when === 0 ? 0 : g.when > 0 ? 0.01 + g.week / 1e4 : 0.02 + (30 - g.week) / 1e4));
+  });
+  if (week != null && left.length && !hits.game.length) ix.teams.forEach(function (t) { put(t, jumpFit(left, t.words)); });   // no game that week (a bye): offer the team
+  return Object.keys(hits).map(function (k) { var l = hits[k].sort(function (a, b) { return b.s - a.s || a.x.title.length - b.x.title.length || (a.x.title < b.x.title ? -1 : 1); }); return { kind: k, top: l.length ? l[0].s : 0, more: Math.max(0, l.length - JUMP_MAX[k]), items: l.slice(0, JUMP_MAX[k]).map(function (h) { return h.x; }) }; })
+    .filter(function (g) { return g.items.length; }).sort(function (a, b) { return b.top - a.top; });
+}
+Object.assign(NFLU, { jumpIndex: jumpIndex, jumpFind: jumpFind, jumpFit: jumpFit, jumpPlayers: jumpPlayers, jumpGames: jumpGames });
+
+// ---- drawing ----
+var jump = { ix: null, M: null, items: [], at: 0, back: null };
+// After a jump the cursor goes to the new page's heading, so the keyboard goes on from there and a screen reader says where it is.
+function jumpLand() {
+  var h = document.querySelector("#" + { team: "teamView", pool: "poolView", stats: "statsView", sim: "simView", digest: "digestView" }[store.get("view")] + " :is(h1,h2)") || byId("uJumpBtn");
+  if (h && document.activeElement === document.body) { if (h.tagName !== "BUTTON") h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+}
+function jumpGo(x) {
+  closeJump(true);
+  if (x.kind === "team") { openTeamPage(x.i); return void setTimeout(jumpLand, 0); }
+  if (x.kind === "game") return openGame(x.key);
+  var g = x.go; if (g !== "brief" && g !== "health" && g.view !== "tv") setTimeout(jumpLand, 0);
+  if (g === "brief") return openBrief();
+  if (g === "health") { store.set({ view: "universe", team: null, game: null }); return focusHealth(); }
+  if (x.kind === "player" && g.team) { openTeamPage(TIDX[g.team]); return; }
+  if (x.kind === "player") {
+    var box = byId(g.stat ? "uStatQ" : "uPoolQ"); if (box) box.value = g.player;
+    if (g.stat) Object.assign(statF, { q: g.player, team: "", season: null, every: false }); else Object.assign(poolF, { q: g.player, group: null });
+    if (g.stat && byId("uStatTeam")) byId("uStatTeam").value = "";
+    store.set(g.stat ? { view: "stats", stat: g.stat, team: null, game: null } : { view: "pool", pos: g.pos, fit: null, team: null, game: null });
+    if (g.stat) renderStats(); else renderPool();   // already on that page: a new name alone changes nothing in the address
+  } else store.set(Object.assign({ team: null, game: null }, g));
+  ROOT.scrollTo(0, 0);
+}
+function drawJump() {
+  var list = byId("uJumpList"), box = byId("uJumpQ"), groups = jumpFind(jump.ix, box.value), n = 0; jump.items = []; clearNode(list);
+  groups.forEach(function (g) {
+    var head = "u-jh-" + g.kind, ul = el("div", { role: "group", "aria-labelledby": head }, [el("div", { class: "u-jhead", id: head, text: JUMP_HEADS[g.kind] + (g.more ? " (first " + g.items.length + ")" : "") })]);
+    g.items.forEach(function (x) { var k = n++; jump.items.push(x);
+      ul.appendChild(el("div", { class: "u-jrow", role: "option", id: "u-j" + k, "aria-selected": "false", onclick: function () { jumpGo(x); }, onmousemove: function () { if (jump.at !== k) markJump(k); } }, [el("b", { text: x.title }), x.note ? el("span", { text: x.note }) : null])); });
+    list.appendChild(ul); });
+  if (!n) list.appendChild(el("p", { class: "u-state u-empty", text: "Nothing here matches. Players are found only if they are in the statistics, on the free agents list, on a depth chart or on an injury list." }));
+  byId("uJumpSay").textContent = n ? n + (n === 1 ? " match" : " matches") : "No match";
+  markJump(0);
+}
+function markJump(k) {
+  var rows = byId("uJumpList").querySelectorAll(".u-jrow"); jump.at = rows.length ? (k + rows.length) % rows.length : 0;
+  Array.prototype.forEach.call(rows, function (r, j) { r.setAttribute("aria-selected", j === jump.at ? "true" : "false"); });
+  if (rows.length) { byId("uJumpQ").setAttribute("aria-activedescendant", "u-j" + jump.at); if (rows[jump.at].scrollIntoView) rows[jump.at].scrollIntoView({ block: "nearest" }); } else byId("uJumpQ").removeAttribute("aria-activedescendant");
+}
+function openJump() {
+  var m = byId("uJump"); if (!m || !m.hidden) return;
+  var M = store.get("model"); if (!jump.ix || jump.M !== M) { jump.ix = jumpIndex(M); jump.M = M; }
+  jump.back = document.activeElement; m.hidden = false; byId("uJumpQ").value = ""; drawJump(); byId("uJumpQ").focus();
+}
+function closeJump(went) { var m = byId("uJump"); if (!m || m.hidden) return; m.hidden = true; byId("uJumpQ").blur(); if (!went && jump.back && jump.back.focus) jump.back.focus(); }   // blur: a hidden box still holding the cursor would swallow the next /
+// Pure: whether a key press anywhere on the page means "jump": a plain / that is not being typed into something.
+function isJumpKey(e, view) {
+  var t = e.target, tag = t && t.tagName; return e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && view !== "tv" && !/^(INPUT|TEXTAREA|SELECT)$/.test(tag || "") && !(t && t.isContentEditable);
+}
+NFLU.isJumpKey = isJumpKey;
+function buildJump() {
+  var top = byId("uTop"), sw = top && top.querySelector(".u-viewsw"); if (!sw) return;
+  top.insertBefore(el("button", { type: "button", class: "u-theme u-jumpbtn", id: "uJumpBtn", "aria-haspopup": "dialog", title: "Go to a team, player, game or page (press /)", onclick: openJump }, ["Go to ", el("kbd", { "aria-hidden": "true", text: "/" })]), sw);
+  var q = el("input", { type: "search", id: "uJumpQ", class: "u-jq", role: "combobox", "aria-expanded": "true", "aria-autocomplete": "list", "aria-controls": "uJumpList", "aria-label": "Go to a team, player, game or page", placeholder: "Team, player, game or page", autocomplete: "off", spellcheck: "false" });
+  var m = el("div", { class: "u-modal u-jump", id: "uJump", role: "dialog", "aria-modal": "true", "aria-label": "Go to" }, el("div", { class: "u-mbox" }, [el("div", { class: "u-jbar" }, [q, el("button", { type: "button", class: "u-x", "aria-label": "Close", text: "×", onclick: function () { closeJump(); } })]),
+    el("div", { id: "uJumpList", role: "listbox", "aria-label": "Matches" }), el("p", { class: "u-note u-jtip", text: "Try “bills jets”, “week 18 chiefs” or a player’s name. Arrows to move, Enter to go, Esc to close." }), el("span", { class: "u-sr", id: "uJumpSay", role: "status" })]));
+  m.hidden = true; document.body.appendChild(m);
+  q.addEventListener("input", drawJump);
+  m.addEventListener("click", function (e) { if (e.target === m) closeJump(); });
+  m.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { e.preventDefault(); closeJump(); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); markJump(jump.at + 1); } else if (e.key === "ArrowUp") { e.preventDefault(); markJump(jump.at - 1); }
+    else if (e.key === "Enter" && e.target === q && !e.isComposing) { e.preventDefault(); if (jump.items[jump.at]) jumpGo(jump.items[jump.at]); }
+    else if (e.key === "Tab") { e.preventDefault(); (document.activeElement === q ? m.querySelector(".u-x") : q).focus(); }
+    e.stopPropagation();
+  });
+  document.addEventListener("keydown", function (e) { if (!isJumpKey(e, store.get("view")) || document.querySelector("[aria-modal='true']:not([hidden])")) return; e.preventDefault(); openJump(); });
 }
 
 // ---- src/universe/99-boot.js
@@ -9249,6 +9581,7 @@ function boot() {
   buildPool();   // the Free agents page (20-pool.js)
   buildStats();   // the Statistics page (25-stats.js)
   buildTeamPage();   // the full team page (26-team.js)
+  buildJump();   // quick jump: / or Go to (30-jump.js)
   buildCast();   // the TV screen and the Cast button (23-cast.js)
   initLayout();   // the viewer's panel arrangement (17-layout.js), once every panel exists
 
@@ -9328,6 +9661,7 @@ if (HAS_DOM && document.getElementById("uapp")) {
     try { boot(); }
     catch (e) {
       uReport("boot", e);
+      NFLU.bootFailed = true;   // the simulator then reads scores and simulates by itself
       // The command center failed: fall back to the simulator exactly as before.
       var u = byId("uBody"); if (u) u.hidden = true;
       var sv = byId("simView"); if (sv) sv.hidden = false;
@@ -9344,9 +9678,23 @@ if (HAS_DOM && document.getElementById("uapp")) {
 // its simulation and live-score polling do not run behind the command center.
 var nflSimStart=(function(){var started=false;return function(){if(started)return;started=true;
 (function(){
-  var KEY="nfl-picks-2026",picks=GAMES.map(function(){return 0}),focus=17,week=0,conf=1,last=null,live={};
-  function dispProb(i){var L=live[GAMES[i][0]];return L&&!L.f?liveProbFor(i,L):baseProb(i)}
-  function liveArr(){return GAMES.map(function(g,i){var L=live[g[0]];return L&&!L.f?liveProbFor(i,L):null})}
+  var KEY="nfl-picks-2026",picks=GAMES.map(function(){return 0}),focus=17,week=0,conf=1,last=null,shown=null,live={};
+  // One set of numbers (DEC-081): with the command center running, scores, in-game chances and the simulation itself come from
+  // it (simShared, 03-sim.js), so with no picks this page and the front page say the same. Without it, this page does its own.
+  var CC=window.NFLU&&window.NFLU.simShared&&!window.NFLU.bootFailed?window.NFLU.simShared:null;
+  function liveP1(i,L){var d=TWEAK[GAMES[i][3]]-TWEAK[GAMES[i][2]];if(L.p==null)return liveProbFor(i,L);if(!d)return L.p;
+    var fr=L.q>=5?.04:((4-L.q)*15+Math.min(15,L.m))/60;return Math.min(.999,Math.max(.001,1/(1+(1-L.p)/L.p*Math.pow(10,-d*fr/400))))}   // a what-if counts for what is left of the game
+  function dispProb(i){var L=live[GAMES[i][0]];return L&&!L.f?liveP1(i,L):baseProb(i)}
+  function liveArr(){var any=false,a=GAMES.map(function(g,i){var L=live[g[0]];if(!L||L.f)return null;any=true;return liveP1(i,L)});return any?a:null}
+  // Picks the visitor made, leaving out results the feed filled in.
+  // What has happened in game i: 1 or 2 for the winner of a finished game, otherwise 0. A pick is ours when it differs from that.
+  function real(i){var L=live[GAMES[i][0]];return L&&L.f?(L.h>L.a?2:L.h<L.a?1:0):0}
+  function ownPicks(){return picks.filter(function(p,i){return p!==real(i)}).length}
+  // A game in play or finished can still be picked ("what if they had lost?"): over remembers it, so the next score check
+  // leaves it alone until the game's state changes. Taking the pick back gives the real result again. Not kept on a reload.
+  var over={};
+  function setPick(i,v){var id=GAMES[i][0],L=CC&&live[id];if(L&&L.f&&!v)v=real(i);if(L&&v!==real(i))over[id]=L.f?1:0;else delete over[id];picks[i]=v}
+  function asIs(){return !ownPicks()&&tweakPts===0}
   for(var t=0;t<NT;t++)if(TM[t].a==="NYG")focus=t;
   try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){GAMES.forEach(function(g,i){if(s.p&&s.p[g[0]])picks[i]=s.p[g[0]]});if(s.f>=0&&s.f<NT)focus=s.f;if(s.m===0||s.m===1||s.m===2)setMode(s.m);if(s.l)for(var lk in s.l)if(s.l[lk]&&s.l[lk].auto)live[lk]=s.l[lk]}}catch(e){}
   // picks from a link (DEC-070): shown in place of the visitor's own, which stay saved and untouched until "Keep as my picks"
@@ -9358,7 +9706,7 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
   (function(){for(var k=0;k<WEEKS.length;k++){var has=GAMES.some(function(g){return g[1]===WEEKS[k]&&(g[2]===focus||g[3]===focus)});if(has){week=WEEKS[k];break}}})();
   function $(id){return document.getElementById(id)}
   function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
-  function pct(x){var v=x*100;return v<=0?"0%":v<1?"<1%":v>=100?"100%":v>99?">99%":Math.round(v)+"%"}
+  function pct(x){return shareText(x)}
   function save(){if(SH)return;try{var p={};GAMES.forEach(function(g,i){if(picks[i])p[g[0]]=picks[i]});localStorage.setItem(KEY,JSON.stringify({p:p,f:focus,l:live,m:MODE}))}catch(e){}}
   function locked(t){var w=BW[t],l=BL[t],left=0;GAMES.forEach(function(g,i){if(g[2]!==t&&g[3]!==t)return;if(!picks[i]){left++;return}var won=(picks[i]===2)===(g[3]===t);if(won)w++;else l++});return{w:w,l:l,t:BT[t],left:left}}
   function recStr(r){return r.w+"-"+r.l+(r.t?"-"+r.t:"")}
@@ -9464,7 +9812,7 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
         if(o[0]&&root){b.className=o[0]===root?"good":"bad";b.title=o[0]===root?"Helps the "+TM[focus].n:"Hurts the "+TM[focus].n}
         if(o[0]===0){b.setAttribute("aria-label","Simulate this game");b.setAttribute("aria-pressed","false")}
         else b.setAttribute("aria-pressed",picks[i]===o[0]?"true":"false");
-        b.addEventListener("click",function(){picks[i]=(o[0]===0||picks[i]===o[0])?0:o[0];save();rerun()});seg.appendChild(b)});
+        b.addEventListener("click",function(){setPick(i,o[0]===0||picks[i]===o[0]?0:o[0]);save();rerun()});seg.appendChild(b)});
       row.appendChild(lab);row.appendChild(seg);box.appendChild(row);
       if(openWhy===g[0])box.appendChild(whyPanel(i));
     });
@@ -9477,10 +9825,10 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     rows.forEach(function(r){var row=el("div","brow"+(r[2]?" "+r[2]:"")),bar=el("div","bar"),f=el("i");f.style.width=(mx?r[1]/mx*100:0).toFixed(1)+"%";bar.appendChild(f);
       row.appendChild(el("div","",r[0]));row.appendChild(bar);row.appendChild(el("div","pc",pct(r[1])));box.appendChild(row)})}
 
-  function render(r){
+  function render(r){shown=r;
     var T=TM[focus],lk=locked(focus);
     $("title").textContent=T.n+" Playoff Odds Simulator";
-    $("tPo").textContent=pct(r.po[focus]/r.n);$("tDiv").textContent=pct(r.dv[focus]/r.n);$("tWc").textContent=pct((r.po[focus]-r.dv[focus])/r.n);
+    $("tPo").textContent=sayP(focus,"po",r.po[focus]/r.n);$("tDiv").textContent=sayP(focus,"dv",r.dv[focus]/r.n);$("tWc").textContent=sayP(focus,"wc",(r.po[focus]-r.dv[focus])/r.n);
     if(lk.left===0){$("tRec").textContent=recStr(lk);$("tRecLab").textContent="Final record with your picks"}
     else{var w=r.sw[focus]/r.n-.5*BT[focus];$("tRec").textContent=w.toFixed(1)+"-"+(17-BT[focus]-w).toFixed(1)+(BT[focus]?"-"+BT[focus]:"");$("tRecLab").textContent="Projected record, "+lk.left+" games unpicked"}
     var sc=r.seedC[focus],rows=[];for(var i=0;i<7;i++)rows.push(["No. "+(i+1),sc[i]/r.n]);rows.push(["Miss",1-r.po[focus]/r.n,"miss"]);bars($("seedBars"),rows);
@@ -9488,14 +9836,14 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     ks.slice(0,9).forEach(function(k){var wins=k/2-.5*BT[focus];hr.push([wins+"-"+(17-BT[focus]-wins)+(BT[focus]?"-"+BT[focus]:""),r.hist[k]/r.n])});
     if(ks.length>9){hr=[];var top=ks.slice().sort(function(a,b){return r.hist[b]-r.hist[a]}).slice(0,9).sort(function(a,b){return b-a});top.forEach(function(k){var wins=k/2-.5*BT[focus];hr.push([wins+"-"+(17-BT[focus]-wins)+(BT[focus]?"-"+BT[focus]:""),r.hist[k]/r.n])})}
     bars($("hist"),hr);
-    tabs($("confs"),[[1,"NFC"],[0,"AFC"]],conf,function(c){conf=c;render(last)});
+    tabs($("confs"),[[1,"NFC"],[0,"AFC"]],conf,function(c){conf=c;draw()});
     var ST=status();
     var tb=$("stand");tb.textContent="";
     for(var d=conf*4;d<conf*4+4;d++){var hd=el("tr","dv"),td=el("td","",TM[DIVT[d][0]].dn);td.colSpan=6;hd.appendChild(td);tb.appendChild(hd);
       DIVT[d].slice().sort(function(a,b){return r.sw[b]-r.sw[a]||r.dv[b]-r.dv[a]}).forEach(function(t){var k=locked(t),tr=el("tr",t===focus?"me":"");
         var nm=el("td","",TM[t].n),fl=ST[t];if(fl)nm.appendChild(el("span","tag",fl));
         tr.appendChild(nm);tr.appendChild(el("td",k.left?"":"final",recStr(k)));
-        tr.appendChild(el("td","",(r.sw[t]/r.n-.5*BT[t]).toFixed(1)));tr.appendChild(el("td","",pct(r.dv[t]/r.n)));tr.appendChild(el("td","",pct((r.po[t]-r.dv[t])/r.n)));tr.appendChild(el("td","",pct(r.po[t]/r.n)));tb.appendChild(tr)})}
+        tr.appendChild(el("td","",(r.sw[t]/r.n-.5*BT[t]).toFixed(1)));tr.appendChild(el("td","",sayP(t,"dv",r.dv[t]/r.n)));tr.appendChild(el("td","",sayP(t,"wc",(r.po[t]-r.dv[t])/r.n)));tr.appendChild(el("td","",sayP(t,"po",r.po[t]/r.n)));tb.appendChild(tr)})}
     var projW=function(t){var w=Math.round(r.sw[t]/r.n-.5*BT[t]);return w+"-"+(17-BT[t]-w)+(BT[t]?"-"+BT[t]:"")};
     var field=function(box,lists,info,outNote){box.textContent="";[1,0].forEach(function(c){var wrap=el("div"),ol=el("ol");wrap.appendChild(el("h3","",c?"NFC":"AFC"));
       lists[c].forEach(function(t,k){var li=el("li",(t===focus?"me":"")+(k===4?" wc1":""),TM[t].n+" ");li.appendChild(el("span","",info(t)+(k===0?" · bye":"")));ol.appendChild(li)});
@@ -9510,7 +9858,7 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
       rest=CONFT[c].filter(function(t){return win.indexOf(t)<0}).sort(function(a,b){return(r.po[b]-r.dv[b])-(r.po[a]-r.dv[a])}).slice(0,3).sort(function(a,b){return r.sw[b]-r.sw[a]});
       return win.concat(rest)});
     $("seedHint").textContent=r.open?"Your picks plus simulated results for the "+r.open+" games still open. Division favorites are seeded by projected wins, then the three likeliest wild cards. Shown: projected record and playoff chance.":"Final seeds with every game picked.";
-    field($("seeds"),proj,function(t){return r.open?projW(t)+" \u00b7 "+pct(r.po[t]/r.n)+" in":recStr(locked(t))},r.open?"projected to miss":"miss the playoffs");
+    field($("seeds"),proj,function(t){return r.open?projW(t)+" \u00b7 "+(ST[t]==="e"?"out":ST[t]?"in":pct(r.po[t]/r.n)+" in"):recStr(locked(t))},r.open?"projected to miss":"miss the playoffs");
     // --- what changed since the previous saved forecast ---
     (function(){var P=FIELD?null:D.prev,news=D.news||[];if(!P&&!news.length){$("chgCard").hidden=true;return}
       var nb=$("chgNews");nb.textContent="";
@@ -9558,12 +9906,12 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     var sbT=$("sb");sbT.textContent="";var favs=TM.map(function(x,i){return i}).sort(function(a,b){return r.wSB[b]-r.wSB[a]}).slice(0,6);if(favs.indexOf(focus)<0)favs.push(focus);
     favs.forEach(function(t){var tr=el("tr",t===focus?"me":"");tr.appendChild(el("td","",TM[t].n));tr.appendChild(el("td","",pct(r.rSB[t]/r.n)));tr.appendChild(el("td","",pct(r.wSB[t]/r.n)));sbT.appendChild(tr)});
     // --- chance at each seed ---
-    var setConf=function(c){conf=c;render(last)};
+    var setConf=function(c){conf=c;draw()};
     tabs($("confs2"),[[1,"NFC"],[0,"AFC"]],conf,setConf);tabs($("confs3"),[[1,"NFC"],[0,"AFC"]],conf,setConf);
     var gb=$("grid");gb.textContent="";
     CONFT[conf].slice().sort(function(a,b){return r.po[b]-r.po[a]||r.sw[b]-r.sw[a]}).forEach(function(t){var tr=el("tr",t===focus?"me":"");tr.appendChild(el("td","",TM[t].n));
       for(var s=0;s<7;s++){var v=r.seedC[t][s]/r.n;tr.appendChild(el("td",v>=.25?"hi":"",v<.005?"":pct(v).replace("%","")))}
-      tr.appendChild(el("td","",pct(1-r.po[t]/r.n).replace("%","")));gb.appendChild(tr)});
+      tr.appendChild(el("td","",ST[t]==="e"?"Out":ST[t]?"In":pct(1-r.po[t]/r.n).replace("%","")));gb.appendChild(tr)});
     // --- remaining schedule ---
     var sc=TM.map(function(x,t){var s=0,n=0;GAMES.forEach(function(g,i){if(picks[i])return;if(g[2]===t){s+=MR[g[3]];n++}else if(g[3]===t){s+=MR[g[2]];n++}});return{t:t,n:n,avg:n?s/n/25:null}});
     var ranked=sc.filter(function(x){return x.n}).sort(function(a,b){return b.avg-a.avg});ranked.forEach(function(x,k){x.rank=k+1});
@@ -9622,11 +9970,11 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     $("brCount").textContent=over?"":mine?mine+" picked"+(champ!=null?". Your champion: "+TM[champ].n:""):"No picks yet";
     $("brFav").hidden=$("brClr").hidden=over;
     if(hold){var f=B.querySelector('[data-br="'+hold+'"]');if(f)f.focus()}
-    var o=simBracket(S,brWon,10000),tb=$("brOdds"),reach=function(x,t,sure){return sure===true?"Yes":sure===false?"Out":shareText(x[t]/o.n)};tb.textContent="";
+    var o=FIELD&&!mine&&shown?{n:shown.n,div:shown.rDiv,conf:shown.rConf,sb:shown.rSB,win:shown.wSB}:simBracket(S,brWon,10000),tb=$("brOdds"),reach=function(x,t,sure){return sure===true?"Yes":sure===false?"Out":shareText(x[t]/o.n)};tb.textContent="";
     var inR=function(t,r){return G.some(function(g){return g.r===r&&(g.hi===t||g.lo===t)||g.r===r-1&&g.w===t})},gone=function(t){return G.some(function(g){return g.w!=null&&g.w!==t&&(g.hi===t||g.lo===t)})};
     S[0].concat(S[1]).sort(function(a,b){return o.win[b]-o.win[a]||o.sb[b]-o.sb[a]||o.conf[b]-o.conf[a]||o.div[b]-o.div[a]||sd(a)-sd(b)}).forEach(function(t){var tr=el("tr",t===focus?"me":""),x=gone(t),td=el("td","",TM[t].n+" ");td.appendChild(el("span","hint",(TM[t].c?"NFC ":"AFC ")+sd(t)));tr.appendChild(td);
       cell(tr,reach(o.div,t,inR(t,2)?true:x?false:null));cell(tr,reach(o.conf,t,inR(t,3)?true:x?false:null));cell(tr,reach(o.sb,t,inR(t,4)?true:x?false:null));cell(tr,reach(o.win,t,champ===t?true:x?false:null));tb.appendChild(tr)});
-    $("brNote").textContent=(mine?"With your picks counted. \u201cYes\u201d and \u201cOut\u201d follow from results and your picks. ":"")+"Estimates from "+o.n.toLocaleString("en-US")+" simulated brackets; they can be off by a point or two. The better seed hosts, and the best seed left plays the lowest. A game with a betting line uses it; the others use the ratings chosen under \u201cOdds from\u201d."+(BR.kind==="preview"?"":" Results come with the page's own update, about every three hours, not live.")}
+    $("brNote").textContent=(mine?"With your picks counted. \u201cYes\u201d and \u201cOut\u201d follow from results and your picks. ":"")+"Estimates from "+o.n.toLocaleString("en-US")+" simulated "+(FIELD&&!mine?"seasons":"brackets")+"; they can be off by a point or two. The better seed hosts, and the best seed left plays the lowest. A game with a betting line uses it; the others use the ratings chosen under \u201cOdds from\u201d."+(BR.kind==="preview"?"":" Results come with the page's own update, about every three hours, not live.")}
   $("brFav").addEventListener("click",function(){for(var k=0;k<4;k++)bracketOf(BR.seeds,brWon).forEach(function(g){if(g.hi!=null&&g.lo!=null&&g.w==null)BPK[pairKey(g.hi,g.lo)]=matchProb(g.hi,g.lo,g.r===4)>=.5?g.hi:g.lo});saveBr();drawBracket()});
   $("brClr").addEventListener("click",function(){BPK={};saveBr();drawBracket()});
   // After the regular season: cards about games still to play make no sense, so they go, and the tiles say how far the team can get.
@@ -9637,7 +9985,7 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     var ch=function(x){return won?"Won":out?"Out":shareText(x[t]/r.n)};set("tPo",ch(r.wSB),"Win the Super Bowl");set("tDiv",won||G[12].hi===t||G[12].lo===t?"Yes":ch(r.rSB),"Reach the Super Bowl");set("tWc",inF<0?"\u2013":"No. "+(inF+1),inF<0?"Missed the playoffs":"Playoff seed");$("tRecLab").textContent="Final record"}
   // --- what the followed team needs (F02): the sentences and figures come from needView in the engine ---
   var needGoal=null;
-  function drawNeed(r){var mine=GAMES.some(function(g,i){var L=live[g[0]];return picks[i]&&!(L&&L.f)}),tie=GAMES.some(function(g){var L=live[g[0]];return L&&L.f&&L.a===L.h});
+  function drawNeed(r){var mine=ownPicks()>0,tie=GAMES.some(function(g){var L=live[g[0]];return L&&L.f&&L.a===L.h});
     var v=needView(r.need,picks,needGoal,mine);if(!v)return;
     var T=TM[focus],col=["Playoffs","Division","No. 1 seed"][v.goal],cell=function(tr,x){var d=el("td","",x);tr.appendChild(d);return d};
     $("needTitle").textContent="What do the "+T.n+" need?";$("needCol").textContent=col;
@@ -9662,8 +10010,33 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
       l.forEach(function(r){var p=el("p","sc");p.appendChild(el("strong","",scenHead(r)+":"));to.appendChild(p);var u=el("ul","sc");r.sets.slice(0,8).forEach(function(s){u.appendChild(el("li","",s.map(function(c){return c.text+(c.done?" (done)":"")}).join(" + ")))});
         if(r.sets.length>8)u.appendChild(el("li","hint","and "+(r.sets.length-8)+" more ways"));to.appendChild(u)})});
       if(how>0&&!n)b.appendChild(el("p","hint","Nobody can clinch anything more with that few results this week."));if(how<0&&n)b.appendChild(out)})}
-  var timer=0;
-  function rerun(){if(!FIELD)drawGames();clearTimeout(timer);timer=setTimeout(function(){last=simulate(picks,focus,0,liveArr(),false,WATCH);render(last)},20)}
+  var timer=0,busy=false,again=false,waiting=[],failed=false;
+  // What a run was asked for. Until the run for the newest choice is in, the page keeps what it shows.
+  function asked(){return JSON.stringify([picks,focus,MODE,tweakPts])}
+  // Runs the seasons and draws the page. One run at a time: what changes meanwhile is picked up by one more run at the end.
+  function go(){if(busy){again=true;return}busy=true;again=false;if(CC)readFeed();var k=asked();
+    season(WATCH,function(r){busy=false;if(again){go();return}failed=!r;if(r){last=r;last.k=k;withBase(draw)}else if(last)draw();var w=waiting;waiting=[];w.forEach(function(f){f()})})}
+  // What the what-if is compared with: the same picks with the setting at 0.
+  function withBase(then){if(tweakPts===0){baseRun=null;then();return}var k=JSON.stringify([picks,focus,MODE,liveArr()&&GAMES.map(function(g){return live[g[0]]&&live[g[0]].p})]);if(baseRun&&baseRun.k===k){then();return}
+    var fin=function(r){if(tweakPts!==0&&r){baseRun=chances(r);baseRun.k=k}then()};
+    if(CC){CC.run({picks:picks.slice(),focus:focus,liveP:GAMES.map(function(g){var L=live[g[0]];return L&&!L.f&&L.p!=null?L.p:null}),mode:MODE,n:SIM_N},function(err,r){fin(err?null:r)});return}
+    var v=tweakPts,r=null;applyTweak(0);try{r=simulate(picks,focus,0,liveArr())}catch(e){}applyTweak(v);fin(r)}
+  function season(watch,cb){
+    if(!CC){var r=null;try{r=simulate(picks,focus,0,liveArr(),false,watch)}catch(e){r=null}cb(r);return}
+    CC.run({picks:picks.slice(),focus:focus,liveP:liveArr(),watch:watch||null,mode:MODE,tweak:tweakNow(),n:SIM_N},function(err,r){cb(err?null:r)})}
+  function tweakNow(){if(tweakPts===0)return null;var a=[];a[focus]=tweakPts;return a}
+  // With nothing picked, the league figures are the front page's own (which may be a deep run); the team's own detail stays.
+  function draw(){if(!failed&&last.k!==asked())return;var b=CC&&!failed?CC.base():null;render(b&&asIs()?CC.same(last,b):last);
+    var h=$("simSame"),n=ownPicks(),say="";if(failed)say="The simulation did not finish, so these are the numbers from before your last change. Change something to try again.";else if(CC){if(asIs())say="The same numbers as the front page, from "+shown.n.toLocaleString("en-US")+" simulated seasons.";
+      else say="Counting "+(n?"your "+(n===1?"pick":n+" picks"):"")+(n&&tweakPts!==0?" and ":"")+(tweakPts!==0?"your what-if setting":"")+", so these can differ from the front page"+(b?". There the "+TM[focus].n+" "+(function(x){return x==="In"?"are in the playoffs":x==="Out"?"are out of the playoffs":"are at "+x+" to make the playoffs"})(sayP(focus,"po",b.po[focus]/b.n,certain(GAMES.map(function(g,i){return real(i)})))):"")+"."}
+    h.textContent=say;h.hidden=!say}
+  // A chance in words: "In", "Won" or "Out" only when results and picks settle it; a simulated share is never 0% or 100%.
+  function sayP(t,what,v,sure){var f=(sure||certain(picks))[t];if(f==="e")return"Out";if(what==="wc")return f==="z"?"\u2013":shareText(v);if(what==="dv")return f==="z"?"Won":proven(t,1)<0?"Out":shareText(v);return f?"In":shareText(v)}
+  // Scores as the command center has them. A finished game counts as its result, and a game that starts drops its pick.
+  function readFeed(){var F=CC.feed(),ch=false,was=JSON.stringify(live);if(!F)return false;var nl={};
+    GAMES.forEach(function(g,i){var L=F[i],o=live[g[0]];if(L){nl[g[0]]=L;if(over[g[0]]===(L.f?1:0))return;delete over[g[0]];var w=L.f?(L.h>L.a?2:L.h<L.a?1:0):0;if(picks[i]!==w){picks[i]=w;ch=true}}else if(o&&o.f&&o.auto&&picks[i]){picks[i]=0;ch=true}});
+    live=nl;if(ch||was!==JSON.stringify(live)){save();return true}return false}
+  function rerun(){if(!FIELD)drawGames();clearTimeout(timer);timer=setTimeout(function(){go()},20)}
   // --- sharing ---
   window.nflPicksLinkClosed=function(){if(!SH)noLink()};   // the Back button (99-boot.js)
   function noLink(){try{var q=new URLSearchParams(location.search);q.delete("picks");var s=q.toString();history.replaceState(null,"",location.pathname+(s?"?"+s:"")+location.hash)}catch(e){}}
@@ -9678,7 +10051,7 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     if(touch&&navigator.share)navigator.share({title:text,url:url}).catch(function(e){if(!e||e.name!=="AbortError")copy()});else copy()})});
   // --- a picture of the picks (F06, DEC-080): drawn here, nothing is sent anywhere ---
   // What goes on it, as plain data: the followed team's chances with the picks counted, the bracket on screen and its champion.
-  function pictureFacts(){var r=last,G=bracketOf(BR.seeds,brWon),n=GAMES.filter(function(g,i){var L=live[g[0]];return picks[i]&&!(L&&L.f)}).length,m=G.filter(function(g){return g.w!=null&&brReal(g.hi,g.lo)==null}).length,rows=[],sure=certain(picks)[focus],real=FIELD?bracketOf(FIELD.seeds,brReal):[],lost=real.some(function(g){return g.w!=null&&g.w!==focus&&(g.hi===focus||g.lo===focus)}),won=!!FIELD&&real[12].w===focus;
+  function pictureFacts(){var r=shown,G=bracketOf(BR.seeds,brWon),n=ownPicks(),m=G.filter(function(g){return g.w!=null&&brReal(g.hi,g.lo)==null}).length,rows=[],sure=certain(picks)[focus],real=FIELD?bracketOf(FIELD.seeds,brReal):[],lost=real.some(function(g){return g.w!=null&&g.w!==focus&&(g.hi===focus||g.lo===focus)}),won=!!FIELD&&real[12].w===focus;
     for(var k=1;k<=4;k++)(k<4?[1,0]:[2]).forEach(function(c){var g=G.filter(function(x){return x.r===k&&x.c===c&&x.hi!=null&&x.lo!=null});if(g.length)rows.push({round:ROUNDS[k],conf:c,games:g.map(function(x){return{hi:x.hi,lo:x.lo,w:x.w,real:x.w!=null&&brReal(x.hi,x.lo)!=null}})})});
     return{team:TM[focus].n,po:sure==="e"?"Out":sure?"In":shareText(r.po[focus]/r.n),dv:FIELD?null:sure==="z"?"Won":sure==="e"?"Out":shareText(r.dv[focus]/r.n),sb:won?"Won":sure==="e"||lost?"Out":shareText(r.wSB[focus]/r.n),games:n,bracket:m,rows:rows,champion:G[12].w,preview:BR.kind==="preview",seed:function(t){return BR.seeds[TM[t].c].indexOf(t)+1},built:D.built}}
   function drawPicture(F){var W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),cs=getComputedStyle(document.body),body=cs.fontFamily||"sans-serif",head=getComputedStyle($("title")).fontFamily||body;
@@ -9698,11 +10071,11 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     put("Chances are this site's estimates, not certainties. Data of "+F.built+".",60,H-62,22,"#a9b6d3",{max:W-120});put("nfl-universe.onrender.com",60,H-28,24,"#fff",{w:700});return c}
   Array.prototype.forEach.call(document.querySelectorAll("#simView [data-pic]"),function(b){b.addEventListener("click",function(){
     var tools=b.closest(".tools"),old=tools.nextElementSibling;if(old&&old.className==="hint shl")old.remove();var say=function(t){var p=el("p","hint shl",t);p.setAttribute("role","status");tools.parentNode.insertBefore(p,tools.nextSibling)};
-    if(!last)return;var go=function(){var c=drawPicture(pictureFacts());if(!c.toBlob){say("This browser cannot make the picture.");return}
+    if(!last)return;var make=function(){var c=drawPicture(pictureFacts());if(!c.toBlob){say("This browser cannot make the picture.");return}
       c.toBlob(function(bl){if(!bl){say("The picture could not be made.");return}var touch=false,f=null;try{touch=matchMedia("(pointer: coarse)").matches;f=new File([bl],"nfl-playoff-picks.png",{type:"image/png"})}catch(e){}
         var save=function(){var u=URL.createObjectURL(bl),a=el("a");a.href=u;a.download="nfl-playoff-picks.png";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},10000);say("Picture saved to your downloads. Send the link along too, so others can open your picks.")};
         if(touch&&f&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(e){if(!e||e.name!=="AbortError")save()});else save()},"image/png")};
-    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go,go);else go()})});
+    var ready=function(){if(document.fonts&&document.fonts.ready)document.fonts.ready.then(make,make);else make()};if(busy)waiting.push(ready);else ready()})});
   window.nflPicture=function(){return drawPicture(pictureFacts())};
   if(SH)(function(){var x=[],ov=SH.over+SH.br.over,n=SH.n-SH.br.over-SH.br.gone;if(ov)x.push(ov+(ov>1?" picked games have":" picked game has")+" finished since, so the real result counts instead.");if(SH.oldBracket)x.push("The bracket picks were made on "+(FIELD?"the preview, before the real bracket was set":"a different bracket")+", so they are left out.");if(SH.br.gone)x.push(SH.br.gone+(SH.br.gone>1?" bracket picks are":" bracket pick is")+" left out, because those teams no longer meet.");if(SH.odd)x.push(SH.odd+" could not be read.");
     $("shText").textContent="Someone shared these picks with you: "+n+(n===1?" pick is":" picks are")+" filled in below. "+x.join(" ")+(x.length?" ":"")+"Your own picks are still saved. Changes you make here are not saved unless you keep them. Keeping them replaces yours.";$("shCard").hidden=false;
@@ -9711,25 +10084,30 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
       var g=picks.some(Boolean),b=Object.keys(BPK).length>0;SH=null;if(g)save();if(b)saveBr();noLink();$("shCard").hidden=true;if(!g||!b)location.reload()});
     $("shBack").addEventListener("click",function(){noLink();location.reload()})})();
   $("fav").addEventListener("click",function(){GAMES.forEach(function(g,i){if(g[1]===week&&!picks[i])picks[i]=dispProb(i)>=.5?2:1});save();rerun()});
-  $("clrW").addEventListener("click",function(){GAMES.forEach(function(g,i){if(g[1]===week){picks[i]=0;delete live[g[0]]}});save();rerun()});
-  $("clrAll").addEventListener("click",function(){picks=GAMES.map(function(){return 0});live={};save();rerun()});
+  $("clrW").addEventListener("click",function(){GAMES.forEach(function(g,i){if(g[1]===week){picks[i]=0;delete live[g[0]];delete over[g[0]]}});save();rerun()});
+  $("clrAll").addEventListener("click",function(){picks=GAMES.map(function(){return 0});live={};over={};save();rerun()});
   function applyTweak(v){var arr=[];arr[focus]=v;setTweak(arr)}
-  function quick(n){var x=simulate(picks,focus,n||3000,liveArr());return{po:x.po[focus]/x.n,dv:x.dv[focus]/x.n,sb:x.wSB[focus]/x.n}}
+  function chances(x){return{po:x.po[focus]/x.n,dv:x.dv[focus]/x.n,sb:x.wSB[focus]/x.n}}
   var wTimer=0;
-  $("whatif").addEventListener("input",function(){tweakPts=+this.value;clearTimeout(wTimer);wTimer=setTimeout(function(){
-    if(tweakPts!==0){applyTweak(0);baseRun=quick()}applyTweak(tweakPts);last=simulate(picks,focus,0,liveArr(),false,WATCH);render(last)},120)});
+  $("whatif").addEventListener("input",function(){var v=+this.value;clearTimeout(wTimer);wTimer=setTimeout(function(){
+    tweakPts=v;applyTweak(v);go()},120)});
   function resetTweak(){tweakPts=0;baseRun=null;$("whatif").value=0;setTweak([]);$("sensOut").textContent=""}
   $("sens").addEventListener("click",function(){var out=$("sensOut"),btn=this;out.textContent="";btn.disabled=true;btn.textContent="Running…";
-    setTimeout(function(){var keepMode=MODE,keepT=tweakPts,rows=[];
-      applyTweak(0);var b0=simulate(picks,focus,4000,liveArr()),base=b0.po[focus]/b0.n;rows.push(["The model as it stands",base]);
-      applyTweak(3);rows.push([TM[focus].n+" 3 points stronger",quick().po]);applyTweak(-3);rows.push([TM[focus].n+" 3 points weaker",quick().po]);applyTweak(0);
-      setMode(0);rows.push(["Trust sportsbooks only",quick().po]);setMode(1);rows.push(["Trust results only",quick().po]);setMode(keepMode);
-      var best=null;GAMES.forEach(function(g,i){if(picks[i]||(g[2]!==focus&&g[3]!==focus))return;var V=b0.lev[i];if(!V[0]||!V[2])return;var w=g[3]===focus?V[1]/V[0]:V[3]/V[2],l=g[3]===focus?V[3]/V[2]:V[1]/V[0];if(!best||w-l>best[2]-best[3])best=[g,i,w,l]});
-      if(best){var opp=TM[best[0][2]===focus?best[0][3]:best[0][2]].n;rows.push(["Beat the "+opp+" (Week "+best[0][1]+")",best[2]]);rows.push(["Lose to the "+opp,best[3]])}
-      applyTweak(keepT);
+    var keepMode=MODE,rows=[],me=focus,pk=picks.slice(),lp=liveArr(),base=0,b0=null;
+    // each row is a full run with one thing changed, so the first row is the figure at the top of the page
+    var jobs=[[function(r){b0=r;base=r.po[me]/r.n;return"The model as it stands"},keepMode,0],[TM[me].n+" 3 points stronger",keepMode,3],[TM[me].n+" 3 points weaker",keepMode,-3],["Trust sportsbooks only",0,0],["Trust results only",1,0]];
+    (function next(k){if(k===jobs.length){finish();return}
+      var j=jobs[k],tw=null;if(j[2]){tw=[];tw[me]=j[2]}
+      var done=function(r){if(!r){fail();return}rows.push([typeof j[0]==="string"?j[0]:j[0](r),r.po[me]/r.n]);next(k+1)};
+      if(CC)CC.run({picks:pk,focus:me,liveP:lp,mode:j[1],tweak:tw,n:SIM_N},function(err,r){done(err?null:r)});
+      else setTimeout(function(){var r=null,kt=tweakPts;setTweak(tw||[]);if(MODE!==j[1])setMode(j[1]);try{r=simulate(pk,me,0,lp)}catch(e){}if(MODE!==keepMode)setMode(keepMode);applyTweak(kt);done(r)},20)})(0);
+    function free(){btn.disabled=false;btn.textContent="Run a sensitivity check"}
+    function fail(){free();out.textContent="This could not be worked out in this browser."}
+    function finish(){free();if(focus!==me||JSON.stringify(picks)!==JSON.stringify(pk)){out.textContent="Your picks changed while this ran. Run it again.";return}
+      var best=null;GAMES.forEach(function(g,i){if(pk[i]||(g[2]!==me&&g[3]!==me))return;var V=b0.lev[i];if(!V[0]||!V[2])return;var w=g[3]===me?V[1]/V[0]:V[3]/V[2],l=g[3]===me?V[3]/V[2]:V[1]/V[0];if(!best||w-l>best[2]-best[3])best=[g,i,w,l]});
+      if(best){var opp=TM[best[0][2]===me?best[0][3]:best[0][2]].n;rows.push(["Beat the "+opp+" (Week "+best[0][1]+")",best[2]]);rows.push(["Lose to the "+opp,best[3]])}
       var hd=el("tr");hd.appendChild(el("th","","Assumption"));hd.appendChild(el("th","","Playoffs"));hd.appendChild(el("th","","Change"));out.appendChild(hd);
-      rows.forEach(function(x,k){var tr=el("tr",k===0?"me":""),dlt=Math.round((x[1]-base)*100);tr.appendChild(el("td","",x[0]));tr.appendChild(el("td","",pct(x[1])));tr.appendChild(el("td","",k===0?"":(dlt>0?"+":dlt<0?"−":"")+Math.abs(dlt)));out.appendChild(tr)});
-      btn.disabled=false;btn.textContent="Run a sensitivity check"},30)});
+      rows.forEach(function(x,k){var tr=el("tr",k===0?"me":""),dlt=Math.round((x[1]-base)*100);tr.appendChild(el("td","",x[0]));tr.appendChild(el("td","",pct(x[1])));tr.appendChild(el("td","",k===0?"":(dlt>0?"+":dlt<0?"−":"")+Math.abs(dlt)));out.appendChild(tr)})}});
   // --- how this season's saved forecasts have done (scripts/calibration.py season_card, DEC-060) ---
   (function(){var A=D.accuracy;if(!A||A.v!==1||!A.last)return;$("accCard").hidden=false;
     var day=function(s){return new Date(s+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"})},P=function(v){return Math.round(v*100)+"%"};
@@ -9768,7 +10146,7 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     R.rejected.forEach(function(x){$("rejected").appendChild(el("li","",x.what+": "+x.why+"."))})})();
   buildTicker();
   if(D.fp)$("fpCredit").hidden=false;if(D.qbCredit)$("qbCredit").hidden=false;
-  drawModes();last=simulate(picks,focus,0,liveArr(),false,WATCH);render(last);
+  drawModes();go();
 
   // Live feed: only present when the page is served by server.js, which exposes /api/live.
   function applyFeed(list){var changed=false;
@@ -9793,11 +10171,14 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     }).catch(function(){clearTimeout(kill);fails++;if(!everOk&&fails>=3)return;schedule()})}
   function schedule(){clearTimeout(timerId);timerId=setTimeout(poll,20000*Math.min(4,Math.pow(2,fails)))}
   var everOk=false,fails=0,timerId=0;
-  if(typeof fetch==="function"&&location.protocol!=="file:")poll();
+  // With the command center running, its feed is the only one; the page's own request is for when it could not start.
+  if(CC){var said=function(){var s=CC.said();$("feed").hidden=!s;$("feed").textContent=s};said();
+    CC.watch(function(fed){if(fed){said();if(readFeed())rerun()}else if(last&&!busy)draw()})}
+  else if(typeof fetch==="function"&&location.protocol!=="file:")poll();
 })();
 }})();
 // Safety net: if the command center did not start (an old browser or a script error), show the simulator as before.
-document.addEventListener("DOMContentLoaded",function(){if(!(window.NFLU&&window.NFLU.booted)){var b=document.getElementById("uBody");if(b)b.hidden=true;document.getElementById("simView").hidden=false;nflSimStart()}});
+document.addEventListener("DOMContentLoaded",function(){if(!(window.NFLU&&window.NFLU.booted)){if(window.NFLU)window.NFLU.bootFailed=true;var b=document.getElementById("uBody");if(b)b.hidden=true;document.getElementById("simView").hidden=false;nflSimStart()}});
 </script>
 </body>
 </html>

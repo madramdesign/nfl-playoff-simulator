@@ -105,7 +105,7 @@ nflverse's CC-BY-4.0 label licenses its own work, not its sources' rights. Check
 | `snap_counts`, `pfr_advstats`, `draft_picks`, `combine` | Pro Football Reference | scraper through a proxy service | **No** for publishing (Sports Reference data-use terms, including AI use) | Snap counts effectively from 2013 (2012 file empty) |
 | `trades` | Credited to PFR; compiled in nfldata | not public | **No** | Last trade 2026-04-17 |
 | `contracts` | OverTheCap pages | HTML scraper | **No** for publishing; local only with the owner's acceptance | OverTheCap terms bar compiling databases; the CSV asset is stale since 2022-05-29 (use parquet or rds) |
-| `officials` (rebuilt Dec. 2026) | The NFL's game reports (before: Next Gen Stats) | nflverse-rosters | **Conditions**: name and position with "nflverse" credit | In use since Jan. 2, 2027 (DEC-081). 2001 on; all 241 games of 2026 so far, 8 people each. Crews appear after a game, never before. Names are as in the source and not checked |
+| `officials` (rebuilt Dec. 2026) | The NFL's game reports (before: Next Gen Stats) | nflverse-rosters | **Conditions**: name and position with "nflverse" credit | In use since Jan. 2, 2027 (DEC-085). 2001 on; all 241 games of 2026 so far, 8 people each. Crews appear after a game, never before. Names are as in the source and not checked |
 
 Related, outside nflverse: DynastyProcess `db_playerids` (GPL-3.0; owner decision), `nfeloqb/qb_elos.csv` (no licence; owner decision), nfelo `output_data/` (licence allows republishing with credit), Neil Paine's NFL Elo (MIT, 1920–2024: usable), FiveThirtyEight's `nfl_elo` (CC-BY-4.0, archived copy only; the old page now redirects to ABC News).
 

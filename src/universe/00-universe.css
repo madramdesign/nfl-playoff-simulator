@@ -479,6 +479,22 @@ a.u-tk:hover{text-decoration:underline}
 .u-mhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .u-mhead h2{font:700 24px var(--display);letter-spacing:.05em;text-transform:uppercase;margin:0}
 .u-label{font-size:11.5px;color:var(--u-warn);margin:4px 0 12px}
+/* quick jump (30-jump.js) */
+.u-jumpbtn kbd{font:600 11px var(--body);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:3px}
+.u-jump .u-mbox{display:flex;flex-direction:column;max-height:84vh}
+.u-jbar{display:flex;gap:8px;align-items:center}
+.u-jq{flex:1;min-width:0;font:16px var(--body);color:var(--ink);background:var(--u-panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+#uJumpList{overflow-y:auto;min-height:0;margin-top:8px}
+.u-jhead{font:600 12px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:10px 8px 2px}
+.u-jrow{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;padding:8px;border-radius:8px;cursor:pointer}
+.u-jrow[aria-selected="true"]{background:var(--u-panel2);box-shadow:inset 3px 0 0 var(--accent)}
+.u-jrow span{color:var(--muted);font-size:12px}
+.u-jtip{margin:8px 8px 0}
+@media (max-width:640px){.u-jumpbtn kbd{display:none}}
+.u-review th{text-align:left;font-weight:600;white-space:nowrap;padding-right:12px;vertical-align:top}
+.u-review td{text-align:left;white-space:normal}
+.u-tile-over b{font-size:19px;white-space:normal}
+.u-nextup{margin:2px 0 0}
 .u-brief{margin:0;padding-left:20px}
 .u-brief li{margin:0 0 12px}
 .u-brief b{font:600 12px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
