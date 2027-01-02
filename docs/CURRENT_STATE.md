@@ -26,7 +26,7 @@
 ## Jan. 1, 2027 (branch `dashboard-fixes`): FOX Sports headlines (DEC-067)
 - Follow-up: "to miss" followed by a week, game or stretch of time now ranks as a player being out (`OUT` in `lib/fabric/score.js`; owner: "Fix the ranking").
 - A third headline feed, title, link and time only; kept away from the MCP server. Not separately reviewed.
-- Merged into `main` on Jan. 1, 2027 (owner: "Add FOX Sports"). Not yet known: whether FOX answers GitHub's servers, which save the headlines for the static page.
+- Merged into `main` on Jan. 1, 2027 (owner: "Add FOX Sports"). FOX answers GitHub's servers, which save the headlines for the static page: 24 items in the data fetch of Jan. 2, 2027, 13:38 UTC.
 
 ## Jan. 1, 2027 (branch `dashboard-fixes`): seven dashboard fixes (DEC-066)
 - Owner asked for a look at the live site in Chrome, then "Fix all seven": reserve lists counted as injuries, room for the news, feed buttons that add up, older stories giving way, "nothing moved" said as such, team names on the map, "Checked 4m ago" in place of "LIVE".
