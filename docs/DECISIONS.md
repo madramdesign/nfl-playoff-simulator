@@ -568,6 +568,7 @@ Record significant decisions with date, status, context, options, decision, rati
 - **Clinching:** nflseedR 2.1.0 (MIT) runs unchanged in its own job in `rebuild.yml`. It can only read, and its packages are locked to one date. `scripts/clinch.R` writes `data/clinch.json`; the build embeds it as `D.clinch` only if every result it used is unchanged. An older file is still right, only incomplete.
 - Checked against the NFL's own flags for 2016 to 2025, weeks 9 to 18 (3,040 team-weeks): nothing missed. Two flags came a week early, both in week 15 of 2022, before the Buffalo and Cincinnati game that was later cancelled and is not in the file.
 - `certain()` uses it beside the page's own arithmetic. Visitors' picks only add results, so they cannot undo a clinch. What a pick would settle is still simple arithmetic.
+- R is installed only after a new result (`scripts/clinch_due.py`); other runs take seconds. One trial install hung, so each try is stopped after three minutes and made twice.
 - A failed clinching job does not stop the rebuild; it has an alert of its own. A season with a cancelled game stops the script (it expects 272 games) and needs a look.
 - **In-game chance:** see `BACKTESTING.md`, last section.
 - Undo: delete `data/clinch.json` and the `clinch` job; the page goes back to its own arithmetic.

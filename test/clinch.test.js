@@ -33,6 +33,10 @@ test("the published file and the page agree with the simulation: a clinched team
   const html = fs.readFileSync(path.join(root, "public/index.html"), "utf8"), D = JSON.parse(html.match(/^var D=(.*);\s*$/m)[1]); if (!D.clinch) return;
   const E = engine(D), none = E.GAMES.map(() => 0), r = E.simulate(none, 0, 8000); D.clinch.teams.forEach(([p, d, s], i) => { const say = D.teams[i].a; if (p) assert.strictEqual(r.po[i], p > 0 ? r.n : 0, say); if (d) assert.strictEqual(r.dv[i], d > 0 ? r.n : 0, say + " division"); if (s) assert.strictEqual(r.seedC[i][0], s > 0 ? r.n : 0, say + " top"); });
 });
+test("it is worked out again only after a new or changed result", () => {
+  const due = (saved, csv = CSV) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), "clinch-")); fs.writeFileSync(d + "/g.csv", csv); if (saved) fs.writeFileSync(d + "/c.json", JSON.stringify(saved)); return execFileSync("python3", [path.join(root, "scripts/clinch_due.py"), d + "/g.csv", d + "/c.json"], { encoding: "utf8" }); };
+  assert.strictEqual(due(file()), "season=2026\ndue=false\n"); for (const c of [null, file((x) => { delete x.results.g2; }), file((x) => { x.results.g1 = 8; }), file((x) => { x.season = 2025; })]) assert.match(due(c), /due=true/); assert.match(due(null, CSV.split("\n")[0]), /due=false/, "before the season's first result");
+});
 test("nflseedR runs apart: it can only read, its packages are of one date, and its file is the only thing taken", () => {
   const w = fs.readFileSync(path.join(root, ".github/workflows/rebuild.yml"), "utf8"), j = w.slice(w.indexOf("\n  clinch:"), w.indexOf("\n  rebuild:"));
   assert.ok(/permissions:\n\s+contents: read\n/.test(j) && /persist-credentials: false/.test(j) && !/secrets\.|git push|contents: write/.test(j)); assert.ok(/noble\/\d{4}-\d\d-\d\d"/.test(j) && /packageVersion\("nflseedR"\) == "/.test(j) && /path: clinch\.json\n/.test(j)); assert.ok(/needs: \[clinch\]\n[\s\S]*?if: always\(\)/.test(w), "a failed clinching job never stops the rebuild");

@@ -24,25 +24,46 @@ jobs:
   clinch:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 12
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
+      # a clinch can only change when a game ends, so most runs stop here, in seconds
+      - name: Is there a new result?
+        id: new
+        run: |
+          curl -sSfL --retry 3 --max-time 60 -o games.csv https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv
+          python3 scripts/clinch_due.py games.csv | tee -a "$GITHUB_OUTPUT"
+      # the install once hung for eight minutes (Jan. 2, 2027, UTC), so it gets three, and a second try
+      - name: Set up R
+        id: r
+        if: steps.new.outputs.due == 'true'
+        timeout-minutes: 3
+        continue-on-error: true
+        uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
+        with:
+          r-version: "4.5.2"
+          use-public-rspm: true
+      - name: Set up R, second try
+        if: steps.new.outputs.due == 'true' && steps.r.outcome != 'success'
+        timeout-minutes: 3
+        uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
         with:
           r-version: "4.5.2"
           use-public-rspm: true
       - name: Install nflseedR
+        if: steps.new.outputs.due == 'true'
+        timeout-minutes: 3
         run: Rscript -e 'options(repos = c(CRAN = "https://packagemanager.posit.co/cran/__linux__/noble/2026-12-20")); install.packages("nflseedR"); stopifnot(packageVersion("nflseedR") == "2.1.0")'
       - name: Work out who has clinched
-        run: |
-          curl -sSfL --retry 3 --max-time 60 -o games.csv https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv
-          season=$(grep -oP '"--season", type=int, default=\K\d+' scripts/build.py)
-          Rscript scripts/clinch.R games.csv "$season" clinch.json
+        if: steps.new.outputs.due == 'true'
+        timeout-minutes: 2
+        run: Rscript scripts/clinch.R games.csv "${{ steps.new.outputs.season }}" clinch.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.new.outputs.due == 'true'
         with:
           name: clinch
           path: clinch.json
