@@ -117,7 +117,7 @@ function fitStories(abbr, pos, list, events, now) {
   var ti = TIDX[abbr], used = dict(); list.forEach(function (x) { x.links.forEach(function (l) { used[l.event.title] = 1; }); });
   return recentNews(events, now).filter(function (e) { return aboutTeam(e, ti) && FIT_SEARCH_RX.test(e.title) && FIT_POS_RX[pos].test(e.title) && !used[e.title]; }).slice(0, 5);
 }
-Object.assign(NFLU, { poolWorkouts: poolWorkouts, chartGaps: chartGaps, raceText: raceText, fitTeams: fitTeams, needReasons: needReasons, linkKind: linkKind, fitList: fitList, fitStories: fitStories });
+Object.assign(NFLU, { poolWorkouts: poolWorkouts, chartGaps: chartGaps, raceText: raceText, fitTeams: fitTeams, needReasons: needReasons, linkKind: linkKind, fitList: fitList, fitTheirs: fitTheirs, fitStories: fitStories });
 
 // ---- the page ----
 // The list's "Most likely teams" cell: up to three teams he has not played for, then up to two he could go back to
@@ -137,18 +137,24 @@ function fitTeamsCell(p, pool, evs, games, now, tables, opened) {
   return td;
 }
 function poOf(abbr) { var s = store.get().sim, r = s && s.r; return r ? r.po[TIDX[abbr]] / r.n : null; }
+// Players at the position this team has signed, claimed or traded for, by the transaction list, that the weekly rosters do
+// not show yet: [{p, event}]. They are told with the team's own players, not in the order, whose end is cut off.
+function fitTheirs(pool, abbr, pos, events, now) {
+  return pool.players.filter(function (p) { return p.pos === pos; }).map(function (p) { var s = filedSigning(p, pool, events, now); return s && (s.event.teams || [])[0] === TIDX[abbr] ? { p: p, event: s.event } : null; }).filter(Boolean);
+}
 var FIT_KIND = { signing: "Reported signing", workout: "Reported workout", interest: "Reported interest", talk: "Talk", denied: "Reported against" };
 function drawFit(box, pool, abbr, pos, evs, games, now) {
   var ti = TIDX[abbr], t = TEAMS[ti], w = POS_WORDS[pos], room = ((pool.rooms || {})[abbr] || {})[pos] || {}, chart = ((pool.charts || {})[abbr] || {})[pos] || {}, staff = staffFor(pool, abbr, pos), needs = pool.needs && pool.needs[abbr] ? needReasons(pool.needs[abbr][pos], needTable(pool.needs, pos)[abbr], "free") : [];
   box.appendChild(el("div", { class: "u-fithead" }, [helmetIcon(ti, false, 52), el("h2", { text: "If the " + t.nick + " sign " + (/^o/.test(w[0]) ? "an " : "a ") + w[0] })]));
+  var theirs = fitTheirs(pool, abbr, pos, evs, now);
   var line = function (k, l) { return l && l.length ? el("li", {}, [el("b", { text: k + ": " }), l.join(", ")]) : null; };
-  box.appendChild(el("ul", { class: "u-list u-fitroom" }, [line("Playoff race", [raceText((pool.race || {})[abbr], poOf(abbr))].filter(Boolean)), line("First on the depth chart", chart.first), line("Behind them", chart.next), line("First on the chart but not available", chartGaps(pool, abbr, pos)), line("Active roster", room.active), line("Practice squad", room.squad), line("On a reserve list", room.reserve), line("Staff", staff.map(function (s) { return s.name + " (" + FIT_ROLE[s.role] + ")"; })), needs.length ? el("li", {}, [el("b", { text: "Signs of need: " }), needs.join(". ")]) : null]));
+  box.appendChild(el("ul", { class: "u-list u-fitroom" }, [line("Playoff race", [raceText((pool.race || {})[abbr], poOf(abbr))].filter(Boolean)), line("First on the depth chart", chart.first), line("Behind them", chart.next), line("First on the chart but not available", chartGaps(pool, abbr, pos)), line("Active roster", room.active), line("Practice squad", room.squad), line("On a reserve list", room.reserve), line("Already theirs, by the transaction list", theirs.map(function (x) { return x.event.title + " (" + fmtDateUTC(x.event.ts) + ")"; })), line("Staff", staff.map(function (s) { return s.name + " (" + FIT_ROLE[s.role] + ")"; })), needs.length ? el("li", {}, [el("b", { text: "Signs of need: " }), needs.join(". ")]) : null]));
   if (!pool.fit) { box.appendChild(el("p", { class: "u-state u-empty", text: "The signing history this view needs is not in the data yet." })); return; }
   box.appendChild(el("div", { class: "u-seg", role: "group", "aria-label": "Signed to" }, [["active", "To the active roster"], ["squad", "To the practice squad"]].map(function (x) {
     return el("button", { type: "button", "data-fk": "fit-" + x[0], "aria-pressed": poolF.to === x[0] ? "true" : "false", text: x[1], onclick: function () { poolF.to = x[0]; poolF.allFits = false; renderPool(); } }); })));
-  var list = fitList(pool, abbr, pos, poolF.to, evs, games, now), shown = poolF.allFits ? list.slice(0, 40) : list.slice(0, FIT_SHOWN);
+  var list = fitList(pool, abbr, pos, poolF.to, evs, games, now).filter(function (x) { return !theirs.some(function (y) { return y.p === x.p; }); }), shown = poolF.allFits ? list.slice(0, 40) : list.slice(0, FIT_SHOWN);
   box.appendChild(el("ol", { class: "u-fitlist" }, shown.map(function (x) {
-    var p = x.p, s = poolStatus(p, pool, games, now), pi = p.team != null ? TIDX[p.team] : null;
+    var p = x.p, s = poolStatus(p, pool, games, now, evs), pi = p.team != null ? TIDX[p.team] : null;
     return el("li", { class: x.down ? "is-down" : "" }, [helmetIcon(pi, p.group !== "practice", 34), el("div", {}, [
       el("b", { text: p.name }), el("span", { class: "u-note", text: poolBio(p, ageOn(p.born, now)) }), el("span", { class: "u-fitst", text: s.status }),
       x.down ? el("span", { class: "u-poolwarn", text: x.down }) : null,

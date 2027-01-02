@@ -53,7 +53,8 @@ function nextOppRule(abbr, games, now) {
   return { opp: TEAMS[g.away === i ? g.home : g.away].a, blocked: easternHour(now) >= cut };
 }
 // What the roster files show for one player, then every doubt about it. {status, notes: [{text, warn}]}
-function poolStatus(p, pool, games, now) {
+// events: with them, a player the transaction list has already sent to a team is not said to be on waivers still.
+function poolStatus(p, pool, games, now, events) {
   var notes = [], status, tm = p.team || "a team not named";
   if (p.group === "practice") {
     status = tm + " " + (POOL_SQUAD[p.squad] || "practice squad");
@@ -63,7 +64,7 @@ function poolStatus(p, pool, games, now) {
   } else if (p.group === "free") {
     status = (POOL_LAST_TEXT[p.last] || POOL_LAST_TEXT.other) + " " + tm + ", week " + p.lastWeek;
     status = status.charAt(0).toUpperCase() + status.slice(1);
-    if (p.newest) notes.push({ warn: true, text: "Moved in the newest roster week: he may still be on waivers" });
+    if (p.newest && !filedSigning(p, pool, events, now)) notes.push({ warn: true, text: "Moved in the newest roster week: he may still be on waivers" });
     if (p.last !== "cut" && p.last !== "left practice squad") notes.push({ warn: true, text: "No release is on file; he just stops being listed" });
   } else {
     status = "Last on a roster in " + p.lastSeason + " (" + tm + ")";
@@ -338,7 +339,7 @@ function poolTable(evs, rows, pool, M, now, pos) {
   var tb = el("tbody"), cell = function (label, text, cls) { return el("td", { class: "u-num" + (cls ? " " + cls : ""), "data-l": label, text: text }); };
   var known = pool.statsKnown, dash = "–", tables = dict();
   rows.forEach(function (r) {
-    var p = r.p, t = r.t, s = poolStatus(p, pool, M ? M.games : [], now), rep = reportedSigning(p, pool, evs, now), ev = rep ? rep.event : p.namesake ? null : headlineFor(p.name, evs);
+    var p = r.p, t = r.t, s = poolStatus(p, pool, M ? M.games : [], now, evs), rep = reportedSigning(p, pool, evs, now), ev = rep ? rep.event : p.namesake ? null : headlineFor(p.name, evs);
     var last = p.stats.filter(function (x) { return x[main[0]] > 0; })[0], ti = p.team != null ? TIDX[p.team] : null;
     tb.appendChild(el("tr", {}, [
       el("th", { scope: "row" }, el("div", { class: "u-who" }, [helmetIcon(ti, p.group !== "practice"), el("div", {}, [el("b", { text: p.name }), el("span", { class: "u-note", text: poolBio(p, r.age) })])])),

@@ -5,7 +5,7 @@
 ## Jan. 1, 2027 (branch `nflverse-transactions`): roster moves from nflverse's transaction list (NU-030)
 - Added: source `nflverse-transactions` (`lib/fabric/transactions.js`, DEC-063), shown on the Free agents page, in the feed and in the team panel. New suite `test/transactions.test.js`.
 - Checked: 17 suites and 19 browser checks pass; a live run of the public sources passes the contract; looked at on desktop and phone before the review fixes. A separate review found four blocking faults (wording around matches) and four smaller ones; all fixed with tests, each shown to fail when its fix is undone, not reviewed again. Last January's file has no codes this does not know.
-- Not checked: the Carson Wentz claim in the real file. On Jan. 1 the file had only the Vikings' waiver; the claim was tried with an added test row.
+- Checked Jan. 2, 2027: the real file made at 07:01 UTC has the Giants' claim of Carson Wentz (Jan. 1), and the branch states it correctly. It also showed two faults, both fixed with tests: his row still said he may be on waivers, and "Already theirs" in the team view sat past the end of the cut-off list (now in the team's own facts, `fitTheirs`).
 - To know: about 20 more events a day go into the event archive, which was already at its size limit, so replay reaches back slightly less far; in final-cuts week (late August) it may drop several days. That week the feed shows 200 moves, claims, trades and signings first.
 - Not merged.
 
