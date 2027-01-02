@@ -71,7 +71,8 @@ function boot() {
 
   store.subscribe(function (st, ch) {
     var has = function () { for (var i = 0; i < arguments.length; i++) if (ch.indexOf(arguments[i]) >= 0) return true; return false; };
-    if (has("view", "mode", "layers", "timeRange", "focus", "team", "game", "pos", "fit", "stat")) writeUrlSoon(st, URL_DEFAULTS);
+    if (has("view", "team", "game")) notePlace(st, URL_DEFAULTS);
+    if (has("view", "mode", "layers", "timeRange", "focus", "team", "game", "pos", "fit", "stat", "day")) writeUrlSoon(st, URL_DEFAULTS);
     if (has("mode", "layers", "timeRange")) lsSet({ mode: st.mode, layers: st.layers, layersKnown: LAYER_IDS, timeRange: st.timeRange });
     if (has("view")) applyView();
     if (has("model", "origin")) requestBaseSim();
@@ -95,9 +96,17 @@ function boot() {
     if (has("model", "mediaBlocked", "view")) renderTv();   // view: the TV screen has its own player
     if (has("model", "mediaBlocked", "focus")) castVideoData();   // 24-castvideo.js
     if (has("model", "payload", "origin", "pollFails", "pos", "fit", "view", "sim")) renderPool();   // draws only while that page is open
+    if (st.view === "digest" && !has("view") && has("day", "why")) renderDigest();
     if (st.view === "team" && !has("view") && has("team", "model", "sim", "why", "need", "focus", "mediaBlocked")) renderTeamPage();
     if (has("stat") && !has("view")) renderStats();
     if (has("model", "payload", "origin", "pollFails", "sim", "simError", "focus")) renderCast();   // the same
+  });
+
+  nav.at = placeOf(store.get());
+  ROOT.addEventListener("popstate", function () {
+    if (ROOT.nflPicksLinkClosed) ROOT.nflPicksLinkClosed();   // an address from before a picks link was closed must not bring it back
+    goToAddress(store, { teams: TEAMS.map(function (t) { return t.a; }), layers: LAYER_IDS, focus: FOCUS.ids });
+    writeUrlSoon(store.get(), URL_DEFAULTS);   // the map's settings stay as they are now
   });
 
   applyView(); renderRail(); renderTabs(); renderStatus(); renderFocusBar(); fitFocus(); renderHistory();   // renderHistory: [S-C time machine]

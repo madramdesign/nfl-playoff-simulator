@@ -117,6 +117,12 @@ async function fabricRoute(url, res) {
       if (!s) return sendJson(res, 404, { error: "no statistics for this season" });
       res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache", "x-content-type-options": "nosniff" }); return res.end(s);
     }
+    if (p.startsWith("/api/digest/")) { const d = await require("./lib/follow.js").digest(p.slice(12)); return d ? sendJson(res, 200, d) : sendJson(res, 404, { error: "no digest for this day" }); }
+    if (p.startsWith("/api/past/")) {   // one finished game, as it is on disk (DEC-077)
+      const g = await require("./lib/past-games.js").pastGame(p.slice(10));
+      if (!g) return sendJson(res, 404, { error: "no finished game with this id" });
+      res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache", "x-content-type-options": "nosniff" }); return res.end(g);
+    }
     if (p === "/api/health") return sendJson(res, 200, f.health());
     let m = p.match(/^\/api\/game\/(\d{6,12})$/);
     if (m) { const g = await f.game(m[1]); return g ? sendJson(res, 200, g) : sendJson(res, 404, { error: "no detail for this game" }); }
@@ -127,6 +133,16 @@ async function fabricRoute(url, res) {
     console.error("fabric:", err && err.message);
     return sendJson(res, 503, { error: "data fabric unavailable" });
   }
+}
+
+// A team's calendar (/calendar/NYG.ics) and news feeds (/feed/NYG.xml, /feed/all.xml): DEC-079. Links in them point back to
+// this server by the name it was asked under, which hostAllowed has checked.
+const FOLLOW = /^\/(calendar\/([A-Za-z]{2,3})\.ics|feed\/([A-Za-z]{2,3})\.xml)$/;
+async function followRoute(m, req, res) {
+  const F = require("./lib/follow.js"), cal = !!m[2], who = String(m[2] || m[3]).toUpperCase(), name = process.env.RENDER_EXTERNAL_HOSTNAME, origin = name ? "https://" + name + "/" : "http://" + req.headers.host + "/";
+  const text = cal ? await F.calendar(who, origin) : await F.feed(who === "ALL" ? null : who, origin);
+  if (!text) { res.writeHead(404, { "content-type": "text/plain; charset=utf-8" }); return res.end("Not found"); }
+  res.writeHead(200, { "content-type": cal ? "text/calendar; charset=utf-8" : "application/atom+xml; charset=utf-8", "cache-control": "public, max-age=900", "x-content-type-options": "nosniff" }); return res.end(text);
 }
 
 // API answers only requests addressed to this machine by name, so a web page cannot reach local-only data through the
@@ -159,6 +175,10 @@ const server = http.createServer(async (req, res) => {
   try {
     let url;
     try { url = new URL(req.url, "http://localhost"); } catch (_) { res.writeHead(400); return res.end("Bad request"); }
+    const fol = FOLLOW.exec(url.pathname);
+    if (fol && !hostAllowed(req)) { res.writeHead(403); return res.end("host not allowed"); }
+    if (fol && rateLimited(req)) { res.writeHead(429, { "retry-after": "60" }); return res.end("too many requests"); }
+    if (fol) return await followRoute(fol, req, res);
     if (url.pathname.startsWith("/api/") && !hostAllowed(req)) return sendJson(res, 403, { error: "host not allowed" });
     if (url.pathname.startsWith("/api/") && rateLimited(req)) { res.writeHead(429, { "content-type": "application/json; charset=utf-8", "retry-after": "60" }); return res.end('{"error":"too many requests"}'); }
     // /api/live reads ESPN's scoreboard, which is for local use only (DEC-006). Without the local scope it answers only

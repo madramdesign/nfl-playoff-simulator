@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Does who has clinched need working out again? Only when the results are not the ones data/clinch.json was made from.
-Usage: python3 scripts/clinch_due.py <games.csv> [clinch.json]   prints season=... and due=true or due=false (rebuild.yml)"""
+"""Does who has clinched need working out again? Only when the results are not the ones data/clinch.json
+and data/scenarios.json were made from.
+Usage: python3 scripts/clinch_due.py <games.csv> [saved file ...]   prints season=... and due=true or due=false (rebuild.yml)"""
 import csv, json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -10,6 +11,9 @@ def due(rows, season, saved):
 
 if __name__ == "__main__":
     season = int(re.search(r'"--season", type=int, default=(\d+)', open(os.path.join(ROOT, "scripts", "build.py")).read()).group(1))
-    try: saved = json.load(open(sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "data", "clinch.json")))
-    except (OSError, ValueError): saved = None
-    print(f"season={season}\ndue={str(due(csv.DictReader(open(sys.argv[1], newline='')), season, saved)).lower()}")
+    need = False
+    for path in sys.argv[2:] or [os.path.join(ROOT, "data", f) for f in ("clinch.json", "scenarios.json")]:
+        try: saved = json.load(open(path))
+        except (OSError, ValueError): saved = None
+        need = due(csv.DictReader(open(sys.argv[1], newline='')), season, saved) or need
+    print(f"season={season}\ndue={str(need).lower()}")

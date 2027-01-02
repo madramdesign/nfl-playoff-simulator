@@ -470,6 +470,7 @@ function renderChanges() {
   var c = whatChanged(changesCtx()), st = store.get(), now = c.since != null ? Math.max(Date.now(), refNow()) : Date.now(), fset = focusSet(st.focus);
   var scopeText = c.scope.level === "league" ? "the whole NFL" : c.scope.label + " (the focus; items with no team are left out)";
   changesPanel.render(function (body) {
+    body.appendChild(el("p", { class: "u-note" }, [el("button", { type: "button", class: "u-linkb", "data-fk": "wc-digest", text: "Today's digest", onclick: function () { store.set({ view: "digest", day: null, team: null, game: null }); } }), ": results, what moved each team's chance, and news, on one page."]));
     body.appendChild(el("div", { class: "u-seg", role: "group", "aria-label": "Window" }, WC_WINDOWS.map(function (w) {
       return el("button", { type: "button", "data-fk": "wc-" + w[0], "aria-pressed": c.win === w[0] ? "true" : "false", text: w[1], onclick: function () { wcWin = w[0]; lsSet({ wcWindow: wcWin }); renderChanges(); } });
     })));

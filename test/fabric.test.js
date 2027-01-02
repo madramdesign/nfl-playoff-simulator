@@ -2286,7 +2286,7 @@ test("the forecast rebuild publishes only a tested page, only from main, and nev
   assert.ok(/group: data-refresh/.test(wf), "shares the data jobs' queue, so two never push at once");
   const steps = wf.slice(wf.indexOf("steps:"));
   assert.ok(steps.indexOf("python3 scripts/build.py") < steps.indexOf("npm test") && steps.indexOf("npm test") < steps.indexOf("git add public/index.html"), "builds, then tests, then commits");
-  assert.ok(/git add public\/index\.html data\/clinch\.json\n/.test(wf) && (wf.match(/git add/g) || []).length === 1, "commits the page and the clinching file, nothing else");
+  assert.ok(/git add public\/index\.html data\/clinch\.json data\/scenarios\.json\n/.test(wf) && (wf.match(/git add/g) || []).length === 1, "commits the page and the two clinching files, nothing else");
   assert.ok(!/snapshot\.js|fabric-snapshot|npm run refresh|ODDS_API_KEY|FANTASYPROS_API_KEY/.test(steps), "saves no dated forecast, fetches no data snapshot and uses no key");
   assert.ok(/git rebase --abort/.test(wf) && !/push[^\n]*--force/.test(wf), "a page rebuilt by someone else meanwhile stands; nothing is forced");
 });

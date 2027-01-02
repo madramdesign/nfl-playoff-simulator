@@ -29,17 +29,17 @@ function teamSchedule(i, games) {
   var rows = [], weeks = {}, feed = {};
   (games || []).forEach(function (g) { if (g.gi >= 0 && g.state === "post" && num(g.awayScore) != null && num(g.homeScore) != null) feed[g.gi] = g; });
   var score = function (home, as, hs) { var me = home ? hs : as, them = home ? as : hs; return (me > them ? "W " : me < them ? "L " : "T ") + me + "–" + them; };
-  (D.played || []).forEach(function (g) { if (g[0] !== i && g[1] !== i) return; var home = g[1] === i; rows.push({ week: g[4] || null, opp: home ? g[0] : g[1], home: home, result: score(home, g[2], g[3]) }); });
+  (D.played || []).forEach(function (g) { if (g[0] !== i && g[1] !== i) return; var home = g[1] === i; rows.push({ week: g[4] || null, opp: home ? g[0] : g[1], home: home, result: score(home, g[2], g[3]), key: pastId(g[4], g[0], g[1]) }); });
   GAMES.forEach(function (g, gi) {
     if (g[2] !== i && g[3] !== i) return; var home = g[3] === i, f = feed[gi], p = modeProb(gi);
-    rows.push({ week: g[1], opp: home ? g[2] : g[3], home: home, neutral: !!g[4], date: g[5], gi: gi, result: f ? score(home, f.awayScore, f.homeScore) : null, feed: !!f, p: f ? null : home ? p : 1 - p });
+    rows.push({ week: g[1], opp: home ? g[2] : g[3], home: home, neutral: !!g[4], date: g[5], gi: gi, result: f ? score(home, f.awayScore, f.homeScore) : null, feed: !!f, key: f ? f.key : g[0], p: f ? null : home ? p : 1 - p });
   });
   rows.forEach(function (r) { if (r.week) weeks[r.week] = 1; });
   var known = rows.every(function (r) { return r.week; });
   if (known && rows.length === 17) for (var w = 1; w <= 18; w++) if (!weeks[w]) rows.push({ week: w, bye: true });
   if (FIELD && FIELD.official) (D.post || []).forEach(function (g) {
     if (g[2] !== i && g[3] !== i) return; var home = g[3] === i, o = home ? g[2] : g[3], sb = g[1] === 4, done = g[6] != null, w = postWinner(i, o);
-    rows.push({ week: 18 + g[1], opp: o, home: home, neutral: sb || !!g[4], date: g[5], result: done ? score(home, g[6], g[7]) : w != null ? (w === i ? "Won" : "Lost") : null, p: done || w != null ? null : home ? matchProb(i, o, sb || !!g[4]) : 1 - matchProb(o, i, sb || !!g[4]) });
+    rows.push({ week: 18 + g[1], key: done ? pastId(18 + g[1], g[2], g[3]) : null, opp: o, home: home, neutral: sb || !!g[4], date: g[5], result: done ? score(home, g[6], g[7]) : w != null ? (w === i ? "Won" : "Lost") : null, p: done || w != null ? null : home ? matchProb(i, o, sb || !!g[4]) : 1 - matchProb(o, i, sb || !!g[4]) });
   });
   return rows.map(function (r, k) { return [r, k]; }).sort(function (a, b) { return (a[0].week || 0) - (b[0].week || 0) || a[1] - b[1]; }).map(function (x) { return x[0]; });
 }
@@ -82,6 +82,8 @@ function movesSection(i, full) {
   kids.push(el("p", { class: "u-credit", text: "Data: nflverse (CC BY 4.0)" }));
   return section("Roster moves", kids, "u-moves");
 }
+// A schedule row's last cell opens that game: its box score once played, the forecast before.
+function gameLink(r, text) { var g = r.key && ((store.get("model") || {}).games || []).filter(function (x) { return r.gi != null && x.gi === r.gi; })[0], key = g ? g.key : r.key; return key ? el("button", { type: "button", class: "u-linkb", "data-fk": "gl-" + key, title: r.result ? "Box score and scoring plays" : "This game's forecast", text: text, onclick: function () { openGame(key); } }) : text; }
 function teamLink(t, text) { return el("button", { type: "button", class: "u-linkb", "data-fk": "tl-" + t, text: text || TEAMS[t].name, onclick: function () { openTeamPage(t); } }); }
 function table(head, rows, cls) { return el("div", { class: "u-tscroll" }, el("table", { class: "u-table" + (cls ? " " + cls : "") }, [el("thead", {}, el("tr", {}, head.map(function (h, k) { return el("th", { class: k ? "u-num" : null, text: h }); }))), el("tbody", {}, rows)])); }
 function scheduleSection(i, M) {
@@ -90,9 +92,9 @@ function scheduleSection(i, M) {
     if (r.bye) return el("tr", {}, [el("td", { text: r.week + "" }), el("td", { class: "u-note", text: "Bye" }), el("td", { text: "" })]);
     return el("tr", {}, [el("td", { text: r.week == null ? "–" : r.week > 18 ? weekName(r.week) : String(r.week) }),
       el("td", {}, [(r.neutral ? "vs " : r.home ? "vs " : "at "), teamLink(r.opp, TEAMS[r.opp].nick), r.neutral ? " (neutral)" : ""]),
-      el("td", { class: "u-num", text: r.result || (r.p == null ? "–" : shareText(r.p) + " to win" + (r.date ? ", " + r.date : "")) })]);
+      el("td", { class: "u-num" }, gameLink(r, r.result || (r.p == null ? "–" : shareText(r.p) + " to win" + (r.date ? ", " + r.date : ""))))]);
   });
-  return section("Schedule", [table(["Week", "Opponent", "Result or chance"], tr, "u-sched"), el("p", { class: "u-note", text: "Percentages are this page's estimates; where a betting line is posted they come from it." + (fed ? " A score that has just come in is from the live feed." : "") })]);
+  return section("Schedule", [table(["Week", "Opponent", "Result or chance"], tr, "u-sched"), el("p", { class: "u-note", text: "Choose a result for its box score. Percentages are this page's estimates; where a betting line is posted they come from it." + (fed ? " A score that has just come in is from the live feed." : "") })]);
 }
 function divisionSection(i, r, M) {
   return section(TEAMS[i].div + " standings", [table(["Team", "Record", "Proj. wins", "Division", "Playoffs"], divisionRows(i, r, M).map(function (x) {
@@ -135,7 +137,7 @@ function defaultTeam() {
 var teamPgKey = "";
 function renderTeamPage() {
   var host = byId("uTeamPage"), st = store.get(); if (!host || st.view !== "team") return;
-  if (!st.team) { store.set({ team: defaultTeam() }); return; }
+  if (!st.team) { setQuietly(store, { team: defaultTeam() }); return; }
   var i = TIDX[st.team], M = st.model, r = st.sim && st.sim.r, open = {}, same = teamPgKey === st.team; teamPgKey = st.team;
   if (same) Array.prototype.forEach.call(host.querySelectorAll("details[open]>summary"), function (s) { open[s.textContent] = 1; });
   byId("uTeamPick").value = st.team; document.title = TEAMS[i].name + " · NFL Universe";
@@ -149,6 +151,7 @@ function renderTeamPage() {
       [divisionSection(i, r, M), scheduleSection(i, M), movesSection(i, true), teamStatsSection(i)].forEach(function (s) { cols.appendChild(s); });
       secs.forEach(function (s) { cols.appendChild(s); });
       var dt = divisionTrend(i, r); if (dt) cols.appendChild(dt); if (r) cols.appendChild(draftSection(i, r));
+      var fo = followSection(i); if (fo) cols.appendChild(fo);
       host.appendChild(head); host.appendChild(cols);
     } catch (e) { uReport("team page", e); host.appendChild(el("p", { class: "u-state u-error", text: "This page could not be drawn (" + (e && e.message || e) + ")." })); }
     Array.prototype.forEach.call(host.querySelectorAll("details>summary"), function (s) { if (open[s.textContent]) s.parentNode.open = true; });

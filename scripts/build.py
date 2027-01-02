@@ -9,7 +9,7 @@ Three ratings come out of this, all in the same units:
   rate2  results rating: opponent-adjusted scoring margin (80%) and opponent-adjusted EPA margin (20%)
 The weights, the ridge strengths and SHRINK come from scripts/backtest.py on the 2021-2025 seasons.
 """
-import argparse, csv, datetime, hashlib, io, json, math, os, subprocess, tempfile, urllib.request, sys
+import argparse, csv, datetime, hashlib, io, json, math, os, subprocess, tempfile, urllib.request, sys, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"
@@ -436,6 +436,25 @@ def stats_block(season=None):
     except Exception as err:
         print("statistics skipped:", err); return None
 
+def scenarios(text, season, path=None):
+    """What settles it this week, from data/scenarios.json (scripts/scenarios.R, DEC-075): results of the week's open games that
+    make a team clinch or put it out. Used only when every result it was worked out from is the same here and every game
+    it names is still to be played. {week, games: [game id], rows: [[team index, goal 0-2, 1 clinch or -1 out, [[[game, result bits]]]]]}"""
+    path = path or os.path.join(ROOT, "data", "scenarios.json")
+    if not os.path.exists(path): return None
+    try:
+        raw = json.load(open(path)); games = raw["games"]
+        if raw["season"] != season or not raw["rows"]: print("this week's scenarios: none for this season"); return None
+        reg = {r["game_id"]: r for r in csv.DictReader(io.StringIO(text)) if r["season"] == str(season) and r["game_type"] == "REG"}
+        now = {k: int(r["home_score"]) - int(r["away_score"]) for k, r in reg.items() if r["home_score"] not in ("", "NA")}
+        if raw["results"] != now or any(g not in reg or g in now for g in games): print("this week's scenarios are from before the newest result; skipped"); return None
+        order = ["LA" if t == "LAR" else t for ts in DIV.values() for t in ts]; goal = {"playoffs": 0, "division": 1, "top": 2}; how = {"clinched": 1, "eliminated": -1}
+        rows = [[order.index(r["team"]), goal[r["goal"]], how[r["how"]], sorted(r["sets"], key=len)] for r in raw["rows"]]
+        if any(not s or any(not (0 <= g < len(games)) or b not in (1, 2, 3, 4, 5, 6) for g, b in s) for r in rows for s in r[3]): raise ValueError("a line with no result or an unknown game")
+    except Exception as err:
+        print("this week's scenarios could not be used:", repr(err)); return None
+    print(f"this week's scenarios: week {raw['week']}, {len(rows)} lines"); return {"source": str(raw.get("source", ""))[:40], "week": raw["week"], "upTo": raw["upTo"], "games": games, "rows": rows}
+
 def report_card(text, season, folder=None):
     """What our saved forecasts said about every team's playoff, division and Super Bowl chances through the season
     (scripts/calibration.py, DEC-071), for the page to set beside how it ended. None when there is nothing saved."""
@@ -447,6 +466,20 @@ def report_card(text, season, folder=None):
         print("season report card skipped:", err); return None
 
 TRANSACTIONS = "https://github.com/nflverse/nflverse-data/releases/download/transactions/transactions_{season}.csv"
+def calendar_rows(text, season):
+    """Every game of the season for the team calendars (DEC-079): [game id, kickoff in UTC or only the date, neutral, stadium].
+    Only the date when no time is given, or when a whole week is listed at one and the same time: the league has not set it yet."""
+    rows = [r for r in csv.DictReader(io.StringIO(text)) if r["season"] == str(season) and r.get("gameday")]; slots = {}
+    for r in rows: slots.setdefault(r["week"], []).append((r["gameday"], r["gametime"]))
+    def when(r):
+        same = slots[r["week"]]
+        if not re.fullmatch(r"\d{1,2}:\d\d", r["gametime"] or "") or (len(same) > 8 and len(set(same)) == 1): return r["gameday"]
+        from zoneinfo import ZoneInfo
+        try: t = datetime.datetime.fromisoformat(f"{r['gameday']}T{r['gametime'].zfill(5)}").replace(tzinfo=ZoneInfo("America/New_York"))
+        except (ValueError, LookupError): return r["gameday"]      # an odd time, or a machine with no time zone list
+        return t.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+    return [[r["game_id"], when(r), 1 if r["location"] == "Neutral" else 0, (r.get("stadium") or "")[:60]] for r in rows] or None
+
 # The league's transaction codes as shown on the page: [group, words]. A code not listed here keeps the file's own words.
 # Checked against the 2026 file on Jan. 1, 2027. FS01, SU04 and EX05 are left out on purpose: what they mean is not certain.
 MOVES = {"FA01": ["add", "Signed to the roster"], "FA02": ["add", "Signed as an unrestricted free agent"], "FA03": ["add", "Signed, exclusive rights"],
@@ -610,7 +643,10 @@ def main():
         except Exception as err: print("injury report unavailable, quarterback flags skipped:", err); inj = None
     data["qb"], data["qbWeek"] = qb_flags(text, a.season, inj)
     data["qbStart"] = qb_start(text, a.season, inj)
+    data["season"] = a.season
+    data["sched"] = calendar_rows(text, a.season)
     data["clinch"] = clinch_status(text, a.season)
+    data["scen"] = scenarios(text, a.season)
     data["fpStatus"] = fantasypros_status(week=min((g[1] for g in data["games"]), default=None))
     data["fp"] = fantasypros_qb(text, a.season)
     report_path = os.path.join(ROOT, "data", "model_report.json")

@@ -123,6 +123,7 @@ h3.pp:first-of-type{margin-top:0}
 .seeds ol{margin:0;padding-left:20px;font-size:14px;font-variant-numeric:tabular-nums}
 .seeds li.me{font-weight:600;color:var(--accent)}
 .hint{color:var(--muted);font-size:13px;margin:0}
+#scCard h3{margin:14px 0 2px}#scCard p.sc{margin:8px 0 2px;font-size:14px}#scCard ul.sc{margin:0;padding-left:20px;font-size:14px;line-height:1.6}#scCard details{margin:12px 0}#scCard>p.hint:last-child{margin-top:12px}
 .wide .brow{grid-template-columns:118px 1fr 44px}
 .scroll{overflow-x:auto}
 .grid{table-layout:fixed}
@@ -198,6 +199,8 @@ footer p{margin:0 0 8px}
 </div>
 <!-- The full team page (?view=team&team=NYG): filled by src/universe/26-team.js -->
 <main id="teamView" hidden></main>
+<!-- The daily digest (?view=digest): filled by src/universe/28-digestview.js -->
+<main id="digestView" hidden></main>
 <!-- The Free agents page (?view=pool): filled by src/universe/20-pool.js -->
 <main id="poolView" hidden></main>
 <!-- The Statistics page (?view=stats): filled by src/universe/25-stats.js -->
@@ -232,7 +235,7 @@ footer p{margin:0 0 8px}
     <p class="hint" id="brIntro"></p>
     <div id="brBody">
     <div class="tools" style="margin-top:8px"><span class="count" id="brCount" aria-live="polite"></span>
-      <div class="grp"><button class="btn" id="brFav" type="button">Pick the favorites</button><button class="btn quiet" id="brClr" type="button">Clear picks</button><button class="btn quiet" data-share type="button">Share my picks</button></div></div>
+      <div class="grp"><button class="btn" id="brFav" type="button">Pick the favorites</button><button class="btn quiet" id="brClr" type="button">Clear picks</button><button class="btn quiet" data-share type="button">Share my picks</button><button class="btn quiet" data-pic type="button">Save a picture</button></div></div>
     <div id="brGames"></div>
     <h3 class="pp" style="padding-top:14px">Chance to reach each round</h3>
     <div style="overflow-x:auto"><table><thead><tr><th>Team</th><th>Div. round</th><th>Conf. title</th><th>Super Bowl</th><th>Win it</th></tr></thead><tbody id="brOdds"></tbody></table></div>
@@ -253,9 +256,16 @@ footer p{margin:0 0 8px}
     <p class="hint" style="margin-top:8px" id="needNote"></p>
   </section>
 
+  <section class="card pre" id="scCard" hidden>
+    <h2 id="scTitle">What can be settled this week</h2>
+    <p class="hint">Each line is enough on its own, whatever happens in every other game.</p>
+    <div id="scRows"></div>
+    <p class="hint">Proven, not simulated: <a href="https://nflseedr.com" target="_blank" rel="noopener">nflseedR</a> checked every combination of <span id="scUpTo"></span>. Longer combinations may exist and are not listed. Your picks are not counted here. The league's own announcement is the final word.</p>
+  </section>
   <section class="card" id="chgCard">
     <h2>What changed</h2>
     <p class="hint" id="chgIntro"></p>
+    <p class="hint"><a href="?view=digest">Today's digest</a>: the same news as one short page, with why the chances moved.</p>
     <div id="chgNews"></div>
     <h3 class="pp" id="chgLinesH">Betting lines that moved</h3>
     <table><tbody id="chgLines"></tbody></table>
@@ -294,7 +304,7 @@ footer p{margin:0 0 8px}
         <button class="btn" id="fav" type="button">Pick favorites this week</button>
         <button class="btn quiet" id="clrW" type="button">Clear week</button>
       </div>
-      <div class="grp"><button class="btn quiet" data-share type="button">Share my picks</button><button class="btn quiet" id="clrAll" type="button">Clear all picks</button></div>
+      <div class="grp"><button class="btn quiet" data-share type="button">Share my picks</button><button class="btn quiet" data-pic type="button">Save a picture</button><button class="btn quiet" id="clrAll" type="button">Clear all picks</button></div>
     </div>
     <p class="hint key" id="key"></p>
     <div id="games"></div>
@@ -643,6 +653,23 @@ function certain(picks){if(FIELD&&FIELD.official)return TM.map(function(x,t){var
     var canCatch=0,surelyAbove=0;CM[t].forEach(function(o){if(mx[o]>=cur[t])canCatch++;if(cur[o]>mx[t])surelyAbove++});
     out[t]=divIn||proven(t,1)>0?"z":canCatch<=2||proven(t,0)>0?"x":(divOut&&surelyAbove>=7)||proven(t,0)<0?"e":""}
   return out}
+// What settles it this week (F03, DEC-075): D.scen holds results of the week's open games, each line proven by nflseedR.
+// done: a game's result once it is known here (1 home win, 2 away win, 4 tie, 0 not yet). A line that can no longer happen is
+// left out; a result that is in is marked. Returns {week, rows: [{team, goal, how, sets: [[{gi, text, done}]]}]} or null.
+function weekScenarios(done){var S=D.scen;if(!S||!S.rows||!S.games)return null;
+  var ix=S.games.map(function(id){for(var i=0;i<GAMES.length;i++)if(GAMES[i][0]===id)return i;return -1});if(ix.indexOf(-1)>=0)return null;
+  var flags=certain(GAMES.map(function(){return 0})),rows=[];
+  S.rows.forEach(function(r){var t=r[0],sets=[];r[3].forEach(function(s){var ok=true,one=s.map(function(c){var gi=ix[c[0]],d=done?done(gi):0;if(d&&!(d&c[1]))ok=false;return{gi:gi,text:condText(t,gi,c[1],flags),done:!!d}});one.sort(function(x,y){var m=function(z){return GAMES[z.gi][2]===t||GAMES[z.gi][3]===t?0:1};return m(x)-m(y)});if(ok)sets.push(one)});
+    if(sets.length)rows.push({team:t,goal:r[1],how:r[2],sets:sets,key:JSON.stringify(r[3])})});
+  // winning the division is a playoff spot too, and being out of the playoffs is being out of the rest: said once
+  rows=rows.filter(function(r){return!rows.some(function(o){return o!==r&&o.team===r.team&&o.how===r.how&&o.key===r.key&&(r.how>0?o.goal>r.goal:o.goal<r.goal)})});
+  return{week:S.week,upTo:S.upTo,rows:rows}}
+// One result in words, from the side of the team it matters to: its own, else the one still in the race, the nearer rival first.
+function condText(t,gi,bits,flags){var g=GAMES[gi],a=g[2],h=g[3],rank=function(x){return x===t?9:(TM[x].c===TM[t].c?4:0)+(TM[x].c===TM[t].c&&TM[x].d===TM[t].d?2:0)+(flags[x]===""?1:0)},me=rank(a)>rank(h)?a:h;
+  if(bits===3)return"no tie in "+TM[a].n+" at "+TM[h].n;
+  var win=me===h?1:2,w=(bits&win?["win"]:[]).concat(bits&(3-win)?["loss"]:[],bits&4?["tie"]:[]).join(" or ");
+  return me===t?"a "+w:"a "+TM[me].n+" "+w}
+function scenHead(r){var T="The "+TM[r.team].n+" ";return r.how>0?T+["clinch a playoff spot","win the division","clinch the No. 1 seed"][r.goal]+" with":T+["are out of the playoffs","cannot win the division","cannot be the No. 1 seed"][r.goal]+" after"}
 // A simulated share in words. All or none of the simulated seasons is not a proof, so it is never written as 100% or 0%.
 function shareText(p){var v=p*100;return v<1?"<1%":v>99?">99%":Math.round(v)+"%"}
 var GOALS=[["playoffs","make the playoffs"],["division","win the division"],["top","get the No. 1 seed"]];
@@ -1061,7 +1088,7 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     hold.filter(function(x){return x.k}).sort(function(a,b){return b.p1-a.p1||b.t5-a.t5}).slice(0,6).forEach(function(x){var tr=el("tr",x.o===focus?"me":"");
       tr.appendChild(el("td","",TM[x.o].n));tr.appendChild(el("td","",String(x.k)));tr.appendChild(el("td","",pct(x.p1)));tr.appendChild(el("td","",pct(x.t5)));hb.appendChild(tr)});
     $("ownNote").textContent=D.owners?"Pick ownership as of "+(D.ownersAsOf||"the last update")+". Conditions attached to a trade are not tracked, and the top-5 figure for a team with several picks is approximate.":"No traded-pick list was supplied, so every team is shown with its own pick.";
-    if(FIELD)postTiles(r);else{drawNeed(r);drawGames()}
+    if(FIELD)postTiles(r);else{drawNeed(r);drawScen();drawGames()}
     drawBracket();
   }
   // --- the bracket (DEC-063): the real one after the regular season, a preview from today's standings before it ---
@@ -1135,9 +1162,17 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
       if(!any)rb.appendChild(el("p","hint","No other team's game changes this by 3 points or more."))}
     $("needNote").textContent="Estimates from "+v.n.toLocaleString("en-US")+" simulated seasons, with your picks counted. Percentages can be off by a few points, and games worth under 3 points are left out. "+(D.clinch?"Who has clinched or is out counts the tiebreakers (worked out by nflseedR from the "+D.clinch.games+" results so far). What your picks would settle":"\u201cCertain\u201d and \u201cOut\u201d")+" is simple arithmetic on wins; a team can be certain in ways this page does not work out, so check the league for official clinching."+(tie?" A game that just ended in a tie is still treated as open here until the next update.":"")}
   function status(){return certain(picks)}
+  function drawScen(){var S=weekScenarios(function(gi){var L=live[GAMES[gi][0]];return L&&L.f?(L.h>L.a?1:L.h<L.a?2:4):0}),b=$("scRows");$("scCard").hidden=!(S&&S.rows.length);if($("scCard").hidden)return;
+    $("scTitle").textContent="What can be settled in week "+S.week;$("scUpTo").textContent=S.upTo>3?"up to three results, and of four without ties":S.upTo>1?"up to "+(S.upTo>2?"three":"two")+" results":"one result";var open=b.querySelector("details");open=open&&open.open;b.textContent="";
+    var out=el("details");out.appendChild(el("summary","","Who can be knocked out"));out.open=!!open;
+    [1,-1].forEach(function(how){var to=how>0?b:out,n=0;["AFC","NFC"].forEach(function(c,ci){var l=S.rows.filter(function(r){return r.how===how&&TM[r.team].c===ci});if(!l.length)return;n++;to.appendChild(el("h3","",c));
+      l.forEach(function(r){var p=el("p","sc");p.appendChild(el("strong","",scenHead(r)+":"));to.appendChild(p);var u=el("ul","sc");r.sets.slice(0,8).forEach(function(s){u.appendChild(el("li","",s.map(function(c){return c.text+(c.done?" (done)":"")}).join(" + ")))});
+        if(r.sets.length>8)u.appendChild(el("li","hint","and "+(r.sets.length-8)+" more ways"));to.appendChild(u)})});
+      if(how>0&&!n)b.appendChild(el("p","hint","Nobody can clinch anything more with that few results this week."));if(how<0&&n)b.appendChild(out)})}
   var timer=0;
   function rerun(){if(!FIELD)drawGames();clearTimeout(timer);timer=setTimeout(function(){last=simulate(picks,focus,0,liveArr(),false,WATCH);render(last)},20)}
   // --- sharing ---
+  window.nflPicksLinkClosed=function(){if(!SH)noLink()};   // the Back button (99-boot.js)
   function noLink(){try{var q=new URLSearchParams(location.search);q.delete("picks");var s=q.toString();history.replaceState(null,"",location.pathname+(s?"?"+s:"")+location.hash)}catch(e){}}
   function shareLink(){var own=GAMES.map(function(g,i){var L=live[g[0]];return L&&L.f?0:picks[i]}),web=/^https?:$/.test(location.protocol)&&!/claudeusercontent|claude\.ai/.test(location.hostname);   // a game that just ended is a result, not a pick
     return(web?location.origin+location.pathname:"https://nfl-universe.onrender.com/")+"?view=sim&picks="+packPicks({focus:focus,mode:MODE,picks:own,bracket:BPK})}
@@ -1148,6 +1183,34 @@ var nflSimStart=(function(){var started=false;return function(){if(started)retur
     var url=shareLink(),text="My NFL playoff picks",touch=false;try{touch=matchMedia("(pointer: coarse)").matches}catch(e){}
     var copy=function(){var c=navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(url):Promise.reject();c.then(function(){say("Link copied. It opens the simulator with your game and bracket picks filled in. Anyone with the link can see them.")},function(){say("Copy this link:",url)})};
     if(touch&&navigator.share)navigator.share({title:text,url:url}).catch(function(e){if(!e||e.name!=="AbortError")copy()});else copy()})});
+  // --- a picture of the picks (F06, DEC-080): drawn here, nothing is sent anywhere ---
+  // What goes on it, as plain data: the followed team's chances with the picks counted, the bracket on screen and its champion.
+  function pictureFacts(){var r=last,G=bracketOf(BR.seeds,brWon),n=GAMES.filter(function(g,i){var L=live[g[0]];return picks[i]&&!(L&&L.f)}).length,m=G.filter(function(g){return g.w!=null&&brReal(g.hi,g.lo)==null}).length,rows=[],sure=certain(picks)[focus];
+    for(var k=1;k<=4;k++)(k<4?[1,0]:[2]).forEach(function(c){var g=G.filter(function(x){return x.r===k&&x.c===c&&x.hi!=null&&x.lo!=null});if(g.length)rows.push({round:ROUNDS[k],conf:c,games:g.map(function(x){return{hi:x.hi,lo:x.lo,w:x.w,real:x.w!=null&&brReal(x.hi,x.lo)!=null}})})});
+    return{team:TM[focus].n,po:sure==="e"?"Out":sure?"In":shareText(r.po[focus]/r.n),dv:FIELD?null:sure==="z"?"Won":sure==="e"?"Out":shareText(r.dv[focus]/r.n),sb:sure==="e"?"Out":shareText(r.wSB[focus]/r.n),games:n,bracket:m,rows:rows,champion:G[12].w,preview:BR.kind==="preview",seed:function(t){return BR.seeds[TM[t].c].indexOf(t)+1},built:D.built}}
+  function drawPicture(F){var W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),cs=getComputedStyle(document.body),body=cs.fontFamily||"sans-serif",head=getComputedStyle($("title")).fontFamily||body;
+    var put=function(s,px,py,size,col,o){o=o||{};x.font=(o.w||400)+" "+size+"px "+(o.h?head:body);x.fillStyle=col;x.textAlign=o.a||"left";s=String(s);while(o.max&&x.measureText(s).width>o.max&&size>12){size-=1;x.font=(o.w||400)+" "+size+"px "+(o.h?head:body)}x.fillText(s,px,py)};
+    x.fillStyle="#0b1220";x.fillRect(0,0,W,H);x.fillStyle="#2f6bff";x.fillRect(0,0,W,10);
+    put(F.games||F.bracket?"MY NFL PLAYOFF PICKS":"THE NFL PLAYOFF PICTURE",60,92,58,"#fff",{w:700,h:1,max:W-120});
+    put((F.games||F.bracket?[F.games?F.games+(F.games===1?" game":" games")+" picked":"",F.bracket?F.bracket+(F.bracket===1?" bracket game":" bracket games")+" picked":""].filter(Boolean).join(", "):"No picks: as the forecast stands")+". The rest simulated.",60,134,26,"#a9b6d3");
+    var tiles=[["Make the playoffs",F.po]].concat(F.dv?[["Win the division",F.dv]]:[],[["Win the Super Bowl",F.sb]]),tw=(W-120-20*(tiles.length-1))/tiles.length;
+    put("THE "+F.team.toUpperCase(),60,200,36,"#fff",{w:700,h:1});
+    tiles.forEach(function(t,i){var px=60+i*(tw+20);x.fillStyle="#16203a";x.fillRect(px,220,tw,116);put(t[1],px+22,286,56,i?"#fff":"#8fb0ff",{w:700,h:1});put(t[0],px+22,320,22,"#a9b6d3",{max:tw-40})});
+    put(F.preview?"BRACKET IF THE SEASON ENDED TODAY":"PLAYOFF BRACKET",60,396,36,"#fff",{w:700,h:1});
+    var y=[420,420],cw=(W-150)/2,line=34;
+    F.rows.forEach(function(R){var col=R.conf===0?1:0,px=R.conf===2?60:60+col*(cw+30),w=R.conf===2?W-120:cw;if(R.conf===2)y[0]=y[1]=Math.max(y[0],y[1]);
+      put((R.conf===2?"":R.conf?"NFC ":"AFC ")+R.round.replace(/^Conference /,"").replace(/^(Wild|Div)/,function(s){return s.toLowerCase()}),px,y[col]+26,22,"#8fb0ff",{w:700,max:w});var at=y[col]+36;
+      R.games.forEach(function(g){x.fillStyle="#16203a";x.fillRect(px,at,w,line*2+8);[g.hi,g.lo].forEach(function(t,j){var won=g.w===t,lost=g.w!=null&&!won;put(F.seed(t)+"  "+TM[t].n+(won?"  \u2713":""),px+16,at+29+j*line,24,lost?"#64718f":"#fff",{w:won?700:400,max:w-30})});at+=line*2+16});y[col]=at+4});
+    var end=Math.max(y[0],y[1]);if(F.champion!=null){x.fillStyle="#2f6bff";x.fillRect(60,end+4,W-120,64);put("Champion: "+TM[F.champion].n,W/2,end+48,36,"#fff",{w:700,h:1,a:"center"})}
+    put("Chances are this site's estimates, not certainties. Data of "+F.built+".",60,H-62,22,"#a9b6d3",{max:W-120});put("nfl-universe.onrender.com",60,H-28,24,"#fff",{w:700});return c}
+  Array.prototype.forEach.call(document.querySelectorAll("#simView [data-pic]"),function(b){b.addEventListener("click",function(){
+    var tools=b.closest(".tools"),old=tools.nextElementSibling;if(old&&old.className==="hint shl")old.remove();var say=function(t){var p=el("p","hint shl",t);p.setAttribute("role","status");tools.parentNode.insertBefore(p,tools.nextSibling)};
+    if(!last)return;var go=function(){var c=drawPicture(pictureFacts());if(!c.toBlob){say("This browser cannot make the picture.");return}
+      c.toBlob(function(bl){if(!bl){say("The picture could not be made.");return}var touch=false,f=null;try{touch=matchMedia("(pointer: coarse)").matches;f=new File([bl],"nfl-playoff-picks.png",{type:"image/png"})}catch(e){}
+        var save=function(){var u=URL.createObjectURL(bl),a=el("a");a.href=u;a.download="nfl-playoff-picks.png";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},10000);say("Picture saved to your downloads. Send the link along too, so others can open your picks.")};
+        if(touch&&f&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(e){if(!e||e.name!=="AbortError")save()});else save()},"image/png")};
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go,go);else go()})});
+  window.nflPicture=function(){return drawPicture(pictureFacts())};
   if(SH)(function(){var x=[],ov=SH.over+SH.br.over,n=SH.n-SH.br.over-SH.br.gone;if(ov)x.push(ov+(ov>1?" picked games have":" picked game has")+" finished since, so the real result counts instead.");if(SH.oldBracket)x.push("The bracket picks were made on "+(FIELD?"the preview, before the real bracket was set":"a different bracket")+", so they are left out.");if(SH.br.gone)x.push(SH.br.gone+(SH.br.gone>1?" bracket picks are":" bracket pick is")+" left out, because those teams no longer meet.");if(SH.odd)x.push(SH.odd+" could not be read.");
     $("shText").textContent="Someone shared these picks with you: "+n+(n===1?" pick is":" picks are")+" filled in below. "+x.join(" ")+(x.length?" ":"")+"Your own picks are still saved. Changes you make here are not saved unless you keep them. Keeping them replaces yours.";$("shCard").hidden=false;
     $("shKeep").addEventListener("click",function(){

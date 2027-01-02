@@ -132,6 +132,20 @@ function whySection(i, why) {
   return section("Why it moved", [el("p", { text: w.head }), el("table", { class: "u-table u-why" }, [el("thead", {}, el("tr", {}, [el("th", { text: "Part" }), el("th", { class: "u-num", text: "Points" })])), tb]),
     el("p", { class: "u-note", text: "A model estimate, to first order: each result's surprise (the result minus the chance it had then) and each change in a game's chance, weighted by what that game is worth to this team in the simulation. The last row is what that leaves: effects between games and the simulations' own noise. Blend, from this page's data with no picks or live games; injuries and weather count only through the lines they move." })]);
 }
+// What can be settled this week for one team (F03, DEC-075). Results come from the live model, so a line that can no longer
+// happen goes as soon as the score is known. M: the live model. Null when there is nothing to say.
+function resultBits(M) { var by = {}; ((M && M.games) || []).forEach(function (g) { if (g.gi >= 0 && g.state === "post" && num(g.awayScore) != null && num(g.homeScore) != null) by[g.gi] = g.homeScore > g.awayScore ? 1 : g.homeScore < g.awayScore ? 2 : 4; }); return function (gi) { return by[gi] || 0; }; }
+function scenSection(i, M) {
+  var S = weekScenarios(resultBits(M)), rows = S ? S.rows.filter(function (r) { return r.team === i; }).sort(function (a, b) { return b.how - a.how || b.goal - a.goal; }) : []; if (!rows.length) return null;
+  var kids = [];
+  rows.forEach(function (r) {
+    kids.push(el("p", {}, el("b", { text: scenHead(r) + ":" })));
+    kids.push(el("ul", { class: "u-list u-scen" }, r.sets.slice(0, 6).map(function (s) { return el("li", { text: s.map(function (c) { return c.text + (c.done ? " (done)" : ""); }).join(" + ") }); }).concat(r.sets.length > 6 ? [el("li", { class: "u-note", text: "and " + (r.sets.length - 6) + " more ways" })] : [])));
+  });
+  kids.push(el("p", { class: "u-note", text: "Each line is enough on its own, whatever happens elsewhere. Proven by nflseedR, not simulated. Longer combinations may exist and are not listed." }));
+  return section("What week " + S.week + " can settle", kids, "u-scensec");
+}
+NFLU.scenSection = scenSection; NFLU.resultBits = resultBits;
 // What the team needs (F02). Words and figures come from the engine's needView; the last answer stays up while a newer one runs.
 function needSection(i, need) {
   var T = TEAMS[i], title = "What do the " + T.nick + " need?";
@@ -198,7 +212,7 @@ function renderTeamCenter(i, body, page) {   // page: drawn on the full team pag
     body.appendChild(section("Seed distribution", [estimateLabel("From this page's simulation, like the chances above it."), bars(rows), el("p", { class: "u-note", text: r.n.toLocaleString() + " simulated seasons" + (st.sim.deep ? " (deep run)" : "") + ", " + MODE_NAMES[st.sim.mode] + " win chances." })])); }
   } else body.appendChild(el("p", { class: "u-state u-loading", text: "Simulating the season…" }));
   if (r && FIELD) body.appendChild(runSection(i, r));
-  else if (r) { requestNeed(i); body.appendChild(needSection(i, st.need)); }
+  else { var sc = scenSection(i, M); if (sc) body.appendChild(sc); if (r) { requestNeed(i); body.appendChild(needSection(i, st.need)); } }
   if (D.prev && !FIELD) { requestWhySim(); body.appendChild(whySection(i, st.why)); }
   var rt = el("tbody");
   [["Spread-based", RATE], ["Results", RATE2], ["Elo", RATEL], ["Efficiency (EPA)", RATEE]].forEach(function (x) {

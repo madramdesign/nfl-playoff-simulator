@@ -690,9 +690,9 @@ html.u-view-sim .u-wcbtn{display:none}
 .u-chipbtn[data-chip="report"][aria-pressed="true"]{background:var(--u-tx);color:var(--u-panel)}
 
 /* the Free agents page (20-pool.js, ?view=pool) */
-html.u-view-stats body,html.u-view-team body,html.u-view-pool body{background:var(--u-bg)}
-html.u-view-pool .u-ask,html.u-view-pool #uSearch,html.u-view-pool .u-pmenu,html.u-view-pool .u-bell,html.u-view-pool .u-wcbtn,html.u-view-stats .u-ask,html.u-view-team .u-ask,html.u-view-stats #uSearch,html.u-view-team #uSearch,html.u-view-stats .u-pmenu,html.u-view-team .u-pmenu,html.u-view-stats .u-bell,html.u-view-team .u-bell,html.u-view-stats .u-wcbtn,html.u-view-team .u-wcbtn{display:none}
-#statsView,#poolView,#teamView{gap:0;max-width:1180px;margin:0 auto;padding:20px 16px 48px;color:var(--ink);font:14px/1.45 var(--body)}
+html.u-view-digest body,html.u-view-stats body,html.u-view-team body,html.u-view-pool body{background:var(--u-bg)}
+html.u-view-digest .u-ask,html.u-view-digest #uSearch,html.u-view-digest .u-pmenu,html.u-view-digest .u-bell,html.u-view-digest .u-wcbtn,html.u-view-pool .u-ask,html.u-view-pool #uSearch,html.u-view-pool .u-pmenu,html.u-view-pool .u-bell,html.u-view-pool .u-wcbtn,html.u-view-stats .u-ask,html.u-view-team .u-ask,html.u-view-stats #uSearch,html.u-view-team #uSearch,html.u-view-stats .u-pmenu,html.u-view-team .u-pmenu,html.u-view-stats .u-bell,html.u-view-team .u-bell,html.u-view-stats .u-wcbtn,html.u-view-team .u-wcbtn{display:none}
+#digestView,#statsView,#poolView,#teamView{gap:0;max-width:1180px;margin:0 auto;padding:20px 16px 48px;color:var(--ink);font:14px/1.45 var(--body)}
 .u-poolhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .u-poolhead h1{font-size:26px;margin:0}
 .u-poollead{margin:6px 0 14px;color:var(--muted);max-width:70ch}
@@ -908,3 +908,12 @@ html.u-view-tv #uTop,html.u-view-tv .u-toasts,html.u-view-tv #uFoot{display:none
 .u-mvseg button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
 .u-mvday{display:inline-block;min-width:48px;color:var(--muted)}
 .u-sched th:nth-child(2){text-align:left}
+/* the daily digest (28-digestview.js) */
+#digestView{max-width:820px}
+#digestView h1{font:700 30px/1.15 var(--display,var(--body));margin:0 0 8px}
+#digestView .u-sec{margin-top:14px}
+.u-dg{line-height:1.55}.u-dg li{margin:6px 0}
+.u-dgday{display:inline-flex;gap:8px;align-items:center;margin:4px 0 8px}
+#u-follow .u-btn{display:inline-block;text-decoration:none;margin:2px 4px 2px 0}
+#digestView p.u-note a{text-decoration:underline}
+.u-addr{overflow-wrap:anywhere;user-select:all}

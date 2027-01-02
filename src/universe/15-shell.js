@@ -18,12 +18,13 @@ function cycleTheme() {
 // ---- view switch ----
 var simStarted = false;
 function applyView() {
-  var v = store.get("view"), sim = v === "sim", pool = v === "pool", tv = v === "tv", stats = v === "stats", tpage = v === "team", home = !sim && !pool && !tv && !stats && !tpage;
+  var v = store.get("view"), sim = v === "sim", pool = v === "pool", tv = v === "tv", stats = v === "stats", tpage = v === "team", dig = v === "digest", home = !sim && !pool && !tv && !stats && !tpage && !dig;
   document.documentElement.classList.toggle("u-view-sim", sim);
   document.documentElement.classList.toggle("u-view-universe", home);
   document.documentElement.classList.toggle("u-view-pool", pool);
   document.documentElement.classList.toggle("u-view-stats", stats);
   document.documentElement.classList.toggle("u-view-team", tpage);
+  document.documentElement.classList.toggle("u-view-digest", dig);
   document.documentElement.classList.toggle("u-view-tv", tv);
   byId("uBody").hidden = !home;
   var fb = byId("uFocus"); if (fb) fb.hidden = !home;
@@ -33,18 +34,20 @@ function applyView() {
   var pv = byId("poolView"); if (pv) pv.hidden = !pool;
   var xv = byId("statsView"); if (xv) xv.hidden = !stats;
   var yv = byId("teamView"); if (yv) yv.hidden = !tpage;
+  var dv = byId("digestView"); if (dv) dv.hidden = !dig;
   byId("tvView").hidden = !tv;
   Array.prototype.forEach.call(document.querySelectorAll("[data-view]"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-view") === v ? "true" : "false"); });
   if (sim) { closePlayer(); closeDrawer(true); if (typeof ROOT.nflSimStart === "function") { ROOT.nflSimStart(); simStarted = true; } }
   else if (pool) { closePlayer(); closeDrawer(true); renderPool(); }
   else if (stats) { closePlayer(); closeDrawer(true); renderStats(); }
+  else if (dig) { closePlayer(); closeDrawer(true); renderDigest(); }
   else if (tv) { closePlayer(); closeDrawer(true); }
-  else if (tpage) { closePlayer(); if (store.get("game")) store.set({ game: null }); renderTeamPage(); }
+  else if (tpage) { closePlayer(); if (store.get("game")) setQuietly(store, { game: null }); renderTeamPage(); }
   else if (simStarted) {
     // the simulator may have changed the win-chance mode: rerun if it did (the key includes MODE) and redraw what shows it
     requestBaseSim(); renderRail(); renderGames(); renderTeamsPanel(); drawMapSoon();
   }
-  document.title = sim ? "NFL Playoff Simulator · NFL Universe" : pool ? "Free agents · NFL Universe" : stats ? "Statistics · NFL Universe" : tpage ? (TIDX[store.get("team")] != null ? TEAMS[TIDX[store.get("team")]].name : "Teams") + " · NFL Universe" : tv ? "TV screen · NFL Universe" : "NFL Universe";
+  document.title = sim ? "NFL Playoff Simulator · NFL Universe" : pool ? "Free agents · NFL Universe" : stats ? "Statistics · NFL Universe" : dig ? "Daily digest · NFL Universe" : tpage ? (TIDX[store.get("team")] != null ? TEAMS[TIDX[store.get("team")]].name : "Teams") + " · NFL Universe" : tv ? "TV screen · NFL Universe" : "NFL Universe";
   applyTheme();
   castView(tv);   // 23-cast.js
 }
@@ -68,7 +71,7 @@ function renderDrawer() {
   if (st.game && !findGame(st.game)) {
     // a game id from the URL may belong to the live feed: wait for the first answer before dropping it
     if (canPoll() && !poll.everOk && poll.fails === 0) return;
-    store.set({ game: null }); return;
+    setQuietly(store, { game: null }); return;
   }
   var fresh = key !== drawerKey, top = fresh ? 0 : body.scrollTop;
   if (fresh && d.hidden) drawerFocus = document.activeElement;

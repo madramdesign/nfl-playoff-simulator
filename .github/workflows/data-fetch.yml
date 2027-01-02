@@ -62,6 +62,11 @@ jobs:
         continue-on-error: true   # never costs the data
         timeout-minutes: 6        # of the job's 20, so a slow source cannot cost the snapshot
         run: python3 scripts/stats.py
+      # every finished game's scoring, drives and box score (DEC-077), by the same rule
+      - name: Refresh the finished games
+        continue-on-error: true   # never costs the data
+        timeout-minutes: 3
+        run: python3 scripts/games.py
       - name: Save when each scheduled job last worked
         continue-on-error: true   # never costs the data
         run: node scripts/run-watch.js --save
@@ -75,7 +80,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/fabric data/stats
+          git add data/fabric data/stats data/games
           if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
           git commit -m "Data fetch (GitHub Actions)"
           for attempt in 1 2 3; do

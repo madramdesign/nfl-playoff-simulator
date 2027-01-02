@@ -110,12 +110,13 @@ function filterByTime(items, range, now) {
 }
 
 // ---- URL state ----
-var VIEWS = ["universe", "team", "pool", "stats", "sim", "tv"];   // team: the full team page (26-team.js); stats: the Statistics page (25-stats.js); pool: the Free agents page (20-pool.js); tv: the TV screen (23-cast.js)
+var VIEWS = ["universe", "team", "pool", "stats", "sim", "digest", "tv"];   // team: the full team page (26-team.js); stats: the Statistics page (25-stats.js); pool: the Free agents page (20-pool.js); tv: the TV screen (23-cast.js)
 var MAP_MODES = ["geo", "div", "intel"];
-var URL_KEYS = ["view", "mode", "layers", "timeRange", "focus", "team", "game", "asOf", "pos", "fit", "stat"];   // asOf: [S-C time machine]
+var URL_KEYS = ["view", "mode", "layers", "timeRange", "focus", "team", "game", "asOf", "pos", "fit", "stat", "day"];   // asOf: [S-C time machine]
 var POOL_POS = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB", "K", "P", "LS"];   // pos, fit: the Free agents page's position and team
 var STAT_TABS = ["teams", "passing", "rushing", "receiving", "fantasy", "defense", "kicking", "punting", "returns", "snaps", "about"];   // stat: the Statistics page's table
 var GAME_ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
+var DAY_RE = /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;   // day: the digest page's day
 var LAYER_ID_RE = /^[a-z][a-z0-9-]{0,23}$/;
 
 function parseQuery(search) {
@@ -152,6 +153,7 @@ function sanitizeState(raw, allow) {
   }
   if (POOL_POS.indexOf(raw.pos) >= 0) out.pos = raw.pos;
   if (STAT_TABS.indexOf(raw.stat) >= 0) out.stat = raw.stat;
+  if (DAY_RE.test(raw.day)) out.day = raw.day;
   if (typeof raw.fit === "string" && raw.fit) {
     var ft = raw.fit.toUpperCase();
     if (allow.teams ? allow.teams.indexOf(ft) >= 0 : /^[A-Z]{2,3}$/.test(ft)) out.fit = ft;
@@ -191,22 +193,44 @@ var LS_KEY = "nflu-v1";
 function lsGet() { try { var o = JSON.parse(ROOT.localStorage.getItem(LS_KEY) || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } }
 function lsSet(patch) { try { var o = lsGet(); for (var k in patch) o[k] = patch[k]; ROOT.localStorage.setItem(LS_KEY, JSON.stringify(o)); } catch (e) { /* storage blocked */ } }
 
+// ---- the browser's Back and Forward buttons (DEC-076) ----
+// A place is a page, a team or a game. Going to another place adds a step to the browser's history; every other change
+// (map settings, filters) only rewrites the address. nav.fix: the page is correcting itself, which is not a step.
+var nav = { at: null, fix: false };
+function placeOf(st) { return [st.view || "", st.team || "", st.game || ""].join("|"); }
+// "push", "replace" or null for a change of state. from: the place the address shows now.
+function navStep(from, st, fix) { var to = placeOf(st); return to === from ? null : from == null || fix ? "replace" : "push"; }
+function urlFor(st, defaults) {
+  var q = parseQuery(location.search), extra = [];
+  for (var k in q) extra.push([k, q[k]]);
+  return location.pathname + serializeUrlState(st, defaults, extra) + location.hash;
+}
+function notePlace(st, defaults) {
+  var step = navStep(nav.at, st, nav.fix); nav.at = placeOf(st);
+  if (step !== "push" || !HAS_DOM || !ROOT.history || !ROOT.history.pushState) return;
+  clearTimeout(urlTimer);
+  try { ROOT.history.pushState(null, "", urlFor(st, defaults)); } catch (e) { /* as below: the page works without it */ }
+}
+function setQuietly(s, patch) { var was = nav.fix; nav.fix = true; try { s.set(patch); } finally { nav.fix = was; } }
+function goToAddress(s, allow) {
+  var u = parseUrlState(location.search, allow), to = { view: u.view || "universe", team: u.team || null, game: u.team ? null : u.game || null };
+  setQuietly(s, to);
+}
+
 var urlTimer = 0;
 function writeUrlSoon(st, defaults) {
   if (!HAS_DOM || !ROOT.history || !ROOT.history.replaceState) return;
   clearTimeout(urlTimer);
   urlTimer = setTimeout(function () {
     try {
-      var q = parseQuery(location.search), extra = [];
-      for (var k in q) extra.push([k, q[k]]);
-      var qs = serializeUrlState(st, defaults, extra);
-      if (qs !== location.search && !(qs === "" && location.search === "?")) ROOT.history.replaceState(null, "", location.pathname + qs + location.hash);
+      var url = urlFor(st, defaults);
+      if (url !== location.pathname + location.search + location.hash) ROOT.history.replaceState(null, "", url);
     } catch (e) { /* file: pages in some browsers refuse; the state still lives in the page */ }
   }, 250);
 }
 
 Object.assign(NFLU, { TIME_RANGES: TIME_RANGES, RANGE_MS: RANGE_MS, DEFAULT_RANGE: DEFAULT_RANGE, filterByTime: filterByTime, parseQuery: parseQuery,
-  sanitizeState: sanitizeState, parseUrlState: parseUrlState, serializeUrlState: serializeUrlState, VIEWS: VIEWS, MAP_MODES: MAP_MODES,
+  sanitizeState: sanitizeState, parseUrlState: parseUrlState, serializeUrlState: serializeUrlState, placeOf: placeOf, navStep: navStep, VIEWS: VIEWS, MAP_MODES: MAP_MODES,
   createStore: createStore, fmtPct: fmtPct, fmtAge: fmtAge, fmtSigned: fmtSigned, setAttrs: setAttrs });
 // "Week 17", and from week 19 on the playoff round's name.
 function weekName(w) { return w > 18 && w < 23 ? ROUNDS[w - 18] : "Week " + w; }
