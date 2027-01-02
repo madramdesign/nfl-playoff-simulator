@@ -5,7 +5,7 @@
 ## Jan. 2, 2027 (branch `data-coverage`): the referee and crew of each finished game (NU-044)
 - Added (owner: "Officials"): each finished game names its referee and crew under "Game info" (DEC-085), from nflverse's officials file, by `scripts/games.py` in the data fetch. Nothing else, and not in the forecast.
 - Checked: all 241 games have a crew of eight, and nothing else in their files changed; one game (Ravens at Bengals) matches ESPN's list; every suite, the browser checks and the type check; desktop and phone. A separate review found no blocking fault and three small ones (repeated downloads, a file cut short, a slow answer); all three fixed with tests, not reviewed again.
-- Not checked: the step on GitHub, which runs there first after a merge.
+- The step on GitHub: ran after the merge (17:27 UTC, Jan. 2), all 241 games have their crew; not yet seen adding a new game's crew. The live page shows it.
 - The first statistics refresh on GitHub, left open on Jan. 1, has run: nothing new at 04:58 UTC on Jan. 2, and newer files read, saved and published at 13:38.
 - Merged into `main` on Jan. 2, 2027 (owner: "Publish it").
 
