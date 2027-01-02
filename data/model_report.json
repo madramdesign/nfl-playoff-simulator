@@ -425,6 +425,10 @@
   {
    "what": "Season statistics (EPA per play, success rate, explosive plays, third downs, red zone and nine more)",
    "why": "no gain from any of 14, added or in place of the EPA part, on 14 unseen seasons (best 0.6331 against 0.6336, within the noise)"
+  },
+  {
+   "what": "Missing starters other than the quarterback (share of snaps lost, in total, by side, by position group, long-term only)",
+   "why": "no gain from any of 8 measures on 8 unseen seasons: 0.0004 at best in the blend for later games, within the noise, and worse than the closing line alone (0.5988 against 0.5978)"
   }
  ]
 }
