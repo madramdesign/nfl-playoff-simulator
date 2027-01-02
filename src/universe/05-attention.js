@@ -11,7 +11,7 @@ function attNames(l, n) { return l.slice(0, n).join(", ") + (l.length > n ? " an
 // o: {sources, base: seconds since the payload was made, conflicts, report (lib/health.js) or null, now: ms,
 // loaded: when the page was opened (ms): the saved report comes with the page, so a tab left open does not age it
 // server: {fails, sec} on a page whose server has answered before: failures in a row, seconds since its last answer
-// stats: D.stats.sync, when the statistics were last checked and what failed (DEC-064); left out where they are not at hand
+// stats: D.stats.sync, when the statistics were last checked and what failed (DEC-065); left out where they are not at hand
 // needReport: false where no saved report can be expected, as on the server}
 function attention(o) {
   var out = [], S = o.sources || {}, R = o.report || null, aged = [], base = o.base || 0;

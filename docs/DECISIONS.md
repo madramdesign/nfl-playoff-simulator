@@ -508,8 +508,24 @@ Record significant decisions with date, status, context, options, decision, rati
 - **Checked** against FantasyPros's own daily lines for quarterbacks on Jan. 1: on Sunday teams all eight with both days match on both, and one more (New Orleans) on the only day FantasyPros had. Saturday teams' days are numbered from Tuesday there, so they were not counted.
 - Descriptive only: not in the forecast, the burden index or the starter estimate. Practice trends for the starter estimate need a season of days first.
 
-### DEC-064 — Season statistics from nflverse's files (NU-031)
-- Date: 2027-01-01. Status: Proposed; built on `data-coverage`, waiting for the owner's approval to merge.
+### DEC-063 — The playoff bracket
+- Date: 2027-01-01. Status: Accepted and merged into `main` (owner: "Start playoff bracket", "Merge it to main").
+- **Found first** (rehearsal on a scratch copy with made-up results for weeks 17 and 18 and a wild-card round): the page kept building and the tests passed, but there was nothing left to pick, and playoff results were never read: every simulated season replayed the whole postseason, so a team already knocked out kept a chance to win the Super Bowl. With no game open the simulator also ran only 200 seasons; it now always runs 8,000.
+- **Data**: `playoff_games` in `scripts/build.py` puts the schedule file's playoff games in `D.post`. No new source.
+- **Seeds**: our tiebreakers, which give every wild-card matchup of 2020 to 2025 exactly (`test/bracket.test.js`, `test/fixtures/playoffs.json`). Once the league's own matchups are in the file they decide who plays whom, and ours only order the hosts. A score that comes late is no clash: an order stands if the listed later games fit any way the open games can end, and a team listed in the next round counts as having won. Six listed wild-card games mean the regular season is over, even if one of its games never got a score. A schedule that fits no order of seeds (`clash`) is not used and no bracket is shown.
+- **Forecast**: `simulate` keeps results fixed, uses a posted line as it stands (as in the regular season) and plays the rest. So knocked-out teams are at zero everywhere the forecast is used. Before the regular season is over nothing changes.
+- **Page**: a bracket with picks and each team's chance to reach each round (`simBracket`). Until the regular season is over it is a preview from today's standings and changes no other number; after that it leads the simulator, cards about games still to play are hidden, and team panels show "Playoff run".
+- **Limits**: results come with a page rebuild (about three hours), not live. Playoff forecasts are not scored in the accuracy card, and ratings take no account of players returning or resting. A visitor's bracket picks stay in the browser and do not reach the command center.
+
+### DEC-064 — Headlines: more ways of saying a player is out
+- Date: 2027-01-01. Status: Accepted; merged into `main` on the owner's word ("Put it live").
+- Context: the owner asked for Yahoo's NFL feed (`https://sports.yahoo.com/nfl/rss/`) and for the site to analyze it. The feed was already on (`rss-yahoo`, DEC-012), at an address that redirects to that one. On the day's 50 headlines, "CeeDee Lamb not expected to play" and "Eagles rule out ..." scored the same as filler.
+- Decision: read the feed at its current address. In `lib/fabric/score.js`, "rule(s) out", "not expected to play", "will not play", "expected to miss", "sits out" and waiver claims weigh the same as "ruled out" (75); "cleared to play", "good to go" and "injuries" the same as "injury" (45). Talk of not ruling something out, of ruling out a trade or retirement, and of a team missing the playoffs does not count.
+- Unchanged: only the title, link and time are used (the feed's article text is left alone); two headlines from one outlet stay separate; a headline is a claim, sorts the feed only, and is not a forecast input.
+- Known gap: a headline that names a player but no team gets no team and stays capped at 40.
+
+### DEC-065 — Season statistics from nflverse's files (NU-031)
+- Date: 2027-01-01. Status: Accepted; merged into `main` on the owner's word ("Commit and merge").
 - **What**: `scripts/stats.py` reads nflverse's play-by-play, team, player, weekly, snap, FTN charting and participation files, and saves one small file a season in `data/stats/` (1999 on). The Statistics page shows them, with the source and formula of each number.
 - **Why not an API**: no free NFL API found gives both the depth and the right to publish. nflverse's files do, cost nothing and need no key.
 - **Three kinds** are marked everywhere: raw, calculated, estimated. A statistic the source did not record in a season is empty, never zero.

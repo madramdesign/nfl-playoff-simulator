@@ -2,12 +2,23 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
-## Jan. 1, 2027 (branch `data-coverage`): season statistics (NU-031), not merged
-- Added (DEC-064): `scripts/stats.py`, `data/stats/` (1999 to 2026), the Statistics page with its sources and coverage, `/api/stats`, a refresh step in the data fetch. Status of every part: `docs/IMPLEMENTATION_STATUS.md`.
+## Jan. 1, 2027 (branch `data-coverage`): season statistics (NU-031)
+- Added (DEC-065): `scripts/stats.py`, `data/stats/` (1999 to 2026), the Statistics page with its sources and coverage, `/api/stats`, a refresh step in the data fetch. Status of every part: `docs/IMPLEMENTATION_STATUS.md`.
 - Checked: every suite and the browser checks, on this branch and on a trial merge with `main` at `cf75cae`; six teams against ESPN's totals; desktop, phone and light theme.
 - Reviewed by a separate agent: 13 findings, all fixed with tests; the fixes were not reviewed again.
 - Not checked: the refresh step on GitHub; a real correction by nflverse.
-- Next: the owner's yes to commit and merge. Merge `main` first and rebuild the page.
+- Merged into `main` on Jan. 1, 2027 (owner: "Commit and merge").
+
+## Jan. 1, 2027 (branch `yahoo-feed-analysis`): Yahoo headlines scored better (DEC-064)
+- Owner asked to add Yahoo's NFL feed and have the site analyze it. It was already on (50 headlines on the hosted site that day); now read at its current address, and player-out and waiver headlines are no longer ranked as filler.
+- Merged into `main` on Jan. 1, 2027 (owner: "Put it live"). Not separately reviewed.
+- Gap: headlines naming only a player get no team.
+
+## Jan. 1, 2027 (branch `claude/modest-ritchie-h5y8hw`): the playoff bracket (NU-030)
+- Added: a playoff bracket with picks and odds in the simulator, playoff results in the forecast, "Playoff run" in team panels (DEC-063). A preview until the regular season ends Jan. 10.
+- Checked: 17 suites, 20 browser checks and 5 MCP tests, on today's page and on rehearsed January pages. A separate review found two blocking faults (a late wild-card score hid the bracket and brought beaten teams back; a playoff game without a date stopped the build) and two smaller ones; all four fixed and tested, not reviewed again.
+- Not checked: the real 2026 schedule rows (they do not exist yet); look at the page on Jan. 11 and after the first playoff game.
+- Merged into `main` on Jan. 1, 2027 (owner: "Merge it to main").
 
 ## Jan. 1, 2027 (branch `claude/modest-ritchie-h5y8hw`): practice report through the week (NU-029)
 - Added: N5 in the team and game panels, from the permanent record (`lib/practice.js`, `src/universe/19-practice.js`, `D.practice`; DEC-062). New suite `test/practice.test.js`, one browser case.

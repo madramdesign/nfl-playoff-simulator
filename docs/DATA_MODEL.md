@@ -151,7 +151,7 @@ DEC-043 adds: `events[].data.workouts` and `pool.headlines[].workouts: [{id, nam
 | `data/fabric/events/YYYY-MM-DD.json` | `scripts/fabric-snapshot.js`, events first seen that day | yes: the point-in-time record, permitted sources only |
 | `.cache/fabric/*.json` | the server's last good answer per source | no |
 
-## Season statistics (`data/stats/`, version 1; DEC-064)
+## Season statistics (`data/stats/`, version 1; DEC-065)
 
 - `<season>.json`: `{season, version, type, through, games, made, credit, players: {id: [name, position, team]}, tables: {name: {cols, rows}}, sources, checks, notes}`. The first column is the player's GSIS id or nflverse's team code (`LA` for the Rams; `nv` in `shared/teams.json`). `null` means unknown.
 - `charting/<season>.json`: tables `teamChart`, `passChart`, `recChart` with `licence` and `credit`.

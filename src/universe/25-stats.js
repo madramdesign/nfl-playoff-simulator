@@ -1,4 +1,4 @@
-// The Statistics page (DEC-064, ?view=stats): team and player statistics, how each is worked out, and how complete they
+// The Statistics page (DEC-065, ?view=stats): team and player statistics, how each is worked out, and how complete they
 // are. Everything comes from D.stats (scripts/stats.py): this season with the page, every other season from the server's
 // /api/stats. Nothing here is used by the forecast. The first half is pure (tested in test/stats.test.js).
 var STAT_TAB_NAMES = { teams: "Teams", passing: "Passing", rushing: "Rushing", receiving: "Receiving", fantasy: "Fantasy", defense: "Defense", kicking: "Kicking", punting: "Punting", returns: "Returns", snaps: "Snaps", about: "Sources and coverage" };

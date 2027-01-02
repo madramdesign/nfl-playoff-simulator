@@ -318,7 +318,7 @@
     "everyH": 3,
     "checkedH": 72,
     "factsH": null,
-    "note": "Checked at every rebuild, read again only when the file is newer (DEC-064)."
+    "note": "Checked at every rebuild, read again only when the file is newer (DEC-065)."
    }
   },
   {
@@ -343,7 +343,7 @@
     "everyH": 3,
     "checkedH": 72,
     "factsH": null,
-    "note": "Checked at every rebuild, read again only when the file is newer (DEC-064)."
+    "note": "Checked at every rebuild, read again only when the file is newer (DEC-065)."
    }
   },
   {
@@ -369,7 +369,7 @@
     "everyH": 3,
     "checkedH": 72,
     "factsH": null,
-    "note": "Checked at every rebuild, read again only when the file is newer (DEC-064)."
+    "note": "Checked at every rebuild, read again only when the file is newer (DEC-065)."
    }
   },
   {
@@ -395,7 +395,7 @@
     "everyH": 3,
     "checkedH": 72,
     "factsH": null,
-    "note": "Checked at every rebuild, read again only when the file is newer (DEC-064)."
+    "note": "Checked at every rebuild, read again only when the file is newer (DEC-065)."
    }
   },
   {
@@ -595,7 +595,7 @@
    "used": "fabric",
    "scope": "public",
    "addresses": [
-    "https://sports.yahoo.com/nfl/rss.xml"
+    "https://sports.yahoo.com/nfl/rss/"
    ],
    "label": "claim",
    "terms": {

@@ -206,7 +206,7 @@ It must work on the static page from the last saved report, with its own age sho
 | State rebuilt from the log equals the snapshot | Not possible | 14 days running |
 | A failed or missing job raises an alert | No | Within the set limit, proven by a drill |
 
-## 12. Season statistics: what is checked (built, DEC-064)
+## 12. Season statistics: what is checked (built, DEC-065)
 
 - **Each source** is saved with its address, download time, file date, SHA-256 and row count.
 - **Before saving**: required columns exist, 32 teams (31 before 2002), no player twice, no fewer games than before, no column that lost most of its values, team averages in range. Otherwise the last good file stays and System health says so.

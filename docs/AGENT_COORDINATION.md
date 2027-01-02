@@ -103,6 +103,8 @@ One session, no parallel editing.
 
 ## Jan. 1, 2027 (NU-031): season statistics (branch `data-coverage`, worktree `.claude/worktrees/data-coverage`)
 - One session, no other agents. Owns `scripts/stats.py`, `scripts/stats_doc.py`, `data/stats/`, `lib/stats.js`, `shared/stat_defs.json`, `src/universe/25-stats.js`. Another session works on transactions in `.claude/worktrees/nflverse-transactions`; both touch the page's view list, `shared/sources.json` and `package.json`, so the second to merge has small conflicts to settle and the decision numbers to check.
+## Jan. 1, 2027 (NU-030): playoff bracket (branch `claude/modest-ritchie-h5y8hw`)
+One session built it; a separate agent reviewed it (read only).
 
 ## Jan. 1, 2027 (NU-029): practice report through the week (branch `claude/modest-ritchie-h5y8hw`)
 One session built it; a separate agent reviewed it (read only).

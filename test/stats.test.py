@@ -1,4 +1,4 @@
-"""The statistics collector (scripts/stats.py, DEC-064) on a made-up season: no network. Run: python3 test/stats.test.py"""
+"""The statistics collector (scripts/stats.py, DEC-065) on a made-up season: no network. Run: python3 test/stats.test.py"""
 import csv, gzip, importlib.util, io, json, os, random, shutil, sys, tempfile, urllib.error
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 spec = importlib.util.spec_from_file_location("nflu_stats", os.path.join(ROOT, "scripts", "stats.py")); S = importlib.util.module_from_spec(spec); spec.loader.exec_module(S)

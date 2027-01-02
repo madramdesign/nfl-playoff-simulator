@@ -1,6 +1,6 @@
 # Statistical coverage
 
-Written by `npm run stats -- --docs` from `shared/stat_defs.json` and the files in `data/stats/`. Do not edit by hand. The same figures are on the page under Statistics, "Sources and coverage". Regular season only. Decision: DEC-064.
+Written by `npm run stats -- --docs` from `shared/stat_defs.json` and the files in `data/stats/`. Do not edit by hand. The same figures are on the page under Statistics, "Sources and coverage". Regular season only. Decision: DEC-065.
 
 **Kinds.** *raw*: a column of the source, unchanged. *calculated*: a count or an average worked out here from the source's plays. *estimated*: rests on a fitted model (EPA, CPOE, expected pass rate, the opponent adjustment).
 

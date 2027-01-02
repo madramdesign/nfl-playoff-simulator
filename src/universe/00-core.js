@@ -208,3 +208,5 @@ function writeUrlSoon(st, defaults) {
 Object.assign(NFLU, { TIME_RANGES: TIME_RANGES, RANGE_MS: RANGE_MS, DEFAULT_RANGE: DEFAULT_RANGE, filterByTime: filterByTime, parseQuery: parseQuery,
   sanitizeState: sanitizeState, parseUrlState: parseUrlState, serializeUrlState: serializeUrlState, VIEWS: VIEWS, MAP_MODES: MAP_MODES,
   createStore: createStore, fmtPct: fmtPct, fmtAge: fmtAge, fmtSigned: fmtSigned, setAttrs: setAttrs });
+// "Week 17", and from week 19 on the playoff round's name.
+function weekName(w) { return w > 18 && w < 23 ? ROUNDS[w - 18] : "Week " + w; }

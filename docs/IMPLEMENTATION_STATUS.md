@@ -1,6 +1,6 @@
 # Data work: implementation status (NU-031)
 
-Jan. 1, 2027, branch `data-coverage`. One list for the owner's data brief. "Checked" means run and seen to work here; nothing is published until the owner approves the merge.
+Jan. 1, 2027, merged into `main` the same day. One list for the owner's data brief. "Checked" means run and seen to work.
 
 ## Where the brief's documents live
 
@@ -33,11 +33,6 @@ Existing documents were extended instead of starting competing ones.
 ## In progress
 
 Nothing half-built.
-
-## Needs approval
-
-- Commit, merge and deploy. Adds about 10 MB to the repository (3 MB compressed) and about 200 KB to the page.
-- The refresh step in `.github/workflows/data-fetch.yml`. It has not run on GitHub.
 
 ## Needs verification
 

@@ -9,7 +9,7 @@ def cell(t): return str(t).replace("|", "\\|")
 def build(defs, cov):
     seasons = cov["seasons"]; out = []; w = out.append; latest = seasons[-1]
     w("# Statistical coverage\n")
-    w("Written by `npm run stats -- --docs` from `shared/stat_defs.json` and the files in `data/stats/`. Do not edit by hand. The same figures are on the page under Statistics, \"Sources and coverage\". Regular season only. Decision: DEC-064.\n")
+    w("Written by `npm run stats -- --docs` from `shared/stat_defs.json` and the files in `data/stats/`. Do not edit by hand. The same figures are on the page under Statistics, \"Sources and coverage\". Regular season only. Decision: DEC-065.\n")
     w("**Kinds.** *raw*: a column of the source, unchanged. *calculated*: a count or an average worked out here from the source's plays. *estimated*: rests on a fitted model (EPA, CPOE, expected pass rate, the opponent adjustment).\n")
     w("**Not the same thing.** EPA and CPOE here are nflverse's models. They are not ESPN's, not Next Gen Stats', not DVOA and not PFF grades; none of those is used.\n")
     w("**Filled** is the share of rows with a value, all seasons shown together. A gap can be honest: a passer with no attempt has no rate.\n")

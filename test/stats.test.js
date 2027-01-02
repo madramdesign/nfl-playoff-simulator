@@ -1,4 +1,4 @@
-// The Statistics page's logic (src/universe/25-stats.js), the server's /api/stats and the saved files (DEC-064).
+// The Statistics page's logic (src/universe/25-stats.js), the server's /api/stats and the saved files (DEC-065).
 // No network, no browser. Run: node test/stats.test.js
 "use strict";
 const assert = require("assert"), fs = require("fs"), path = require("path"), root = path.join(__dirname, "..");

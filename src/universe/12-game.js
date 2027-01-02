@@ -196,7 +196,7 @@ function renderGameDetail(key, body) {
   var M = store.get("model"), A = TEAMS[x.away], Hh = TEAMS[x.home], hp = gameHomeProb(x);
   body.appendChild(el("div", { class: "u-dhead" }, [el("div", {}, [
     el("h2", { id: "u-drawer-title", text: A.name + " at " + Hh.name }),
-    el("p", { class: "u-sub", text: [x.week != null ? "Week " + x.week : null, x.kickoff ? fmtKick(x.kickoff) : x.dateLabel, x.venue && x.venue.name ? x.venue.name + (x.venue.city ? ", " + x.venue.city : "") : null, x.neutral ? "neutral site" : null, x.broadcast].filter(Boolean).join(" · ") })])]));
+    el("p", { class: "u-sub", text: [x.week != null ? weekName(x.week) : null, x.kickoff ? fmtKick(x.kickoff) : x.dateLabel, x.venue && x.venue.name ? x.venue.name + (x.venue.city ? ", " + x.venue.city : "") : null, x.neutral ? "neutral site" : null, x.broadcast].filter(Boolean).join(" · ") })])]));
   var live = x.state === "in" && isLiveGame(x), rec = function (t) { return el("small", { class: "u-rec", text: recStr(recordOf(t, M)) }); };
   body.appendChild(el("div", { class: "u-score is-" + (x.state === "in" && !live ? "stalein" : x.state) }, [
     el("div", {}, [el("b", { text: A.a }), rec(x.away), x.state !== "pre" && x.awayScore != null ? el("span", { text: String(x.awayScore) }) : null]),

@@ -111,7 +111,7 @@ function castLine() {
   else addKids(bar, [el("span", { class: "u-cslab", text: "News" }), el("div", { class: "u-cstory" }, [el("b", { text: "No headlines from the last seven days" + focusPhrase(st.focus) + "." })])]);
   // the whole league's scores, whatever the focus
   var list = castGames(M ? M.games : []), n = Math.max(1, Math.ceil(list.length / CAST_TICK_N)), p = castState.line % n;
-  tick.appendChild(el("span", { class: "u-cslab", text: M && M.week != null ? "Week " + M.week : "Scores" }));
+  tick.appendChild(el("span", { class: "u-cslab", text: M && M.week != null ? weekName(M.week) : "Scores" }));
   list.slice(p * CAST_TICK_N, (p + 1) * CAST_TICK_N).forEach(function (x) {
     var g = castLineGame(x), live = x.state === "in" && isLiveGame(x);
     tick.appendChild(el("span", { class: "u-cline" + (live ? " is-live" : "") }, [el("b", { text: g.as == null ? g.a + " at " + g.h : g.a + " " + g.as + "  " + g.h + " " + g.hs }), el("span", { text: gameStateLabel(x).replace(/ [A-Z]{2,4}$/, "") })]));
@@ -130,7 +130,7 @@ function renderCast() {
   castState.i = at >= 0 ? at : Math.min(castState.i, slides.length - 1);
   var s = slides[castState.i], fresh = s.id !== castState.shown, off = liveScoresOff({ payload: st.payload, origin: st.origin });
   castState.id = castState.shown = s.id;
-  var title = s.kind === "games" ? (M.week != null ? "Week " + M.week : "This week") + (s.pages > 1 ? " · " + s.page + " of " + s.pages : "") : s.conf + " playoff race";
+  var title = s.kind === "games" ? (M.week != null ? weekName(M.week) : "This week") + (s.pages > 1 ? " · " + s.page + " of " + s.pages : "") : s.conf + " playoff race";
   var body = byId("uCastBody"), note = byId("uCastNote");
   byId("uCastTitle").textContent = title + focusPhrase(s.kind === "race" ? null : st.focus);
   clearNode(body);

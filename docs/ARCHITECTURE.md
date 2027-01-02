@@ -73,6 +73,6 @@ The terms research (`NFL_DATA_SOURCE_REGISTRY.md`) splits sources into permitted
 ### Deliberately not built
 Redis, a database, a bundler, WebGL maps, clustering libraries, in-browser ML, user accounts. Each is in `WORLDMONITOR_ARCHITECTURE_ANALYSIS.md` under "not suitable", with the reason. A database becomes worth it when the event record outgrows daily JSON files (roughly when replay needs queries across many weeks).
 
-## Season statistics (DEC-064)
+## Season statistics (DEC-065)
 
 `scripts/stats.py` (collect, check, count) → `data/stats/` → `build.py` (`D.stats`) and `lib/stats.js` (`/api/stats`) → `src/universe/25-stats.js`. It runs in the data fetch job, needs only Python's standard library, and is apart from the live data fabric because the files are large and change once a day. The forecast does not read it.

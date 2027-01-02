@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Collect the season's statistics from nflverse's free files and work out the averages the Statistics page shows (DEC-064).
+"""Collect the season's statistics from nflverse's free files and work out the averages the Statistics page shows (DEC-065).
 
 Usage: python3 scripts/stats.py                     refresh the current season, if its files changed
        python3 scripts/stats.py --season 2024       one season
