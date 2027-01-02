@@ -1,4 +1,4 @@
-// A team whose season can no longer go further (F65, DEC-083): out of the playoff race, knocked out, or champion. Its panel
+// A team whose season can no longer go further (F64, DEC-083): out of the playoff race, knocked out, or champion. Its panel
 // and page then open with a season review and the next draft in place of playoff odds that are settled. The first half is
 // pure (tested in test/next.test.js). Everything is counted from results already on the page; nothing here is a forecast
 // except the draft place, which says so.

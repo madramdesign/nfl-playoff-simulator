@@ -643,7 +643,7 @@ Record significant decisions with date, status, context, options, decision, rati
 ### DEC-081 — One set of numbers (F07, NU-040)
 - Date: 2027-01-02. Status: Accepted. Merge waits for the owner.
 - The simulator and the command center run the same forecast: 20,000 seasons, one seed, the same results and in-game chances, through one worker (`NFLU.simShared` in `03-sim.js`). With nothing picked the simulator shows the front page's counts and says so; with picks or a what-if it says the numbers can differ, and gives the front page's.
-- The engine has no state shared between the two beyond that. The simulator keeps its own small run (8,000 seasons, its own live feed) only for a page where the command center could not start.
+- The engine has no state shared between the two beyond that. Where the browser allows no worker both use 8,000. The simulator keeps its own run and its own live feed only for a page where the command center could not start.
 - Fixed on the way: the front page's in-game chance ignored who has the ball (a wrong field name), though DEC-069 had added it.
 - Cost: a pick now takes about half a second, in the background, where it took about a fifth of a second and froze the page.
 
@@ -653,7 +653,7 @@ Record significant decisions with date, status, context, options, decision, rati
 - The chart numbers all receivers in one run (1 to 7) but they fill three places (`pos_slot`). Only number 1 was called a starter; now the first man in each place is. This changes the starter flag of second and third receivers, and with it the descriptive burden index. Neither is a model input.
 - Not done: any effect on the forecast. That needs a backtest (F16).
 
-### DEC-083 — A season that is over (F65, NU-042)
+### DEC-083 — A season that is over (F64, NU-042)
 - Date: 2027-01-02. Status: Accepted. Merge waits for the owner.
 - A team that `certain()` says is out, was knocked out, or won it all gets a season review and the next draft in place of settled odds (`29-offseason.js`), in the panel and on its page. Every figure is counted from final scores. The draft place is an estimate until results settle it.
 - A place in the division is by record; teams level share it, except the winner, which the league's tiebreakers decide.

@@ -961,5 +961,5 @@ Next: phase 2 with nflverse play-by-play (check the season file's size and the r
 ## FEATURE-F63 — Main video on the TV screen
 - Status: built Dec. 31, 2026 (DEC-052). Remaining: a try with YouTube's real player on a real TV.
 
-## FEATURE-F65 — A season that is over
+## FEATURE-F64 — A season that is over
 - Status: built Jan. 2, 2027 (DEC-083). Remaining: what changes after the season (coaches, free agents by contract) needs a source; none is read today.
