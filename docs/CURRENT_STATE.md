@@ -3,7 +3,7 @@
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
 ## Jan. 1, 2027 (branch `data-coverage`): clinching with tiebreakers, and the in-game chance (DEC-069)
-- Owner: "Both fixes", to be shown before publishing. **Not on `main` yet: waiting for the owner's yes.**
+- Owner: "Both fixes", to be shown before publishing. Merged into `main` on Jan. 1, 2027 (owner: "Publish both").
 - Added: a `clinch` job in `rebuild.yml` (nflseedR), `data/clinch.json`, `D.clinch`, `scripts/clinch.R`, `scripts/clinch_due.py`, `test/clinch.test.js`. Changed: `liveProbFor`, and the live feed passes on who has the ball. Backtest: `scripts/backtest_live.py`.
 - Checked: 21 suites and 27 browser checks here; the whole job twice on GitHub without publishing, with a new result (46 s for clinching) and without one (2 s). An earlier trial hung while installing R; the rebuild carried on, and time limits and a second try were added.
 - Not checked: the in-game chance during a real game; the alert and the commit step on `main`; the second try at installing R. Not separately reviewed.
