@@ -284,6 +284,12 @@ eq(U.disagreementGames().map((d) => d.gi).sort((a, b) => a - b), expDis, "model 
   eq(v.scenarios.map((x) => x.text), ["If Regular Starter is listed with no game status: Regular Starter 74%, Fill In 21%", "If Regular Starter is out or doubtful: Fill In 78%, Regular Starter 3%", "If Regular Starter is not on the report: Fill In 72%, Regular Starter 17%"], "each possible report is spelled out; a malformed row is dropped");
   const s6 = U.qbStartView(board, 6);
   ok(s6.settled === true && s6.final === true && s6.scenarios.length === 0 && /Sure Thing 97%, someone else 4%/.test(s6.headline) && /Uses this week.s official injury report/.test(s6.basis), "a settled case after the final report has no scenarios");
+  // who cannot start is named with the reason and never given a chance; a report is passed along beside the estimate
+  const rule = (last, primary, other, more) => U.qbStartView({ seasons: [2019, 2025], teams: { 5: Object.assign({ week: 17, phase: "final", n: 64, situation: "x", last, primary, other }, more) } }, 5);
+  const r1 = rule({ name: "Fill In", p: 0.8 }, { name: "Hurt Starter", p: 0, ruledOut: "on a reserve list" }, 0.2);
+  ok(/: Fill In 80%, someone else 20%\.$/.test(r1.headline) && /Left out: Hurt Starter is on a reserve list\./.test(r1.basis) && r1.reported === null, "a starter on a reserve list gets no chance, and the page says why");
+  const r2 = rule({ name: "Hurt Starter", p: 0, ruledOut: "on a reserve list" }, null, 1, { reported: { name: "New Man", source: "ESPN", date: "2026-12-29" } });
+  ok(/someone else \(Hurt Starter is on a reserve list\)\.$/.test(r2.headline) && !/100%|0%/.test(r2.headline) && !/Rate from|Situation/.test(r2.basis) && r2.top === null && r2.settled === false && r2.reported === "Reported starter: New Man (ESPN, 2026-12-29).", "with nobody left the page says so instead of a 0% or 100%");
   ok(U.qbStartView(null, 5) === null && U.qbStartView(board, 7) === null && U.qbStartView({ teams: { 5: { last: { name: "X", p: "0.5" } } } }, 5) === null && U.qbStartView({ teams: { constructor: {} } }, "constructor") === null, "no board, no team, malformed numbers and built-in names give nothing");
 }
 // FantasyPros's read on a team's quarterbacks (D.fpStatus): a second opinion, one line each
