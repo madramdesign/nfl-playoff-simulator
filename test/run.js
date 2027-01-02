@@ -171,6 +171,7 @@ assert.strictEqual(Math.round(Array.from(s2.po).reduce((x, y) => x + y, 0) / s2.
 const { normalize } = require("../server.js");
 const feed = normalize(JSON.parse(fs.readFileSync(path.join(__dirname, "sample-scoreboard.json"), "utf8")));
 assert.deepStrictEqual(feed[0], { away: "JAX", home: "NYG", awayScore: 10, homeScore: 14, state: "in", period: 3, clock: "8:03", minutes: 8.05 });
+{ const b = JSON.parse(fs.readFileSync(path.join(__dirname, "sample-scoreboard.json"), "utf8")), c = b.events[0].competitions[0], h = c.competitors.find((x) => x.homeAway === "home"); h.team.id = "19"; c.situation = { possession: "19" }; assert.strictEqual(normalize(b)[0].possession, "NYG", "who has the ball"); c.situation.possession = "77"; assert.ok(!("possession" in normalize(b)[0])); }
 assert.strictEqual(feed[1].home, "WAS"); assert.strictEqual(feed[1].state, "post");
 console.log("ok: engine and feed parser pass; Giants playoff odds", Math.round((r.po[nyg] / r.n) * 100) + "%");
 require("./fabric.test.js");   // data fabric, contracts and server routes (async; exits non-zero on failure)

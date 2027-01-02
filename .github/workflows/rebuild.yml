@@ -117,7 +117,7 @@ jobs:
         env:
           JOB_KEY: rebuild
           JOB_NAME: Forecast rebuild
-          JOB_RESULT: ${{ needs.rebuild.result != 'success' && needs.rebuild.result || needs.clinch.result }}   # the page is still rebuilt when only the clinching job fails
+          JOB_RESULT: ${{ needs.rebuild.result }}
           GUARD_RAN: ${{ needs.rebuild.outputs.ran }}
           GUARD_CHECKED: ${{ needs.rebuild.outputs.checked }}
           GUARD_STOPS: ${{ needs.rebuild.outputs.stops }}
@@ -125,3 +125,13 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           GH_TOKEN: ${{ github.token }}
           HC_PING_KEY: ${{ secrets.HEALTHCHECKS_PING_KEY }}   # optional: a missed run is then noticed from outside GitHub
+      # the page is still rebuilt when only the clinching job fails, so that fault has its own notice
+      - name: The same for the clinching job
+        if: always()
+        run: node scripts/job-alert.js
+        env:
+          JOB_KEY: clinch
+          JOB_NAME: Who has clinched
+          JOB_RESULT: ${{ needs.clinch.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GH_TOKEN: ${{ github.token }}

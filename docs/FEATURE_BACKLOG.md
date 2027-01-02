@@ -105,7 +105,7 @@ Priority: P1 · Score 68.2 · Size L
 Category: Analytics
 Tag: EXISTING—IMPROVE (`status()` conservative flags)
 
-Problem: flags are sufficient conditions only, and there are no "needs X to clinch" statements. On Jan. 1, 2027 they missed six teams (Denver, Chicago, Detroit in; Jets, Texans, Raiders out). Proposal now: run nflseedR unchanged in a GitHub job instead of porting it (`GITHUB_RESEARCH.md`, second search).
+Problem: flags are sufficient conditions only, and there are no "needs X to clinch" statements. On Jan. 1, 2027 they missed six teams (Denver, Chicago, Detroit in; Jets, Texans, Raiders out). Flags built with nflseedR (DEC-069); the "needs X to clinch" statements are still to do.
 
 Proposed Solution:
 - Port the method of nflseedR's `nfl_clinching_status()` (MIT, experimental). It returns clinched, alive or eliminated for division, playoff berth and No. 1 seed, with proof scenarios, and its NEWS says it matches official flags 2006–2025.
@@ -565,7 +565,7 @@ Priority: P2 · Score 54.8 · Size L
 Category: Live game
 Tag: EXISTING—IMPROVE (`liveProbFor` ignores possession and timeouts)
 
-Problem: the known gap in the in-game model. Measured Jan. 1, 2027: far too sure late in close games; a small correction removes most of the error (`BACKTESTING.md`, last section). Do that first.
+Problem: the known gap in the in-game model. Measured Jan. 1, 2027: far too sure late in close games; corrected (DEC-069, `BACKTESTING.md`, last section).
 
 Proposed Solution:
 - Evaluate nfl4th-js (MIT, server-only, 88 MB of models) or refit a smaller model from nflverse `pbp`.
