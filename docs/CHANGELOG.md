@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-02 (dashboard fixes, DEC-086)
+- Fixed: the likely starting quarterback leaves out players on injured reserve or no longer on the team, and shows a reported change beside the estimate.
+- Fixed: the simulator said live scores were on when the site has none.
+- Changed: the news feed has room under NFL TV on laptop-size windows; the map legend starts closed; the site has a browser tab icon.
+
 ## 2027-01-02 (officials, DEC-085)
 - New: each finished game names its referee and the rest of the crew, under "Game info".
 

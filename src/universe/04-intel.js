@@ -79,21 +79,26 @@ function qbStatusOf(i, M) {
 function qbStartView(board, i) {
   var r = board && board.teams && hasOwn(board.teams, String(i)) ? board.teams[String(i)] : null;
   if (!r || typeof r !== "object" || !r.last || typeof r.last.name !== "string" || num(r.last.p) == null) return null;
-  var cands = [{ name: r.last.name, p: r.last.p, role: "started last" }];
-  if (r.primary && typeof r.primary.name === "string" && num(r.primary.p) != null) cands.push({ name: r.primary.name, p: r.primary.p, role: "regular starter" });
+  var all = [{ name: r.last.name, p: r.last.p, role: "started last", out: r.last.ruledOut }];
+  if (r.primary && typeof r.primary.name === "string" && num(r.primary.p) != null) all.push({ name: r.primary.name, p: r.primary.p, role: "regular starter", out: r.primary.ruledOut });
+  // a quarterback who cannot start (reserve list, or gone from the team) is named as such, never given a chance
+  var ruled = all.filter(function (c) { return typeof c.out === "string"; }), cands = all.filter(function (c) { return typeof c.out !== "string"; });
+  var outText = ruled.map(function (c) { return c.name + " is " + c.out; }).join("; ");
   cands.sort(function (a, b) { return b.p - a.p; });
   var other = num(r.other) != null ? r.other : Math.max(0, 1 - cands.reduce(function (s, c) { return s + c.p; }, 0));
   var final = r.phase === "final", n = num(r.n), yrs = Array.isArray(board.seasons) ? board.seasons.join(" to ") : "past seasons";
-  var line = cands.map(function (c) { return c.name + " " + fmtPct(c.p); }).join(", ") + (other >= 0.005 ? ", someone else " + fmtPct(other) : "");
-  var basis = (final ? "Uses this week's official injury report. " : "Before this week's injury report is final, so nothing from this week is used. ") +
-    (typeof r.situation === "string" ? "Situation: " + r.situation + ". " : "") + (n ? "Rate from " + n + " team games like it, " + yrs + "." : "Too few past cases like it; the overall rate is used.");
+  var line = !cands.length ? "someone else (" + outText + ")" : cands.map(function (c) { return c.name + " " + fmtPct(c.p); }).join(", ") + (other >= 0.005 ? ", someone else " + fmtPct(other) : "");
+  var rp = r.reported && typeof r.reported === "object" && typeof r.reported.name === "string" ? r.reported : null;
+  var basis = !cands.length ? "Nobody who has started most or last can play, so past rates do not say who will." : (final ? "Uses this week's official injury report. " : "Before this week's injury report is final, so nothing from this week is used. ") +
+    (typeof r.situation === "string" ? "Situation: " + r.situation + ". " : "") + (n ? "Rate from " + n + " team games like it, " + yrs + "." : "Too few past cases like it; the overall rate is used.") + (ruled.length && cands.length ? " Left out: " + outText + "." : "");
   var sc = !final && r.scenarios && Array.isArray(r.scenarios.rows) ? r.scenarios.rows.filter(function (x) { return x && typeof x.if === "string" && num(x.last) != null; }).map(function (x) {
-    var parts = [[r.last.name, x.last]]; if (r.primary && num(x.primary) != null) parts.push([r.primary.name, x.primary]);
+    var parts = typeof r.last.ruledOut === "string" ? [] : [[r.last.name, x.last]]; if (r.primary && typeof r.primary.ruledOut !== "string" && num(x.primary) != null) parts.push([r.primary.name, x.primary]);
     parts.sort(function (a, b) { return b[1] - a[1]; });
     return { text: "If " + r.scenarios.about + " is " + (/^(no game status|not on)/.test(x.if) ? (x.if.indexOf("not on") === 0 ? x.if : "listed with " + x.if) : x.if) + ": " + parts.map(function (p) { return p[0] + " " + fmtPct(p[1]); }).join(", "), n: num(x.n) };
   }) : [];
-  return { week: num(r.week), gameId: r.gameId, top: cands[0], settled: cands[0].p >= 0.85, final: final, line: line, basis: basis, scenarios: sc,
-    headline: "Likely to start" + (num(r.week) != null ? " in week " + r.week : "") + " (estimate): " + line + "." };
+  return { week: num(r.week), gameId: r.gameId, top: cands[0] || null, settled: !!cands[0] && cands[0].p >= 0.85, final: final, line: line, basis: basis, scenarios: sc,
+    headline: "Likely to start" + (num(r.week) != null ? " in week " + r.week : "") + " (estimate): " + line + ".",
+    reported: rp ? "Reported starter: " + rp.name + " (" + (rp.source || "news") + (rp.date ? ", " + rp.date : "") + ")." : null };
 }
 NFLU.qbStartView = qbStartView;
 // Pure: FantasyPros's own read on team i's quarterbacks (D.fpStatus), one line each, or []. A second opinion from

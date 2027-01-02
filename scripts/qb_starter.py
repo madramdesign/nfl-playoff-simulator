@@ -141,10 +141,52 @@ def describe(ex, phase, case, cell):
     n = ex["streak"]
     return "a fill-in has started " + ("the last game" if n <= 1 else "the last " + str(n) + " games") + "; the regular starter was " + was
 
-def current(model, games_text, inj_text, season, today):
+def days_apart(a, b):
+    try: return (datetime.date.fromisoformat(b) - datetime.date.fromisoformat(a)).days
+    except ValueError: return 999
+
+def ruled_out(team, week, since, reserve=None, moves=None, gameday=None):
+    """Quarterbacks who cannot start the team's next game, whatever its injury report says: {plain name: why}.
+    reserve: {team: {"week": the week of that roster, "names": [...]}}, used only when it is the roster for this very week,
+    since a player can come back from a reserve list. moves: [(date, team, other team or None, group, name)] of dated moves
+    (build.py's groups, with "ir" for injured reserve and "retired"); a reserve-list move counts from the day of the team's
+    last game on (since), and injured reserve for a game up to 21 days later, as it costs at least four games. A player who left and was signed back is not gone: his latest move with the team decides.
+    "Out" on the injury report is NOT here: 12 of 287 quarterbacks listed Out from 2019 on started after all."""
+    gone, seen = {}, set()
+    r = (reserve or {}).get(team)
+    if r and r.get("week") == week:
+        for name in r.get("names", []): gone[plain(name)] = "on a reserve list"
+    for date, a, b, group, name in sorted(moves or [], key=lambda m: (m[0], m[1] == team and m[3] != "cut"), reverse=True):   # cut and signed back on one day: back
+        if team not in (a, b) or plain(name) in seen: continue
+        seen.add(plain(name))
+        left = b == team or group in ("cut", "retired")
+        if left: gone[plain(name)] = "no longer on the team"
+        elif group == "add" and date >= since: gone.pop(plain(name), None)      # newer than a roster that still has him on a reserve list
+        elif (group in ("reserve", "ir") and date >= since) or (group == "ir" and gameday and days_apart(date, gameday) <= 21): gone[plain(name)] = "on a reserve list"
+    return gone
+
+def settle(p, out, last, primary):
+    """The looked-up rates with the ruled-out quarterbacks taken away: what is left keeps its proportions and sums to one."""
+    q = dict(p)
+    if plain(last) in out: q["last"] = 0.0
+    if plain(primary) in out: q["primary"] = 0.0
+    total = sum(q.values())
+    return {k: v / total for k, v in q.items()} if total > 0 else {"last": 0.0, "primary": 0.0, "other": 1.0}
+
+def cap_last(p, ex, table):
+    """A fill-in who started last and is himself listed out or doubtful: the case B tables look only at the regular starter's
+    line, so his chance is held to what it was for any last starter with that status (case A)."""
+    cell = table["A"].get(ex["lastNow"]) if not ex["same"] and ex["lastNow"] in ("out", "doubtful") else None
+    if not cell or p["last"] <= cell["p"]["last"] or p["last"] >= 1: return p
+    k = (1 - cell["p"]["last"]) / (1 - p["last"])
+    return {"last": cell["p"]["last"], "primary": p["primary"] * k, "other": p["other"] * k}
+
+def current(model, games_text, inj_text, season, today, reserve=None, moves=None, news=None):
     """This season's estimate for each team's next game. Returns {team: {...}} keyed by nflverse team code.
     today: a date. The week's report counts as final from the day before the game, or as soon as the team has given
-    anyone a game status that week; before that the 'early' tables are used and nothing from this week's report is."""
+    anyone a game status that week; before that the 'early' tables are used and nothing from this week's report is.
+    reserve, moves: see ruled_out. news: [{team, date, to, source}] of reported quarterback changes; the latest one from the
+    day of the team's last game on (that day, only if he is not who started it) is passed along as a report ("reported"), beside the estimate and never mixed into it."""
     rep, team_status = {}, collections.defaultdict(bool)
     for r in csv.DictReader(io.StringIO(inj_text or "")):
         if r.get("season") == str(season) and (r.get("game_type") or "REG") == "REG" and (r.get("week") or "").isdigit():
@@ -157,14 +199,14 @@ def current(model, games_text, inj_text, season, today):
         for side in ("home", "away"):
             t = r[side + "_team"]
             if done:
-                if r.get(side + "_qb_name"): played[t].append((int(r["week"]), r[side + "_qb_name"]))
+                if r.get(side + "_qb_name"): played[t].append((int(r["week"]), r[side + "_qb_name"], r["gameday"]))
             elif t not in upcoming or int(r["week"]) < upcoming[t][0]: upcoming[t] = (int(r["week"]), r["gameday"], r["game_id"])
     out = {}
     for t, (week, gameday, gid) in upcoming.items():
         games = sorted(played.get(t, []))
         if not games: continue
         starts = collections.Counter(); last = None; streak = 0
-        for _w, qb in games: starts[qb] += 1; streak = streak + 1 if last is not None and plain(qb) == plain(last) else 1; last = qb
+        for _w, qb, _d in games: starts[qb] += 1; streak = streak + 1 if last is not None and plain(qb) == plain(last) else 1; last = qb
         prev_week = games[-1][0]
         # ties in starts go to the one who did not start last, so a returning starter is still "the regular starter"
         primary = max(starts, key=lambda n: (starts[n], plain(n) != plain(last)))
@@ -173,19 +215,33 @@ def current(model, games_text, inj_text, season, today):
         except ValueError: days = None
         phase = "final" if (days is not None and days <= 1) or team_status[(t, week)] else "early"
         ex = {"same": plain(primary) == plain(last), "lastNow": st(last, week), "lastPrev": st(last, prev_week), "primNow": st(primary, week), "primPrev": st(primary, prev_week), "streak": streak}
-        p, n, case, cell = predict(model["tables"][phase], ex, phase)
-        row = {"gameId": gid, "week": week, "gameday": gameday, "phase": phase, "case": case, "cell": cell, "n": n, "situation": describe(ex, phase, case, cell),
+        gone = ruled_out(t, week, games[-1][2], reserve, moves, gameday)
+        for name, key in ((last, "lastNow"), (primary, "primNow")):      # a report line from before the move: he counts as out
+            if plain(name) in gone and ex[key] != "none": ex[key] = "out"
+        table = model["tables"][phase]
+        p, n, case, cell = predict(table, ex, phase)
+        situation = describe(ex, phase, case, cell)
+        p = settle(p, gone, last, primary)
+        if phase == "final":                    # after settle, which would scale him back above the cap
+            held = cap_last(p, ex, table)
+            if held is not p: situation += ", and the fill-in himself is listed " + ex["lastNow"]
+            p = held
+        row = {"gameId": gid, "week": week, "gameday": gameday, "phase": phase, "case": case, "cell": cell, "n": n, "situation": situation,
                "last": {"name": last, "p": round(p["last"], 3), "starts": starts[last], "status": ex["lastNow"]},
                "primary": None if ex["same"] else {"name": primary, "p": round(p["primary"], 3), "starts": starts[primary], "status": ex["primNow"], "statusLastWeek": ex["primPrev"]},
                "other": round(p["other"], 3), "fillInStreak": None if ex["same"] else streak}
-        if phase == "early":
+        for who in (row["last"], row["primary"]):
+            if who and plain(who["name"]) in gone: who["ruledOut"] = gone[plain(who["name"])]
+        said = max((x for x in news or [] if x.get("team") == t and x.get("to") and (x.get("date", "") > games[-1][2] or x.get("date") == games[-1][2] and plain(x["to"]) != plain(last)) and plain(x["to"]) not in gone), key=lambda x: x["date"], default=None)
+        if said: row["reported"] = {"name": said["to"], "source": said.get("source") or "news", "date": said["date"]}
+        if phase == "early" and plain(last if ex["same"] else primary) not in gone:
             # what each possible final report would say, from the 'final' tables: shown so the reader can update the
             # estimate the moment the report comes out
             sc = []
             if ex["same"]: opts = [("no game status, full practice", dict(ex, lastNow="full")), ("no game status, limited practice", dict(ex, lastNow="limited")), ("questionable", dict(ex, lastNow="questionable")), ("doubtful", dict(ex, lastNow="doubtful")), ("out", dict(ex, lastNow="out")), ("not on the report", dict(ex, lastNow="none"))]
             else: opts = [("no game status", dict(ex, primNow="full")), ("questionable", dict(ex, primNow="questionable")), ("out or doubtful", dict(ex, primNow="out")), ("not on the report", dict(ex, primNow="none"))]
             for label, e2 in opts:
-                q, m, _c, _k = predict(model["tables"]["final"], e2, "final")
+                q, m, _c, _k = predict(model["tables"]["final"], e2, "final"); q = settle(q, gone, last, primary)
                 sc.append({"if": label, "last": round(q["last"], 3), "primary": round(q["primary"], 3), "other": round(q["other"], 3), "n": m})
             row["scenarios"] = {"about": last if ex["same"] else primary, "rows": sc}
         out[t] = row

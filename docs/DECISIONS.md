@@ -676,3 +676,13 @@ Record significant decisions with date, status, context, options, decision, rati
 - **A wrong crew is worse than none**: a game with no referee, two referees or more than ten people gets none. Officials are read after the games are saved, as a small download of their own, so a missing or broken file never costs the games. A crew already saved stays unless the new one is at least as long.
 - Kept: name and position. Not kept: jersey number and nflverse's id, which stands for a spelling, not a checked person.
 - Descriptive only: no totals by referee, and not in the forecast.
+
+### DEC-086 — The starter estimate leaves out quarterbacks who cannot start; five dashboard fixes (NU-045)
+- Date: 2027-01-02. Status: Accepted (owner: "Fix all five"). Changes DEC-032; still shown only, not used in the forecast.
+- **The fault**: the estimate read past starts and the injury report only. On Jan. 2 it gave Tyler Shough 74% three days after he went on injured reserve, and Kedon Slovis, listed Out, 82%.
+- **Left out**: a quarterback on the team's reserve list in the roster of the very week of the game; one placed on a reserve list since the team's last game, or on injured reserve up to 21 days before the next one (it costs at least four games); one whose latest move with the team is leaving it. The remaining chances keep their proportions. He is named with the reason, never shown as 0%.
+- **"Out" is not "cannot start"**: 12 of 287 quarterbacks listed Out since 2019 started after all, so the measured rate stays. Quarterbacks on a reserve list: 7 of 1,085, some of them hurt in that very game.
+- **A fill-in who is himself Out or Doubtful** is held to the rate for any last starter with that status. 15 such games from 2019 to 2025, one started; log loss 1.58 before, 0.59 after, each season scored with the other seasons' tables. A small sample.
+- **Reports stay apart**: a reported quarterback change (`data/news.json`) since the team's last game is shown above the estimate as a report, and changes no number in it.
+- **Live scores**: the simulator uses the same test as the Games panel (`liveScoresOff`), so it no longer says they are on where no source is.
+- **Layout**: on windows at least 1100 px wide and at most 1100 px tall the panel column runs down beside the bottom row, so the news has room under NFL TV, which stays on top. The map legend starts closed; the old saved choice is not read, since the page itself could write it.
