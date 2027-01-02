@@ -557,3 +557,8 @@ Record significant decisions with date, status, context, options, decision, rati
 - FOX's general terms bar using its content to train AI, so the MCP server, which hands data to AI tools, does not read this feed.
 - Left out: CBS and ProFootballTalk (general terms restrict reuse; the owner chose not to), The Guardian and Yardbarker (terms not read), The Athletic's Cowboys feed (gone).
 - Undo: remove the address from `URLS.rss` in `lib/fabric/adapters/public.js` and the entry in `shared/sources.json`.
+
+### DEC-068 — Season statistics stay out of the forecast
+- Date: 2027-01-01. Status: Accepted (owner asked for the test). No change to the model.
+- None of 14 statistics lowered the error on 14 unseen seasons (`docs/BACKTESTING.md`, last section). The likely reason: point spreads and scoring margin already carry what they say.
+- Look again when: FTN charting has about eight seasons, or a forecast is wanted that does not use betting lines.

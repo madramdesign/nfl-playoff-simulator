@@ -421,6 +421,10 @@
   {
    "what": "Rest-day adjustment",
    "why": "effect was inconsistent between home and road teams"
+  },
+  {
+   "what": "Season statistics (EPA per play, success rate, explosive plays, third downs, red zone and nine more)",
+   "why": "no gain from any of 14, added or in place of the EPA part, on 14 unseen seasons (best 0.6331 against 0.6336, within the noise)"
   }
  ]
 }

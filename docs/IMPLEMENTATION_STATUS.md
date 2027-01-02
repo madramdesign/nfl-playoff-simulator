@@ -52,5 +52,4 @@ Nothing half-built.
 
 - Statistics in the assistant (an MCP tool) and in the team and player panels.
 - Officials (nflverse, CC BY) for penalty tendencies.
-- Test the opponent-adjusted numbers as a forecast input. Needs a backtest with a gain on unseen seasons first.
-- Recheck the ratings: nflverse now builds seasons with different versions of its EPA model (`NFL_DATA_SOURCES.md`, section 4).
+- Done Jan. 1, 2027: the statistics were tested as a forecast input and left out, and the ratings were rechecked on nflverse's new EPA (DEC-068).
