@@ -597,7 +597,7 @@ Record significant decisions with date, status, context, options, decision, rati
 - The first run gave about 30 complaints, none a real fault; they were settled with comments and a few small edits. Strict mode is off: it would give thousands of complaints for little gain. The page's own modules are not checked: they are joined into one script, which the tool cannot follow.
 
 ### DEC-074 — Roster moves from nflverse's transaction list (NU-033)
-- Date: 2027-01-01. Status: Built on the branch `nflverse-transactions` (owner: "Build nflverse"), not merged.
+- Date: 2027-01-01. Status: Accepted (owner: "Build nflverse"). Merged into `main` Jan. 2, 2027.
 - **What it adds**: the public site can say a player was claimed, signed, traded, waived or released, and on which day. The source is nflverse's `transactions` release (new Dec. 25, 2026), which takes it from the NFL. Before this, moves came only from weekly rosters, which cannot say "claimed" (DEC-038).
 - **The rosters still lead** for which team a player is on. The list adds words and a day to a roster move when player id, team and week agree. A move only on the list is shown apart, as having no matching change in the rosters. Players are matched by id, never by name. When the two could not be compared (no schedule, or rosters newer than the list), nothing is called missing (`pool.txDay` is absent).
 - **ESPN stays local** (DEC-006). The local server keeps showing ESPN's transactions; nflverse's are used where ESPN's are absent, never both.
@@ -607,33 +607,33 @@ Record significant decisions with date, status, context, options, decision, rati
 - **Beside the team page's roster moves** (DEC-072): those are made at each page build from the same file and go back to the start of the season; this source keeps the last seven days current between builds, for the feed, alerts and Free agents page. The team panel lists older transactions from here only when the page has no dated moves of its own.
 
 ### DEC-075 — What can be settled this week (F03, NU-034)
-- Date: 2027-01-02. Status: Built (owner: "Build all seven"), not merged.
+- Date: 2027-01-02. Status: Accepted (owner: "Build all seven"). Merged into `main` Jan. 2, 2027.
 - **Every line is proved, none is simulated.** `scripts/scenarios.R` puts combinations of the week's open results into the season and asks nflseedR (MIT) whether the team has clinched or is out whatever happens elsewhere. Up to three results with ties, four without; later sizes only when they fit the time allowed (`upTo` says how far it went). Longer combinations are not looked for, and the page says so.
 - **Checked on past seasons**: weeks 16 to 18 of 2021 to 2025, 15 weeks. All 233 lines that came due were true. They foresaw 232 of the 237 things that were settled; the other 5 needed a longer combination.
 - Runs in the `clinch` job after `clinch.json` is uploaded, so a failure or time-out cannot cost the clinched flags or the page. The build uses `data/scenarios.json` only when every result it was made from is unchanged and every game it names is still open.
 
 ### DEC-076 — The Back button (NU-035)
-- Date: 2027-01-02. Status: Built, not merged.
+- Date: 2027-01-02. Status: Accepted. Merged into `main` Jan. 2, 2027.
 - A page the visitor opens is a step in the browser's history; a change the page makes by itself replaces the address. A game's panel is its own step. Back never changes saved picks.
 
 ### DEC-077 — A page for each finished game (F58 part 2, NU-036)
-- Date: 2027-01-02. Status: Built, not merged.
+- Date: 2027-01-02. Status: Accepted. Merged into `main` Jan. 2, 2027.
 - **Source**: nflverse's play-by-play and weekly files (CC BY 4.0), by `scripts/games.py` in the data fetch. One file a game in `data/games/<season>/`, served at `/api/past/<id>`; the static copy has no server and says so.
 - **Kept**: score by quarter, drives, team statistics, box score, and scoring plays in our own words. Not kept: the play list and the league's descriptions. Where nflverse's own team file has a figure, it is used over ours.
 - **A game whose plays do not add up to its final score is left out and named**, not shown. All 241 games of 2026 so far add up.
 - No forecast is shown for a finished game here; the accuracy card does that.
 
 ### DEC-078 — The daily digest (F40, NU-037)
-- Date: 2027-01-02. Status: Built, not merged.
+- Date: 2027-01-02. Status: Accepted. Merged into `main` Jan. 2, 2027.
 - Fixed rules, no AI and no cost (`src/universe/27-digest.js`, used by the page and by node). It compares today's forecast with the last one of an earlier day: results, upsets, what was settled, whose chances moved by enough to matter and the main cause, and our own news items with their links.
 - `data/digest/<day>.json` may change during its own day (UTC) and never after it.
 - Each digest keeps where it left off (`state`), and the next starts there, so nothing is told on two days. In the playoffs it gives results and who is out; chances to make the playoffs are over by then.
 
 ### DEC-079 — Team calendars and feeds (F09, NU-038)
-- Date: 2027-01-02. Status: Built, not merged.
+- Date: 2027-01-02. Status: Accepted. Merged into `main` Jan. 2, 2027.
 - `/calendar/<TEAM>.ics`, `/feed/<TEAM>.xml` and `/feed/all.xml`. A week listed at one and the same time has no times yet and is shown as all-day.
 - Publishers' headlines are left out of the feeds: their terms allow showing, not passing on. Only our own summaries with a link to the source, results, chances and roster moves.
 
 ### DEC-080 — A picture of the picks (F06, NU-039)
-- Date: 2027-01-02. Status: Built, not merged.
+- Date: 2027-01-02. Status: Accepted. Merged into `main` Jan. 2, 2027.
 - Drawn in the visitor's browser; nothing is uploaded. It carries the date and says the chances are estimates. No team logos or photographs.

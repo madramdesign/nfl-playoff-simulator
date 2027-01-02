@@ -7,7 +7,7 @@
 - Checked: 23 suites on today's page and on rehearsed January pages (season over, wild card round played), 46 browser checks, the type check. The scenarios were checked on 15 past weeks (DEC-075). A separate review found the two test files then out of date (already fixed) and eight faults: playoff results missing from the digest, no chances on the season's last day, results told on two days, a digest page that could stick, older digests out of reach, a knocked-out team given a Super Bowl chance in the picture, neutral sites not named, and two scoring lines that hid a two-point return. All fixed with tests, not reviewed again.
 - After a merge the features appear with the next forecast rebuild, as always; the page in the branch is main's.
 - Not checked: the scenarios step, the finished-games step and the digest step on GitHub (they run there first after a merge); a calendar subscription in a real calendar app; the picture's share sheet on a real phone; nflverse's transaction list after the season.
-- Not merged; waits for the owner.
+- Merged into `main` Jan. 2, 2027 (owner: "Merge it to main").
 
 ## Jan. 2, 2027 (branch `claude/modest-ritchie-h5y8hw`): scoring, sharing, team pages, moves, type checks (NU-032)
 - Added (owner: "build all of these"): playoff games in the saved forecasts and their own row in the accuracy card, picks in a link (DEC-070), the season report card (DEC-071), a full team page and dated roster moves (DEC-072), a type check (DEC-073). A game-day check of the live site is scheduled for Jan. 2, 5:20 PM ET.

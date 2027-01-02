@@ -100,7 +100,7 @@ Implementation Plan:
 
 ## FEATURE-F03 — Proven clinch and elimination with scenarios
 
-Status: Built Jan. 2, 2027 (DEC-069, DEC-075), not merged; combinations of more than four results are not looked for
+Status: Built Jan. 2, 2027 (DEC-069, DEC-075), merged; combinations of more than four results are not looked for
 Priority: P1 · Score 68.2 · Size L
 Category: Analytics
 Tag: EXISTING—IMPROVE (`status()` conservative flags)
@@ -205,7 +205,7 @@ Implementation Plan:
 
 ## FEATURE-F06 — Shareable scenarios and share cards
 
-> Partly built Jan. 2, 2027 (DEC-070): picks and the bracket in a link. The share picture was built the same day (DEC-080, not merged).
+> Partly built Jan. 2, 2027 (DEC-070): picks and the bracket in a link. The share picture was built the same day (DEC-080).
 
 Status: Research
 Priority: P1 · Score 72.3 · Size S
@@ -305,7 +305,7 @@ Implementation Plan:
 
 ## FEATURE-F09 — Per-team RSS/Atom feed and .ics schedule
 
-Status: Built Jan. 2, 2027 (DEC-079), not merged
+Status: Built Jan. 2, 2027 (DEC-079), merged
 Priority: P1 · Score 73.3 · Size S
 Category: Integrations / Notifications
 Tag: NEW
@@ -811,7 +811,7 @@ Proposed Solution: `manifest.webmanifest` and `sw.js` served by `server.js` (the
 
 ## FEATURE-F40 — Persisted daily digest (rules first)
 
-Status: Built Jan. 2, 2027 (DEC-078), not merged
+Status: Built Jan. 2, 2027 (DEC-078), merged
 Priority: P1 · Score 74.3 · Size S
 Category: Automation
 Tag: NEW (rule brief exists only as a modal)
@@ -918,7 +918,7 @@ Risk: reading of the terms (no re-served feed); lag up to about 80 s; shared cre
 
 ## FEATURE-F58 — Box-score game view (StatMuse-style layout)
 
-Status: Phase 1 built Nov. 29, 2026 on the integration branch (DEC-028): the owner's computer, from ESPN's game summary. Phase 2 (hosted site and published page, from nflverse play-by-play the day after a game) not started. Phase 2 for finished games: built Jan. 2, 2027 (DEC-077), not merged.
+Status: Phase 1 built Nov. 29, 2026 on the integration branch (DEC-028): the owner's computer, from ESPN's game summary. Phase 2 (hosted site and published page, from nflverse play-by-play the day after a game) not started. Phase 2 for finished games: built Jan. 2, 2027 (DEC-077), merged.
 Priority: P1 · Size M
 Category: Interface and data
 Tag: EXISTING—IMPROVE
