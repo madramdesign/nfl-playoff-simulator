@@ -367,11 +367,13 @@ test("noise headlines rank low; quarterback injuries rank high", () => {
   // the other ways outlets say a player is out (real Yahoo and ESPN headlines, Jan. 1, 2027) weigh the same as "ruled out"
   for (const t of ["Cowboys injuries: CeeDee Lamb not expected to play Sunday", "Eagles rule out Jordan Mailata, DeVonta Smith, Quinyon Mitchell",
     "Seahawks rule out 2 key defensive starters for Panthers game", "Carnell Tate will not be available to play in Week 17", "Giants add Carson Wentz off waivers",
-    "Rams defensive star Garrett (knee) will not play Sunday vs. Bucs", "Cowboys WR Lamb not expected to clear protocol before Giants game", "Jahmyr Gibbs won’t play Sunday", "Star safety expected to miss Week 18"])
+    "Rams defensive star Garrett (knee) will not play Sunday vs. Bucs", "Cowboys WR Lamb not expected to clear protocol before Giants game", "Jahmyr Gibbs won’t play Sunday", "Star safety expected to miss Week 18",
+    "Playoff-Hopeful Rams Announce DE Myles Garrett To Miss Week 17 Against Buccaneers", "Caleb Lomu to miss time with knee injury, per report", "Carnell Tate to miss another game for Titans", "Cole Van Lanen to miss multiple games", "Marcus Epps to miss rest of season", "Dolphins cornerback JuJu Brents to miss Sunday’s game against New York Jets"])
     assert.ok(score.headlineSeverity(t) >= 75, t);
   for (const t of ["Andy Reid doesn't rule out Travis Kelce playing another year", "Coach won’t rule out a change", "Team refuses to rule out a move", "Veteran rules out retirement",
-    "Cowboys expected to miss the playoffs", "Owner won't play games with the fans", "Chicago Bears–Detroit Lions: Keys for a Chicago victory"])
+    "Cowboys expected to miss the playoffs", "Five games not to miss Sunday", "Refs appear to miss game-changing call on Lions", "Kelce doesn’t want to miss time", "Packers to miss the 2027 playoffs", "Plays you have to miss Week 17 to skip", "Owner won't play games with the fans", "Chicago Bears–Detroit Lions: Keys for a Chicago victory"])
     assert.strictEqual(score.headlineSeverity(t), 20, t);
+  assert.strictEqual(score.headlineSeverity("Gibbs to miss Thursday’s practice"), 45, "a missed practice is not a missed game");
   assert.strictEqual(score.headlineSeverity("Buccaneers dealing with more OL injuries ahead of meeting with Rams"), 45);
   const later = score.newsImportance({ title: "Eagles practice notes", tier: 2, ts: "2026-11-24T15:00:00Z", teams: ["PHI"], now });
   assert.ok(later <= score.newsImportance({ title: "Eagles practice notes", tier: 2, ts: "2026-11-21T16:00:00Z", teams: ["PHI"], now }), "a future date is never extra-recent");

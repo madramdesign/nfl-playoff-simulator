@@ -1,5 +1,8 @@
 # Changelog
 
+## 2027-01-01 (headline ranking)
+- Fixed: headlines such as "Garrett To Miss Week 17" now rank as a player being out, like "will miss" and "expected to miss". Missed practices and teams missing the playoffs do not.
+
 ## 2027-01-01 (FOX Sports headlines, DEC-067)
 - New: FOX Sports NFL headlines in the feed, the ticker and the summary, each linking to FOX.
 
