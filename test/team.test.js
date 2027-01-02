@@ -59,8 +59,8 @@ test("saved chances in another team order are matched by team; a damaged card sh
 const names = JSON.parse(read("../shared/teams.json")).teams || JSON.parse(read("../shared/teams.json"));
 function page(E, more = {}) {
   const NFLU = {}, D = { ...E.D, ...more }, T = E.TM.map((t) => ({ a: t.a, nick: "N" + t.a, name: "The " + t.a })), recordOf = (i) => { const r = { w: 0, l: 0, t: 0 }; (D.played || []).forEach((g) => { if (g[0] !== i && g[1] !== i) return; const d = (g[1] === i ? 1 : -1) * (g[3] - g[2]); r[d > 0 ? "w" : d < 0 ? "l" : "t"]++; }); return r; };
-  new Function("NFLU", "D", "TEAMS", "TM", "BT", "GAMES", "FIELD", "postWinner", "matchProb", "modeProb", "recordOf", "num", "statTeam", "statText", read("../src/universe/26-team.js"))(NFLU, D, T, E.TM, E.BT, E.GAMES, E.FIELD, E.postWinner, E.matchProb, () => 0.7, recordOf,
-    (v) => (typeof v === "number" && isFinite(v) ? v : null), (c) => (c === "LA" ? "LAR" : c), (v) => String(v)); return NFLU;
+  new Function("NFLU", "D", "TEAMS", "TM", "BT", "GAMES", "FIELD", "postWinner", "matchProb", "modeProb", "recordOf", "num", "statTeam", "statText", "pastId", read("../src/universe/26-team.js"))(NFLU, D, T, E.TM, E.BT, E.GAMES, E.FIELD, E.postWinner, E.matchProb, () => 0.7, recordOf,
+    (v) => (typeof v === "number" && isFinite(v) ? v : null), (c) => (c === "LA" ? "LAR" : c), (v) => String(v), (w, a, h) => (w ? [w, a, h].join("-") : null)); return NFLU;
 }
 test("there are 32 teams in the shared file the page is drawn from", () => assert.strictEqual(names.length, 32));
 test("a move between two teams reads from each team's own side", () => {
@@ -73,7 +73,7 @@ test("a move between two teams reads from each team's own side", () => {
 test("the schedule is in week order with the bye, and a live final replaces a chance", () => {
   const played = []; for (let w = 1; w <= 16; w++) if (w !== 9) played.push(w % 2 ? [0, 20, 10, 20, w] : [20, 0, 10, 20, w]);
   const P = page(open, { played }), s = P.teamSchedule(0, []); assert.deepStrictEqual(s.map((r) => r.week), Array.from({ length: 18 }, (_, i) => i + 1)); assert.ok(s[8].bye);
-  assert.deepStrictEqual([s[0].result, s[1].result, s[0].home], ["L 10–20", "W 20–10", false]); assert.ok(Math.abs(s[16].p - 0.3) < 1e-9, "the visitor's chance");
+  assert.deepStrictEqual([s[0].result, s[1].result, s[0].home], ["L 10–20", "W 20–10", false]); assert.deepStrictEqual([s[0].key, s[1].key], ["1-0-20", "2-20-0"], "a result opens that game, visitors first"); assert.ok(Math.abs(s[16].p - 0.3) < 1e-9, "the visitor's chance");
   const f = P.teamSchedule(0, [{ gi: 0, state: "post", awayScore: 24, homeScore: 24 }, { gi: 16, state: "in", awayScore: 3, homeScore: 0 }]); assert.deepStrictEqual([f[16].result, f[16].p, f[16].feed, f[17].result], ["T 24–24", null, true, null]);
   const old = page(open, { played: played.map((g) => g.slice(0, 4)) }).teamSchedule(0, []); assert.ok(!old.some((r) => r.bye) && old.length === 17, "an older page's rows carry no week, so no bye is claimed");
 });

@@ -340,7 +340,7 @@
     "read": "2027-01-01"
    },
    "keep": "derived",
-   "keepNote": "Season averages and counts by team and player, in data/stats; never the plays themselves.",
+   "keepNote": "Season averages and counts by team and player in data/stats, and each finished game's score, drives, box score and scoring plays (in our own words) in data/games; never the play list or the league's play descriptions.",
    "credit": "Data: nflverse (CC BY 4.0)",
    "limits": {
     "everyH": 3,

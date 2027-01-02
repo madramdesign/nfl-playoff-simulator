@@ -142,6 +142,9 @@ DEC-043 adds: `events[].data.workouts` and `pool.headlines[].workouts: [{id, nam
 | `/api/health` | `{generatedAt, attention[], sources}`; attention `{level 1 fault or 2 look, kind, text, why}`, worst first (DEC-057) |
 | `/api/game/<espnId>` | The game detail above |
 | `/api/team/<abbr>` | Team slice: events, injuries, transactions and the current depth chart |
+| `/api/past/<season_week_away_home>` | One finished game in the same shape, from `data/games/` (DEC-077), or 404 |
+| `/api/digest/<day>` or `/latest` | One day's digest (DEC-078), or 404 |
+| `/calendar/<TEAM>.ics`, `/feed/<TEAM>.xml`, `/feed/all.xml` | Calendar and Atom feeds (DEC-079) |
 | `/api/live` | The original trimmed scoreboard, kept for the simulator view |
 
 ## Files written
@@ -158,3 +161,9 @@ DEC-043 adds: `events[].data.workouts` and `pool.headlines[].workouts: [{id, nam
 - `charting/<season>.json`: tables `teamChart`, `passChart`, `recChart` with `licence` and `credit`.
 - `coverage.json`: what each season holds. `sync.json`: last check and last error of each source. `corrections.ndjson`: one changed past number a line.
 - `shared/stat_defs.json` defines the columns. `GET /api/stats?season=<year>` returns both files of a season, or 404. The page carries the current season as `D.stats` (at most 260,000 bytes) and asks the server for older ones; the static copy shows the current season only.
+
+## Finished games, scenarios and digests
+
+- `data/games/<season>/<id>.json` (DEC-077): the game detail above with `source: "nflverse-pbp"`; `plays` and `injuries` are always empty. `index.json`: `{games, left: {id: reason}, sources}`. Written by `scripts/games.py` only.
+- `data/scenarios.json` (DEC-075): `{source, season, week, upTo, games: [id], results: {id: home margin}, rows: [{team, goal, how, sets: [[[game, bits]]]}]}`. Bits: 1 home win, 2 visitors' win, 4 tie. Each set is enough by itself. In the page: `D.scen`.
+- `data/digest/<day>.json` (DEC-078): `{v: 1, day, since, made, results, settled, movers, news, teams: {abbr: {was, now, why}}}`. In the page `D.sched` holds the season for the calendars: `[id, UTC kickoff or only the date, neutral, stadium]`.

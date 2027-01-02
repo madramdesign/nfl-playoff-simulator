@@ -79,7 +79,7 @@ All at `github.com/nflverse/nflverse-data/releases/download/`, no key, no stated
 | Id | File | Seasons used | Updated | Licence and credit |
 |---|---|---|---|---|
 | `nflverse-pbp` | `pbp/play_by_play_<season>.csv.gz` | 1999 on | Nightly in season | CC BY 4.0, nflverse |
-| `nflverse-team-stats` | `stats_team/stats_team_reg_<season>.csv` | 1999 on | Nightly | CC BY 4.0 |
+| `nflverse-team-stats` | `stats_team/stats_team_reg_<season>.csv`, `stats_team_week_<season>.csv` | 1999 on | Nightly | CC BY 4.0 |
 | `nflverse-player-stats` | `stats_player/stats_player_reg_<season>.csv`, `stats_player_week_<season>.csv` | 1999 on | Nightly | CC BY 4.0 |
 | `nflverse-snaps` | `snap_counts/snap_counts_new_<season>.csv` (from game books) | 2012 on | Nightly | CC BY 4.0. The older file without `new` comes from Pro Football Reference and is not used |
 | `nflverse-ftn` | `ftn_charting/ftn_charting_<season>.csv` | 2022 on | 2 to 3 days after the games | CC BY-SA 4.0, "FTN Data via nflverse" |

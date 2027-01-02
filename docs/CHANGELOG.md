@@ -1,5 +1,14 @@
 # Changelog
 
+## 2027-01-02 (NU-033 to NU-039)
+- Fixed: the browser's Back and Forward buttons go through the pages you visited.
+- New: "This week" in the simulator and on team pages: which results clinch or eliminate a team, each one proved.
+- New: choose any finished game on a team's schedule for its scoring, team statistics and box score.
+- New: a daily digest: results, whose chances moved and why, and what was settled.
+- New: each team's schedule for your calendar, and a news feed for each team and the league.
+- New: save your picks and bracket as a picture.
+- New: claims, signings, trades and releases by day, in the feed and on the Free agents page.
+
 ## 2027-01-02 (NU-032)
 - New: a page for every team (Teams, or "Full team page" in the team panel), with the schedule, division, statistics and the season's roster moves by date.
 - New: "Share my picks" in the simulator makes a link that opens with the same picks. Opening one leaves your own picks alone.

@@ -126,3 +126,8 @@ Milestone 1 (squash commit `8bd0cff`) and the M8 media center (`0523d28`) were m
 - Team page and roster moves (DEC-072): `?view=team`, `src/universe/26-team.js`; it draws the panel's own sections (`renderTeamCenter(i, body, true)`), so change them in `11-teams.js`. `D.moves` is made by `moves_block` in `build.py`; never use it to say who is on a team today, and never join two rows without a player id.
 - Picks in a link and report card (DEC-070, DEC-071): `packPicks`, `unpackPicks` and `reportCard` in the engine. While shared picks are open (`SH`), nothing may be written to the visitor's saved picks. A change to the link's format needs a new version number. Playoff games enter a saved forecast only when `FIELD.official`.
 - Type check (DEC-073): `npm run typecheck` after changing `server.js`, `lib/` or `mcp/`. Fix a complaint with a JSDoc type, not by switching the check off.
+- What can be settled this week (DEC-075): `scripts/scenarios.R` in the `clinch` job, `data/scenarios.json`, `D.scen`, `weekScenarios` in the engine. Every line is proved by nflseedR; never add a simulated or hand-written one.
+- Back button (DEC-076): change pages through the store (`store.set`), never by setting `location`; `placeOf` decides what counts as a step.
+- Finished games (DEC-077): `scripts/games.py`, `data/games/`, `/api/past/`. Never edit those files by hand, and never store the league's play descriptions.
+- Digest, calendars, feeds (DEC-078, DEC-079): `27-digest.js` is pure and also loaded by node; a day's file closes at the end of that UTC day. Publishers' headlines never go into a feed.
+- `el()` drops any `href` that is not http(s), `#`, `?` or a path: set `blob:` and `webcal:` as a property.

@@ -2,6 +2,12 @@
 
 > Update this file at the beginning and end of every substantial work session. Do not invent progress.
 
+## Jan. 2, 2027 (branch `claude/modest-ritchie-h5y8hw`): the seven (NU-033 to NU-039)
+- Added (owner: "Build all seven"): the finished `nflverse-transactions` branch (DEC-074), what can be settled this week (DEC-075), Back and Forward (DEC-076), a page for each finished game (DEC-077), a daily digest (DEC-078), team calendars and feeds (DEC-079), a picture of the picks (DEC-080).
+- Checked: REVIEWLINE
+- Not checked: the scenarios step, the finished-games step and the digest step on GitHub (they run there first after a merge); a calendar subscription in a real calendar app; the picture's share sheet on a real phone; nflverse's transaction list after the season.
+- Not merged; waits for the owner.
+
 ## Jan. 2, 2027 (branch `claude/modest-ritchie-h5y8hw`): scoring, sharing, team pages, moves, type checks (NU-032)
 - Added (owner: "build all of these"): playoff games in the saved forecasts and their own row in the accuracy card, picks in a link (DEC-070), the season report card (DEC-071), a full team page and dated roster moves (DEC-072), a type check (DEC-073). A game-day check of the live site is scheduled for Jan. 2, 5:20 PM ET.
 - Checked: 20 suites and 38 browser checks on today's page and on rehearsed January pages, and the type check. A separate review found one blocking fault (simulated chances printed as 0% and 100% in the division table, and already in the team panel) and eight smaller ones. Eight are fixed with tests where a test can hold them, not reviewed again; the one left is that the browser's Back button leaves the site, as it always has.

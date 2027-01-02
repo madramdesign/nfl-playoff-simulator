@@ -605,3 +605,34 @@ Record significant decisions with date, status, context, options, decision, rati
 - **Limits**: a new file twice a day (about 07:00 and 17:00 UTC), days without times. nflverse says practice-squad releases, returns from reserve and reserve/future deals are missing. In March last season's file is used until the new one has rows.
 - Descriptive only: not in the forecast.
 - **Beside the team page's roster moves** (DEC-072): those are made at each page build from the same file and go back to the start of the season; this source keeps the last seven days current between builds, for the feed, alerts and Free agents page. The team panel lists older transactions from here only when the page has no dated moves of its own.
+
+### DEC-075 — What can be settled this week (F03, NU-034)
+- Date: 2027-01-02. Status: Built (owner: "Build all seven"), not merged.
+- **Every line is proved, none is simulated.** `scripts/scenarios.R` puts combinations of the week's open results into the season and asks nflseedR (MIT) whether the team has clinched or is out whatever happens elsewhere. Up to three results with ties, four without; later sizes only when they fit the time allowed (`upTo` says how far it went). Longer combinations are not looked for, and the page says so.
+- **Checked on past seasons**: weeks 16 to 18 of 2021 to 2025, 15 weeks. All 233 lines that came due were true. They foresaw 232 of the 237 things that were settled; the other 5 needed a longer combination.
+- Runs in the `clinch` job after `clinch.json` is uploaded, so a failure or time-out cannot cost the clinched flags or the page. The build uses `data/scenarios.json` only when every result it was made from is unchanged and every game it names is still open.
+
+### DEC-076 — The Back button (NU-035)
+- Date: 2027-01-02. Status: Built, not merged.
+- A page the visitor opens is a step in the browser's history; a change the page makes by itself replaces the address. A game's panel is its own step. Back never changes saved picks.
+
+### DEC-077 — A page for each finished game (F58 part 2, NU-036)
+- Date: 2027-01-02. Status: Built, not merged.
+- **Source**: nflverse's play-by-play and weekly files (CC BY 4.0), by `scripts/games.py` in the data fetch. One file a game in `data/games/<season>/`, served at `/api/past/<id>`; the static copy has no server and says so.
+- **Kept**: score by quarter, drives, team statistics, box score, and scoring plays in our own words. Not kept: the play list and the league's descriptions. Where nflverse's own team file has a figure, it is used over ours.
+- **A game whose plays do not add up to its final score is left out and named**, not shown. All 241 games of 2026 so far add up.
+- No forecast is shown for a finished game here; the accuracy card does that.
+
+### DEC-078 — The daily digest (F40, NU-037)
+- Date: 2027-01-02. Status: Built, not merged.
+- Fixed rules, no AI and no cost (`src/universe/27-digest.js`, used by the page and by node). It compares today's forecast with the last one of an earlier day: results, upsets, what was settled, whose chances moved by enough to matter and the main cause, and our own news items with their links.
+- `data/digest/<day>.json` may change during its own day (UTC) and never after it.
+
+### DEC-079 — Team calendars and feeds (F09, NU-038)
+- Date: 2027-01-02. Status: Built, not merged.
+- `/calendar/<TEAM>.ics`, `/feed/<TEAM>.xml` and `/feed/all.xml`. A week listed at one and the same time has no times yet and is shown as all-day.
+- Publishers' headlines are left out of the feeds: their terms allow showing, not passing on. Only our own summaries with a link to the source, results, chances and roster moves.
+
+### DEC-080 — A picture of the picks (F06, NU-039)
+- Date: 2027-01-02. Status: Built, not merged.
+- Drawn in the visitor's browser; nothing is uploaded. It carries the date and says the chances are estimates. No team logos or photographs.
