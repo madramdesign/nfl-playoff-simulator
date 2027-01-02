@@ -115,6 +115,7 @@ function claimsSigning(title, name) {
 }
 // A signing, claim or trade of this player on nflverse's transaction list that the weekly rosters do not show yet
 // (DEC-074): matched by his id, never his name. Only his newest transaction counts, and not one a roster move already has.
+// squad: the team whose practice squad he signed to. Other teams can still sign him to their roster from there.
 var TX_SOURCE = "nflverse-transactions";
 function filedSigning(p, pool, events, now) {
   if (!pool || !pool.txDay) return null;   // the list and the rosters could not be compared
@@ -122,7 +123,7 @@ function filedSigning(p, pool, events, now) {
     var d = e.data || {}; if (e.source !== TX_SOURCE || !p.gsisId || d.gsisId !== p.gsisId || !d.latest || d.move || ["signed", "claimed", "traded"].indexOf(d.kind) < 0) return false;
     return e.ts <= now + FUTURE_SKEW_MS && now - e.ts <= (REPORT_DAYS + 1) * 86400000 && !((p.group === "practice" || p.last === "left practice squad") && d.list === "squad" && (e.teams || [])[0] === ti);
   })[0];
-  return hit ? { event: hit, late: false, filed: true } : null;
+  return hit ? { event: hit, late: false, filed: true, squad: (hit.data || {}).list === "squad" ? (TEAMS[(hit.teams || [])[0]] || {}).a || null : null } : null;
 }
 var REPORT_DAYS = 7, REPORT_LAG_MS = 2 * 86400000;
 // The newest such headline about a listed player that his listing does not already show, or null.

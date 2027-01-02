@@ -40,7 +40,7 @@ Team index `i` in `shared/teams.json` equals the team's index in `D.teams`, so t
   games:   [Game],                  this week's games from the scoreboard
   events:  [Event],                 the unified intelligence feed, newest first
   injuries: { <team>: TeamInjuries },
-  transactions: [ {date, team, text, kind, source} ]   // ESPN on the local server; else nflverse's by day (DEC-074), which adds {id, dateOnly, from, list, name, pos, gsisId, waivedOn?, cleared?, latest?}
+  transactions: [ {date, team, text, kind, source} ]   // ESPN on the local server; else nflverse's by day (DEC-074), which adds {id, dateOnly, from, list, name, pos, gsisId, waivedOn?, cleared?, latest? /* where he now is: his newest row that says so, not undone by the rosters */}
 }
 ```
 

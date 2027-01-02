@@ -115,6 +115,31 @@ test("nothing is called missing from the rosters when the two lists were not com
   const e = carryForward(before, await fab(FILE, { roster: null, now: T1 }).universe(), T1).u; ok(e.pool && !e.pool.txDay, "older rosters, newer list"); ok(before.pool.txDay && C.validateUniverse(Object.assign({}, before, { pool: Object.assign({}, before.pool, { txDay: "soon" }) }), ABBRS).length > 0);
   ok(C.validateUniverse(Object.assign({}, before, { transactions: [Object.assign({}, before.transactions[0], { from: "ZZZ" })] }), ABBRS).length > 0, "an unknown team is refused"); const imp = (k) => before.events.find((x) => x.subtype === k).importance; eq([imp("claimed"), imp("waived")], [32, 24], "a quarterback's move weighs more");
 });
+const gone = (t, st = "CUT") => `2026,17,${t},QB,${st},Carson Wentz,${WENTZ}`, seenBy = async (rows, roster, opt = {}) => {
+  const u = await fab([HEAD].concat(rows).join("\n"), Object.assign({ roster: ROST.concat(roster || []) }, opt)).universe(), now = opt.now || NOW, pool = U.normPool(u), ev = u.events.map(U.normEvent), p = pool.players.find((x) => x.gsisId === WENTZ); eq(C.validatePublicSnapshot(u, ABBRS), []);
+  return [U.fitTheirs(pool, "NYG", "QB", ev, now).length, U.poolStatus(p, pool, [], now, ev).notes.some((n) => /waivers/.test(n.text))]; };   // [the Giants have him, may be on waivers]
+const nyg = (date, code) => row(date, code, WENTZ, "Carson Wentz", "NYG", "NYG"), HIS = [1, false], NOT = [0, true];
+test("a claim still stands after a reserve list, not after a waiver, a release or a row with another team", async () => {
+  eq(await seenBy([waived, claimed], gone("MIN")), HIS); for (const c of ["RE01", "RE40", "EX05"]) eq(await seenBy([waived, claimed, nyg("2027-01-02", c)], gone("MIN")), HIS, c);
+  for (const r of [nyg("2027-01-02", "WA02"), row("2027-01-02", "RL09", WENTZ, "Carson Wentz", "NYG", ""), row("2027-01-02", "RE02", WENTZ, "Carson Wentz", "NYG", "NYG"), row("2027-01-02", "RE01", WENTZ, "Carson Wentz", "DAL", "DAL"), nyg("2027-01-02", "ZZ99")]) eq(await seenBy([waived, claimed, r], gone("MIN")), NOT, r);
+  eq(read([nyg("2027-01-01", "RE01"), nyg("2027-01-02", "SU04")]).list.map((s) => !!s.latest), [true, false], "nothing but such rows: the newest");
+});
+test("taken and let go by one team on one day: let go last when he came from another team", async () => {
+  const d = read([nyg("2027-01-01", "WA02"), claimed, waived]); eq(d.list.map((s) => [s.team, s.kind, !!s.latest]), [["NYG", "waived", true], ["NYG", "claimed", false], ["MIN", "waived", false]]); eq(d.list[1].waivedOn, "2026-12-31", "the claim keeps the Vikings' day");
+  eq(await seenBy([waived, claimed, nyg("2027-01-01", "WA02")], gone("MIN")), NOT); const fa = row("2026-12-31", "FA01", WENTZ, "Carson Wentz", "", "NYG"), out = nyg("2026-12-31", "WA02");
+  eq(await seenBy([fa, out], gone("MIN")), NOT, "the rosters had him with the Vikings"); eq(await seenBy([fa, out], [], { roster: ROST.filter((r) => !r.includes(WENTZ)).concat("2026,16,NYG,QB,ACT,Carson Wentz," + WENTZ, gone("NYG")) }), HIS, "waived by the Giants, then signed back");
+});
+test("rosters that show the team let him go since are believed over its claim", async () => {
+  eq(await seenBy([waived, claimed], gone("NYG")), NOT); const back = row("2027-01-01", "FA01", WENTZ, "Carson Wentz", "", "NYG"), was = ROST.filter((r) => !r.includes(WENTZ)).concat("2026,16,NYG,QB,ACT,Carson Wentz," + WENTZ, gone("NYG"));
+  eq(await seenBy([nyg("2026-12-30", "WA02"), back], [], { roster: was }), HIS, "the list dates his exit before the signing"); eq(await seenBy([back], [], { roster: was }), NOT, "no day for the exit: not said");
+  const m = (week, o) => X.nameMoves([mv(Object.assign({ kind: "released", team: "NYG", to: null, from: null, fromPlace: "active", week, prevWeek: week - 1 }, o))], read([claimed]), start).undone.size; eq([m(17), m(16), m(17, { fromPlace: "squad" }), m(17, { kind: "unlisted" })], [1, 0, 0, 1], "not an exit of an earlier week, nor one from the practice squad");
+});
+test("a list that stopped well before the rosters is not compared with them", async () => {
+  const ran = (now, rows = [waived, claimed]) => fab([HEAD].concat(rows).join("\n"), { now, roster: ROST.concat(gone("MIN")) }).universe(), day = (d) => Date.parse(d + "T12:00:00Z");
+  eq([(await ran(day("2027-01-04"))).pool.txDay, (await ran(day("2027-01-05"))).pool.txDay], ["2027-01-01", undefined], "three days without a row is usual, four is not");
+  eq(await seenBy([row("2026-12-26", "AW01", WENTZ, "Carson Wentz", "MIN", "NYG")], gone("MIN")), NOT, "an old claim is not said to be today's");
+  const at = (ms) => X.nameMoves([mv({})], read([claimed]), start, ms).compared; eq([at(day("2027-01-02")), at(day("2027-01-09")), at(undefined)], [true, false, true], "by the roster file's day when it has one");
+});
 test("the archive keeps what a transaction was, not its changing marks", () => {
   const A = require("../scripts/event-archive.js"), e = { id: "tx-1", type: "transaction", ts: "2026-12-31T12:00:00.000Z", seenAt: "2026-12-31T18:00:00.000Z", title: "t", source: "nflverse-transactions", teams: ["NYG"], data: { kind: "claimed", dateOnly: true, latest: true, gsisId: WENTZ, waivedOn: "2026-12-30" } }, now = Object.assign({}, e, { data: Object.assign({}, e.data, { latest: false, move: "mv-1" }) });
   const mk = (latestEvents) => A.buildEventArchive([{ name: "2026-12-31.json", text: JSON.stringify({ events: [e] }) }], { today: "2026-12-31", publicSources: [e.source], abbrs: ABBRS, latestEvents }).archive.events[0];
@@ -151,6 +176,10 @@ test("the page says what a move was, shows what the rosters do not have yet, and
   ok(U.headlineFor("Big Sample", [te()]) === null, "a transaction is never found by name");
   const fp = Object.assign({}, rp, { rosterWeek: 17, season: 2026, moves: [], needs: {}, fit: { weights: { active: {} } }, players: [fa] }), fl = (t) => U.fitList(fp, t, "QB", "active", [te()], [], at)[0].down;
   eq([fl("NYG"), fl("DAL")], ["Already theirs, by the transaction list: Claimed QB Big Sample off waivers", "No longer available, by the transaction list: Claimed QB Big Sample off waivers"]);
+  // a practice squad keeps a player within every other team's reach (finding of Jan. 2, 2027)
+  const sq = te({}, { kind: "signed", list: "squad" }, [i("MIA")]), fq = Object.assign({}, fp, { fit: { weights: { active: {}, squad: {} } } }), g1 = [{ state: "pre", away: i("MIA"), home: i("DAL"), kickoff: "2027-01-03T18:00:00Z" }], fs = (t, to, games) => U.fitList(fq, t, "QB", to, [sq], games || [], at)[0];
+  eq([fs("DAL", "active").down, fs("DAL", "squad").down, fs("MIA", "active").down].map((x) => x && x.slice(0, 20)), [null, "No longer available,", "Already theirs, by t"]); ok(/^On another team\u2019s practice squad, by the transaction list: /.test(fs("DAL", "active").reasons[0]));
+  ok(/play his team next/.test(fs("DAL", "active", g1).down) && fs("NYG", "active", g1).down === null, "his new team's next opponent cannot sign him"); ok(U.fitList(fq, "DAL", "QB", "active", [te({}, { kind: "signed", list: "active" }, [i("MIA")])], [], at)[0].down, "a signing to a roster still takes him away");
   const wv = (p, evs, pool) => U.poolStatus(Object.assign({}, p, { last: "cut", newest: true, lastWeek: 17 }), pool || rp, [], at, evs).notes.some((n) => /waivers/.test(n.text));
   eq([wv(fa, [te()]), wv(fa, []), wv(fa), wv(fa, [te({}, { kind: "waived" })]), wv(fa, [te({}, { latest: false })]), wv(P({ name: "Big Sample", gsisId: "00-2" }), [te()]), wv(fa, [te()], { rostersAt: rp.rostersAt })], [false, true, true, true, true, true, true], "only his own claim or signing, still standing and compared with the rosters, ends the doubt about waivers");
   const crowd = Array.from({ length: 60 }, (_, k) => P({ name: "Arm " + k, active: 5 })), cp = Object.assign({}, fp, { players: crowd.concat(fa) }), th = (t, pos, d) => U.fitTheirs(cp, t, pos, [te({}, d)], at).map((x) => x.p.name);
